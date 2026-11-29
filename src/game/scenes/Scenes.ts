@@ -48,7 +48,7 @@ abstract class ExpeditionScene extends Phaser.Scene{
  protected campaign!:Campaign;protected sim!:CombatSystem;protected actors=new Map<string,ActorView>();
  protected back!:Backdrop;protected effects!:CombatEffects;protected audio!:Soundscape;
  protected mode:'town'|'dungeon'|'training';protected room:RoomDefinition|null=null;protected roomKey='';protected runId='';protected townId='';
- protected marks:Mark[]=[];protected accumulator=0;protected sinceSave=0;protected age=0;protected changed=false;protected escort?:Phaser.GameObjects.Image;
+ protected marks:Mark[]=[];protected accumulator=0;protected sinceSave=0;protected age=0;protected changed=false;protected escort?:Phaser.GameObjects.Image;protected escortLabel?:Phaser.GameObjects.Text;
  private musicSettings='';private settlementAge=0;
  private lightTrace?:LightChainPractice;private lightTracePlate?:Phaser.GameObjects.Text;
  private debug!:CollisionDebug;
@@ -130,7 +130,7 @@ abstract class ExpeditionScene extends Phaser.Scene{
    const prop=this.textures.exists('prop:'+obj.prop)?'prop:'+obj.prop:'prop:grace';const image=this.add.image(obj.x,obj.y,prop).setOrigin(.5,1);image.setScale(85/image.height).setDepth(1000+obj.y);
    const label=this.add.text(obj.x,obj.y+22,obj.name,textStyle).setOrigin(.5).setDepth(2100);this.marks.push({interaction:{kind:'object',id:obj.id,name:obj.name,x:obj.x,y:obj.y},label,image,foreground:revealStoryForeground(room.sceneId,obj.id)});
   }
-  if(room.escort){this.escort=this.add.image(run.escortX??room.escort.start,room.escort.y,'npc:wanderer').setOrigin(.5,1);this.escort.setScale(119/this.escort.height).setDepth(1000+room.escort.y);this.add.text(room.escort.start,room.escort.y-137,room.escort.name,{...textStyle,fontSize:'13px'}).setOrigin(.5).setDepth(2100);}
+  if(room.escort){this.escort=this.add.image(run.escortX??room.escort.start,room.escort.y,'npc:wanderer').setOrigin(.5,1);this.escort.setScale(119/this.escort.height).setDepth(1000+room.escort.y);this.escortLabel=this.add.text(this.escort.x,this.escort.y-137,room.escort.name,{...textStyle,fontSize:'13px'}).setName('npc-label:escort').setOrigin(.5).setDepth(2100);}
  }
  update(_time:number,delta:number){
   if(!this.sim)return;const begun=performance.now();
@@ -163,7 +163,7 @@ abstract class ExpeditionScene extends Phaser.Scene{
   if(steps>=5)this.accumulator=0;
   if(runtime.transitioning)return;
   const player=this.sim.player,camera=this.cameras.main,target=Math.max(0,Math.min(this.sim.width-1280,player.x-490));camera.scrollX+=(target-camera.scrollX)*Math.min(1,delta/110);this.back.sync(camera.scrollX);
-  if(this.escort&&this.room?.escort){this.escort.x=this.campaign.state.run?.escortX??this.room.escort.start;this.escort.setTint(this.campaign.state.run?.events.escorted?0xc6e5d3:0xffffff);}
+  if(this.escort&&this.room?.escort){this.escort.x=this.campaign.state.run?.escortX??this.room.escort.start;this.escortLabel?.setX(this.escort.x);this.escort.setTint(this.campaign.state.run?.events.escorted?0xc6e5d3:0xffffff);}
   this.updateMarks(Math.min(delta/1000,.05));
   if(this.sinceSave>4){this.checkpoint();this.sinceSave=0;}
   const settings=JSON.stringify(this.campaign.state.settings);if(settings!==this.musicSettings){this.effects.configure(this.campaign.state.settings);this.audio.configure(this.campaign.state.settings);this.musicSettings=settings;}
@@ -240,7 +240,7 @@ abstract class ExpeditionScene extends Phaser.Scene{
   if(this.actorClass!==this.campaign.state.classId){runtime.navigate(this.sys.settings.key);return;}
   this.effects?.configure(this.campaign.state.settings);this.audio?.configure(this.campaign.state.settings);this.updateMarks();
  }
- protected release(){this.checkpoint();for(const a of this.actors.values())a.destroy();this.actors.clear();this.effects?.destroy();this.debug?.destroy();this.audio?.destroy();this.back?.destroy();releaseRoomPaintings(this);this.sim?.dispose();if(runtime.combat===this.sim)runtime.bindCombat(null);this.marks=[];this.escort=undefined;this.lightTrace=undefined;this.lightTracePlate=undefined;}
+ protected release(){this.checkpoint();for(const a of this.actors.values())a.destroy();this.actors.clear();this.effects?.destroy();this.debug?.destroy();this.audio?.destroy();this.back?.destroy();releaseRoomPaintings(this);this.sim?.dispose();if(runtime.combat===this.sim)runtime.bindCombat(null);this.marks=[];this.escort=undefined;this.escortLabel=undefined;this.lightTrace=undefined;this.lightTracePlate=undefined;}
 }
 export class Town extends ExpeditionScene{constructor(){super('Town','town');}}
 export class Dungeon extends ExpeditionScene{constructor(){super('Dungeon','dungeon');}}
