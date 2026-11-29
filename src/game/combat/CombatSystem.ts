@@ -14,7 +14,7 @@ const STEP=1/60,BUFFER=.15,FROST_DURATION=1.65;
 const fullCut=[{start:0,end:1}];
 const dashCuts=[{start:.005/.245-.00001,end:.24},{start:.095/.245-.00001,end:.65},{start:.20/.245-.00001,end:1}];
 interface FrostState {layers:Map<number,number>;skillMark:number}
-interface Command {kind:Intent;x:number;y:number;slot:number|null;left:number;padEpoch?:number;released?:boolean;pressed?:boolean;freeDropRead?:boolean;beforeStanceRelease?:Action;afterMirrorCatch?:Action;thrustStep?:boolean}
+interface Command {kind:Intent;x:number;y:number;slot:number|null;left:number;padEpoch?:number;released?:boolean;pressed?:boolean;freeDropRead?:boolean;beforeStanceRelease?:Action;afterMirrorCatch?:Action;afterRearGuard?:ActorViewState;thrustStep?:boolean}
 const temporaryTimers=['opening','cleanStep','burn','down','stand','guard','guardCatch','riposte','dodgeDraw','launchGuard','wardTime','staminaDelay','manaDelay','chase','turn','land','armor','breakGuard','guardRecoil','heavyRecoil','parryImprint','frontalBreak','skyLift'];
 function makeArt(id:string,name:string,effect:string,element:string,details:Partial<SkillDefinition>):SkillDefinition{
   return {id,name,effect,element,classId:'mage',kind:'active',description:'',branch:'基础',level:1,cost:0,maxRank:1,...details};
@@ -32,7 +32,7 @@ export class CombatSystem implements CombatPort,Arena {
   private turn:Direction|0=0;private turnAge=0;private lastInputX=0;private facingBefore:Direction=1;
   private chain=0;private aerial=0;private chainTime=0;private combo=0;private comboDamage=0;private comboTime=0;
   private wheelRecoveryUntil=0;private freshDepthAt=-Infinity;
-  private freeze=0;private impactGate=0;private complete=false;private chaseTarget?:ActorViewState;private riposteTarget?:ActorViewState;private riposteFromMageWard=false;private riposteFromHoundGuard=false;private riposteFromIceCharge=false;private evadeTarget?:ActorViewState;
+  private freeze=0;private impactGate=0;private complete=false;private chaseTarget?:ActorViewState;private riposteTarget?:ActorViewState;private riposteFromMageWard=false;private riposteRearCatch=false;private riposteFromIceCharge=false;private evadeTarget?:ActorViewState;
   private readonly groundedChaseActions=new WeakSet<Action>();
   private readonly finisherLoad=new WeakMap<Action,number>();
   private readonly lampSteps=new WeakMap<Action,{dx:number;dy:number;target:string}>();
@@ -107,6 +107,7 @@ export class CombatSystem implements CombatPort,Arena {
     // edge can mark a deliberate diagonal thrust (allow natural key order).
     const depthTap=!!f.y&&!f.x&&this.time-this.freshDepthAt<=.06;
     this.intent=f;const p=this.player;
+    const rearGuard=this.riposteRearCatch&&this.riposteTarget?.definitionId==='ringless'&&p.statuses.riposte>0?this.riposteTarget:undefined;
     if(f.padLost)for(const loss of f.padLost){
       this.pending=this.pending.filter(c=>{
         if(c.padEpoch!==loss.epoch)return true;
@@ -159,6 +160,7 @@ export class CombatSystem implements CombatPort,Arena {
           const c:Command={kind:e.kind==='heal'?'drink':e.kind,x:e.x,y:e.y,slot:e.slot,left:BUFFER,pressed:true};
           if(e.padEpoch!==undefined)c.padEpoch=e.padEpoch;
           if(c.kind==='light'&&depthTap&&!c.x&&c.y===f.y)c.thrustStep=true;
+          if(c.kind==='light'&&rearGuard)c.afterRearGuard=rearGuard;
           if(freeDropRead&&e.kind==='heavy'&&e.y>0&&!e.x)c.freeDropRead=true;
           const a=this.current;
           // Recall the catch at the key edge, not an enemy hit we have not
@@ -192,6 +194,7 @@ export class CombatSystem implements CombatPort,Arena {
       const next=edges.map(kind=>({kind,x:f.x,y:f.y,slot:f.skill,left:BUFFER,released:f.heavyReleased,pressed:true,
         freeDropRead:freeDropRead&&kind==='heavy'&&f.y>0&&!f.x,
         ...(kind==='light'&&depthTap?{thrustStep:true}:{}),
+        ...(kind==='light'&&rearGuard?{afterRearGuard:rearGuard}:{}),
         ...(kind==='skill'&&catchRead?{afterMirrorCatch:catchRead}:{})}));
       // An ordinary light tap cannot erase a buffered skill or escape.
       this.pending=[...heldEscape,...next.filter(c=>c.kind!=='light'),...rest.filter(c=>!heldEscape.includes(c)),...next.filter(c=>c.kind==='light')].slice(0,2);
@@ -423,12 +426,14 @@ export class CombatSystem implements CombatPort,Arena {
           // between the existing parry tolerance and old response tolerance.
           if(rear>=-48&&rear<-20&&Math.abs(target.y-p.y)<=50&&Math.abs(target.z-p.z)<=100)face=direction(target.x-p.x,face);
         }
-        // A real L catch can accept the pounce shortly after it crosses the
-        // current facing. Correct only this narrow, explicit fresh neutral
-        // response to its original attacker, not J autofire or poise-break J.
-        if(target&&!mage&&this.riposteFromHoundGuard&&c.pressed&&!c.x&&!this.intent.x&&!target.dead&&target.invulnerable<=0){
+        // A real L catch can admit shoulder overlap just past the facing.
+        // Keep the true attacker on a fresh neutral response, but never
+        // turn a deliberate move or let an old stagger buy a new window.
+        const ringlessCatch=target?.definitionId==='ringless';
+        if(target&&!mage&&this.riposteRearCatch&&c.pressed&&!c.x&&!this.intent.x&&!target.dead&&target.invulnerable<=0&&
+          (!ringlessCatch||c.afterRearGuard===target&&!c.y&&!this.intent.y&&target.statuses.opening>m.startup+STEP)){
           const rear=(target.x-p.x)*face;
-          if(rear>=-48&&rear<-20&&Math.abs(target.y-p.y)<=m.lane){
+          if(rear>=-48&&rear<-20&&Math.abs(target.y-p.y)<=m.lane+(ringlessCatch?12:0)){
             const toward=direction(target.x-p.x,face),feet=foot(p);
             // Use the original painted heavy arc at the current foot. This
             // never guarantees contact later or adds any reach/y/z padding.
@@ -445,7 +450,7 @@ export class CombatSystem implements CombatPort,Arena {
         const onLine=iceCatch?Math.abs(lane)<=50&&Math.abs(lane-step)<=m.lane:Math.abs(lane)<=50;
         if(target&&!target.dead&&(!target.boss||c.pressed)&&(target.x-p.x)*face>=-20&&(target.x-p.x)*face<=reach&&onLine){
           p.statuses.riposte=0;this.riposteTarget=undefined;this.riposteFromMageWard=false;
-          this.riposteFromHoundGuard=false;this.riposteFromIceCharge=false;
+          this.riposteRearCatch=false;this.riposteFromIceCharge=false;
           const a=this.begin(step?{...m,name:'横踏反刃',travel:20}:m,face),imprint=this.parryImprintSource;
           if(step)a.chargeY=step;
           // A nearby enemy's ordinary poise break may own this J instead.
@@ -859,7 +864,9 @@ export class CombatSystem implements CombatPort,Arena {
     if(!enemy&&p.statuses.guard>0&&h.parryable!==false&&(h.attacker.x-p.x)*p.dir>=-48){
       const counter=p.statuses.counter||0;p.statuses.guard=0;p.statuses.counter=0;p.invulnerable=.21;p.statuses.riposte=1.35;this.riposteTarget=h.attacker;
       this.riposteFromMageWard=this.current?.motion.id==='mage_ward';
-      this.riposteFromHoundGuard=this.current?.motion.id==='parry'&&h.move==='thornhound-0'&&h.attacker.definitionId==='thornhound';
+      this.riposteRearCatch=this.current?.motion.id==='parry'&&(
+        h.move==='thornhound-0'&&h.attacker.definitionId==='thornhound'||
+        (h.move==='ringless-0'||h.move==='ringless-6')&&h.attacker.definitionId==='ringless');
       this.riposteFromIceCharge=this.current?.motion.id==='parry'&&h.move==='icecharger-0'&&h.attacker.definitionId==='icecharger';
       if(this.riposteFromMageWard||this.current?.motion.id==='parry')p.statuses.guardCatch=.0834;
       p.statuses.parryImprint=this.book.passives.rootImprintCounter?1.35:0;
@@ -953,7 +960,7 @@ export class CombatSystem implements CombatPort,Arena {
           // its fan happens to break a side enemy before the intended hit.
           const imprint=this.parryImprintSource;
           if(imprint&&(!imprint.action||imprint.action!==this.current))this.parryImprintSource=undefined;
-          this.foes.interrupt(target);p.statuses.riposte=target.stagger;this.riposteTarget=target;this.riposteFromMageWard=false;this.riposteFromHoundGuard=false;this.riposteFromIceCharge=false;
+          this.foes.interrupt(target);p.statuses.riposte=target.stagger;this.riposteTarget=target;this.riposteFromMageWard=false;this.riposteRearCatch=false;this.riposteFromIceCharge=false;
           this.emit('message',{...point,targetId:target.uid,text:'架势崩解'});}
         if(!target.boss&&!h.secondary&&!target.statuses.anchor&&(!blocked||broken)&&!(target.statuses.stand>0&&!h.heavy)){
           const wind=target.action?.phase==='startup';
@@ -1041,7 +1048,7 @@ export class CombatSystem implements CombatPort,Arena {
     if(!c?.player||!Array.isArray(c.enemies))return;
     this.foes.reset();this.fx.clear();this.burns.clear();this.end();this.clearInput();this.events=[];this.freeze=0;this.accumulator=0;
     this.combo=0;this.comboDamage=0;this.comboTime=0;this.impactGate=0;this.chain=0;this.aerial=0;this.chainTime=0;this.wheelRecoveryUntil=0;
-    this.chaseTarget=undefined;this.riposteTarget=undefined;this.riposteFromMageWard=false;this.riposteFromHoundGuard=false;this.riposteFromIceCharge=false;this.evadeTarget=undefined;this.parryImprintSource=undefined;this.marks.clear();this.frost=new WeakMap();
+    this.chaseTarget=undefined;this.riposteTarget=undefined;this.riposteFromMageWard=false;this.riposteRearCatch=false;this.riposteFromIceCharge=false;this.evadeTarget=undefined;this.parryImprintSource=undefined;this.marks.clear();this.frost=new WeakMap();
     for(let i=this.enemies.length-1;i>=0;i--)if(this.enemies[i].statuses.temporary){this.foes.forget(this.enemies[i].uid);this.enemies.splice(i,1);}
     this.time=Math.max(0,c.time||0);const p=this.player,r=c.player;
     Object.assign(p,{x:clamp(r.x,38,this.width-38),y:clamp(r.y,332,566),z:0,vx:0,vy:0,vz:0,hp:clamp(r.hp,0,p.maxHp),

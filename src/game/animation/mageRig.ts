@@ -22,6 +22,7 @@ export function mageClip(a:ActorViewState):string{
   if(a.action?.id==='rime_bolt'&&a.action.variant==='rime-fence')return 'rime-fence';
   if(a.action?.id==='ice_mirror')return 'mirror-shell';
   if(a.action?.id==='storm_lance')return 'storm-lance';
+  if(a.action?.id==='ember_orb')return a.action.variant==='ember-trap'?'ember-bank':'ember-lob';
   if(a.action)return mageMoveClips[a.action.id]??poseClips[a.pose]??'bolt';
   if(a.statuses.guardCatch>0&&(a.pose==='idle'||a.pose==='guard'))return 'guard';
   return a.z>3&&a.pose!=='jump'?'air':poseClips[a.pose]??'idle';
@@ -51,7 +52,7 @@ export function poseUnit(clip:string,a:ActorViewState,stride:number):number {
   }
   return direct(a.poseTime/({jump:.17,land:.15,hurt:.22,getup:.32,turn:.15,dodge:.32,guard:.12,down:.25,drink:.46}[clip]??.3));
 }
-const mageAliases:Readonly<Record<string,string>>={air:'jump',fallstar:'meteor',bolt:'firebolt',nova:'pillar','frost-step':'land','cinder-cast':'firebolt','rime-fence':'beam','mirror-shell':'ward','storm-lance':'chain'};
+const mageAliases:Readonly<Record<string,string>>={air:'jump',fallstar:'meteor',bolt:'firebolt',nova:'pillar','frost-step':'land','cinder-cast':'firebolt','rime-fence':'beam','mirror-shell':'ward','storm-lance':'chain','ember-lob':'pillar','ember-bank':'field'};
 function mageSheet(id:string){
   const role=rigSheets.mage, sheet=role[id]??role[mageAliases[id]];
   if(!sheet)throw new Error('缺少星契法师动作图集：'+id);
@@ -264,9 +265,40 @@ function stormLancePose(a:ActionView):RigPose{
   if(low&&t<.68)return {sheet:lanceDown,index:t<.30?1:2,physicalZ:false};
   return {sheet:lanceRelax,index:0,physicalZ:false};
 }
+// A learned Ember Bead is not the tiny third J from the top of a
+// vertical staff. Wind it low; the charged bead leaves the cupped palm.
+const emberWind=soleSheet('charge',{0:[256,448],1:[247,448]});
+const emberPalm=soleSheet('frost',{0:[246,448],1:[266,448],2:[266,448]});
+const emberOld=mageSheet('pillar');
+const normalOrbContact:RigPose={sheet:emberOld,index:phasedIndex(emberOld,'active',0),physicalZ:false};
+const emberOldEmit=emberOld.frames[normalOrbContact.index].emit;
+// Keep the exact old world socket. Ten source pixels to the left on this
+// cel land on the actual opaque palm, with the same foot height.
+emberPalm.frames[0]={...emberPalm.frames[0],emit:[emberOldEmit[0]-10,emberOldEmit[1]]};
+const emberLob:RigPose={sheet:emberPalm,index:0,physicalZ:false};
+const emberBank=soleSheet('field',{1:[259,448],2:[256,448]});
+function emberBeadPose(a:ActionView,z:number):RigPose{
+  const t=phaseUnit(a);
+  if(a.phase==='startup')return {sheet:emberWind,index:t<.47?0:1,physicalZ:false};
+  // Only the real placed bead may bend the caster down. In the air it
+  // is a hand drop, not a knee that appears to be braced on empty space.
+  if(a.variant==='ember-trap'){
+    if(z>0)return {sheet:emberPalm,index:a.phase==='active'?1:2,physicalZ:false};
+    return {sheet:emberBank,index:a.phase==='active'||t<.30?1:2,physicalZ:false};
+  }
+  if(a.phase==='active'&&t<.48)return emberLob;
+  return {sheet:emberPalm,index:a.phase==='active'||t<.45?1:2,physicalZ:false};
+}
 export function samplePaintedMage(a:ActorViewState,clip:string,stride:number,landing?:FrostStepLanding,sparkLinked=false,mirrorBeat?:MirrorBeat):RigPose{
   if(clip==='mirror-shell'&&a.action?.id==='ice_mirror'&&mirrorBeat)return iceMirrorPose(a.action,mirrorBeat);
   if(clip==='storm-lance'&&a.action?.id==='storm_lance')return stormLancePose(a.action);
+  if((clip==='ember-lob'||clip==='ember-bank')&&a.action?.id==='ember_orb')return emberBeadPose(a.action,a.z);
+  // This untimed orb can release at .09999999999999999 against .1.
+  // Use the same epsilon as its authoritative release test. Otherwise
+  // hitstop can hold the *wrong* staff socket for several shown frames.
+  const ordinary=a.action;
+  if(clip==='pillar'&&ordinary?.id==='mage_orb'&&ordinary.phase==='startup'&&ordinary.elapsed+.000001>=ordinary.startup)
+    return normalOrbContact;
   if(a.action?.id==='rime_bolt'&&(clip==='beam'||clip==='rime-fence')&&a.z===0)return rimeBoltPose(a.action);
   if(clip==='cinder-cast'&&a.action&&a.z===0)return cinderPose(a.action);
   if(clip==='chain'&&a.action?.id==='spark_chain'&&a.z===0)return sparkedPose(a.action,sparkLinked);
@@ -274,10 +306,6 @@ export function samplePaintedMage(a:ActorViewState,clip:string,stride:number,lan
     return compactSparkPose(a.action.phase,phaseUnit(a.action));
   if(a.action?.id==='mage_riposte'&&a.action.variant==='compact'&&a.action.phase==='active'&&phaseUnit(a.action)<.5)
     return lowPalmContact();
-  if(a.action?.id==='ember_orb'&&a.action.variant==='ember-trap'){
-    const sheet=mageSheet('field');
-    return {sheet,index:phasedIndex(sheet,a.action.phase,phaseUnit(a.action)),physicalZ:false};
-  }
   if(clip==='frost-step'&&a.action)
     return frostStepPose(a,landing);
   const s=mageSheet(clip);
@@ -300,6 +328,7 @@ export function mageReleaseSocket(moveId:string,variant?:ActionView['variant']):
   if(moveId==='cinder_bolt')return localSocket(cinderContact,'emit',MAGE_HEIGHT);
   if(moveId==='spark_chain')return localSocket(sparkStaffContact,'emit',MAGE_HEIGHT);
   if(moveId==='storm_lance')return localSocket(lanceCast,'emit',MAGE_HEIGHT);
+  if(moveId==='ember_orb')return localSocket(emberLob,'emit',MAGE_HEIGHT);
   if((moveId==='mage_spark'||moveId==='mage_riposte')&&variant==='compact')return localSocket(lowPalmContact(),'emit',MAGE_HEIGHT);
   const sheet=mageSheet(mageMoveClips[moveId]);
   return localSocket({sheet,index:phasedIndex(sheet,'active',0),physicalZ:false},'emit',MAGE_HEIGHT);

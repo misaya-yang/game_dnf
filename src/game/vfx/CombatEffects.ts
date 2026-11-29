@@ -20,6 +20,7 @@ import {currentBellDanger,isBellDanger} from './bellWarning';
 import {expandingNovaWarningAxes,GROUND_DEPTH_SCALE,slamWarningAxes} from '../combat/groundGeometry';
 import {boltGroundClip,boltGroundPolygon,clipBoltCenter,clipBoltPolygon} from './boltWarning';
 import {trenchIceCharge} from './iceChargeWarning';
+import {isRinglessEcho,ringlessEchoArc,ringlessEchoInk} from './ringlessEchoInk';
 
 const tau=Math.PI*2,cap=(n:number,a=0,b=1)=>Math.max(a,Math.min(b,n));
 type Pt={x:number;y:number};
@@ -447,6 +448,7 @@ export class CombatEffects{
     const kind=z.kind,owner=this.latest?.enemies?.find(e=>e.uid===z.owner);
     const bow=owner&&(kind==='tell-bolt'&&needsCinderBowPrep(owner)||kind==='tell-melee'&&needsCinderBowBash(owner));
     const frame=this.latest,view=this.scene?.cameras?.main?.worldView;
+    if(isRinglessEcho(z,owner))return;
     if(bow?this.cinderBowCue(owner):!showEnemyFloorTell(z,owner,actorHand(this.scene,z.owner),view))return;
     if(frame&&kind==='tell-bolt'&&owner?.action?.id==='cinderbow-0'&&owner.action.phase==='active'&&
       frame.projectiles.some(b=>b.owner===owner.uid&&cinderArrowInView(b,[frame.player,...frame.enemies],
@@ -724,6 +726,32 @@ export class CombatEffects{
     // The last sampled front can still have hit on this exact simulation
     // tick. It is not a new live danger and never suppresses another tell.
     if(frame.terminalEnemyRings)for(const z of frame.terminalEnemyRings)this.warningZone(z);
+    for(const {zone:z,role,coincident} of ringlessEchoInk(frame)){
+      const g=this.warning;
+      if(role==='forecast'){
+        // Broken silver-rose edge is the same footprint one beat later. No
+        // opaque fill or fake shrinking/expanding gameplay area.
+        for(let i=0;i<8;i++){
+          const edge=ringlessEchoArc(z,i/8,(i+.55)/8,5);
+          light(g,edge,2.8,0x302331,.70);
+          light(g,edge,1.4,0xbe929e,.62);
+        }
+      }else if(role==='next'){
+        const due=cap(1-z.delay/.91);
+        g.lineStyle(4.15,0x221c29,.88).strokeEllipse(z.x,z.y,z.radius*2,z.depth*2);
+        g.lineStyle(1.85+.30*due,0xf4a590,.67+.24*due).strokeEllipse(z.x,z.y,z.radius*2,z.depth*2);
+        for(let i=0;i<coincident;i++){
+          const i0=.262+i*.035,notch=ringlessEchoArc(z,i0,i0+.023,3,7);
+          light(g,notch,3.6,0x302331,.86);
+          light(g,notch,1.7,0xd2a5b0,.80);
+        }
+      }else{
+        // The ground contact actually fired; this very short spent edge
+        // retires before the next one flashes. No stacked animated filling.
+        const a=(1-z.progress/.26)*(this.settings.reducedFlash?.68:.90);
+        g.lineStyle(1.7,0xe9baab,a).strokeEllipse(z.x,z.y,z.radius*2,z.depth*2);
+      }
+    }
     for(const z of frame.zones)if(z.safe)this.drawField(z,frame,fieldIds);
     this.drawTrapBursts(dt);
     const ice=this.iceBreaks;

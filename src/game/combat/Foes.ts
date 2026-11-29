@@ -203,7 +203,9 @@ export class Foes {
     // early, nor paint the active warning before the attack is active.
     const bailiffBeam=s.id==='mute_bailiff-1';
     const marketBoard=s.id==='bellpilgrim-1'&&a.uid==='market/mob0'&&!this.config.training;
-    const birthBeat=m.rush||m.laneEnd||s.kind==='melee'||s.kind==='combo'||bailiffBeam||marketBoard?tick:0;
+    // A still-interruptible Starseer must not flash or sound its locked impact.
+    const gateStarfall=s.id==='starseer-0'&&a.uid==='namegate/mob1'&&!this.config.training;
+    const birthBeat=m.rush||m.laneEnd||s.kind==='melee'||s.kind==='combo'||bailiffBeam||marketBoard||gateStarfall?tick:0;
     const aimed=s.kind==='slam',rad=s.radius??(aimed?DEFAULT_SLAM_RADIUS:s.kind==='ring'?s.range:Math.min(s.range,150));
     if(s.kind==='bolt'){
       const socket=foeReleaseSocket(a,s.id,s.kind),origin={x:a.x+m.dir*socket.x,y:a.y,z:a.z+socket.z};
@@ -456,7 +458,13 @@ export class Foes {
           let inside=ellipse<1;
           if(s.mechanic==='echoes'&&beat.kind==='circle'&&Math.hypot((a.x-beat.x)/beat.radius,(a.y-beat.y)/beat.depth)<1){
             echoHits++;
-            if(echoHits>=2){this.interrupt(a);a.stagger=1.7;this.arena.emit('message',{actorId:a.uid,text:'倒影反噬 · 反击'});}
+            if(echoHits===2){
+              this.interrupt(a);
+              const duration=1.7;
+              a.stagger=duration;a.statuses.opening=Math.max(a.statuses.opening||0,duration);
+              this.arena.emit('action',{...foot(a),actorId:a.uid,moveId:s.id,phase:'opening',kind:'ritual',dir:a.dir,duration});
+              this.arena.emit('message',{...foot(a),actorId:a.uid,moveId:s.id,text:'倒影反噬 · 反击'});
+            }
           }
           if(beat.kind==='ring')inside=Math.abs(ellipse-1)<=.12;
           if(beat.kind==='line'){
