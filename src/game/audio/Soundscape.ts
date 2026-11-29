@@ -199,10 +199,21 @@ export class Soundscape{
         if(e.element==='frost'||e.element==='ice')this.note(1800,1420,.12,.036,'sine');
         else if(e.element==='lightning')this.note(910,204,.08,.046,'sawtooth');
       }else if(e.type==='parry'){this.note(995,976,.40,.15,'sine');this.note(1550,1535,.31,.07,'sine',.018);this.rustle(4900,1900,.085,.23);}
-      else if(e.type==='action'&&e.actorId==='player'&&e.phase==='ward-absorb'&&e.kind==='ward'&&e.moveId==='ward'){
-        // The shell catches with a soft, local ice thump, not the high
-        // two-note L confirmation (which promises a separate riposte).
-        this.rustle(1650,550,.086,.15);this.note(510,295,.102,.068,'triangle');
+      else if(e.type==='action'&&e.actorId==='player'&&e.phase==='ward-absorb'&&e.kind==='ward'&&e.moveId==='ward'
+        &&e.targetId&&e.targetId!=='player'&&typeof e.amount==='number'&&Number.isFinite(e.amount)&&e.amount>0){
+        const {enemyBolt,contactX:x,contactY:y,contactZ:z}=e.data??{};
+        if(typeof enemyBolt==='number'&&Number.isSafeInteger(enemyBolt)&&enemyBolt>0
+          &&typeof x==='number'&&typeof y==='number'&&typeof z==='number'
+          &&Number.isFinite(x)&&Number.isFinite(y)&&Number.isFinite(z)){
+          // A dry ice snap and short shell resonance from the point that
+          // actually stopped the arrow. This isn't a hit on flesh or a parry.
+          const [pan,level]=fromListener({...e,x,y,z},listener);
+          this.rustle(3805,1140,.064,.142*level,1.65,pan);
+          this.rustle(1045,335,.119,.078*level,.96,pan*.55);
+        }else{
+          // Body/area contact stays a softer thump, not the high two-note L.
+          this.rustle(1650,550,.086,.15);this.note(510,295,.102,.068,'triangle');
+        }
       }
       else if(e.type==='kill'||e.type==='player-death'){
         if(e.type==='player-death')this.skyAirborne=false;

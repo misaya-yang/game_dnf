@@ -3,7 +3,7 @@ import type {Motion} from './motions';
 
 export interface Hit {
   attacker:ActorViewState; move:string; amount:number; poise:number; dir:Direction; element:Element;
-  point?:Vec3; bladeSweep?:BladeContactSweep; knock?:number; launch?:number; slam?:boolean; piercesGuard?:boolean; heavy?:boolean;
+  point?:Vec3; enemyBolt?:number; bladeSweep?:BladeContactSweep; knock?:number; launch?:number; slam?:boolean; piercesGuard?:boolean; heavy?:boolean;
   burn?:number; slow?:number; secondary?:boolean; parryable?:boolean; onHit?:(target:ActorViewState,point:Vec3)=>void;
 }
 export interface Arena {

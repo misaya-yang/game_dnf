@@ -20,6 +20,7 @@ export function mageClip(a:ActorViewState):string{
   if(a.pose==='rise')return 'getup';
   if(a.action?.id==='drink')return 'drink';
   if(a.action?.id==='rime_bolt'&&a.action.variant==='rime-fence')return 'rime-fence';
+  if(a.action?.id==='ice_mirror')return 'mirror-shell';
   if(a.action)return mageMoveClips[a.action.id]??poseClips[a.pose]??'bolt';
   if(a.statuses.guardCatch>0&&(a.pose==='idle'||a.pose==='guard'))return 'guard';
   return a.z>3&&a.pose!=='jump'?'air':poseClips[a.pose]??'idle';
@@ -49,7 +50,7 @@ export function poseUnit(clip:string,a:ActorViewState,stride:number):number {
   }
   return direct(a.poseTime/({jump:.17,land:.15,hurt:.22,getup:.32,turn:.15,dodge:.32,guard:.12,down:.25,drink:.46}[clip]??.3));
 }
-const mageAliases:Readonly<Record<string,string>>={air:'jump',fallstar:'meteor',bolt:'firebolt',nova:'pillar','frost-step':'land','cinder-cast':'firebolt','rime-fence':'beam'};
+const mageAliases:Readonly<Record<string,string>>={air:'jump',fallstar:'meteor',bolt:'firebolt',nova:'pillar','frost-step':'land','cinder-cast':'firebolt','rime-fence':'beam','mirror-shell':'ward'};
 function mageSheet(id:string){
   const role=rigSheets.mage, sheet=role[id]??role[mageAliases[id]];
   if(!sheet)throw new Error('缺少星契法师动作图集：'+id);
@@ -194,7 +195,53 @@ function rimeBoltPose(a:ActionView):RigPose{
   }
   return a.phase==='active'?needleContact:{sheet:needleBeam,index:2,physicalZ:false};
 }
-export function samplePaintedMage(a:ActorViewState,clip:string,stride:number,landing?:FrostStepLanding,sparkLinked=false):RigPose{
+// Mirror is a planted staff and a body yielding to the real blow, not
+// the open casting hand used by Cinder. Keep the midpoint of the two
+// visible boots at the physical foot when the body folds and rebounds.
+const mirrorDraw=soleSheet('iceburst',{0:[265,448]});
+const mirrorBoard=soleSheet('guard',{0:[270,448],1:[258,448],2:[268,448]});
+const mirrorCushion=soleSheet('charge',{1:[247,448]});
+type MirrorBeat='draw'|'plant'|'cushion'|'rebound'|'settle';
+export class IceMirrorBody {
+  private opened=false;
+  private age=-1;
+  private catchAge=-1;
+  private catchId=-1;
+  private reset(){
+    this.opened=false;this.age=-1;this.catchAge=-1;this.catchId=-1;
+  }
+  sample(a:ActorViewState,events:readonly CombatEvent[]=[]):MirrorBeat|undefined{
+    const act=a.action;
+    if(act?.id!=='ice_mirror'||a.z>0||a.dead||
+      a.pose==='hurt'||a.pose==='knockdown'||a.pose==='rise'){
+      this.reset();
+      return;
+    }
+    if(act.phase==='startup'){this.reset();return 'draw';}
+    if(act.elapsed<this.age-1e-6)this.reset();
+    this.age=act.elapsed;
+    const own=(e:CombatEvent)=>e.actorId===a.uid;
+    if(!this.opened)this.opened=events.some(e=>own(e)&&e.moveId===act.id&&
+      e.type==='zone'&&e.kind==='ward'&&e.phase==='mark');
+    if(!this.opened)return;
+    const taken=events.find(e=>own(e)&&e.id>this.catchId&&e.moveId==='ward'&&e.kind==='ward'&&
+      e.type==='action'&&e.phase==='ward-absorb'&&(e.amount??0)>0&&!!e.targetId);
+    if(taken){this.catchAge=act.elapsed;this.catchId=taken.id;}
+    if(this.catchAge>=0){
+      const recoil=act.elapsed-this.catchAge;
+      if(recoil<.067)return 'cushion';
+      if(recoil<.115)return 'rebound';
+    }
+    return act.phase==='active'?'plant':'settle';
+  }
+}
+function iceMirrorPose(a:ActionView,beat:MirrorBeat):RigPose{
+  if(beat==='draw')return phaseUnit(a)<.51?{sheet:mirrorDraw,index:0,physicalZ:false}:{sheet:mirrorBoard,index:0,physicalZ:false};
+  if(beat==='cushion')return {sheet:mirrorCushion,index:1,physicalZ:false};
+  return {sheet:mirrorBoard,index:beat==='settle'?2:1,physicalZ:false};
+}
+export function samplePaintedMage(a:ActorViewState,clip:string,stride:number,landing?:FrostStepLanding,sparkLinked=false,mirrorBeat?:MirrorBeat):RigPose{
+  if(clip==='mirror-shell'&&a.action?.id==='ice_mirror'&&mirrorBeat)return iceMirrorPose(a.action,mirrorBeat);
   if(a.action?.id==='rime_bolt'&&(clip==='beam'||clip==='rime-fence')&&a.z===0)return rimeBoltPose(a.action);
   if(clip==='cinder-cast'&&a.action&&a.z===0)return cinderPose(a.action);
   if(clip==='chain'&&a.action?.id==='spark_chain'&&a.z===0)return sparkedPose(a.action,sparkLinked);

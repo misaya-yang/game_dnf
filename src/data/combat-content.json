@@ -160,7 +160,7 @@
       "stamina": 15,
       "cooldown": 5,
       "power": 1.3,
-      "description": "将前方第一个普通敌人拖回剑尖，可接挑月式。钩中首领时改为削减架势。",
+      "description": "将前方第一个普通敌人拖回剑尖，可接挑月式。钩中首领时改为削减架势。按上或下施招，牵住缄口朝圣者时会侧踏，但少拉一截。",
       "icon": "ember_hook",
       "artKey": "ember_hook",
       "rankPower": 0.22,

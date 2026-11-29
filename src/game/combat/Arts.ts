@@ -303,7 +303,16 @@ export function releaseArt(arena:Arena,fx:Effects,a:Action,book:PlayerLoadout):v
       };
       if(s.style==='hook')shotHit.onHit=(e,point)=>{
         a.hit=true;if(e.boss||e.dead)return;
-        const anchorX=clamp(p.x+dir*68,44,arena.width-44),anchorY=p.y,old=foot(e);
+        const old=foot(e),anchorY=p.y;
+        const lean=Math.sign(a.chargeY),ledge=lean>0?566-p.y:p.y-332;
+        const canPlant=!p.dead&&(!p.action||p.action.id===s.id)&&p.stagger<=0&&p.z===0;
+        const side=s.id==='ember_hook'&&e.definitionId==='bellpilgrim'&&a.start.z===0&&lean&&!a.chargeX&&canPlant&&ledge>=18
+          ?lean*Math.min(36,ledge):0;
+        // A planted side pull keeps the shield farther out. It does not
+        // lengthen the shot, move on a miss, or make the player invulnerable.
+        const reach=side?clamp((old.x-p.x)*dir,68,117):68;
+        const anchorX=clamp(p.x+dir*reach,44,arena.width-44);
+        let planted=!!side,traveled=0,last=0;
         // Only a real hook pull on the two early physical shield foes
         // holds the existing visible off-balance response long enough to follow.
         const shieldTug=e.definitionId==='rootguard'||e.definitionId==='bellpilgrim';
@@ -311,7 +320,15 @@ export function releaseArt(arena:Arena,fx:Effects,a:Action,book:PlayerLoadout):v
         const end={...point};
         const link=fx.zone({...stamp,kind:'tether',x:old.x,y:old.y,radius:0,depth:0,delay:0,duration:.16,
           every:(_dt,t)=>{
-            const u=t*t*(3-2*t);e.x=old.x+(anchorX-old.x)*u;e.y=old.y+(anchorY-old.y)*u;
+            const u=t*t*(3-2*t);
+            if(planted){
+              if(p.stagger>0||p.dead||p.z!==0||p.action&&p.action.id!==s.id)planted=false;
+              else{
+                const prev=p.y;p.y=clamp(p.y+side*(u-last),332,566);traveled+=p.y-prev;
+              }
+              last=u;
+            }
+            e.x=old.x+(anchorX-old.x)*u;e.y=old.y+(anchorY+traveled-old.y)*u;
             end.x=point.x+(e.x-old.x);end.y=point.y+(e.y-old.y);end.z=point.z+(e.z-old.z);
           },cancel:()=>e.dead});
         link.tetherEnd=end;

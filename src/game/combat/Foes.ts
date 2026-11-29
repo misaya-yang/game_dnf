@@ -200,7 +200,8 @@ export class Foes {
     // still at zero age. Don't erase the final live melee contact one step
     // early, nor paint the active warning before the attack is active.
     const bailiffBeam=s.id==='mute_bailiff-1';
-    const birthBeat=m.rush||m.laneEnd||s.kind==='melee'||s.kind==='combo'||bailiffBeam?tick:0;
+    const marketBoard=s.id==='bellpilgrim-1'&&a.uid==='market/mob0'&&!this.config.training;
+    const birthBeat=m.rush||m.laneEnd||s.kind==='melee'||s.kind==='combo'||bailiffBeam||marketBoard?tick:0;
     const aimed=s.kind==='slam',rad=s.radius??(aimed?DEFAULT_SLAM_RADIUS:s.kind==='ring'?s.range:Math.min(s.range,150));
     if(s.kind==='bolt'){
       const socket=foeReleaseSocket(a,s.id,s.kind),origin={x:a.x+m.dir*socket.x,y:a.y,z:a.z+socket.z};

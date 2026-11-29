@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import type { ActorViewState, BladeContactSweep, CombatEvent, CombatSnapshot, ProjectileViewState, VisualSettings, ZoneViewState } from '../../shared/types';
 import {herlKnot} from './herlKnot';
+import {drawIceMirrorShell,iceMirrorAbsorbTime,isIceMirrorShell} from './iceMirrorShell';
 import {drawLiveStarterWave} from './starterSwordSignatures';
 import {StarterSwordPass} from './starterSwordPass';
 import {DepthDashTail,starterSwordContact,starterSwordContactStrokes,type StarterSwordContact} from './starterSwordContact';
@@ -85,6 +86,7 @@ export class CombatEffects{
   private frostSole?:GroundPrint;
   private starterSword=new StarterSwordPass();
   private starterMage=new StarterMageSignatures();
+  private mirrorCaughtAt?:number;
   private ground:Phaser.GameObjects.Graphics;
   private ink:Phaser.GameObjects.Graphics;
   private warning:Phaser.GameObjects.Graphics;
@@ -161,6 +163,8 @@ export class CombatEffects{
         const amount=cap(e.amount??(h?5:2),.8,8);
         this.scene.cameras.main.shake((e.duration||.07)*1000,new Phaser.Math.Vector2(amount/2200,amount/5700),true);
       }
+      const mirrorCatch=iceMirrorAbsorbTime(e,this.latest?.player);
+      if(mirrorCatch!==undefined){this.mirrorCaughtAt=mirrorCatch;continue;}
       if(e.type==='action'&&e.actorId==='player'&&e.phase==='evade'&&(e.moveId==='dodge'||e.moveId==='mage_blink'))
         this.cleanEvade={x,y,age:0,dir};
       if(e.type==='action'&&e.phase==='intercept'&&(e.kind==='bolt-cover'||e.kind==='lance-clash'))
@@ -525,6 +529,9 @@ export class CombatEffects{
   private drawField(z:ZoneViewState,frame:CombatSnapshot,live:Set<number>):void{
     live.add(z.id);if(z.team==='enemy'){this.warningZone(z);return;}
     const g=this.ground,x=z.x,y=z.y,r=Math.max(9,z.radius),t=frame.time,c=colorOf(z.color,z.element),kind=z.kind;
+    if(isIceMirrorShell(z,frame.player)){
+      drawIceMirrorShell(g,z,frame.player,t,this.mirrorCaughtAt,this.settings);return;
+    }
     if(kind==='ice-fence'){
       // The pale line is the actual fixed crossing wall, even on low
       // effects. The facets grow upwards from it, never across its ends.
@@ -878,7 +885,7 @@ export class CombatEffects{
     if(dt>0)this.emit.preUpdate(frame.time*1000,dt*1000);
   }
   destroy():void{
-    this.starterSword?.clear();this.starterMage?.clear();this.depthDash?.clear();this.swordBrake?.clear();this.swordSole=undefined;this.frostSole=undefined;this.steelContacts=undefined;this.starterContacts=undefined;this.quietStep=undefined;this.crossInk=undefined;
+    this.starterSword?.clear();this.starterMage?.clear();this.depthDash?.clear();this.swordBrake?.clear();this.swordSole=undefined;this.frostSole=undefined;this.steelContacts=undefined;this.starterContacts=undefined;this.mirrorCaughtAt=undefined;this.quietStep=undefined;this.crossInk=undefined;
     for(const item of this.shots.values())item.im.destroy();for(const items of this.fields.values())for(const im of items)im.destroy();
     for(const s of this.stamps)s.image.destroy();for(const im of this.free)im.destroy();
     this.shots.clear();this.fields.clear();this.trapBursts.length=0;this.iceBreaks=undefined;this.cleanEvade=undefined;this.arrowClash=undefined;this.bladeHistory=undefined;this.free=[];this.stamps=[];this.arcs=[];this.latest=undefined;

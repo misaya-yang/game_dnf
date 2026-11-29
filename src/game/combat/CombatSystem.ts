@@ -878,8 +878,12 @@ export class CombatSystem implements CombatPort,Arena {
           // The paid shell has protected the current cast. It didn't open an L
           // riposte or perform the evade tutorial, even when the attack itself
           // could have been parried by a separate, timed input.
+          // Ice Mirror is the mage's only paid ward. Keep the existing shell
+          // position for its renderer; add the swept point only for a real shot.
+          const bolt=this.book.classId==='mage'&&h.enemyBolt&&h.point
+            ?{enemyBolt:h.enemyBolt,contactX:h.point.x,contactY:h.point.y,contactZ:h.point.z}:undefined;
           this.emit('action',{...foot(p),actorId:p.uid,targetId:h.attacker.uid,moveId:'ward',phase:'ward-absorb',
-            kind:'ward',element:'frost',amount:n,data:{sourceMove:h.move}});
+            kind:'ward',element:'frost',amount:n,data:{sourceMove:h.move,...bolt}});
           return true;
         }
       }

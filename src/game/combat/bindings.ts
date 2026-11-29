@@ -1,3 +1,4 @@
+import {dialogTabStops} from '../../shared/dialogFocus';
 import { EMPTY_INPUT, type InputFrame, type CombatInputEdge, type PadInputLoss } from '../../shared/types';
 
 export type UiCommand='interact'|'inventory'|'skills'|'map'|'pause'|'reset';
@@ -44,7 +45,23 @@ export class InputController {
     }
     const closeSetting=event.code==='Escape'&&node?.matches?.('input[type="checkbox"]')&&node.closest?.('[role="dialog"]');
     if(!closeSetting&&(node?.isContentEditable||node?.matches?.('input,textarea,select')))return;
-    if(event.code==='Tab'&&(node?.closest?.('[role="dialog"]')||this.target.document?.querySelector('.title-screen,.results-screen')))return;
+    if(event.code==='Tab'){
+      const doc=this.target.document;
+      const dialogs=doc?.querySelectorAll?.<HTMLElement>('[role="dialog"][aria-modal="true"]');
+      const top=dialogs?.item(dialogs.length-1);
+      if(top){
+        // Some actions disable their own focused button. Chromium can reset
+        // focus after the layout effect; Tab must never become the map hotkey
+        // while this dialog still owns keyboard navigation.
+        if(!event.defaultPrevented&&(!node||!top.contains(node)||node.matches?.(':disabled'))){
+          event.preventDefault();
+          const stops=dialogTabStops(top);
+          (event.shiftKey?stops.at(-1)||top:stops[0]||top).focus({preventScroll:true});
+        }
+        return;
+      }
+      if(node?.closest?.('[role="dialog"]')||doc?.querySelector('.title-screen,.results-screen'))return;
+    }
     // Space is Jump on the playfield, but is also the native keyboard
     // activation key for focused buttons in menus. Do not cancel that click.
     // Gameplay hotbar focus is deliberately outside these modal screens.

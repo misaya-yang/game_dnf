@@ -168,7 +168,9 @@ export class Effects {
           // A projectile can carry an authored cover rule. Its same swept
           // contact order still decides whether the fighter or the cover is hit first.
           if(s.cover&&e.team===s.hit.attacker.team){s.cover.contact(e,point);Object.assign(b,point);b.life=0;break;}
-          const landed=this.arena.hit(e,{...s.hit,point,dir:b.dir,amount:s.hit.amount*(shot.back?.78:1)});
+          const enemyBolt=b.team==='enemy'&&b.kind==='enemy-bolt'?b.id:undefined;
+          const landed=this.arena.hit(e,{...s.hit,point,dir:b.dir,amount:s.hit.amount*(shot.back?.78:1),
+            ...(enemyBolt===undefined?{}:{enemyBolt})});
           if(!landed)continue;
           shot.seen.add(e.uid);
           if(s.splash){this.arena.emit('zone',{...point,moveId:s.hit.move,actorId:b.owner,phase:'burst',element:s.hit.element,radius:s.splash,kind:'burst'});this.radial(e.x,e.y,s.splash,e.z+125,{...s.hit,amount:s.hit.amount*.67},e);}
