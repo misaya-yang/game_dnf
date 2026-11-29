@@ -384,7 +384,8 @@ export class Foes {
     const s=m.spec,p=this.arena.player,pattern=ritualTimeline(s.mechanic??'root',m.start,m.target,this.arena.width,m.dir,this.footsteps,a.phase);
     let anchor:ActorViewState|undefined,echoHits=0;
     const bellCore=s.mechanic==='bells'?pattern.find(v=>v.kind==='circle'):undefined;
-    let readBell=!!bellCore;
+    const tideLead=s.mechanic==='tide'?pattern[0]:undefined;
+    let readBell=!!bellCore,leftTideMark=false;
     // A paid transfer consumes the knot. Only a player break before that
     // pulse (including a hit resolved earlier on the same tick) earns the opening.
     const expireKnot=(knot:ActorViewState)=>{if(!knot.dead){knot.statuses.expired=1;knot.dead=true;knot.hp=0;pose(knot,'dead');}};
@@ -437,6 +438,19 @@ export class Foes {
               a.statuses.opening=Math.max(a.statuses.opening||0,duration);
               this.arena.emit('action',{...foot(a),actorId:a.uid,moveId:s.id,phase:'opening',kind:'ritual',dir:a.dir,duration});
               this.arena.emit('message',{...foot(a),actorId:a.uid,moveId:s.id,text:'错拍已过 · 追击钟圣'});
+            }
+          }
+          if(tideLead){
+            // Staying in the thin safe rim can avoid both hits. To earn an
+            // opening, leave the visible red mark at impact and genuinely
+            // return to that same core once the big wave reaches the eye.
+            const core=Math.hypot((p.x-tideLead.x)/tideLead.radius,(p.y-tideLead.y)/tideLead.depth);
+            if(beat===tideLead)leftTideMark=p.z<=.01&&!inside;
+            else if(beat===pattern.at(-1)&&leftTideMark&&safe&&core<1&&p.z<=.01&&!p.dead){
+              const duration=1.5*content.difficulties[this.config.difficulty].recovery;
+              a.statuses.opening=Math.max(a.statuses.opening||0,duration);
+              this.arena.emit('action',{...foot(a),actorId:a.uid,moveId:s.id,phase:'opening',kind:'ritual',dir:a.dir,duration});
+              this.arena.emit('message',{...foot(a),actorId:a.uid,moveId:s.id,text:'回潮眼读准 · 追击弥娅'});
             }
           }
           if(inside&&!safe&&p.z<(beat.kind==='ring'?53:180))this.arena.hit(p,{...hit,amount:hit.amount*beat.damageScale,parryable:false});

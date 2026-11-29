@@ -22,3 +22,15 @@ export function bellDirectionReadout(boss:Pick<ActorViewState,'definitionId'|'ui
  const name=z.radius===275?'尾钟':'外钟';
  return name+(z.bellRead.eligible?' · 贴近钟心争破绽':' · 避开钟环');
 }
+
+/** Match the two actually drawn tide tells, not a promise of a counter. */
+export function tideDirectionReadout(boss:Pick<ActorViewState,'definitionId'|'uid'|'statuses'|'stagger'|'dead'>,
+ zones:readonly ZoneViewState[]):string|null{
+ if(boss.definitionId!=='tidalwidow'||boss.dead||boss.statuses.opening>0||
+    (boss.statuses.breakGuard>0&&boss.stagger>0))return null;
+ const own=zones.filter(z=>z.owner===boss.uid&&z.life>0);
+ const lead=own.find(z=>z.tideCue==='lead');
+ if(lead)return lead.delay>0&&lead.delay<=1.65?'潮印 · 先离开红圈':null;
+ const eye=own.find(z=>z.tideCue==='eye');
+ return eye&&eye.delay>0&&eye.delay<=1.65?'回到青眼中心 · 争取反击':null;
+}
