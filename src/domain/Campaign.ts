@@ -108,6 +108,16 @@ export class Campaign {
       }
       if(status==='active'&&recovered)return '第十三响的原页已经找回。穿过无字唱席，把声誓印从伊瑟尔手中取回。';
     }
+    if(id==='lantern_book'){
+      if(status==='ready')return '你护着阿满到了登船栈桥，也打退了盐灯看守。回灯船市集找织沫交付。';
+      if(status==='complete'){
+        const st=this.state,scarf=st.inventory.salt_scarf>0&&st.equipment.charm!=='salt_scarf'
+          ?' 渡水短巾已入行囊，可按 B 换装。':'';
+        const shard=st.claims['quest:lantern_book']&&q.reward.shards?' 这趟报酬另有 '+q.reward.shards+' 枚余铁碎片。':'';
+        const price=st.flags.merchantFriend===true?' 行商·九枚按老朋友的价钱收，货品九折。':'';
+        return q.report+scarf+shard+price;
+      }
+    }
     if(id===tideQuest&&this.state.flags[tideFerryHome]===true){
       if(status==='ready')return '无名小码头的灯已经亮起，灯舟直通退潮庭。带着忆誓印回灯船市集，向织沫报告。';
       if(status==='complete')return q.report+' 无名小码头的灯还亮着。织沫从此多留一只空灯舟，等还记得回岸路的人。';

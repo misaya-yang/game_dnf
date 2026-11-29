@@ -24,6 +24,9 @@ const groundCatch:Record<string,{
   ground_4:{scrape:[1045,2580,.076,.157,1.52],body:[236,118,.071,.075,'triangle']},
   ground_5:{scrape:[1570,344,.136,.184,.67],body:[93,47,.156,.110,'sine',.022]}
 };
+const widowShadeRing=(e:CombatEvent)=>e.moveId==='drownedglider-1'&&e.actorId?.startsWith('chief/chief-shade-')===true;
+const shadeRingBeat=(e:CombatEvent)=>widowShadeRing(e)&&(e.type==='action'&&e.kind==='ring'&&e.phase==='windup'
+  ||e.type==='zone'&&e.kind==='ring'&&e.phase==='pulse');
 const tidalRite=(e:CombatEvent)=>e.moveId==='tidalwidow-rite'&&!!e.actorId&&e.actorId!=='player';
 const tideEye=(e:CombatEvent)=>e.type==='zone'&&e.kind==='ritual-safe'&&tidalRite(e);
 const tideBeat=(e:CombatEvent)=>e.time+':'+e.actorId;
@@ -151,7 +154,7 @@ export class Soundscape{
     let playerBreaks:Map<string,CombatEvent>|undefined,tideFinals:Set<string>|undefined,swallowOutbound:Set<number>|undefined;
     let routineOwners:Map<number,Set<string>>|undefined,playerContact:Set<number>|undefined;
     for(const e of events){
-      if(routineBeat(e)||kilnArrow(e)||frozenStarBeat(e)||censerPrayerBeat(e)||echoDescent(e)||herlKnotBirth(e)||herlGroundSurge(e)){
+      if(routineBeat(e)||kilnArrow(e)||frozenStarBeat(e)||censerPrayerBeat(e)||shadeRingBeat(e)||echoDescent(e)||herlKnotBirth(e)||herlGroundSurge(e)){
         routineOwners??=new Map();let owners=routineOwners.get(e.time);
         if(!owners){owners=new Set();routineOwners.set(e.time,owners);}
         owners.add(e.actorId!);
@@ -179,6 +182,10 @@ export class Soundscape{
       // physical strike. The cast pose likewise does not split the ground.
       if(herlRite(event)&&(event.type==='action'&&event.kind==='ritual'&&event.phase==='strike'
         ||event.type==='zone'&&event.phase==='pulse'&&(event.kind==='ritual-anchor'||event.kind==='anchor-life')))continue;
+      // The shade starts one moving ring. Neither the warning's last tick
+      // nor the raise-wing pose is a second ring release.
+      if(widowShadeRing(event)&&(event.type==='zone'&&event.kind==='tell-ring'
+        ||event.type==='action'&&event.kind==='ring'&&event.phase==='strike'))continue;
       // These held poses already have a real strike edge: the floor outline
       // must not add a second, indistinguishable swing.
       if(event.type==='zone'&&routineTell(event))continue;
@@ -405,6 +412,15 @@ export class Soundscape{
           this.rustle(1510,480,.155,.156);this.note(126,52,.153,.102,'triangle');
         }else if(e.phase==='opening'){
           this.rustle(495,115,.07,.112);this.note(267,142,.071,.076,'triangle');
+        }
+      }
+      else if(shadeRingBeat(e)){
+        if(Number.isFinite(e.x)&&Number.isFinite(e.y)){
+          const [pan,level]=fromListener(e,listener),gain=level*threatGain(e.time);
+          // Thin wing membrane tightening from this shade, not the Widow's
+          // bass surf. Breathe out once from the live ring's own center.
+          if(e.type==='action')this.rustle(3245,1995,.116,.087*gain,1.75,pan);
+          else this.rustle(1280,2440,.157,.128*gain,.91,pan);
         }
       }
       else if(tidalRite(e)&&((e.type==='action'&&e.kind==='ritual')||(e.type==='zone'&&e.kind==='ritual-circle'))){

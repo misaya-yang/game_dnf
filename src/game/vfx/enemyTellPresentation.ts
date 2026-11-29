@@ -23,10 +23,14 @@ function usable(w:PaintedEnemyWeapon|undefined,view?:EnemyTellViewport):w is Pai
 export function showEnemyFloorTell(z:ZoneViewState,owner:ActorViewState|undefined,
                                    painted?:PaintedEnemyWeapon,view?:EnemyTellViewport):boolean{
   if(z.team!=='enemy'||!owner||owner.uid!==z.owner||!z.kind.startsWith('tell-'))return true;
+  // This ritual creates two actors, not damage at the Widow's feet. Their
+  // own later lanes/rings are still shown from their actual locations.
+  if(owner.definitionId==='tidalwidow'&&z.kind==='tell-summon')return false;
   return !routine(owner,z.kind.slice(5))||!usable(painted,view);
 }
 export function showEnemyAimReticle(a:ActorViewState):boolean {
-  return !a.dead&&a.team==='enemy'&&!!a.target&&a.action?.phase==='startup'&&!routine(a,a.action.kind);
+  return !a.dead&&a.team==='enemy'&&!!a.target&&a.action?.phase==='startup'&&
+    !(a.definitionId==='tidalwidow'&&a.action.id==='tidalwidow-5'&&a.action.kind==='summon')&&!routine(a,a.action.kind);
 }
 export interface EnemyBodyTell {points:Point[];color:number;alpha:number;width:number}
 /** A restrained contact-edge accent for a readable ordinary action, not a

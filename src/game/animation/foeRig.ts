@@ -88,6 +88,9 @@ function motionFrame(id:string,frame:number,height:number):FrameModel {
   return {key:'motion:'+id,frame,layout:l,origin:[l[2],l[3]],scale:height/l[4],facing:1,hand,tip:end,emit:end};
 }
 
+// Lower the original scythe into the tide instead of the reused overhead cast.
+const tideGather=[25,24,23,22,21,20] as const,tideLift=[22,24,29,32] as const,tideSettle=[33,34,35,36,37] as const;
+
 // The Widow's own bowed frames, held after the actual read, then easing
 // back to high guard across the final .375s. No cover/depth/footstep moves.
 const yieldedTide=[40,44,45,46,47,48] as const;
@@ -116,6 +119,11 @@ export function foePresentationModel(a:ActorViewState,clip:string,stride:number)
   // companion uses the overhead frame; never change release/contact sockets.
   if(clip==='attack'&&a.definitionId==='ashbone'&&a.action?.id==='ashbone-1'&&a.action.phase==='startup')
     return painted({sheet:rigSheets.melee.cast,index:0,physicalZ:false},foeHeight(a,'melee'));
+  if(!a.dead&&a.stagger<=0&&clip==='cast'&&a.definitionId==='tidalwidow'&&a.action?.id==='tidalwidow-5'&&a.action.kind==='summon'){
+    const phase=a.action.phase,frames=phase==='startup'?tideGather:phase==='active'?tideLift:tideSettle;
+    const beat=Math.min(frames.length-1,Math.floor(phaseUnit(a.action)*frames.length));
+    return motionFrame('tidalwidow',frames[beat],foeHeight(a,'tidalwidow'));
+  }
   if(!a.dead&&a.stagger<=0&&a.definitionId==='tidalwidow'&&a.pose==='ritual'&&clip==='cast'&&
     a.action?.id==='tidalwidow-rite'&&a.action.phase==='active'&&a.statuses.opening>0){
     const i=Math.min(yieldedTide.length-1,Math.floor(a.statuses.opening/.075));

@@ -28,6 +28,15 @@ function cleaverArrowEntry(e:ActorViewState,from:Vec3,to:Vec3,r:number){
   return Infinity;
 }
 
+// The summoned diver's live strip shares the renderer's 1.45 depth
+// projection and 30-unit half width. No hit before the start, past the
+// drawn end, or in an unpainted flank; the old local contact must still hit.
+function withinTideDiveTell(from:{x:number;y:number},to:{x:number;y:number},p:{x:number;y:number}){
+  const dx=to.x-from.x,dy=(to.y-from.y)*1.45,L=Math.hypot(dx,dy);
+  if(L<.001)return false;
+  const x=p.x-from.x,y=(p.y-from.y)*1.45,along=(x*dx+y*dy)/L,across=(y*dx-x*dy)/L;
+  return along>=-1e-6&&along<=L+1e-6&&Math.abs(across)<=30+1e-6;
+}
 export class Foes {
   readonly defs=new Map<string,BossDefinition>();private attacks=new Map<string,Attack>();
   private director:EnemyDirector;private serial=0;private nextFootstep=0;
@@ -337,7 +346,11 @@ export class Foes {
           dx>=-28&&dx<=reach+17&&frontOverlap&&Math.abs(p.y-a.y)<=s.depth;
         // Keep the legacy travelling body, but don't hit beyond the announced cap.
         const cap=m.laneEnd??(s.id==='bellpilgrim-1'?m.target:undefined);
-        const visible=!cap||insideMarkedGroundLane(m.start,cap,p,s.depth);
+        const summonedTideDive=s.id==='drownedglider-0'&&!this.config.training&&
+          !!a.statuses.temporary&&a.uid.startsWith('chief/chief-shade-')&&
+          this.defs.get('chief/chief')?.id==='tidalwidow';
+        const visible=(!cap||insideMarkedGroundLane(m.start,cap,p,s.depth))&&
+          (!summonedTideDive||withinTideDiveTell(m.start,m.target,p));
         // Herl summons the same low hound silhouette as the path. Its
         // planted bite must not reach through a foot above the dog body.
         const lowHound=s.id==='thornhound-0'||s.id==='thornhound-1'&&!this.config.training&&(
