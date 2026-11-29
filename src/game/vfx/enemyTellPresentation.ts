@@ -5,10 +5,11 @@ export type PaintedEnemyWeapon=Point&{tipX:number;tipY:number};
 export interface EnemyTellViewport {left:number;top:number;right:number;bottom:number}
 type Routine='melee'|'combo'|'bolt'|'charge';
 const unit=(n:number)=>Math.max(0,Math.min(1,n));
+const draggingCleaver=(a:ActorViewState)=>a.definitionId==='ashbone'&&a.action?.id==='ashbone-1';
 function routine(a:ActorViewState,kind?:string):kind is Routine {
   // Telegraphed foot placement is still a mechanic for elites, bosses, and
   // the harbor thrower: its actual incoming band competes with a ground ring.
-  return !a.boss&&!a.elite&&(kind==='melee'||kind==='combo'||kind==='bolt'&&a.definitionId!=='harpooner'||kind==='charge'&&a.definitionId==='thornhound');
+  return !a.boss&&!a.elite&&(kind==='melee'||kind==='combo'||kind==='bolt'&&a.definitionId!=='harpooner'||kind==='charge'&&(a.definitionId==='thornhound'||draggingCleaver(a)));
 }
 function usable(w:PaintedEnemyWeapon|undefined,view?:EnemyTellViewport):w is PaintedEnemyWeapon {
   if(!w)return false;
@@ -39,14 +40,17 @@ export function enemyBodyTell(a:ActorViewState,painted:PaintedEnemyWeapon|undefi
   const {x,y,tipX,tipY}=painted,dx=tipX-x,dy=tipY-y,d=Math.hypot(dx,dy);
   const charge=unit(act.elapsed/Math.max(.001,act.startup));
   const follow=unit((act.elapsed-act.startup)/Math.max(.001,act.active));
-  const feather=a.visualId==='flier'||a.visualId==='charger'||act.kind==='charge';
-  const l=Math.min(act.kind==='bolt'?15:feather?13:25,d*(.27+.22*charge)),
+  // The traveling cleaver has an actual lowered/dragged pose, not the
+  // hound's small paw. Keep its glint on that wider strip of painted metal.
+  const drag=act.kind==='charge'&&draggingCleaver(a);
+  const feather=!drag&&(a.visualId==='flier'||a.visualId==='charger'||act.kind==='charge');
+  const l=Math.min(drag?27:act.kind==='bolt'?15:feather?13:25,d*((drag?.38:.27)+.22*charge)),
     reach=act.kind==='bolt'?.81:feather?.90:.94;
   const from=Math.max(.23,reach-l/d);
   return {
     points:[{x:x+dx*from,y:y+dy*from},{x:x+dx*reach,y:y+dy*reach}],
-    color:act.kind==='bolt'?0xdcb981:feather?0xd2ba91:0xe3c397,
+    color:drag?0xe4ba85:act.kind==='bolt'?0xdcb981:feather?0xd2ba91:0xe3c397,
     alpha:(active?.78-.24*follow:.36+.40*charge)*(reducedFlash?.84:1),
-    width:act.kind==='bolt'?1.35:1.65,
+    width:drag?1.95:act.kind==='bolt'?1.35:1.65,
   };
 }
