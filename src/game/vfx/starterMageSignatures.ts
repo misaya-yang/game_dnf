@@ -4,9 +4,9 @@ import {releaseSocket} from '../animation/weaponGeometry';
 
 type Ink=Phaser.GameObjects.Graphics;
 type Point={x:number;y:number};
-type Sign='fire'|'fire-hit'|'needle'|'frost-hit'|'fence-mark'|'fence-break'|'thunder'|'arc';
+type Sign='fire'|'fire-hit'|'needle'|'frost-hit'|'fence-break'|'thunder'|'arc';
 type Mark={sign:Sign;from:Point;to?:Point;contact?:Point;time:number;dir:number;seed:number;slope?:number};
-const life:Record<Sign,number>={fire:.50,'fire-hit':.32,needle:.48,'frost-hit':.30,'fence-mark':.28,'fence-break':.34,thunder:.30,arc:.31};
+const life:Record<Sign,number>={fire:.50,'fire-hit':.32,needle:.18,'frost-hit':.30,'fence-break':.34,thunder:.30,arc:.31};
 const TAU=Math.PI*2,cap=(v:number)=>Math.max(0,Math.min(1,v));
 const warp=(p:Point,dx:number,dy:number):Point=>({x:p.x+dx,y:p.y+dy});
 const mix=(a:Point,b:Point,u:number):Point=>({x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u});
@@ -49,13 +49,21 @@ function flame(g:Ink,m:Mark,u:number,a:number,rich:boolean){
 }
 
 function ice(g:Ink,m:Mark,u:number,a:number){
-  const p=m.from,d=m.dir,land=m.sign!=='needle',shatter=m.sign==='frost-hit'||m.sign==='fence-break';
-  const scale=(shatter?.53+.82*u:.57+.43*cap(u/.27))*(land?1:1.30),dash=(shatter?54:45)*scale;
-  const roots=land?[-2,-1,0,1,2]:[-1,0,1];
+  const p=m.from,d=m.dir;
+  if(m.sign==='needle'){
+    // The real released bolt owns the long silhouette. Two small facets
+    // separate around the actual muzzle; they don't build a midair fence.
+    const q=(x:number,y:number)=>warp(p,x*d,y),open=3+5*u;
+    facet(g,[q(-7,-1),q(-2,-open),q(7,-open-4),q(3,-2)],0x7fafca,a*.33,0xc1e7f5,a*.84,1.15);
+    facet(g,[q(-4,2),q(6,open),q(-2,open+4)],0x78bfd8,a*.28,0x9acfe9,a*.70,1.10);
+    line(g,[q(-4,0),q(1,1),q(8,-1)],1.45,0xd4f2fb,a*.83);
+    return;
+  }
+  const scale=.53+.82*u,dash=54*scale;
   // Faceted glass with separate planes, angular joints and one long cold
   // edge. Geometry, not colour, separates this from fire and lightning.
-  for(const i of roots){
-    const root=warp(p,d*(i*13+(land?0:11))*scale,i*6*scale+(land?3:0));
+  for(const i of [-2,-1,0,1,2]){
+    const root=warp(p,d*i*13*scale,i*6*scale+3);
     const h=(dash-Math.abs(i)*7*scale),lean=(i===0?10:i*7)*scale*d;
     const peak=warp(root,lean,-h),baseA=warp(root,-7*scale,1),baseB=warp(root,8*scale,3);
     const keel=warp(peak,-lean*.58,h*.55);
@@ -63,8 +71,7 @@ function ice(g:Ink,m:Mark,u:number,a:number){
     facet(g,[warp(root,0,3),peak,keel],0xc1e8f0,a*.36,0x84c6e3,a*.64,1);
     line(g,[baseA,keel,baseB],1.10,0x9ecfe8,a*.60);
   }
-  if(!land)line(g,[warp(p,-8*d,4),warp(p,d*20,2),warp(p,d*(55+u*12),-7)],2.2,0xd5f5fc,a*.86);
-  else if(shatter)for(let i=0;i<5;i++){
+  for(let i=0;i<5;i++){
     const t=(i+.27)*TAU/5,dx=Math.cos(t),dy=Math.sin(t),p1=warp(p,dx*(10+35*u),dy*(7+20*u)-12);
     line(g,[p1,warp(p1,dx*8+dy*3,dy*6-dx*2)],1.9,0x9bd8f7,a*.85);
   }
@@ -130,9 +137,11 @@ export class StarterMageSignatures {
       if(k==='fire'&&e.type==='projectile'&&e.phase==='release'){
         const slope=Number(e.data?.projectedSlope);
         this.push('fire',point,e,undefined,undefined,Number.isFinite(slope)?Math.max(-.46,Math.min(.46,slope*.58)):0);
-      }else if(k!=='fire'&&e.type==='action'&&e.phase==='strike'){
+      }else if(k==='thunder'&&e.type==='action'&&e.phase==='strike'){
         const socket=releaseSocket(e.moveId!);
         this.push(k,warp(point,socket.x*(e.dir??1),-socket.z),e);
+      }else if(e.type==='projectile'&&e.phase==='release'&&k==='needle'){
+        this.push('needle',point,e);
       }else if(e.type==='projectile'&&e.phase==='arc'&&k==='thunder'&&e.targetId&&
         Number.isFinite(e.targetX)&&Number.isFinite(e.targetY)&&Number.isFinite(e.data?.targetZ)){
         const hit=events.find(h=>h.type==='hit'&&h.actorId===e.actorId&&h.moveId===e.moveId&&
@@ -140,18 +149,10 @@ export class StarterMageSignatures {
         const contact=hit&&Number.isFinite(hit.x)&&Number.isFinite(hit.y)&&Number.isFinite(hit.z??0)
           ?{x:hit.x!,y:hit.y!-(hit.z??0)}:undefined;
         this.push('arc',point,e,{x:e.targetX!,y:e.targetY!-Number(e.data?.targetZ)},contact);
-      }else if(e.type==='zone'&&e.kind==='ice-fence'&&k==='needle'){
-        if(e.phase==='mark'){
-          // The real wall has its own world renderer. This is its distinct
-          // brief rising crystal accent, not a substitute or second fence.
-          let release:Mark|undefined;
-          for(let i=this.marks.length-1;i>=0;i--){
-            const m=this.marks[i];
-            if(m.sign==='needle'&&m.time===e.time){release=m;break;}
-          }
-          if(release){release.sign='fence-mark';release.from=point;}
-          else this.push('fence-mark',point,e);
-        }else if(e.phase==='shatter'&&e.targetId)this.push('fence-break',point,e);
+      }else if(e.type==='zone'&&e.kind==='ice-fence'&&k==='needle'&&e.phase==='shatter'&&e.targetId){
+        // Only the actual field renderer raises the wall and exposes its arm
+        // delay. The separate ink pass starts here, on a real crossing.
+        this.push('fence-break',point,e);
       }else if(e.type==='hit'&&e.targetId&&(e.amount??0)>0&&!e.data?.secondary&&!e.data?.blocked){
         if(k==='fire')this.push('fire-hit',point,e);
         else if(k==='needle'&&!events.some(v=>v.type==='zone'&&v.kind==='ice-fence'&&v.phase==='shatter'&&v.targetId===e.targetId&&v.time===e.time))

@@ -5,6 +5,7 @@ import {StarterSwordPass} from './starterSwordPass';
 import {DepthDashTail,starterSwordContact,starterSwordContactStrokes,type StarterSwordContact} from './starterSwordContact';
 import {StarterMageSignatures} from './starterMageSignatures';
 import {drawStarterMageBolt} from './starterMageProjectiles';
+import {drawStarterRimeNeedle} from './starterRimeNeedle';
 import {showEnemyFloorTell,enemyBodyTell} from './enemyTellPresentation';
 import {cleanNormalContact,contactRays,normalBladeStrip,type SteelContact} from './normalBladeStyle';
 import {mirrorCrossEdges,mirrorCrossInk,quietFrostEdges,quietFrostReceipt,type MirrorCrossInk,type QuietFrostStep} from './quietFrostStep';
@@ -233,9 +234,9 @@ export class CombatEffects{
         this.arcs.push({from:{x,y:py},to:{x:e.targetX??x,y:(e.targetY??y)-Number(e.data?.targetZ??((this.latest?.enemies.find(a=>a.uid===e.targetId)?.z??0)+62))},seed:e.id,color:col,age:0,life:.20});
         if(this.arcs.length>14)this.arcs.shift();
       }else if(e.type==='projectile'&&e.phase==='release'){
-        // The paid starter's muzzle already paints its measured flight angle.
+        // The paid fire and frost starters already ink their real muzzle.
         // Leave the old thumb-sized puff to a light spark and other spells.
-        const signedMuzzle=this.starterMage&&e.actorId==='player'&&e.moveId==='cinder_bolt'&&
+        const signedMuzzle=this.starterMage&&e.actorId==='player'&&(e.moveId==='cinder_bolt'||e.moveId==='rime_bolt')&&
           Number.isFinite(e.x)&&Number.isFinite(e.y);
         if(tag!=='sword'&&!signedMuzzle){
           const f=tag==='fire'?4:tag==='frost'||tag==='ice'?9:tag==='lightning'?6:10;
@@ -394,6 +395,7 @@ export class CombatEffects{
       light(this.ink,edge,2.3,0xa4ded5,alpha);
       return;
     }
+    if(drawStarterRimeNeedle(this.ink,b,this.settings))return;
     if(drawStarterMageBolt(this.ink,b,this.settings))return;
     // Compatibility locator for an untagged physical fire bolt. No flight
     // history or prediction, and never classify its art by its palette.

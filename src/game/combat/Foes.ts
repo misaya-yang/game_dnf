@@ -309,10 +309,9 @@ export class Foes {
         // it pounces. Read the same dog body, not a standing humanoid's reach.
         const lowHound=s.id==='thornhound-0'||s.id==='thornhound-1'&&a.uid==='path/mob1'&&!this.config.training;
         const top=lowHound?a.z+body(a).height:115;
-        // The path cleaver has no back swing. Keep legal shoulder overlap and
-        // crossing within the step; don't catch a body wholly behind the axe
-        // at both endpoints with the old trailing rectangle.
-        const behindCleaver=s.id==='ashbone-1'&&a.uid==='path/mob0'&&!this.config.training&&
+        // The first cleaver in each opening room has no back swing. Keep
+        // shoulder overlap and crossing, not the old wholly trailing box.
+        const behindCleaver=s.id==='ashbone-1'&&(a.uid==='path/mob0'||a.uid==='kiln/mob0')&&!this.config.training&&
           Math.max(dx,(p.previous.x-a.previous.x)*m.dir)<-body(p).x;
         if(!m.contacts.has(beat)&&contact&&visible&&!behindCleaver&&p.z<top){
           m.contacts.add(beat);m.landed=this.arena.hit(p,hit)||m.landed;

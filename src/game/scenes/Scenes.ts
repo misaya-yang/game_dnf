@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import {townNameplate} from './townLabels';
+import {FirstRoomThreshold} from './firstRoomThreshold';
 import {LightChainPractice,lightChainSpawns} from './lightChainPractice';
 import {runtime,type Interaction} from '../Runtime';
 import {CombatSystem} from '../combat';
@@ -42,7 +43,7 @@ export class Results extends Phaser.Scene{
  constructor(){super('Results');}
  create(){releaseActorTextures(this);this.cameras.main.setBackgroundColor('#09111b');runtime.bindCombat(null);runtime.attachScene('Results',key=>this.scene.start(key));runtime.setScreen('results');}
 }
-interface Mark {interaction:Interaction;image?:Phaser.GameObjects.Image;ring?:Phaser.GameObjects.Ellipse;label:Phaser.GameObjects.Text;foreground?:boolean;glow?:Phaser.GameObjects.Graphics}
+interface Mark {interaction:Interaction;image?:Phaser.GameObjects.Image;ring?:Phaser.GameObjects.Ellipse;label:Phaser.GameObjects.Text;foreground?:boolean;glow?:Phaser.GameObjects.Graphics;firstThreshold?:FirstRoomThreshold}
 abstract class ExpeditionScene extends Phaser.Scene{
  protected campaign!:Campaign;protected sim!:CombatSystem;protected actors=new Map<string,ActorView>();
  protected back!:Backdrop;protected effects!:CombatEffects;protected audio!:Soundscape;
@@ -120,7 +121,9 @@ abstract class ExpeditionScene extends Phaser.Scene{
   for(const [i,key] of room.exits.entries()){
    const target=d.rooms.find(v=>v.key===key)!,x=width-103,y=room.exits.length===1?449:i===0?381:519;
    const label=this.add.text(x,y-66,(target.optional?'支路 · ':'')+target.name,{...textStyle,fontSize:'14px',align:'center'}).setOrigin(.5).setDepth(2100);
-   const glow=this.add.graphics().setDepth(920+y);this.marks.push({interaction:{kind:'door',id:key,name:target.name,x,y,open:false},glow,label});
+   const glow=this.add.graphics().setDepth(920+y);
+   const firstThreshold=room.sceneId==='d_rootcourt_path'&&key==='kiln'?new FirstRoomThreshold():undefined;
+   this.marks.push({interaction:{kind:'door',id:key,name:target.name,x,y,open:false},glow,label,firstThreshold});
   }
   if(run.path.length>1){const key=run.path.at(-2)!;const label=this.add.text(90,402,'返回 · '+d.rooms.find(r=>r.key===key)?.name,{...textStyle,fontSize:'13px'}).setOrigin(.5).setDepth(2000);this.marks.push({interaction:{kind:'back',id:key,name:'返回上一房间',x:90,y:445,open:true},label,glow:this.add.graphics().setDepth(1300)});}
   for(const obj of room.objects||[]){
@@ -194,7 +197,9 @@ abstract class ExpeditionScene extends Phaser.Scene{
    const goal=visible||openedDesk?1:.45;
    if(mark.image){if(mark.foreground)this.revealBehind(mark.image,goal,dt,isVestryThreatDesk(this.room?.sceneId,i.id));else mark.image.setAlpha(goal);}
    mark.label.setAlpha(visible?1:.38);
-   const dist=Math.hypot(p.x-i.x,(p.y-i.y)*1.32);if(visible&&dist<distance){nearest=i;distance=dist;}
+   const dist=Math.hypot(p.x-i.x,(p.y-i.y)*1.32);
+   if(mark.firstThreshold)i.entryRequiresUse=mark.firstThreshold.sample(!!i.open,dist<43)||undefined;
+   if(visible&&dist<distance){nearest=i;distance=dist;}
    if(mark.glow&&i.kind==='back'&&this.sim.enemies.some(e=>!e.dead)){
     mark.glow.clear().lineStyle(1.6,0x839bad,.50).lineBetween(i.x-18,i.y-3,i.x-18,i.y+10)
       .lineBetween(i.x+18,i.y-3,i.x+18,i.y+10).lineBetween(i.x-18,i.y+10,i.x+18,i.y+10);
@@ -213,7 +218,7 @@ abstract class ExpeditionScene extends Phaser.Scene{
     const place=townNameplate(i,mark.image?.displayHeight||126,mark.label.width,mark.label.height,p);
     mark.label.setPosition(place.x,place.y);
    }
-   if(i.kind==='door'&&i.open&&this.age>.6&&dist<43&&p.z<7&&!p.dead){this.enterDoor(i);return;}
+   if(i.kind==='door'&&i.open&&!i.entryRequiresUse&&this.age>.6&&dist<43&&p.z<7&&!p.dead){this.enterDoor(i);return;}
   }
   runtime.interaction(nearest);
  }

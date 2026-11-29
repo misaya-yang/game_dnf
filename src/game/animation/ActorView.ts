@@ -10,6 +10,7 @@ import { flowsIntoSwordLead, sampleSword, swordClip, SWORD_HEIGHT } from './weap
 import {SwordAshStepSettlement} from './ashStepSettlement';
 import {SwordCinderCommitment} from './cinderCommitment';
 import {skyBreakAirBody} from './skyBreakBody';
+import {SwordSkyBreakLandingLink} from './skyBreakLandingLink';
 import { frostStepLanding, mageClip, MAGE_HEIGHT, samplePaintedMage, sparkChainLinked, type FrostStepLanding } from './mageRig';
 import { sampleTownSword } from './townSword';
 
@@ -71,6 +72,7 @@ export class ActorView{
   private linkedSwordLead=false;
   private readonly swordSettlement=new SwordAshStepSettlement();
   private readonly cinderCommitment=new SwordCinderCommitment();
+  private readonly skyLandingLink=new SwordSkyBreakLandingLink();
   private spriteRotation=0;
 
   constructor(private readonly scene:Phaser.Scene,state:ActorViewState){
@@ -107,8 +109,9 @@ export class ActorView{
         else if(events?.length)this.mageSparkLinked=sparkChainLinked(events,this.uid)??this.mageSparkLinked;
         m=painted(samplePaintedMage(a,this.clip,this.stride,this.mageLanding,this.mageSparkLinked),MAGE_HEIGHT);
       }else{
+        const landing=presentationAge<=0?this.skyLandingLink.sample(source,events):undefined;
         const handoff=presentationAge<=0?(this.swordSettlement.sample(source)??this.cinderCommitment.sample(source)):undefined;
-        m=handoff??painted(town?.pose??sampleSword(a,this.stride,hookProgress,this.linkedSwordLead),SWORD_HEIGHT);
+        m=handoff??landing??painted(town?.pose??sampleSword(a,this.stride,hookProgress,this.linkedSwordLead),SWORD_HEIGHT);
         const fit=presentationAge<=0?skyBreakAirBody(source,m):undefined;
         if(fit){m=fit.model;pitch=fit.pitch;bladeLock=fit.lock;}
       }

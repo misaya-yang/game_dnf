@@ -45,7 +45,7 @@ export interface EnemyDefinition {
 }
 export interface EnemySpawn { id: string; definition: EnemyDefinition; x: number; y: number; pack: number; chief?: boolean }
 export interface ActionView {
- id: string; name: string; kind: string; phase: ActionPhase; landsFromAir?: true; variant?:'compact'|'ember-trap'|'cinder-confirm'|'ash-step-depth'; elapsed: number; duration: number;
+ id: string; name: string; kind: string; phase: ActionPhase; landsFromAir?: true; variant?:'compact'|'ember-trap'|'cinder-confirm'|'ash-step-depth'|'rime-fence'; elapsed: number; duration: number;
  startup: number; active: number; recovery: number; dir: Direction; hit: boolean; progress: number;
 }
 export interface ActorViewState extends Vec3 {
@@ -65,6 +65,8 @@ export interface ProjectileViewState extends Vec3 {
  manualLane?: true;
  /** Art identity of the actual live starter fire bolt, independent of its palette or target. */
  starterFire?: 'spark' | 'cinder';
+ /** Only the released physical Rime Needle, never a ground fence or generic frost fragment. */
+ starterRimeNeedle?: true;
  /** True only on the live Jade starter wave, not another imitation projectile. */
  starterReedWave?: true;
  /** Live outward/return projectile whose return lane can still be steered. */

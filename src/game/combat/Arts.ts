@@ -152,6 +152,7 @@ export function releaseArt(arena:Arena,fx:Effects,a:Action,book:PlayerLoadout):v
   // An already active mirror keeps its needle line, including its existing
   // protected diagonal read and timed straight follow-through.
   if(s.id==='rime_bolt'&&a.chargeY&&!a.chargeX&&a.start.z===0&&pos.z===0&&!a.variant&&!(p.statuses.wardTime>0)){
+    a.variant='rime-fence'; // This body branch exists only once the real fence was accepted.
     // Put the ice into the ground, not a second projectile. The barricade
     // breaks on the first real low foot crossing after it has formed.
     const center={x:clamp(pos.x+dir*86,42,arena.width-42),y:clamp(pos.y+Math.sign(a.chargeY)*42,332,566)};

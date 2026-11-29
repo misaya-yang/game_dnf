@@ -31,6 +31,7 @@ const committedSwallow=(e:CombatEvent)=>e.type==='projectile'&&e.actorId==='play
   &&e.moveId==='swallow_blades'&&e.kind==='blades'&&e.data?.committedReturn===true;
 const starterEmber=(e:CombatEvent)=>e.actorId==='player'&&e.element==='fire'&&e.kind==='bolt'
   &&(e.moveId==='cinder_bolt'||e.moveId==='mage_spark');
+const paidRime=(e:CombatEvent)=>e.actorId==='player'&&e.moveId==='rime_bolt'&&(e.element==='frost'||e.element==='ice');
 const skyTakeoff=(e:CombatEvent)=>e.type==='action'&&e.actorId==='player'&&e.moveId==='sky_break'
   &&e.phase==='chase'&&!!e.targetId&&(e.z??0)>0;
 const routineTell=(e:CombatEvent)=>!!e.actorId&&e.actorId!=='player'&&
@@ -145,9 +146,10 @@ export class Soundscape{
       // These held poses already have a real strike edge: the floor outline
       // must not add a second, indistinguishable swing.
       if(event.type==='zone'&&routineTell(event))continue;
-      // These casts have a muzzle receipt on the same fixed step. They
-      // don't also swing a sword through the generic action-strike branch.
-      if(event.type==='action'&&event.phase==='strike'&&starterEmber(event))continue;
+      // Starter fire/ice has a release or formation receipt on this step.
+      // Don't add a sword swish from the generic action-strike branch.
+      if(event.type==='action'&&event.phase==='strike'&&
+        (starterEmber(event)||paidRime(event)&&event.kind==='bolt'))continue;
       // The emitter's pulse is not a second cut. Preserve the ordinary hunt,
       // but let the committed blade flight alone describe its harmless exit.
       if(swallowOutbound?.has(event.time)&&event.type==='zone'&&event.phase==='pulse'
@@ -342,6 +344,19 @@ export class Soundscape{
       else if(e.type==='projectile'&&e.phase==='release'&&e.actorId==='player'&&e.data?.manualLane===true&&e.moveId==='reed_wave'){
         // A brief dry cut, not the longer breath used by the through-line wave.
         this.rustle(2450,1320,.10,.13);this.note(973,552,.10,.052,'triangle');
+      }else if(e.type==='projectile'&&e.phase==='release'&&e.kind==='bolt'&&paidRime(e)){
+        // One narrow shard cutting air; not the twin J frost chime or a hit.
+        this.rustle(4525,1915,.068,.089,1.92);
+      }else if(e.type==='zone'&&e.kind==='ice-fence'&&paidRime(e)){
+        const [pan,level]=fromListener(e,listener);
+        // The new object is freezing into the floor. It is not yet armed.
+        if(e.phase==='mark')this.rustle(1015,475,.137,.096*level,.89,pan);
+        // Its opponent really crossed and the same step accepted that hit.
+        // An empty expiry, a paint mark, or a bare needle hit never cracks.
+        else if(e.phase==='shatter'&&e.targetId&&events.some(h=>h.type==='hit'&&paidRime(h)
+          &&h.time===e.time&&h.targetId===e.targetId&&!h.data?.secondary)){
+          this.rustle(3485,930,.092,.090*level,1.30,pan);
+        }
       }else if(e.type==='projectile'&&e.phase==='release'&&starterEmber(e)){
         if(e.moveId==='mage_spark'){
           // The normal fingertip light is a dry fleck, not a furnace.

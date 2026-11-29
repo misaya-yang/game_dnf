@@ -19,6 +19,7 @@ export function mageClip(a:ActorViewState):string{
   if(a.pose==='hurt')return 'hurt';
   if(a.pose==='rise')return 'getup';
   if(a.action?.id==='drink')return 'drink';
+  if(a.action?.id==='rime_bolt'&&a.action.variant==='rime-fence')return 'rime-fence';
   if(a.action)return mageMoveClips[a.action.id]??poseClips[a.pose]??'bolt';
   if(a.statuses.guardCatch>0&&(a.pose==='idle'||a.pose==='guard'))return 'guard';
   return a.z>3&&a.pose!=='jump'?'air':poseClips[a.pose]??'idle';
@@ -48,7 +49,7 @@ export function poseUnit(clip:string,a:ActorViewState,stride:number):number {
   }
   return direct(a.poseTime/({jump:.17,land:.15,hurt:.22,getup:.32,turn:.15,dodge:.32,guard:.12,down:.25,drink:.46}[clip]??.3));
 }
-const mageAliases:Readonly<Record<string,string>>={air:'jump',fallstar:'meteor',bolt:'firebolt',nova:'pillar','frost-step':'land','cinder-cast':'firebolt'};
+const mageAliases:Readonly<Record<string,string>>={air:'jump',fallstar:'meteor',bolt:'firebolt',nova:'pillar','frost-step':'land','cinder-cast':'firebolt','rime-fence':'beam'};
 function mageSheet(id:string){
   const role=rigSheets.mage, sheet=role[id]??role[mageAliases[id]];
   if(!sheet)throw new Error('缺少星契法师动作图集：'+id);
@@ -174,7 +175,27 @@ function cinderPose(a:ActionView):RigPose{
   if(phase==='active')return cinderContact;
   return t<.56?{sheet:cinderWard,index:2,physicalZ:false}:{sheet:cinderGather,index:2,physicalZ:false};
 }
+// Two applications of E share a low, ready staff. At release the real
+// needle is a forward level thrust, while the existing fence rides a
+// two-handed vertical brace. Similar heel placement on these cells lets
+// the staff change axis without pulling the planted feet to a new lane.
+const needleWind=soleSheet('beam',{0:[248,448]});
+const needleBeam=mageSheet('beam');
+const needleContact:RigPose={sheet:needleBeam,index:1,physicalZ:false};
+const fenceBrace=soleSheet('guard',{1:[260,448]});
+const fenceRecover=soleSheet('field',{0:[254.5,448]});
+function rimeBoltPose(a:ActionView):RigPose{
+  if(a.phase==='startup')return {sheet:needleWind,index:0,physicalZ:false};
+  if(a.variant==='rime-fence'){
+    // Direction is not enough. The simulation stamps this variant only
+    // on an actual ground placement, never on a warded/air needle.
+    if(a.phase==='active'||phaseUnit(a)<.50)return {sheet:fenceBrace,index:1,physicalZ:false};
+    return {sheet:fenceRecover,index:0,physicalZ:false};
+  }
+  return a.phase==='active'?needleContact:{sheet:needleBeam,index:2,physicalZ:false};
+}
 export function samplePaintedMage(a:ActorViewState,clip:string,stride:number,landing?:FrostStepLanding,sparkLinked=false):RigPose{
+  if(a.action?.id==='rime_bolt'&&(clip==='beam'||clip==='rime-fence')&&a.z===0)return rimeBoltPose(a.action);
   if(clip==='cinder-cast'&&a.action&&a.z===0)return cinderPose(a.action);
   if(clip==='chain'&&a.action?.id==='spark_chain'&&a.z===0)return sparkedPose(a.action,sparkLinked);
   if(a.action?.id==='mage_spark'&&a.action.variant==='compact'&&clip==='firebolt')

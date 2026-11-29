@@ -6,7 +6,7 @@ import { InputController, type UiCommand, BINDINGS } from './combat/bindings';
 
 export type PanelKind = 'pause'|'skills'|'inventory'|'dialogue'|'journal'|'shop'|'help'|'lore'|'ending'|'route'|'classes'|'confirm-new';
 export interface Panel {id:number;kind:PanelKind;subject?:string}
-export interface Interaction {kind:'npc'|'board'|'inn'|'gate'|'object'|'door'|'back';id:string;name:string;x:number;y:number;open?:boolean}
+export interface Interaction {kind:'npc'|'board'|'inn'|'gate'|'object'|'door'|'back';id:string;name:string;x:number;y:number;open?:boolean;entryRequiresUse?:true}
 export type ImprintCue={id:'pursuit'|'counter';until:number};
 export interface UiState {
  revision:number;screen:'loading'|'title'|'play'|'map'|'results';campaign:CampaignState|null;
@@ -73,7 +73,13 @@ class Runtime {
  }
  publishFrame(now:number){if(now-this.publishTime>90){this.publishTime=now;this.publish();}}
  toast(text:string){if(this.toastTimer)clearTimeout(this.toastTimer);this.view.toast=text;this.publish();this.toastTimer=setTimeout(()=>{this.view.toast=null;this.publish();},4200);}
- interaction(value:Interaction|null){if(value?.id===this.view.interaction?.id&&value?.name===this.view.interaction?.name&&value?.open===this.view.interaction?.open)return;this.view.interaction=value;this.publish();}
+ interaction(value:Interaction|null){
+  const old=this.view.interaction;
+  if(value?.id===old?.id&&value?.name===old?.name&&value?.open===old?.open&&value?.entryRequiresUse===old?.entryRequiresUse)return;
+  // The scene mutates its marks every frame. Publish an independent value so
+  // a genuine locked/open change is compared against the previous display.
+  this.view={...this.view,interaction:value?{...value}:null};this.publish();
+ }
  private useCampaign(campaign:Campaign){this.unsubscribeCampaign?.();this.campaign=campaign;this.unsubscribeCampaign=campaign.subscribe(()=>{this.combat?.applyLoadout(campaign.getLoadout(this.training));this.publish();});this.publish();}
  start(classId:ClassId,difficulty:Difficulty){this.training=false;this.returnCampaign=null;this.useCampaign(Campaign.newGame(classId,difficulty));this.clearPanels();this.view.screen='play';this.navigate('Town');}
  continue(){const saved=Campaign.load();if(!saved){this.toast('没有可继续的旅程。');return;}this.training=false;this.useCampaign(saved);this.clearPanels();this.route();}

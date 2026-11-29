@@ -59,7 +59,7 @@ const box=(p:Path[])=>{
 const by=(e:CombatEvent[],moveId:string)=>e.filter(v=>v.moveId===moveId&&v.actorId==='player');
 const evidence:Record<string,unknown>={};
 
-it('真新档朝空处施放，Q/E/R也分别给三瓣火、冷棱、手边开叉电丝；J与空按不借用',()=>{
+it('真新档朝空处施放，Q/E/R也分别给三瓣火、出针手部冷折、手边开叉电丝；J与空按不借用',()=>{
   const show=(k:string,id:string)=>{
     // Face the empty strip behind the born actor, not the two enemies on the right.
     const recorded=by(live([[0,'KeyA',true],...tap(0,k),[0,'KeyA',false]]),id);
@@ -68,7 +68,13 @@ it('真新档朝空处施放，Q/E/R也分别给三瓣火、冷棱、手边开�
     expect(recorded.some(e=>e.type==='hit'||e.phase==='arc')).toBe(false);
     const full=shape(recorded,pay!.time+.085),quiet=shape(recorded,pay!.time+.085,false,true);
     const remains=shape(recorded,pay!.time+.245);
-    expect(quiet.length).toBeGreaterThan(4);expect(remains.length).toBeGreaterThan(4);
+    expect(quiet.length).toBeGreaterThan(4);
+    if(id==='rime_bolt'){
+      expect(recorded.find(e=>e.type==='projectile'&&e.phase==='release')).toBeDefined();
+      expect(shape([pay!],pay!.time+.085,false,true)).toEqual([]);
+      expect(box(full).width).toBeLessThan(18);
+      expect(remains).toEqual([]);
+    }else expect(remains.length).toBeGreaterThan(4);
     expect(Math.max(...quiet.map(p=>p.alpha))).toBeLessThan(.58);
     expect(box(full).width).toBeLessThan(125);expect(box(full).height).toBeLessThan(105);
     expect(shape(recorded.filter(e=>e.phase==='start'),pay!.time)).toEqual([]);
@@ -78,7 +84,7 @@ it('真新档朝空处施放，Q/E/R也分别给三瓣火、冷棱、手边开�
     return full.filter(v=>v.op==='fill').map(p=>p.pts.length);
   };
   expect(show('KeyQ','cinder_bolt')).toEqual([6,6,6]);
-  expect(show('KeyE','rime_bolt')).toEqual([4,3,4,3,4,3]);
+  expect(show('KeyE','rime_bolt')).toEqual([4,3]);
   expect(show('KeyR','spark_chain')).toEqual([]);
   const normal=by(live(tap(0,'KeyJ')),'mage_spark');
   expect(normal.some(e=>e.phase==='strike')).toBe(true);
@@ -86,16 +92,15 @@ it('真新档朝空处施放，Q/E/R也分别给三瓣火、冷棱、手边开�
   expect(shape([],1)).toEqual([]);
 });
 
-it('真冰栏抬棱从地面栏位起，踏碎在实际触点；R只沿已接触的帧端点织线',()=>{
+it('真冰栏交给低层真场，未武装不提前画竖刺；踏碎和 R 导线只按实际触点',()=>{
   const edges:Edge[]=[[0,'KeyD',true],[94,'KeyD',false],[111,'KeyS',true],...tap(111,'KeyE'),[111,'KeyS',false],...tap(146,'KeyR')];
   const all=live(edges,174),e=by(all,'rime_bolt'),r=by(all,'spark_chain');
   const wall=e.find(x=>x.phase==='mark'&&x.kind==='ice-fence')!,shatter=e.find(x=>x.phase==='shatter'&&x.kind==='ice-fence')!;
   const conductor=r.find(x=>x.type==='projectile'&&x.phase==='arc')!;
   expect([wall.kind,shatter.targetId,conductor.targetId]).toEqual(['ice-fence','path/mob1','path/mob1']);
   const wallPaths=shape(e,wall.time+.085,false,true);
-  expect(wallPaths.filter(x=>x.op==='fill')).toHaveLength(10);
-  expect(box(wallPaths).x).toBeGreaterThan(wall.x!-52);
-  expect(box(wallPaths).x).toBeLessThan(wall.x!-6);
+  expect(wallPaths).toEqual([]);
+  expect(shape(e,wall.time+.23,true,false)).toEqual([]);
   const breakPaths=shape(e,shatter.time+.033,false,true);
   expect(breakPaths.filter(x=>x.op==='fill')).toHaveLength(10);
   const wire=shape([conductor],conductor.time+.03,false,true),
