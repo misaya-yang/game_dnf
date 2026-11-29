@@ -35,10 +35,6 @@ export function HUD({view,nativeCombat=false}:{view:UiState;nativeCombat?:boolea
      const key=firstRead&&boundSkillKey(book,id);
      return key?[{id,key,use}]:[];
    });
- const hound=firstRead&&view.combat?.enemies.find(e=>!e.dead&&e.definitionId==='thornhound');
- const bone=firstRead&&view.combat?.enemies.some(e=>!e.dead&&e.definitionId==='ashbone');
- const pounce=!!hound&&hound.action?.id==='thornhound-0'&&hound.action.phase==='startup';
- const firstThreat=pounce?'棘犬伏低 · 走出扑线':hound&&bone?'亡卒拖刀 · 棘犬会扑':hound?'棘犬 · 等它扑空':'亡卒 · 让柴刀落空';
  const cue=!view.panels.length&&view.imprintCue&&view.imprintCue.until>(view.combat?.time??0)?view.imprintCue:null;
  const boss=view.combat?.enemies.find(e=>e.boss&&!e.dead);
  const bellText=boss&&view.focused&&!view.panels.length&&!p.dead&&bellDirectionReadout(boss,view.combat?.zones??[]);
@@ -62,7 +58,7 @@ export function HUD({view,nativeCombat=false}:{view:UiState;nativeCombat?:boolea
  return <div className="hud">
   <section className={'player-hud '+s.classId}><div className="level-medallion"><small>誓阶</small><b>{s.level}</b></div><div className="player-vitals"><div className="vital-label"><strong>{content.classes[s.classId].name}</strong><span>{num(p.hp)} / {num(p.maxHp)}</span></div><div className="bar health"><i style={{width:p.hp/p.maxHp*100+'%'}}/></div><div className="bar stamina"><i style={{width:p.stamina/p.maxStamina*100+'%'}}/></div>{p.maxMana>0&&<div className="bar mana" role="meter" aria-label="星辉" aria-valuemin={0} aria-valuemax={p.maxMana} aria-valuenow={Math.round(p.mana)}><i style={{width:p.mana/p.maxMana*100+'%'}}/></div>}<div className="xp-label"><span>经验 {num(s.xp)} / {xpNeeded(s.level)}</span><strong>悟点 {book.points}</strong></div><div className="bar experience" role="progressbar" aria-label="升级经验" aria-valuemin={0} aria-valuemax={xpNeeded(s.level)} aria-valuenow={s.xp}><i style={{width:s.xp/xpNeeded(s.level)*100+'%'}}/></div>{(p.statuses[s.classId==='mage'?'marks':'swordQi']||0)>0&&<div className="stored-power">{s.classId==='mage'?'星印':'剑气'} {p.statuses[s.classId==='mage'?'marks':'swordQi']} / 3</div>}<div className="currency">◇ {num(s.runes)} <span>{content.items[book.weapon]?.name}</span></div>{wardHud&&<div className="ward-readout" data-active={!!(wardPool||wardAbsorbed||mirrorTip)}>{wardPool&&<span data-ward-pool>霜镜护壳 · 余 {wardPool}</span>}<span role="status" aria-atomic="true" data-ward-absorb={wardAbsorbed||undefined} data-mirror-counter={mirror}>{mirrorTip||(wardAbsorbed?'霜镜已吸收':'')}</span></div>}{cue&&<div className="imprint-cue" data-imprint={cue.id}>{cue.id==='pursuit'?'追灯印 · 追上一步':'折枝印 · 击中旁敌'}</div>}{charge&&<div className="charge-readout" data-stage={charge.stage}><strong>{charge.name}</strong><span>{charge.hint}</span><div className="charge-progress" data-prism-meter={charge.prismGate!=null||undefined} aria-hidden="true"><i style={{width:charge.fill+'%'}}/>{charge.prismGate!=null&&<b data-prism-gate="" style={{left:charge.prismGate+'%'}}/>}</div></div>}</div></section>
   <section className="location-hud"><small>{d?.name||content.towns[s.town].district}</small><h2>{place}</h2><p>{learnedJ?<span data-first-light={view.groundLesson}>{learnedJ}</span>:firstSkills.length>0?<span className="opening-read" data-opening-read={s.classId}>
-   <strong data-opening-pounce={pounce||undefined}>{firstThreat}</strong>
+   <strong>开局招式</strong>
    {firstSkills.map(({id,key,use})=><span data-opening-skill={id} key={id}>
     {!nativeCombat&&<kbd>{key}</kbd>}{content.skills[id].name} <small>{use}</small>
    </span>)}

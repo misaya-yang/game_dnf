@@ -1,5 +1,9 @@
 import Phaser from 'phaser';
 import type { ActorViewState, BladeContactSweep, CombatEvent, CombatSnapshot, ProjectileViewState, VisualSettings, ZoneViewState } from '../../shared/types';
+import {drawLiveStarterWave} from './starterSwordSignatures';
+import {StarterSwordPass} from './starterSwordPass';
+import {StarterMageSignatures} from './starterMageSignatures';
+import {showEnemyFloorTell,enemyBodyTell} from './enemyTellPresentation';
 import { actorHand } from '../animation/ActorView';
 import { bladeForMove } from '../animation/blades';
 import {currentBellDanger,isBellDanger} from './bellWarning';
@@ -63,6 +67,8 @@ void main(){
 /** Damage is produced by the combat model. Effects consume actual hits, live projectiles
  * and world-space areas, with a dedicated top pass for enemy warnings. */
 export class CombatEffects{
+  private starterSword=new StarterSwordPass();
+  private starterMage=new StarterMageSignatures();
   private ground:Phaser.GameObjects.Graphics;
   private ink:Phaser.GameObjects.Graphics;
   private warning:Phaser.GameObjects.Graphics;
@@ -131,6 +137,8 @@ export class CombatEffects{
     image.setPosition(x,y).setDisplaySize(w,h).setRotation(f.angle).setAlpha(f.alpha);this.stamps.push(f);
   }
   consume(events:readonly CombatEvent[]):void{
+    this.starterSword?.consume(events,()=>actorHand(this.scene,'player'));
+    this.starterMage?.consume(events);
     for(const e of events){
       const x=e.x??0,y=e.y??0,z=e.z??0,py=y-z,dir=e.dir??1,h=e.heavy===true,tag=e.element||'physical',col=colorOf(e.color,tag);
       if(e.type==='shake'&&!this.settings.reducedShake){
@@ -176,6 +184,10 @@ export class CombatEffects{
         this.stamp(frame,x,py,h?68:42,h?56:37,h?.23:.16,1831,{dx:dir*9,dy:-4,alpha:this.settings.reducedFlash?.48:.88,angle:tag==='fire'?-.68:0});
         this.emit.explode(this.settings.reducedFlash?2:h?7:4,x,py);
       }else if(e.type==='projectile'&&e.phase==='arc'){
+        // The starter chain already draws precisely these actual endpoints.
+        // Use the old renderer as a fallback for older/incomplete events.
+        if(this.starterMage&&e.actorId==='player'&&e.moveId==='spark_chain'&&e.targetId&&
+          Number.isFinite(e.targetX)&&Number.isFinite(e.targetY)&&Number.isFinite(e.data?.targetZ))continue;
         this.arcs.push({from:{x,y:py},to:{x:e.targetX??x,y:(e.targetY??y)-Number(e.data?.targetZ??((this.latest?.enemies.find(a=>a.uid===e.targetId)?.z??0)+62))},seed:e.id,color:col,age:0,life:.20});
         if(this.arcs.length>14)this.arcs.shift();
       }else if(e.type==='projectile'&&e.phase==='release'){
@@ -369,6 +381,8 @@ export class CombatEffects{
   }
   private warningZone(z:ZoneViewState):void{
     const kind=z.kind;
+    if(!showEnemyFloorTell(z,this.latest?.enemies?.find(e=>e.uid===z.owner),
+      actorHand(this.scene,z.owner),this.scene?.cameras?.main?.worldView))return;
     if(kind==='anchor-life'||(kind.startsWith('ritual-')&&z.delay>1.65))return;
     // The return eye belongs to the next hit, not the still live red splash.
     if(z.tideCue&&z.tideCue!=='lead'&&this.latest?.zones.some(v=>v.owner===z.owner&&v.tideCue==='lead'&&v.life>0))return;
@@ -584,7 +598,10 @@ export class CombatEffects{
     dt=this.sampleTime===undefined?dt:cap(frame.time-this.sampleTime,0,Math.min(.1,dt));
     this.sampleTime=frame.time;this.latest=frame;this.ground.clear();this.ink.clear();this.trail.clear();this.warning.clear();this.beam?.setVisible(false);
     const shotIds=new Set<number>(),fieldIds=new Set<number>();
-    for(const b of frame.projectiles)this.drawShot(b,shotIds,dt);
+    for(const b of frame.projectiles){
+      this.drawShot(b,shotIds,dt);
+      if(b.starterReedWave&&b.life>0)drawLiveStarterWave(this.ink,b,this.settings.reducedFlash||!this.settings.effects);
+    }
     for(const [id,item] of this.shots)if(!shotIds.has(id)){this.release(item.im);this.shots.delete(id);}
     const bell=frame.enemies.find(v=>v.definitionId==='bellsaint'&&!v.dead),note=bell&&currentBellDanger(frame.zones,bell.uid);
     for(const z of frame.zones){
@@ -651,13 +668,13 @@ export class CombatEffects{
     }
     for(const [id,items] of this.fields)if(!fieldIds.has(id)){for(const im of items)this.release(im);this.fields.delete(id);}
     for(const a of frame.enemies){
-      const act=a.action;
-      if(!act||a.dead||act.phase!=='startup'||!a.target)continue;
-      const g=this.warning,alpha=.49+.43*cap(act.elapsed/Math.max(.012,act.startup));
-      const c=a.boss?0xf0a074:0xdfb983;
-      g.lineStyle(1.4,c,alpha).lineBetween(a.x+a.dir*15,a.y-8,a.target.x,a.target.y-3);
-      const tx=a.target.x,ty=a.target.y;g.lineStyle(2,c,alpha).lineBetween(tx-7,ty,tx+7,ty).lineBetween(tx,ty-4,tx,ty+4);
+      const cue=enemyBodyTell(a,actorHand(this.scene,a.uid),this.settings.reducedFlash,this.scene?.cameras?.main?.worldView);
+      if(!cue)continue;
+      light(this.ink,cue.points,cue.width+1.8,0x2d2724,cue.alpha*.80);
+      light(this.ink,cue.points,cue.width,cue.color,cue.alpha);
     }
+    this.starterSword?.draw(this.ink,this.ground,frame.time,this.settings);
+    this.starterMage?.draw(this.ink,frame,this.settings);
     if(this.settings.effects){
       this.drawBlade(frame.player);
       const project=(p:{x:number;y:number;z:number})=>({x:p.x,y:p.y-p.z});
@@ -716,6 +733,7 @@ export class CombatEffects{
     if(dt>0)this.emit.preUpdate(frame.time*1000,dt*1000);
   }
   destroy():void{
+    this.starterSword?.clear();this.starterMage?.clear();
     for(const item of this.shots.values())item.im.destroy();for(const items of this.fields.values())for(const im of items)im.destroy();
     for(const s of this.stamps)s.image.destroy();for(const im of this.free)im.destroy();
     this.shots.clear();this.fields.clear();this.trapBursts.length=0;this.iceBreaks=undefined;this.cleanEvade=undefined;this.arrowClash=undefined;this.bladeHistory=undefined;this.free=[];this.stamps=[];this.arcs=[];this.latest=undefined;

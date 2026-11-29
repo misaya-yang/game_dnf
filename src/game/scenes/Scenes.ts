@@ -104,7 +104,7 @@ abstract class ExpeditionScene extends Phaser.Scene{
   for(const [kind,id,pos,name] of [['board','board',town.board,town.guild],['inn','inn',town.innSpot,town.inn],['gate','gate',town.gateSpot,town.gate]] as const){
    const image=this.add.image(pos.x,pos.y,kind==='gate'?'prop:column':'prop:grace').setOrigin(.5,1);image.setScale((kind==='gate'?170:95)/image.height).setDepth(1000+pos.y);
    const ring=this.add.ellipse(pos.x,pos.y,kind==='gate'?100:60,kind==='gate'?28:16,0xb8d4d1,.18).setDepth(950+pos.y);
-   const label=this.add.text(pos.x,pos.y+25,name,textStyle).setOrigin(.5).setDepth(2100);this.marks.push({interaction:{kind,id,name,...pos},image,ring,label});
+   const label=this.add.text(pos.x,pos.y-image.displayHeight-8,name,textStyle).setName('npc-label:'+id).setOrigin(.5,0).setDepth(2100);this.marks.push({interaction:{kind,id,name,...pos},image,ring,label});
   }
  }
  protected roomMarks(){
@@ -199,6 +199,8 @@ abstract class ExpeditionScene extends Phaser.Scene{
     const q=Object.values(content.quests).find(q=>q.host===i.id&&q.town===this.townId&&['available','ready'].includes(this.campaign.missionStatus(q.id)));
     const title=(q?(this.campaign.missionStatus(q.id)==='ready'?'✓ ':'! '):'')+i.name;
     if(mark.label.text!==title)mark.label.setText(title);
+   }
+   if(this.mode==='town'&&(i.kind==='npc'||i.kind==='board'||i.kind==='inn'||i.kind==='gate')){
     const place=townNameplate(i,mark.image?.displayHeight||126,mark.label.width,mark.label.height,p);
     mark.label.setPosition(place.x,place.y);
    }

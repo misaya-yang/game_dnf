@@ -19,6 +19,9 @@ const committedSwallow=(e:CombatEvent)=>e.type==='projectile'&&e.actorId==='play
   &&e.moveId==='swallow_blades'&&e.kind==='blades'&&e.data?.committedReturn===true;
 const skyTakeoff=(e:CombatEvent)=>e.type==='action'&&e.actorId==='player'&&e.moveId==='sky_break'
   &&e.phase==='chase'&&!!e.targetId&&(e.z??0)>0;
+const routineTell=(e:CombatEvent)=>!!e.actorId&&e.actorId!=='player'&&
+  (e.moveId==='ashbone-0'&&(e.kind==='melee'||e.kind==='tell-melee')
+   ||e.moveId==='thornhound-0'&&(e.kind==='charge'||e.kind==='tell-charge'));
 export class Soundscape{
   private ctx:AudioContext|undefined;private bus:GainNode|undefined;private noise:AudioBuffer|undefined;
   private region='sanctuary';private boss=false;private step=0;private remaining=.2;private muted=false;private paused=false;
@@ -82,6 +85,9 @@ export class Soundscape{
     for(const event of events){
       // The harmless eye must not consume the owner's same-tick pulse slot.
       if(tideEye(event))continue;
+      // These held poses already have a real strike edge: the floor outline
+      // must not add a second, indistinguishable swing.
+      if(event.type==='zone'&&routineTell(event))continue;
       // The emitter's pulse is not a second cut. Preserve the ordinary hunt,
       // but let the committed blade flight alone describe its harmless exit.
       if(swallowOutbound?.has(event.time)&&event.type==='zone'&&event.phase==='pulse'
@@ -134,6 +140,17 @@ export class Soundscape{
       else if(e.type==='action'&&e.phase==='intercept'&&e.kind==='bow-cut'){
         // An interrupted bow makes a dry, local string crack, not another thunder burst.
         this.rustle(3150,850,.066,.105);this.note(530,158,.08,.046,'triangle');
+      }
+      else if(e.type==='action'&&routineTell(e)){
+        const cleaver=e.moveId==='ashbone-0';
+        if(e.phase==='windup'){
+          // A lifted metal heel versus claws gathering on grit.
+          if(cleaver)this.rustle(2120,685,.106,.072,1.5);
+          else this.rustle(655,245,.116,.085,1.02);
+        }else if(e.phase==='strike'){
+          if(cleaver)this.rustle(2920,920,.090,.121,1.15);
+          else this.rustle(1285,300,.112,.121,1.05);
+        }
       }
       else if(skyTakeoff(e)){
         // This is the player's boot driving off the floor and a longer lift

@@ -64,6 +64,7 @@ export class Effects {
       color:s.color||palettes[s.hit.element]||palettes.arcane,targetId:target?.uid,returning:false,
       ...(s.manualLane?{manualLane:true}:{}),
       ...(s.returnOnly?{committedReturn:true}:{}),
+      ...(s.hit.move==='reed_wave'?{starterReedWave:true}:{}),
       ...(s.hit.move==='returning_wave'&&s.returning&&s.kind==='wave'?{steerableReturn:true}:{}),};
     this.shots.push({view,spec:s,vz:v.z,seen:new Set(s.alreadyHit===undefined?undefined:[s.alreadyHit]),left:s.pierce??1,back:false});
     const data=s.manualLane||s.returnOnly

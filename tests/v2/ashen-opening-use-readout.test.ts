@@ -59,7 +59,7 @@ const ready=[[0,'KeyD',true],[0,'KeyW',true],[1,'KeyW',false],[37,'KeyD',false]]
 it('剑士真档：F 在近刀外能中，真 J 命中再 Q 少付三气，没有覆盖抱锋和后续近身读数',()=>{
  const ranged=drive('swordsman',tap(0,'KeyF')),hit=drive('swordsman',[...ready,...tap(37,'KeyJ'),...tap(41,'KeyQ')]);
  const plain=drive('swordsman',[...ready,...tap(48,'KeyQ')]);
- expect(plate(ranged.initial)).toContain('亡卒拖刀 · 棘犬会扑');
+ expect(plate(ranged.initial)).toContain('开局招式');
  expect(plate(ranged.initial)).toContain('<kbd>F</kbd>一线潮 <small>同线打远</small>');
  expect(plate(ranged.initial)).toContain('<kbd>Q</kbd>余烬斩 <small>轻击中后接</small>');
  expect(plate(ranged.native)).toContain('一线潮 <small>同线打远</small>');
@@ -79,7 +79,9 @@ it('法师真档：冰针命中才把霜给雷；真棘犬蓄扑才亮警提示'
  expect(plate(primed.initial)).toContain('<kbd>R</kbd>叩星电 <small>接霜电击</small>');
  expect(plate(plain.initial)).not.toContain('data-opening-pounce');
  expect(plain.proof).toMatchObject({id:'thornhound-0',phase:'startup'});
- expect(plate(plain.danger)).toContain('data-opening-pounce="true">棘犬伏低 · 走出扑线');
+ expect(plate(plain.danger)).toContain('开局招式');
+ expect(plate(plain.danger)).not.toContain('data-opening-pounce');
+ expect(plate(plain.danger)).not.toContain('走出扑线');
  expect(strike(primed,'rime_bolt')[0]).toMatchObject({targetId:'path/mob0'});
  expect(primed.events.find(e=>e.moveId==='spark_chain'&&e.phase==='arc')?.data?.primed).toBe(true);
  expect(plain.events.find(e=>e.moveId==='spark_chain'&&e.phase==='arc')?.data?.primed).toBe(false);

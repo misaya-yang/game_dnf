@@ -91,6 +91,10 @@ function motionFrame(id:string,frame:number,height:number):FrameModel {
 // back to high guard across the final .375s. No cover/depth/footstep moves.
 const yieldedTide=[40,44,45,46,47,48] as const;
 export function foePresentationModel(a:ActorViewState,clip:string,stride:number):FrameModel {
+  // The traveling cut loads the blade behind the planted feet. Its fixed
+  // companion uses the overhead frame; never change release/contact sockets.
+  if(clip==='attack'&&a.definitionId==='ashbone'&&a.action?.id==='ashbone-1'&&a.action.phase==='startup')
+    return painted({sheet:rigSheets.melee.cast,index:0,physicalZ:false},foeHeight(a,'melee'));
   if(!a.dead&&a.stagger<=0&&a.definitionId==='tidalwidow'&&a.pose==='ritual'&&clip==='cast'&&
     a.action?.id==='tidalwidow-rite'&&a.action.phase==='active'&&a.statuses.opening>0){
     const i=Math.min(yieldedTide.length-1,Math.floor(a.statuses.opening/.075));

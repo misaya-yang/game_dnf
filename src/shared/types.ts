@@ -63,6 +63,8 @@ export interface ProjectileViewState extends Vec3 {
  targetId?: string; returning?: boolean; width?: number; rotation?: number;
  /** Explicit depth branch encoded only for the actual live shot. */
  manualLane?: true;
+ /** True only on the live Jade starter wave, not another imitation projectile. */
+ starterReedWave?: true;
  /** Live outward/return projectile whose return lane can still be steered. */
  steerableReturn?: true;
  /** Outbound safe; this specific blade can strike only while returning. */

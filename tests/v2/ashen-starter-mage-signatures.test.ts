@@ -1,0 +1,101 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {afterAll,expect,it} from 'vitest';
+import type Phaser from 'phaser';
+import type {CombatEvent} from '../../src/shared/types';
+import {Campaign} from '../../src/domain/Campaign';
+import {CombatSystem} from '../../src/game/combat/CombatSystem';
+import {InputController} from '../../src/game/combat/bindings';
+import {StarterMageSignatures} from '../../src/game/vfx/starterMageSignatures';
+
+const raw=readFileSync(new URL('./fixtures/first-mage-path-explicit-aim.raw.json',import.meta.url));
+type Edge=[number,string,boolean];
+const tap=(t:number,k:string):Edge[]=>[[t,k,true],[t,k,false]];
+function live(edges:Edge[],end=62){
+  expect(createHash('sha256').update(raw).digest('hex')).toBe('ed10f9e19f1249448a6132857b24f91812f1466218b9132fc8440019501fa364');
+  const c=new Campaign(JSON.parse(raw.toString()),null);
+  expect([c.state.classId,c.state.level,c.currentRoom()?.key]).toEqual(['mage',1,'path']);
+  const s=new CombatSystem({player:c.getLoadout(),enemies:c.spawns(),difficulty:c.state.difficulty,
+    width:c.currentRoom()!.width||1280,training:false,seed:c.state.runCounter+17,spawn:{x:176,y:445}});
+  if(c.checkpoint())s.restore(c.checkpoint()!);
+  const i=new InputController(new EventTarget() as Window),events:CombatEvent[]=[];
+  try{
+    for(let t=0;t<end;t++){
+      for(const [n,k,b]of edges)if(t===n)i.setKey(k,b);
+      s.update(1/60,i.sample());events.push(...s.drainEvents());
+    }
+  }finally{i.dispose();s.dispose();}
+  return events;
+}
+type Path={op:'fill'|'stroke';ink:number;alpha:number;pts:number[][]};
+function render(source:StarterMageSignatures,time:number,effects=true,reducedFlash=false){
+  const paths:Path[]=[];let pts:number[][]=[],stroke=[0,0],fill=[0,0];
+  const g={
+    lineStyle(_:number,col:number,a:number){stroke=[col,a];return this;},
+    fillStyle(col:number,a:number){fill=[col,a];return this;},
+    beginPath(){pts=[];return this;},moveTo(x:number,y:number){pts.push([x,y]);return this;},lineTo(x:number,y:number){pts.push([x,y]);return this;},
+    closePath(){return this;},
+    strokePath(){paths.push({op:'stroke',ink:stroke[0],alpha:stroke[1],pts:[...pts]});return this;},
+    fillPath(){paths.push({op:'fill',ink:fill[0],alpha:fill[1],pts:[...pts]});return this;}
+  };
+  source.draw(g as unknown as Phaser.GameObjects.Graphics,{time},{effects,reducedFlash});
+  return paths;
+}
+const shape=(events:CombatEvent[],time:number,effects=true,reduced=false)=>{
+  const s=new StarterMageSignatures();s.consume(events);
+  return render(s,time,effects,reduced);
+};
+const box=(p:Path[])=>{
+  const all=p.flatMap(x=>x.pts),x=all.map(p=>p[0]),y=all.map(p=>p[1]);
+  return {x:Math.min(...x),width:Math.max(...x)-Math.min(...x),y:Math.min(...y),height:Math.max(...y)-Math.min(...y)};
+};
+const by=(e:CombatEvent[],moveId:string)=>e.filter(v=>v.moveId===moveId&&v.actorId==='player');
+const evidence:Record<string,unknown>={};
+
+it('真新档朝空处施放，Q/E/R也分别给三瓣火、冷棱、封闭雷笼；J与空按不借用',()=>{
+  const show=(k:string,id:string)=>{
+    // Face the empty strip behind the born actor, not the two enemies on the right.
+    const recorded=by(live([[0,'KeyA',true],...tap(0,k),[0,'KeyA',false]]),id);
+    const pay=recorded.find(e=>e.type==='action'&&e.phase==='strike');
+    expect(pay).toBeDefined();
+    expect(recorded.some(e=>e.type==='hit'||e.phase==='arc')).toBe(false);
+    const full=shape(recorded,pay!.time+.085),quiet=shape(recorded,pay!.time+.085,false,true);
+    const remains=shape(recorded,pay!.time+.245);
+    expect(quiet.length).toBeGreaterThan(4);expect(remains.length).toBeGreaterThan(4);
+    expect(Math.max(...quiet.map(p=>p.alpha))).toBeLessThan(.58);
+    expect(box(full).width).toBeLessThan(125);expect(box(full).height).toBeLessThan(105);
+    expect(shape(recorded.filter(e=>e.phase==='start'),pay!.time)).toEqual([]);
+    evidence[id]={actualStrike:pay,fullBox:box(full),fullPaths:full.length,quietPaths:quiet.length,
+      closedFacets:full.filter(v=>v.op==='fill').map(v=>v.pts.length)};
+    return full.filter(v=>v.op==='fill').map(p=>p.pts.length);
+  };
+  expect(show('KeyQ','cinder_bolt')).toEqual([6,6,6]);
+  expect(show('KeyE','rime_bolt')).toEqual([4,3,4,3,4,3]);
+  expect(show('KeyR','spark_chain')).toEqual([6]);
+  const normal=by(live(tap(0,'KeyJ')),'mage_spark');
+  expect(normal.some(e=>e.phase==='strike')).toBe(true);
+  expect(shape(normal,normal.find(e=>e.phase==='strike')!.time+.09)).toEqual([]);
+  expect(shape([],1)).toEqual([]);
+});
+
+it('真冰栏抬棱从地面栏位起，踏碎在实际触点；R只沿已接触的帧端点织线',()=>{
+  const edges:Edge[]=[[0,'KeyD',true],[94,'KeyD',false],[111,'KeyS',true],...tap(111,'KeyE'),[111,'KeyS',false],...tap(146,'KeyR')];
+  const all=live(edges,174),e=by(all,'rime_bolt'),r=by(all,'spark_chain');
+  const wall=e.find(x=>x.phase==='mark'&&x.kind==='ice-fence')!,shatter=e.find(x=>x.phase==='shatter'&&x.kind==='ice-fence')!;
+  const conductor=r.find(x=>x.type==='projectile'&&x.phase==='arc')!;
+  expect([wall.kind,shatter.targetId,conductor.targetId]).toEqual(['ice-fence','path/mob1','path/mob1']);
+  const wallPaths=shape(e,wall.time+.085,false,true);
+  expect(wallPaths.filter(x=>x.op==='fill')).toHaveLength(10);
+  expect(box(wallPaths).x).toBeGreaterThan(wall.x!-52);
+  expect(box(wallPaths).x).toBeLessThan(wall.x!-6);
+  const breakPaths=shape(e,shatter.time+.033,false,true);
+  expect(breakPaths.filter(x=>x.op==='fill')).toHaveLength(10);
+  const wire=shape([conductor],conductor.time+.03,false,true),
+    from=[conductor.x!,conductor.y!-(conductor.z??0)],to=[conductor.targetX!,conductor.targetY!-Number(conductor.data?.targetZ)];
+  expect(wire.filter(p=>p.pts[0].every((n,i)=>n===from[i])&&p.pts.at(-1)!.every((n,i)=>n===to[i]))).toHaveLength(2);
+  const latch=new StarterMageSignatures();latch.consume([conductor]);expect(render(latch,conductor.time-.01)).toEqual([]);
+  expect(render(latch,conductor.time+.35)).toEqual([]);
+  evidence.actualWall={mark:wall,shatter,lowGraphics:wallPaths.length};
+  evidence.actualWire={from,to,lowGraphics:wire.length};
+});
+afterAll(()=>{if(process.env.ASHEN_MAGE_SIGNATURE_PROOF)writeFileSync(process.env.ASHEN_MAGE_SIGNATURE_PROOF,JSON.stringify(evidence,null,2)+'\n');});
