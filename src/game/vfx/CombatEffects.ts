@@ -9,6 +9,7 @@ import {StarterMageSignatures} from './starterMageSignatures';
 import {drawStarterMageBolt} from './starterMageProjectiles';
 import {drawStarterRimeNeedle} from './starterRimeNeedle';
 import {showEnemyFloorTell,enemyBodyTell} from './enemyTellPresentation';
+import {frostCampGrip} from './frostCampGrip';
 import {cleanNormalContact,contactRays,normalBladeStrip,type SteelContact} from './normalBladeStyle';
 import {mirrorCrossEdges,mirrorCrossInk,quietFrostEdges,quietFrostReceipt,type MirrorCrossInk,type QuietFrostStep} from './quietFrostStep';
 import {footworkStrokes,frostSolePrint,SwordBrakePrint,type GroundPrint} from './skillFootwork';
@@ -821,6 +822,12 @@ export class CombatEffects{
           light(this.ink,path,bow.width,bow.ink,bow.alpha);
         }
         continue;
+      }
+      const frost=a.action?.id==='frostdead-1'?frostCampGrip(a,[frame.player,...frame.enemies],id=>actorGeometry(this.scene,id),
+        this.scene?.cameras?.main?.worldView,this.settings.reducedFlash):undefined;
+      if(frost){
+        light(this.ink,frost.points,2.85,0x26353f,frost.alpha*.85);
+        light(this.ink,frost.points,1.55,frost.edge,frost.alpha);
       }
       const cue=enemyBodyTell(a,actorHand(this.scene,a.uid),this.settings.reducedFlash,this.scene?.cameras?.main?.worldView);
       if(!cue)continue;

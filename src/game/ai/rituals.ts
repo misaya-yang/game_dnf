@@ -10,6 +10,15 @@ function lineDistance(p:Point,a:Point,b:Point){
   const dx=b.x-a.x,dy=(b.y-a.y)*1.8,t=clamp(((p.x-a.x)*dx+(p.y-a.y)*1.8*dy)/Math.max(1,dx*dx+dy*dy),0,1);
   return Math.hypot(p.x-a.x-dx*t,(p.y-a.y)*1.8-dy*t);
 }
+/** The forecast, lock and eventual hit all use this construction. The latch
+ * never follows the player; only the ray can aim before the cast locks. */
+export function chainRitualRay(origin:Point,target:Point,latch:Point,width:number,dir:-1|1){
+  const dy=target.y-origin.y,dx=target.x-origin.x||(!dy?dir:0);
+  const edgeX=dx>0?width-38:38,edgeY=dy>0?566:332;
+  const span=Math.min(dx?(edgeX-origin.x)/dx:Infinity,dy?(edgeY-origin.y)/dy:Infinity);
+  const end={x:origin.x+dx*span,y:origin.y+dy*span};
+  return {end,broken:lineDistance(latch,origin,end)<=39};
+}
 export function ritualTimeline(mechanic:string,origin:Point,target:Point,width:number,dir:-1|1,footsteps:readonly Point[]=[],phase=1):RitualBeat[]{
   const x=(v:number)=>clamp(v,100,width-100),y=(v:number)=>clamp(v,365,525),middle={x:width/2,y:445};
   if(mechanic==='root'){
@@ -42,11 +51,7 @@ export function ritualTimeline(mechanic:string,origin:Point,target:Point,width:n
   }
   if(mechanic==='chain'){
     const latch={x:x(origin.x+dir*180),y:origin.y>445?413:477};
-    const dy=target.y-origin.y,dx=target.x-origin.x||(!dy?dir:0);
-    const edgeX=dx>0?width-38:38,edgeY=dy>0?566:332;
-    const span=Math.min(dx?(edgeX-origin.x)/dx:Infinity,dy?(edgeY-origin.y)/dy:Infinity);
-    const end={x:origin.x+dx*span,y:origin.y+dy*span};
-    const broken=lineDistance(latch,origin,end)<=39;
+    const {end,broken}=chainRitualRay(origin,target,latch,width,dir);
     return [mark(0,'safe',latch,41,30,2.1,0,'冷铆炉扣'),
       {...mark(.94,'line',origin,width,27,.35,broken?0:1.28,broken?'炉扣断裂':'炉光定向，移出射线'),endX:end.x,endY:end.y}];
   }

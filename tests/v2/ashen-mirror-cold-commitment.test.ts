@@ -39,10 +39,11 @@ function play(k:Plan,explicit:boolean){
       if(t===k.walk)i.setKey('KeyD',false);if(t===Math.abs(k.row))i.setKey(movement,false);
       if(t===k.cast)tap('KeyC');
       if(t===k.follow){
-        if(k.diagonal)i.setKey('KeyS',true);
-        // Same sampled direction and same body movement; only the skill edge
-        // is neutral or an explicit staged sacrifice.
-        if(explicit)i.setKey('KeyD',true);tap(k.trail||'KeyE');if(!explicit)i.setKey('KeyD',true);
+        // Keep the neutral control neutral on the spell edge. Holding only
+        // S during the edge now genuinely asks for a planted ice fence.
+        if(k.diagonal&&explicit)i.setKey('KeyS',true);
+        if(explicit)i.setKey('KeyD',true);tap(k.trail||'KeyE');
+        if(!explicit){i.setKey('KeyD',true);if(k.diagonal)i.setKey('KeyS',true);}
         i.setKey('KeyD',false);if(k.diagonal)i.setKey('KeyS',false);
       }
       const pre=pos();s.update(1/60,i.sample());const post=pos();

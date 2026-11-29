@@ -163,7 +163,7 @@ export class CombatSystem implements CombatPort,Arena {
           const a=this.current;
           // Recall the catch at the key edge, not an enemy hit we have not
           // seen yet. A buffered early Needle must never sell the shell.
-          if(c.kind==='skill'&&c.x&&!c.y&&a&&this.caughtMirrorCasts.has(a))c.afterMirrorCatch=a;
+          if(c.kind==='skill'&&this.mirrorDirection(c.x,c.y)&&a&&this.caughtMirrorCasts.has(a))c.afterMirrorCatch=a;
           // A fresh J in a ready, unreleased stance keeps its ordering if
           // I-up reaches this same action before the next fixed step.
           if(e.kind==='light'&&heldHeavy&&a?.motion.id==='sword_charge'&&!a.releaseRequested&&a.age>=CHARGE_BRANCH_SECONDS)
@@ -188,7 +188,7 @@ export class CombatSystem implements CombatPort,Arena {
     if(edges.length){
       const rest=this.pending.filter(c=>!edges.includes(c.kind));
       const heldEscape=rest.filter(c=>c.kind==='dodge'||c.kind==='parry');
-      const a=this.current,catchRead=f.x&&!f.y&&a&&this.caughtMirrorCasts.has(a)?a:undefined;
+      const a=this.current,catchRead=this.mirrorDirection(f.x,f.y)&&a&&this.caughtMirrorCasts.has(a)?a:undefined;
       const next=edges.map(kind=>({kind,x:f.x,y:f.y,slot:f.skill,left:BUFFER,released:f.heavyReleased,pressed:true,
         freeDropRead:freeDropRead&&kind==='heavy'&&f.y>0&&!f.x,
         ...(kind==='light'&&depthTap?{thrustStep:true}:{}),
@@ -321,13 +321,17 @@ export class CombatSystem implements CombatPort,Arena {
     // An earlier buffered action still owns the next decision; don't offer a paid branch it would block.
     return this.caughtMirrorCasts.has(a)?this.pending.length?undefined:'ready':'prepare';
   }
+  private mirrorDirection(x:number,y:number):boolean{
+    return !!(x&&!y||y&&!x&&this.player.z===0&&this.current?.start.z===0);
+  }
   private mirrorColdBranch(c:Command):boolean{
     const a=this.current,p=this.player;
-    // Recoil may be cut only by a deliberate horizontal Frost Needle
-    // command off this exact shell cast's live, fully absorbed contact.
-    // After the usual cancel gate, the same command keeps the shell.
+    // Spend real remaining ward only on an intentional option after this
+    // mirror's own catch: one axis names either the existing level needle
+    // or, on ground, the existing planted fence. Before the hit, after the
+    // recovery gate, and diagonally the normal protected shot still wins.
     return !!(a&&c.afterMirrorCatch===a&&p.statuses.ward>0&&p.statuses.wardTime>0&&
-      c.kind==='skill'&&c.x&&!c.y&&this.slottedSkill(c.slot)?.id==='rime_bolt'&&
+      c.kind==='skill'&&this.mirrorDirection(c.x,c.y)&&this.slottedSkill(c.slot)?.id==='rime_bolt'&&
       !canCancel(a.motion,a.age,a.hit,'skill',false));
   }
   private allowed(k:Intent,cmd?:Command){
@@ -457,9 +461,11 @@ export class CombatSystem implements CombatPort,Arena {
       const air=p.z>1;let m:Motion;
       if(air){
         const chased=this.chaseTarget;
-        if(this.aerial===0&&c.pressed&&c.x&&c.x===this.intent.x&&chased&&!chased.dead&&p.statuses.chase>0&&(chased.x-p.x)*c.x< -12){
-          // An explicit reverse opening cut with active retreat lets go.
-          // The later Wing reaches behind its facing; keep that route.
+        if(this.aerial===0&&c.pressed&&chased&&!chased.dead&&p.statuses.chase>0&&(
+          c.x&&c.x===this.intent.x&&(chased.x-p.x)*c.x< -12||
+          !c.x&&p.statuses.skyLift>0&&c.y&&c.y===this.intent.y&&(chased.y-p.y)*c.y< -12)){
+          // The paid launcher can be left with a deliberate sideways first
+          // cut. The original reverse-X escape keeps its broader scope.
           p.statuses.chase=0;this.chaseTarget=undefined;
         }
         m=airChain[Math.min(2,this.aerial++)];

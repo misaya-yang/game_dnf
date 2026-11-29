@@ -27,6 +27,10 @@ const groundCatch:Record<string,{
 const tidalRite=(e:CombatEvent)=>e.moveId==='tidalwidow-rite'&&!!e.actorId&&e.actorId!=='player';
 const tideEye=(e:CombatEvent)=>e.type==='zone'&&e.kind==='ritual-safe'&&tidalRite(e);
 const tideBeat=(e:CombatEvent)=>e.time+':'+e.actorId;
+const frostRanks=(e:CombatEvent)=>e.actorId==='chief/chief'&&e.moveId==='frostking-rite';
+const frostRankOpening=(e:CombatEvent)=>frostRanks(e)&&e.type==='action'&&e.kind==='ritual'&&e.phase==='opening'
+  &&typeof e.duration==='number'&&Number.isFinite(e.duration)&&e.duration>0&&Number.isFinite(e.x)&&Number.isFinite(e.y);
+const frostRankLine=(e:CombatEvent)=>frostRanks(e)&&e.type==='zone'&&e.kind==='ritual-line'&&e.phase==='pulse';
 const committedSwallow=(e:CombatEvent)=>e.type==='projectile'&&e.actorId==='player'
   &&e.moveId==='swallow_blades'&&e.kind==='blades'&&e.data?.committedReturn===true;
 const starterEmber=(e:CombatEvent)=>e.actorId==='player'&&e.element==='fire'&&e.kind==='bolt'
@@ -367,6 +371,13 @@ export class Soundscape{
             this.rustle(3060,1290,.102,.145);this.note(343,189,.13,.073,'sine');
           }
         }
+      }
+      else if(frostRankOpening(e)&&events.some(p=>p.time===e.time&&p.actorId===e.actorId&&frostRankLine(p))){
+        // The laid-down standard rattles at the King, not along the marching
+        // lane. The actual final formation and earned opening share a step.
+        // A safe gap, dodge or an interrupted second pass never settles it.
+        const [pan,level]=fromListener(e,listener);
+        this.rustle(1085,220,.102,.145*level,1.32,pan);
       }
       else if(e.moveId==='bellsaint-rite'&&e.actorId&&e.actorId!=='player'&&(
         (e.type==='action'&&e.kind==='ritual')||

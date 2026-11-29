@@ -3,7 +3,7 @@ import type {ActorPose,ActorViewState,CombatConfig,Direction,EnemyAttackSpec,Ene
 import {content,type BossDefinition} from '../../data/content';
 import {EnemyDirector} from '../ai/EnemyDirector';
 import {capsLegacyFirstChapterCharge,clampLegacyWarningToRoomWall,insideMarkedGroundLane,isLaneRush,laneRushContact,planLaneRush,type LaneRush} from '../ai/charges';
-import {aftershockTimeline,ritualTimeline} from '../ai/rituals';
+import {aftershockTimeline,chainRitualRay,ritualTimeline} from '../ai/rituals';
 import {Effects,shotVelocity,type ShotOptions} from './Effects';
 import {foeClip,foeModel,foeReleaseSocket,monsterId,nativeFoe} from '../animation/foeRig';
 import {body,laneDistance,shotGroundExtents,shotGroundLeg} from './collision';
@@ -11,7 +11,7 @@ import {ENEMY_NOVA_HALF_BAND,slamWarningAxes} from './groundGeometry';
 import {actorBase,direction,foot,pose,type Arena,type Hit} from './model';
 import {clamp} from './motions';
 
-interface Attack {spec:EnemyAttackSpec; age:number; start:Vec3; target:Vec3; dir:Direction; fired:boolean; contacts:Set<number>; active:boolean; landed:boolean; opening:boolean;rush?:LaneRush;laneEnd?:Pick<Vec3,'x'|'y'>;bolts?:ShotOptions[]}
+interface Attack {spec:EnemyAttackSpec; age:number; start:Vec3; target:Vec3; dir:Direction; fired:boolean; contacts:Set<number>; active:boolean; landed:boolean; opening:boolean;rush?:LaneRush;laneEnd?:Pick<Vec3,'x'|'y'>;bolts?:ShotOptions[];trackRitualAim?:()=>void}
 const DEFAULT_SLAM_RADIUS=95;
 /** The painted axe interrupts an arrow, not an invisible inflated body box. */
 function cleaverArrowEntry(e:ActorViewState,from:Vec3,to:Vec3,r:number){
@@ -132,10 +132,11 @@ export class Foes {
         a.target={x:aim.x,y:aim.y};
         const start=foot(a),bounded=spec.kind==='charge'&&
           (capsLegacyFirstChapterCharge(spec.id)||spec.id==='brineknight-1');
-        // The first snow-trench ice beast keeps its original travel and the
-        // exact endpoint players see, but cannot hit past the displayed cap.
-        const trenchIce=spec.id==='icecharger-0'&&a.uid==='trench/mob1'&&!this.config.training;
-        const laneEnd=trenchIce?aim:bounded?clampLegacyWarningToRoomWall(start,aim,this.arena.width):undefined;
+        // The trench and rib-bridge ice beasts keep their original travel
+        // and the exact endpoints players see, without hits outside the tell.
+        const namedIceLane=a.uid==='trench/mob1'||a.uid==='ribs/mob1';
+        const iceLane=spec.id==='icecharger-0'&&namedIceLane&&!this.config.training;
+        const laneEnd=iceLane?aim:bounded?clampLegacyWarningToRoomWall(start,aim,this.arena.width):undefined;
         const m:Attack={spec:rush?{...spec,active:rush.duration}:spec,age:0,start,target:aim,dir:a.dir,
           fired:false,contacts:new Set(),active:true,landed:false,opening:false,rush,laneEnd};
         this.attacks.set(a.uid,m);a.vx=0;a.vy=0;a.statuses.armorShown=0;a.statuses.opening=0;a.cooldowns[spec.id]=spec.cooldown;
@@ -281,6 +282,12 @@ export class Foes {
   }
   private actionStep(a:ActorViewState,m:Attack,dt:number,reaction?:ActorPose){
     const s=m.spec,before=m.age;m.age+=dt;
+    // The final windup tick commits the breath. Afterwards the player can
+    // step off without dragging the line away from the clasp.
+    if(m.trackRitualAim){
+      m.trackRitualAim();
+      if(m.age+1e-6>=s.windup)m.trackRitualAim=undefined;
+    }
     const phase=m.age<s.windup?'startup':m.age<s.windup+s.active?'active':'recovery';
     const recovery=s.recovery+(phase==='recovery'&&!m.landed&&s.id==='rootwarden-2'?.24:0);
     const total=s.windup+s.active+recovery;
@@ -411,6 +418,7 @@ export class Foes {
     let anchor:ActorViewState|undefined,echoHits=0;
     const bellCore=s.mechanic==='bells'?pattern.find(v=>v.kind==='circle'):undefined;
     const tideLead=s.mechanic==='tide'?pattern[0]:undefined;
+    const chainLatch=s.mechanic==='chain'?pattern.find(v=>v.kind==='safe'):undefined;
     let readBell=!!bellCore,leftTideMark=false,readFirstRank=false;
     const rankFlags=s.mechanic==='ranks'?pattern.filter(v=>v.kind==='safe'):[];
     const rankTails=rankFlags.map(flag=>pattern.filter(v=>v.at===flag.at&&v.kind==='line').at(-1));
@@ -499,6 +507,11 @@ export class Foes {
       if(s.mechanic==='tide')view.tideCue=beat.kind==='safe'?'eye':beat===pattern[0]?'lead':'surge';
       if(bellRead&&danger)view.bellRead=bellRead;
       if(rank===0||rank===1)view.ranksCue=rank;
+      if(chainLatch&&beat.kind==='line')m.trackRitualAim=()=>{
+        const {end,broken}=chainRitualRay(beat,p,chainLatch,this.arena.width,m.dir);
+        beat.endX=view.targetX=end.x;beat.endY=view.targetY=end.y;
+        beat.damageScale=broken?0:1.28;
+      };
     }
     if(anchor){const knot=anchor;this.fx.zone({owner:a,kind:'anchor-life',move:s.id,dir:m.dir,element:'arcane',x:knot.x,y:knot.y,radius:0,depth:0,
       delay:s.windup+s.active-.005,duration:s.windup+s.active+.04,
