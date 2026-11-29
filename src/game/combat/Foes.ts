@@ -182,6 +182,12 @@ export class Foes {
       width:s.range,depth:s.depth,dir:m.dir,element:'physical',move:s.id,delay,duration:delay+REAP_SWEEP,
       endX:m.target.x,endY:m.target.y,color:s.color||'#df8258',cancel:()=>a.dead||!m.active});
   }
+  private kilnBowFront(a:ActorViewState,s:EnemyAttackSpec):number|undefined{
+    // A held bow is not a long sword. The authored active edge is inside
+    // 64 world units; a receiver can still overlap it with its actual body.
+    if(s.id==='cinderbow-1'&&a.uid==='kiln/mob1'&&!this.config.training)return 64+body(this.arena.player).x;
+    return undefined;
+  }
   private mark(a:ActorViewState,m:Attack,tick:number){
     const s=m.spec;
     this.arena.emit('action',{...foot(a),actorId:a.uid,moveId:s.id,kind:s.kind,phase:'windup',text:s.name,
@@ -189,7 +195,7 @@ export class Foes {
     if(s.id==='rootwarden-3')this.arena.emit('message',{...foot(a),actorId:a.uid,moveId:s.id,text:'棘环将至 · 向内闪过可反击'});
     if(s.kind==='ritual'){this.ritual(a,m);return;}
     if(isReapingDouble(s.id)){this.markReap(a,m,s.windup,tick);return;}
-    const markedEnd=m.laneEnd??m.target;
+    const markedEnd=m.laneEnd??m.target,bowFront=this.kilnBowFront(a,s);
     // The graphics clock consumes this birth step; the attached attack is
     // still at zero age. Don't erase the final live melee contact one step
     // early, nor paint the active warning before the attack is active.
@@ -239,7 +245,9 @@ export class Foes {
           color:s.color||a.color,cancel:()=>a.dead||!m.active});
       }
     }else this.fx.zone({kind:'tell-'+s.kind,owner:a,x:aimed?m.target.x:a.x,y:aimed?m.target.y:a.y,radius:rad,
-      width:m.rush?.span??s.range,depth:m.rush?.halfWidth??(aimed||s.kind==='ring'?rad/1.65:s.kind==='charge'?s.depth*1.45:s.depth),
+      // Ordinary melee fallback adds 17 at the front. Keep its edge aligned
+      // when the visible bow no longer uses the borrowed long-sword reach.
+      width:m.rush?.span??(bowFront===undefined?s.range:bowFront-17),depth:m.rush?.halfWidth??(aimed||s.kind==='ring'?rad/1.65:s.kind==='charge'?s.depth*1.45:s.depth),
       dir:m.dir,element:'physical',move:s.id,
       // The beam may catch a grounded body just behind its source.
       ...(bailiffBeam?{beamRear:body(this.arena.player).x}:{}),
@@ -300,8 +308,17 @@ export class Foes {
       if(['melee','combo','charge'].includes(s.kind)){
         const beat=s.kind==='combo'?Math.min(s.hits??2,Math.floor((m.age-s.windup)/(s.interval??.23))+1):1;
         const dx=(p.x-a.x)*m.dir,reach=s.kind==='charge'?61:s.range;
+        const bowFront=this.kilnBowFront(a,s);
+        let frontOverlap=true;
+        if(bowFront!==undefined){
+          const last=(p.previous.x-a.previous.x)*m.dir;
+          const start=clamp((s.windup-before)/(m.age-before),0,1);
+          // Consider only the active portion of this step's overlap. A
+          // frame crossing the deadline doesn't get old startup reach.
+          frontOverlap=Math.min(dx,last+(dx-last)*start)<=bowFront;
+        }
         const contact=m.rush?laneRushContact(m.rush,p,before-s.windup,m.age-s.windup):
-          dx>=-28&&dx<=reach+17&&Math.abs(p.y-a.y)<=s.depth;
+          dx>=-28&&dx<=reach+17&&frontOverlap&&Math.abs(p.y-a.y)<=s.depth;
         // Keep the legacy travelling body, but don't hit beyond the announced cap.
         const cap=m.laneEnd??(s.id==='bellpilgrim-1'?m.target:undefined);
         const visible=!cap||insideMarkedGroundLane(m.start,cap,p,s.depth);

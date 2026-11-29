@@ -337,6 +337,9 @@ export class CombatSystem implements CombatPort,Arena {
     // to cut the stance. A fresh light edge still exits at its normal gate;
     // hold-to-chain can resume after the catch or if the guard runs out.
     if(k==='light'&&!cmd?.pressed&&m?.motion.id==='bell_counter'&&p.statuses.guard>0)return false;
+    // Holding a light chain cannot silently cut the three-beat
+    // ground rush short. A fresh J edge still uses the normal cancel gate.
+    if(k==='light'&&!cmd?.pressed&&m?.motion.id==='ashen_step'&&m.start.z===0&&m.age<activeEnd(m.motion))return false;
     if(m&&p.statuses.cleanStep>0&&['dodge','mage_blink'].includes(m.motion.id)&&m.age>=.15&&(k==='light'||k==='skill'))return true;
     if(k==='light'&&m&&this.book.classId==='mage'&&m.motion.family==='light'){
       const recover=m.motion.id==='mage_orb'?.215:m.motion.id==='mage_twin'?.165:.133;

@@ -38,6 +38,8 @@ const routineTell=(e:CombatEvent)=>!!e.actorId&&e.actorId!=='player'&&
   (e.moveId==='ashbone-0'&&(e.kind==='melee'||e.kind==='tell-melee')
    ||(e.moveId==='thornhound-0'||e.moveId==='ashbone-1')&&(e.kind==='charge'||e.kind==='tell-charge'));
 const routineBeat=(e:CombatEvent)=>e.type==='action'&&routineTell(e)&&(e.phase==='windup'||e.phase==='strike');
+const kilnBow=(e:CombatEvent)=>e.actorId==='kiln/mob1'&&e.moveId==='cinderbow-0';
+const kilnArrow=(e:CombatEvent)=>kilnBow(e)&&e.type==='projectile'&&e.kind==='enemy-bolt'&&e.phase==='release';
 type ListenerFoot=Readonly<Pick<Vec3,'x'|'y'>&Partial<Pick<ActorViewState,'z'|'action'>>>;
 function fromListener(e:CombatEvent,listener?:ListenerFoot):readonly [pan:number,level:number]{
   if(!listener||e.x===undefined||e.y===undefined)return [0,1];
@@ -123,7 +125,7 @@ export class Soundscape{
     let playerBreaks:Map<string,CombatEvent>|undefined,tideFinals:Set<string>|undefined,swallowOutbound:Set<number>|undefined;
     let routineOwners:Map<number,Set<string>>|undefined,playerContact:Set<number>|undefined;
     for(const e of events){
-      if(routineBeat(e)){
+      if(routineBeat(e)||kilnArrow(e)){
         routineOwners??=new Map();let owners=routineOwners.get(e.time);
         if(!owners){owners=new Set();routineOwners.set(e.time,owners);}
         owners.add(e.actorId!);
@@ -140,12 +142,17 @@ export class Soundscape{
         const key=sameHit(e);playerBreaks??=new Map();if(!playerBreaks.has(key))playerBreaks.set(key,e);
       }
     }
+    const threatGain=(time:number)=>(playerContact?.has(time)?.30:1)*((routineOwners?.get(time)?.size??0)>1?.76:1);
     for(const event of events){
       // The harmless eye must not consume the owner's same-tick pulse slot.
       if(tideEye(event))continue;
       // These held poses already have a real strike edge: the floor outline
       // must not add a second, indistinguishable swing.
       if(event.type==='zone'&&routineTell(event))continue;
+      // This bow's safety strip can light up one step before the actual
+      // arrow. An outline pulse and an attack pose are not two string snaps.
+      if(kilnBow(event)&&(event.type==='zone'&&event.kind==='tell-bolt'
+        ||event.type==='action'&&event.kind==='bolt'&&event.phase==='strike'))continue;
       // Starter fire/ice has a release or formation receipt on this step.
       // Don't add a sword swish from the generic action-strike branch.
       if(event.type==='action'&&event.phase==='strike'&&
@@ -206,12 +213,18 @@ export class Soundscape{
         // An interrupted bow makes a dry, local string crack, not another thunder burst.
         this.rustle(3150,850,.066,.105);this.note(530,158,.08,.046,'triangle');
       }
+      else if(kilnArrow(e)){
+        const [pan,level]=fromListener(e,listener);
+        // Dry string releasing at the live arrow socket. Not an impact: the
+        // cleaver or the player's body may be several dozen steps away.
+        this.rustle(4115,1545,.061,.109*level*threatGain(e.time),1.64,pan);
+      }
       else if(e.type==='action'&&routineTell(e)){
         if(routineBeat(e)){
           const [pan,level]=fromListener(e,listener);
           // Distinct attackers can speak together. The player's real contact
           // owns the foreground, regardless of event order. Do not pan it.
-          const gain=level*(playerContact?.has(e.time)?.30:1)*((routineOwners?.get(e.time)?.size??0)>1?.76:1);
+          const gain=level*threatGain(e.time);
           const cleaver=e.moveId==='ashbone-0';
           if(e.moveId==='ashbone-1'){
             // Steel caught in the grit, then the boot actually driving off.

@@ -2,6 +2,7 @@ import{describe,expect,it}from'vitest';
 import{Campaign}from'../../src/domain/Campaign';
 import{CombatSystem}from'../../src/game/combat/CombatSystem';
 import{InputController}from'../../src/game/combat/bindings';
+import{herlKnot}from'../../src/game/vfx/herlKnot';
 import earned from'./fixtures/first-rootcourt-chief-thorn.raw.json';
 
 // Real standard first-visit save. All movement, boss damage and early knot
@@ -20,10 +21,20 @@ function play(lastJ:number|null){
   ];
   if(lastJ!==null)keys.push([lastJ,'KeyJ',true],[lastJ+1,'KeyJ',false]);
   const boss=sim.enemies[0],chips:number[][]=[],heals:number[][]=[],openings:number[][]=[],damage:number[]=[];
+  const art:Array<{tick:number;visible:boolean;id?:string;bud?:{x:number;y:number}}> = [];
   let knotOnTransfer:{dead:boolean;expired:boolean}|undefined;
   try{for(let t=0;t<665;t++){
     for(const [frame,key,down]of keys)if(frame===t)input.setKey(key,down);
     sim.update(1/60,input.sample());
+    const frame=sim.snapshot,knot=herlKnot(frame),living=frame.enemies.find(a=>a.statuses.anchor===1&&!a.dead);
+    if(knot){
+      expect(living?.uid).toBe('chief/chief-anchor-1');
+      expect(knot.stem).toHaveLength(9);
+      expect(knot.stem[0]).toEqual({x:boss.x+boss.dir*9,y:boss.y-boss.z-76});
+      expect(knot.bud).toEqual({x:living!.x,y:living!.y-living!.z-33});
+      expect(knot.bud).toEqual(knot.stem.at(-1));
+    }
+    art.push({tick:t,visible:!!knot,id:living?.uid,bud:knot?.bud});
     for(const e of sim.drainEvents()){
       if(e.type==='hit'&&e.targetId==='chief/chief-anchor-1')chips.push([t,e.amount!]);
       if(e.type==='heal'&&e.moveId==='rootwarden-rite'){
@@ -34,16 +45,22 @@ function play(lastJ:number|null){
       if(e.type==='hit'&&e.moveId==='rootwarden-rite'&&e.targetId==='player')damage.push(e.amount!);
     }
   }}finally{input.dispose();sim.dispose();}
-  return{heals,chips,openings,knotOnTransfer,damage};
+  return{heals,chips,openings,knotOnTransfer,damage,art};
 }
 
 describe('赫尔同根借寿：扣住真正的输血拍',()=>{
   it.each([633,637])('最后一刀及时起手 #%i：实际命中先于脉冲，打断回血并拿反击',press=>{
     const r=play(press);expect(r.chips).toEqual([[406,27],[418,30],[press+3,14.25]]);
+    expect(r.art[press-1].visible).toBe(true);
+    expect(r.art[press+2].visible).toBe(true);
+    expect(r.art.slice(press+3,664).some(a=>a.visible)).toBe(false);
+    expect(r.art[0].visible).toBe(false);
     expect(r.heals).toEqual([]);expect(r.openings).toEqual([[press+3,1.35]]);expect(r.damage).toEqual([]);
   });
   it.each([638,641,null])('晚一拍、已经回血才挥或根本不挥（%s）：不能再从枯根索取硬直',press=>{
     const r=play(press);expect(r.heals).toEqual([[640,80]]);expect(r.chips).toEqual([[406,27],[418,30]]);
+    expect(r.art[639].visible).toBe(true);
+    expect(r.art.slice(640).some(a=>a.visible)).toBe(false);
     expect(r.knotOnTransfer).toEqual({dead:true,expired:true});expect(r.openings).toEqual([]);expect(r.damage).toEqual([]);
   });
 });

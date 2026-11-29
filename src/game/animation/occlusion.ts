@@ -32,6 +32,16 @@ function mask(body:BodySample):Uint8Array{
   paintedMasks.set(frame,bits);return bits;
 }
 function opaque(bits:Uint8Array,col:number,row:number){return !!(bits[row*bytesPerRow+(col>>3)]&(1<<(col&7)));}
+/** Read a point in the immutable, already decoded authored coverage mask.
+ * Missing art returns undefined; callers can keep a conservative fallback. */
+export function paintedFrameCovers(body:BodySample,x:number,y:number):boolean|undefined {
+  if(!original[body.atlas])return undefined;
+  const [w,h]=body.layout;
+  const c=Math.floor(((x-body.x)*body.dir/body.scale+body.originX)*columns/w);
+  const r=Math.floor(((y-body.y)/body.scale+body.originY)*rows/h);
+  return c>=0&&r>=0&&c<columns&&r<rows&&opaque(mask(body),c,r);
+}
+
 /** Project occupied torso cells into the displayed foreground frame.
  * Heroes retain the early three-cell test. Small attacking enemies require a
  * substantial fraction of their painted torso, not an incidental tip or wing. */

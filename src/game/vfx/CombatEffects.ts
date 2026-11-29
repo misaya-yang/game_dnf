@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import type { ActorViewState, BladeContactSweep, CombatEvent, CombatSnapshot, ProjectileViewState, VisualSettings, ZoneViewState } from '../../shared/types';
+import {herlKnot} from './herlKnot';
 import {drawLiveStarterWave} from './starterSwordSignatures';
 import {StarterSwordPass} from './starterSwordPass';
 import {DepthDashTail,starterSwordContact,starterSwordContactStrokes,type StarterSwordContact} from './starterSwordContact';
@@ -10,7 +11,8 @@ import {showEnemyFloorTell,enemyBodyTell} from './enemyTellPresentation';
 import {cleanNormalContact,contactRays,normalBladeStrip,type SteelContact} from './normalBladeStyle';
 import {mirrorCrossEdges,mirrorCrossInk,quietFrostEdges,quietFrostReceipt,type MirrorCrossInk,type QuietFrostStep} from './quietFrostStep';
 import {footworkStrokes,frostSolePrint,SwordBrakePrint,type GroundPrint} from './skillFootwork';
-import { actorHand } from '../animation/ActorView';
+import { actorGeometry,actorHand } from '../animation/ActorView';
+import {cinderArrowInView,cinderBowPrep,needsCinderBowPrep} from './cinderBowPrep';
 import { bladeForMove } from '../animation/blades';
 import {currentBellDanger,isBellDanger} from './bellWarning';
 import {expandingNovaWarningAxes,GROUND_DEPTH_SCALE,slamWarningAxes} from '../combat/groundGeometry';
@@ -426,10 +428,22 @@ export class CombatEffects{
     let list=this.fields.get(z.id);if(!list){list=frames.map(f=>this.image(f));this.fields.set(z.id,list);}
     return list;
   }
+  private cinderBowCue(a:ActorViewState){
+    // Only known live archer frames get the physical string/limb cue.
+    // No art/scene lookup in fixtures without a drawn actor.
+    if(!actorHand(this.scene,a.uid)||!this.latest)return;
+    const get=(id:string)=>actorGeometry(this.scene,id);
+    return cinderBowPrep(a,get(a.uid),[this.latest.player,...this.latest.enemies],get,
+      this.scene?.cameras?.main?.worldView,this.settings.reducedFlash);
+  }
   private warningZone(z:ZoneViewState):void{
-    const kind=z.kind;
-    if(!showEnemyFloorTell(z,this.latest?.enemies?.find(e=>e.uid===z.owner),
-      actorHand(this.scene,z.owner),this.scene?.cameras?.main?.worldView))return;
+    const kind=z.kind,owner=this.latest?.enemies?.find(e=>e.uid===z.owner);
+    const bow=owner&&kind==='tell-bolt'&&needsCinderBowPrep(owner);
+    const frame=this.latest,view=this.scene?.cameras?.main?.worldView;
+    if(bow?this.cinderBowCue(owner):!showEnemyFloorTell(z,owner,actorHand(this.scene,z.owner),view))return;
+    if(frame&&kind==='tell-bolt'&&owner?.action?.id==='cinderbow-0'&&owner.action.phase==='active'&&
+      frame.projectiles.some(b=>b.owner===owner.uid&&cinderArrowInView(b,[frame.player,...frame.enemies],
+        id=>actorHand(this.scene,id)?actorGeometry(this.scene,id):undefined,view)))return;
     if(kind==='anchor-life'||(kind.startsWith('ritual-')&&z.delay>1.65))return;
     // The return eye belongs to the next hit, not the still live red splash.
     if(z.tideCue&&z.tideCue!=='lead'&&this.latest?.zones.some(v=>v.owner===z.owner&&v.tideCue==='lead'&&v.life>0))return;
@@ -490,7 +504,6 @@ export class CombatEffects{
       const r=ground?.x??Math.max(9,z.radius),h=ground?.y??Math.max(7,z.depth||r*.60);
       g.fillEllipse(x,y,r*2,h*2).strokeEllipse(x,y,r*2,h*2);
       if(!z.active)g.lineStyle(1.5,c,alpha*.63).strokeEllipse(x,y,r*2*progress,h*2*progress);
-      if(kind==='ritual-anchor')g.lineStyle(2.2,c,alpha).strokeCircle(x,y-32,8).lineBetween(x,y-22,x,y-9);
     }
   }
   /** A dashed invitation to stand closer, not another warning circle. It
@@ -665,6 +678,19 @@ export class CombatEffects{
       this.drawField(z,frame,fieldIds);
       if(note===z.id)this.drawBellRead(z);
     }
+    const knot=herlKnot(frame);
+    if(knot){
+      const {stem,bud,grain}=knot,g=this.ink;
+      const soft=this.settings.reducedFlash;
+      light(g,stem,4.1,0x302418,.85);
+      light(g,stem,1.7,0xd4a762,soft?.69:.90);
+      g.fillStyle(0xfee6a6,soft?.75:.97).fillCircle(grain.x,grain.y,soft?2:2.7);
+      const peel=[{x:bud.x-7,y:bud.y},{x:bud.x,y:bud.y-7},
+        {x:bud.x+7,y:bud.y},{x:bud.x,y:bud.y+7}];
+      g.lineStyle(2,0xecc381,soft?.77:.96).fillStyle(0x684326,.83);
+      polygon(g,peel,true);
+      g.fillStyle(0xffdf9c,.84).fillCircle(bud.x,bud.y,2.2);
+    }
     // The last sampled front can still have hit on this exact simulation
     // tick. It is not a new live danger and never suppresses another tell.
     if(frame.terminalEnemyRings)for(const z of frame.terminalEnemyRings)this.warningZone(z);
@@ -759,6 +785,14 @@ export class CombatEffects{
     // Keep attached weapon preparations visible over the friendly ink.
     // This does not revive the removed ordinary red floor warning.
     for(const a of frame.enemies){
+      if(needsCinderBowPrep(a)){
+        const bow=this.cinderBowCue(a);
+        if(bow)for(const path of bow.paths){
+          light(this.ink,path,bow.width+1,0x2d2724,bow.alpha*.67);
+          light(this.ink,path,bow.width,bow.ink,bow.alpha);
+        }
+        continue;
+      }
       const cue=enemyBodyTell(a,actorHand(this.scene,a.uid),this.settings.reducedFlash,this.scene?.cameras?.main?.worldView);
       if(!cue)continue;
       light(this.ink,cue.points,cue.width+1.8,0x2d2724,cue.alpha*.80);
