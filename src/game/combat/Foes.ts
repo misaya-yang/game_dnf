@@ -305,9 +305,10 @@ export class Foes {
         // Keep the legacy travelling body, but don't hit beyond the announced cap.
         const cap=m.laneEnd??(s.id==='bellpilgrim-1'?m.target:undefined);
         const visible=!cap||insideMarkedGroundLane(m.start,cap,p,s.depth);
-        // The low pounce stays grounded. Reuse the dog's actual vertical
-        // collision slab, not the taller legacy contact height of humanoids.
-        const top=s.id==='thornhound-0'?a.z+body(a).height:115;
+        // The path hound stays low when it snaps around as well as when
+        // it pounces. Read the same dog body, not a standing humanoid's reach.
+        const lowHound=s.id==='thornhound-0'||s.id==='thornhound-1'&&a.uid==='path/mob1'&&!this.config.training;
+        const top=lowHound?a.z+body(a).height:115;
         // The path cleaver has no back swing. Keep legal shoulder overlap and
         // crossing within the step; don't catch a body wholly behind the axe
         // at both endpoints with the old trailing rectangle.

@@ -9,6 +9,7 @@ import { foeClip, foePresentationModel, monsterId, nativeFoe } from './foeRig';
 import { flowsIntoSwordLead, sampleSword, swordClip, SWORD_HEIGHT } from './weaponGeometry';
 import {SwordAshStepSettlement} from './ashStepSettlement';
 import {SwordCinderCommitment} from './cinderCommitment';
+import {skyBreakAirBody} from './skyBreakBody';
 import { frostStepLanding, mageClip, MAGE_HEIGHT, samplePaintedMage, sparkChainLinked, type FrostStepLanding } from './mageRig';
 import { sampleTownSword } from './townSword';
 
@@ -70,6 +71,7 @@ export class ActorView{
   private linkedSwordLead=false;
   private readonly swordSettlement=new SwordAshStepSettlement();
   private readonly cinderCommitment=new SwordCinderCommitment();
+  private spriteRotation=0;
 
   constructor(private readonly scene:Phaser.Scene,state:ActorViewState){
     this.uid=state.uid;this.previousX=state.x;this.previousY=state.y;
@@ -88,7 +90,7 @@ export class ActorView{
     const step=Math.hypot(x-this.previousX,(a.y-this.previousY)*1.5);
     if(dt>0&&step<=180)this.stride+=step/(a.boss?110:a.team==='player'?102:86);
     this.previousX=x;this.previousY=a.y;
-    let m:FrameModel;
+    let m:FrameModel,bladeLock:FrameModel|undefined,pitch=0;
     if(a.team==='player'){
       // This is the actual live town scene, never the battle, practice or
       // preview. No body shift is inferred from pressing into a room edge.
@@ -107,6 +109,8 @@ export class ActorView{
       }else{
         const handoff=presentationAge<=0?(this.swordSettlement.sample(source)??this.cinderCommitment.sample(source)):undefined;
         m=handoff??painted(town?.pose??sampleSword(a,this.stride,hookProgress,this.linkedSwordLead),SWORD_HEIGHT);
+        const fit=presentationAge<=0?skyBreakAirBody(source,m):undefined;
+        if(fit){m=fit.model;pitch=fit.pitch;bladeLock=fit.lock;}
       }
     }else{
       this.clip=foeClip(a,nativeFoe(a)??monsterId(a));
@@ -119,12 +123,25 @@ export class ActorView{
     else if(String(this.sprite.frame.name)!==String(display.frame))this.sprite.setFrame(display.frame);
     if(a.team==='player'&&a.classId==='swordsman')bindSwordTrimRaster(this.sprite,isSwordTrimPage(display.key));
     this.sprite.setOrigin(mirror?1-ax/w:ax/w,ay/h).setScale(k).setFlipX(mirror).setPosition(x,y).setDepth(depth);
-    const map=(p:Point):XY=>({x:x+sign*(p[0]-ax)*k,y:y+(p[1]-ay)*k});
-    const hand=map(m.hand),tip=map(m.tip),emit=map(m.emit);
+    const rotation=pitch?pitch*sign:0;
+    if(rotation!==this.spriteRotation){
+      this.sprite.setRotation(rotation);
+      this.spriteRotation=rotation;
+    }
+    const cs=rotation?Math.cos(rotation):1,sn=rotation?Math.sin(rotation):0;
+    const map=(p:Point):XY=>{
+      const lx=sign*(p[0]-ax)*k,ly=(p[1]-ay)*k;
+      return rotation?{x:x+lx*cs-ly*sn,y:y+lx*sn+ly*cs}:{x:x+lx,y:y+ly};
+    };
+    // The fitted pixels project to these exact two authored sockets. Keep
+    // their original evaluation order for active effects/collision readers.
+    const steel=(p:Point):XY=>({x:x+sign*(p[0]-bladeLock!.origin[0])*bladeLock!.scale,
+      y:y+(p[1]-bladeLock!.origin[1])*bladeLock!.scale});
+    const hand=bladeLock?steel(bladeLock.hand):map(m.hand),tip=bladeLock?steel(bladeLock.tip):map(m.tip),emit=map(m.emit);
     this.hand.x=hand.x;this.hand.y=hand.y;this.hand.tipX=tip.x;this.hand.tipY=tip.y;
     poses.get(this.scene)!.set(this.uid,{texture:m.key,frame:m.frame,gpuTexture:this.sprite.texture.key,
       gpuFrame:String(this.sprite.frame.name),gpuSourceIndex:this.sprite.frame.sourceIndex,clip:this.clip,
-      footX:x,footY:y,originX:ax,originY:ay,scale:k,dir,hand,tip,emit,source:{hand:m.hand,tip:m.tip,emit:m.emit}});
+      footX:x,footY:y,originX:ax,originY:ay,scale:k,dir,...(rotation?{rotation}:{}),hand,tip,emit,source:{hand:m.hand,tip:m.tip,emit:m.emit}});
     Object.assign(this.body,{atlas:m.key,frame:m.frame,layout:m.layout,originX:ax,originY:ay,scale:k,x,y,dir:sign,textureFrame:this.sprite.frame});
     if(a.team==='player')playerBodies.set(this.scene,this.body);
     else if(player&&!player.dead&&!a.dead){

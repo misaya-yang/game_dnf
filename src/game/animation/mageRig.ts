@@ -6,7 +6,7 @@ export const MAGE_HEIGHT = 143;
 export const mageMoveClips: Readonly<Record<string,string>> = {
   mage_charge:'charge',mage_prism:'beam',mage_spark:'firebolt',mage_twin:'frost',mage_orb:'pillar',
   mage_fallstar:'fallstar',mage_riposte:'chain',mage_ward:'guard',mage_blink:'dodge',
-  cinder_bolt:'firebolt',kiln_fan:'firebolt',ember_orb:'nova',hearth_pillar:'pillar',ash_carpet:'field',
+  cinder_bolt:'cinder-cast',kiln_fan:'firebolt',ember_orb:'nova',hearth_pillar:'pillar',ash_carpet:'field',
   furnace_bloom:'pillar',sun_needle:'beam',falling_sun:'meteor',rime_bolt:'beam',rime_step:'frost-step',
   ice_mirror:'ward',glacier_fan:'frost',winter_well:'field',ice_spire:'iceburst',glass_orbit:'ward',
   stillwinter:'field',spark_chain:'chain',storm_lance:'chain',arc_gate:'field',thunder_ring:'nova',
@@ -48,7 +48,7 @@ export function poseUnit(clip:string,a:ActorViewState,stride:number):number {
   }
   return direct(a.poseTime/({jump:.17,land:.15,hurt:.22,getup:.32,turn:.15,dodge:.32,guard:.12,down:.25,drink:.46}[clip]??.3));
 }
-const mageAliases:Readonly<Record<string,string>>={air:'jump',fallstar:'meteor',bolt:'firebolt',nova:'pillar','frost-step':'land'};
+const mageAliases:Readonly<Record<string,string>>={air:'jump',fallstar:'meteor',bolt:'firebolt',nova:'pillar','frost-step':'land','cinder-cast':'firebolt'};
 function mageSheet(id:string){
   const role=rigSheets.mage, sheet=role[id]??role[mageAliases[id]];
   if(!sheet)throw new Error('缺少星契法师动作图集：'+id);
@@ -153,7 +153,29 @@ function sparkedPose(a:ActionView,linked:boolean):RigPose{
   if(t<.52)return {sheet:linked?sparkStaff:sparkWind,index:2,physicalZ:false};
   return {sheet:sparkOld,index:2,physicalZ:false};
 }
+// For paid fire, turn the shoulder into the palm strike instead of copying J's
+// stationary firebolt cel. Use the visible index finger on the authored ward
+// cel: x366 is opaque at both rows bordering the original emitter height.
+const cinderOld=mageSheet('firebolt'),cinderOldContact=phasedIndex(cinderOld,'active',0);
+const cinderOldEmit=cinderOld.frames[cinderOldContact].emit;
+const cinderTipX=366, cinderFloor=448;
+const cinderOldPose={sheet:cinderOld,index:cinderOldContact,physicalZ:false};
+const cinderAnchor=cinderTipX-(cinderOldEmit[0]-poseOrigin(cinderOldPose)[0]);
+// Adjust only horizontal stance here; the painted floor stays on the physical
+// y plane in every cel. The casting hand is calibrated without moving the bolt.
+const cinderWard=soleSheet('ward',{0:[238,cinderFloor],1:[cinderAnchor,cinderFloor],2:[226,cinderFloor]});
+cinderWard.frames[1]={...cinderWard.frames[1],emit:[cinderTipX,cinderOldEmit[1]]};
+const cinderLoad=soleSheet('chain',{0:[211.5,cinderFloor]});
+const cinderGather=soleSheet('guard',{2:[236,cinderFloor]});
+const cinderContact:RigPose={sheet:cinderWard,index:1,physicalZ:false};
+function cinderPose(a:ActionView):RigPose{
+  const phase=a.phase,t=phaseUnit(a);
+  if(phase==='startup')return {sheet:t<.42?cinderWard:cinderLoad,index:0,physicalZ:false};
+  if(phase==='active')return cinderContact;
+  return t<.56?{sheet:cinderWard,index:2,physicalZ:false}:{sheet:cinderGather,index:2,physicalZ:false};
+}
 export function samplePaintedMage(a:ActorViewState,clip:string,stride:number,landing?:FrostStepLanding,sparkLinked=false):RigPose{
+  if(clip==='cinder-cast'&&a.action&&a.z===0)return cinderPose(a.action);
   if(clip==='chain'&&a.action?.id==='spark_chain'&&a.z===0)return sparkedPose(a.action,sparkLinked);
   if(a.action?.id==='mage_spark'&&a.action.variant==='compact'&&clip==='firebolt')
     return compactSparkPose(a.action.phase,phaseUnit(a.action));
@@ -182,6 +204,7 @@ export function samplePaintedMage(a:ActorViewState,clip:string,stride:number,lan
   return {sheet:s,index:i,physicalZ:clip==='jump'||clip==='air'||clip==='land'};
 }
 export function mageReleaseSocket(moveId:string,variant?:ActionView['variant']):{x:number;z:number}{
+  if(moveId==='cinder_bolt')return localSocket(cinderContact,'emit',MAGE_HEIGHT);
   if(moveId==='spark_chain')return localSocket(sparkStaffContact,'emit',MAGE_HEIGHT);
   if((moveId==='mage_spark'||moveId==='mage_riposte')&&variant==='compact')return localSocket(lowPalmContact(),'emit',MAGE_HEIGHT);
   const sheet=mageSheet(mageMoveClips[moveId]);

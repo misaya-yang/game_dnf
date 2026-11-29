@@ -134,3 +134,32 @@ it('真实首房和训练 R 同帧打到才落两根齿；晚到溢击或实盾�
   expect(paths.length).toBeGreaterThanOrEqual(4);expect(bite(paths)).toEqual([]);
 });
 afterAll(()=>{if(process.env.ASHEN_MAGE_SIGNATURE_PROOF)writeFileSync(process.env.ASHEN_MAGE_SIGNATURE_PROOF,JSON.stringify(evidence,null,2)+'\n');});
+
+it('火Q只从实际弹体出口起火；手动向上下巷投射时火舌随真实速度而非目标位置',()=>{
+  const arms=[['KeyW',-1],['KeyS',1]] as const;
+  const measurements=arms.map(([key,aim])=>{
+    const events=by(live([[0,'KeyA',true],[1,'KeyA',false],[3,key,true],...tap(3,'KeyQ'),[3,key,false]],32),'cinder_bolt');
+    const strike=events.find(e=>e.type==='action'&&e.phase==='strike')!;
+    const shot=events.find(e=>e.type==='projectile'&&e.phase==='release')!;
+    expect(shot.data?.manualLane).toBe(true);
+    expect([shot.dir,shot.time,Math.sign(shot.targetY!-shot.y!)]).toEqual([-1,strike.time,aim]);
+    expect(shape([strike],strike.time+.085)).toEqual([]);
+    expect(shape([shot],shot.time-.001)).toEqual([]);
+    expect(events.some(e=>e.type==='hit')).toBe(false);
+    const center=[shot.x!,shot.y!-shot.z!];
+    const paths=shape([shot],shot.time+.085,false,true);
+    const slope=Math.max(-.46,Math.min(.46,Number(shot.data?.projectedSlope)*.58));
+    const spine=paths.find(p=>p.ink===0xffd08a&&p.pts[0][0]<center[0]&&
+      Math.abs(p.pts[0][1]-center[1]-slope)<.01)!;
+    expect(spine.pts[0][0]).toBeCloseTo(center[0]-1,12);
+    expect(spine.pts.at(-1)![0]).toBeLessThan(center[0]-60);
+    // Compare relative to each actual mouth, even if key aim moves the
+    // body slightly during the genuine startup.
+    return {actual:shot,relativeTip:spine.pts.at(-1)![1]-center[1]};
+  });
+  // Both shots can slope downward from the high staff head even as their
+  // ground planes diverge. Measure the received angles rather than guess.
+  expect(Number(measurements[1].actual.data!.projectedSlope)-Number(measurements[0].actual.data!.projectedSlope)).toBeGreaterThan(.3);
+  expect(measurements[1].relativeTip-measurements[0].relativeTip).toBeGreaterThan(23);
+  evidence.fireProjectedLaunch=measurements;
+});

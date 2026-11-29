@@ -5,7 +5,7 @@ import {releaseSocket} from '../animation/weaponGeometry';
 type Ink=Phaser.GameObjects.Graphics;
 type Point={x:number;y:number};
 type Sign='fire'|'fire-hit'|'needle'|'frost-hit'|'fence-mark'|'fence-break'|'thunder'|'arc';
-type Mark={sign:Sign;from:Point;to?:Point;contact?:Point;time:number;dir:number;seed:number};
+type Mark={sign:Sign;from:Point;to?:Point;contact?:Point;time:number;dir:number;seed:number;slope?:number};
 const life:Record<Sign,number>={fire:.50,'fire-hit':.32,needle:.48,'frost-hit':.30,'fence-mark':.28,'fence-break':.34,thunder:.30,arc:.31};
 const TAU=Math.PI*2,cap=(v:number)=>Math.max(0,Math.min(1,v));
 const warp=(p:Point,dx:number,dy:number):Point=>({x:p.x+dx,y:p.y+dy});
@@ -31,7 +31,10 @@ function flame(g:Ink,m:Mark,u:number,a:number,rich:boolean){
   const spread=impact?1.05:1.60;
   for(let i=0;i<3;i++){
     const n=i-1,dx=(70-Math.abs(n)*14)*surge*spread,dy=n*(25+6*u)-rise;
-    const q=(x:number,y:number)=>warp(p,x*d,y);
+    // Aim the visual launch along the initial world-space velocity as
+    // projected through the same y-z plane as the flying coal. Keep the
+    // stroke width local; it is not the path of a second projectile.
+    const q=(x:number,y:number)=>warp(p,x*d,y+x*(m.slope??0));
     const a0=q(-4,n*6),a1=q(dx*.33,dy*.53+7),tip=q(dx,dy-(i===0?8:0)),
       shoulder=q(dx*.55,dy*.31-20),heel=q(dx*.20,dy*.18-6);
     facet(g,[a0,a1,q(dx*.63,dy*.88+11),tip,shoulder,heel],
@@ -40,7 +43,7 @@ function flame(g:Ink,m:Mark,u:number,a:number,rich:boolean){
     if(rich)line(g,[q(dx*.24,dy-5),q(dx*.57,dy-13),q(dx*.81,dy-10)],1.05,0xff963e,a*.70);
   }
   if(impact||rich)for(let i=0;i<(impact?5:3);i++){
-    const h=(i-2)*.32,b=warp(p,d*(14+i*9)*surge,-11+(i-2)*19*surge-10*u);
+    const h=(i-2)*.32,x=(14+i*9)*surge,b=warp(p,d*x,-11+(i-2)*19*surge-10*u+x*(m.slope??0));
     line(g,[b,warp(b, d*(5+2*u),-4+h*5)],1.45,0xf8b35b,a*.76);
   }
 }
@@ -115,16 +118,19 @@ function arc(g:Ink,m:Mark,u:number,a:number,rich:boolean){
 
 export class StarterMageSignatures {
   private marks:Mark[]=[];
-  private push(sign:Sign,from:Point,e:CombatEvent,to?:Point,contact?:Point){
+  private push(sign:Sign,from:Point,e:CombatEvent,to?:Point,contact?:Point,slope?:number){
     if(this.marks.length>=24)this.marks.shift();
-    this.marks.push({sign,from,to,contact,dir:e.dir??1,time:e.time,seed:e.id});
+    this.marks.push({sign,from,to,contact,dir:e.dir??1,time:e.time,seed:e.id,slope});
   }
   consume(events:readonly CombatEvent[]):void{
     for(const e of events){
       const k=skill(e.moveId);
       if(!k||e.actorId!=='player'||!Number.isFinite(e.x)||!Number.isFinite(e.y))continue;
       const x=e.x!,y=e.y!,z=e.z??0,point={x,y:y-z};
-      if(e.type==='action'&&e.phase==='strike'){
+      if(k==='fire'&&e.type==='projectile'&&e.phase==='release'){
+        const slope=Number(e.data?.projectedSlope);
+        this.push('fire',point,e,undefined,undefined,Number.isFinite(slope)?Math.max(-.46,Math.min(.46,slope*.58)):0);
+      }else if(k!=='fire'&&e.type==='action'&&e.phase==='strike'){
         const socket=releaseSocket(e.moveId!);
         this.push(k,warp(point,socket.x*(e.dir??1),-socket.z),e);
       }else if(e.type==='projectile'&&e.phase==='arc'&&k==='thunder'&&e.targetId&&

@@ -87,15 +87,26 @@ it.each(['sword','mage'] as const)('真首章 %s 纯纵向：同一实体发射�
   expect(render({...p,returning:true},false).fill).toBe(0);
  }
 });
-it.each(['sword','mage'] as const)('首章 %s 直放与带横向仍是原绘制，系统对照本身不变',(which)=>{
+it.each(['sword','mage'] as const)('首章 %s 直放与带横向不会误画为手动斜射',(which)=>{
  const render=painter();
  for(const arm of ['assisted','horizontal'] as const){
   const {shotRows}=run(which,arm),p=shotRows.find(x=>x.shot)?.shot;
   expect(p).toBeDefined();expect(p?.manualLane).toBeUndefined();
   const low=render(p),all=render(p,true);
-  expect(low.fill).toBe(0);expect(low.outline).toBe(0);
-  expect(all.sprite).toContain('setPosition');
-  if(which==='mage'){expect(low.circles).toHaveLength(2);expect(low.vertices).toEqual([]);}
-  else{expect(low.vertices).toHaveLength(12);expect(low.circles).toEqual([]);}
+  if(which==='mage'){
+   expect(p?.starterFire).toBe('cinder');
+   expect([low.fill,low.outline,all.fill,all.outline]).toEqual([2,2,2,2]);
+   expect(low.vertices).toHaveLength(17);expect(all.vertices.slice(0,17)).toEqual(low.vertices);
+   expect(low.circles).toEqual([]);expect(all.sprite).toEqual([]);
+   // Bolts without the explicit art identity keep the existing compatibility
+   // path. Neither colour nor the existence of a target invents Cinder art.
+   const fallback={...p!,starterFire:undefined};
+   const c=render(fallback),f=render(fallback,true);
+   expect(c.circles).toHaveLength(2);expect(c.vertices).toEqual([]);
+   expect([c.fill,c.outline]).toEqual([0,0]);expect(f.sprite).toContain('setPosition');
+  }else{
+   expect(low.fill).toBe(0);expect(low.outline).toBe(0);expect(all.sprite).toContain('setPosition');
+   expect(low.vertices).toHaveLength(12);expect(low.circles).toEqual([]);
+  }
  }
 });

@@ -64,11 +64,16 @@ export class Effects {
       color:s.color||palettes[s.hit.element]||palettes.arcane,targetId:target?.uid,returning:false,
       ...(s.manualLane?{manualLane:true}:{}),
       ...(s.returnOnly?{committedReturn:true}:{}),
+      ...(s.hit.move==='mage_spark'?{starterFire:'spark'}:s.hit.move==='cinder_bolt'?{starterFire:'cinder'}:{}),
       ...(s.hit.move==='reed_wave'?{starterReedWave:true}:{}),
       ...(s.hit.move==='returning_wave'&&s.returning&&s.kind==='wave'?{steerableReturn:true}:{}),};
     this.shots.push({view,spec:s,vz:v.z,seen:new Set(s.alreadyHit===undefined?undefined:[s.alreadyHit]),left:s.pierce??1,back:false});
-    const data=s.manualLane||s.returnOnly
-      ?{...(s.manualLane?{manualLane:true}:{}),...(s.returnOnly?{committedReturn:true}:{})}:undefined;
+    // The fan at the staff mouth reads the shot that actually left, not
+    // the nominal target (which may have been abandoned or velocity-clamped).
+    const cinderSlope=s.hit.move==='cinder_bolt'?(v.y-v.z)/Math.abs(v.x):undefined;
+    const data=s.manualLane||s.returnOnly||cinderSlope!==undefined
+      ?{...(s.manualLane?{manualLane:true}:{}),...(s.returnOnly?{committedReturn:true}:{}),
+        ...(cinderSlope!==undefined?{projectedSlope:cinderSlope}:{})}:undefined;
     this.arena.emit('projectile',{...point,kind:s.kind,moveId:s.hit.move,actorId:view.owner,dir:s.face,element:s.hit.element,phase:'release',
       targetX:s.aim?.x??target?.x??point.x+s.face*s.range,targetY:s.aim?.y??target?.y??point.y,color:view.color,...(data?{data}:{})});
   }

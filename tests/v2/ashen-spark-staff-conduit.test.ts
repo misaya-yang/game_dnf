@@ -121,9 +121,9 @@ it('air R retains its old physical body/socket and J/Q never select the paid lig
   expect(air.frames.every(f=>f.atlas==='chain')).toBe(true);
   expect(f.z).toBeGreaterThan(50);expect(f.atlas).toBe('chain');expect(f.frame).toBe(1);
   expect(f.emit.x).toBeCloseTo(hit.e.x!,11);expect(f.emit.y).toBeCloseTo(hit.e.y!-hit.e.z!,11);
-  for(const move of ['j','q'] as const){
-    const a=play(move),release=a.frames.find(f=>f.t===a.release?.t);
-    expect(release).toMatchObject({atlas:'firebolt',frame:1});
-    expect(a.frames.every(f=>f.atlas==='firebolt')).toBe(true);
-  }
+  const j=play('j'),q=play('q');
+  expect(j.frames.find(f=>f.t===j.release?.t)).toMatchObject({atlas:'firebolt',frame:1});
+  expect(j.frames.every(f=>f.atlas==='firebolt')).toBe(true);
+  expect(q.frames.find(f=>f.t===q.release?.t)).toMatchObject({atlas:'ward',frame:1});
+  expect(q.frames.every(f=>f.atlas!=='meteor')).toBe(true);
 });

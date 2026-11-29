@@ -4,6 +4,7 @@ import {drawLiveStarterWave} from './starterSwordSignatures';
 import {StarterSwordPass} from './starterSwordPass';
 import {DepthDashTail,starterSwordContact,starterSwordContactStrokes,type StarterSwordContact} from './starterSwordContact';
 import {StarterMageSignatures} from './starterMageSignatures';
+import {drawStarterMageBolt} from './starterMageProjectiles';
 import {showEnemyFloorTell,enemyBodyTell} from './enemyTellPresentation';
 import {cleanNormalContact,contactRays,normalBladeStrip,type SteelContact} from './normalBladeStyle';
 import {mirrorCrossEdges,mirrorCrossInk,quietFrostEdges,quietFrostReceipt,type MirrorCrossInk,type QuietFrostStep} from './quietFrostStep';
@@ -232,7 +233,11 @@ export class CombatEffects{
         this.arcs.push({from:{x,y:py},to:{x:e.targetX??x,y:(e.targetY??y)-Number(e.data?.targetZ??((this.latest?.enemies.find(a=>a.uid===e.targetId)?.z??0)+62))},seed:e.id,color:col,age:0,life:.20});
         if(this.arcs.length>14)this.arcs.shift();
       }else if(e.type==='projectile'&&e.phase==='release'){
-        if(tag!=='sword'){
+        // The paid starter's muzzle already paints its measured flight angle.
+        // Leave the old thumb-sized puff to a light spark and other spells.
+        const signedMuzzle=this.starterMage&&e.actorId==='player'&&e.moveId==='cinder_bolt'&&
+          Number.isFinite(e.x)&&Number.isFinite(e.y);
+        if(tag!=='sword'&&!signedMuzzle){
           const f=tag==='fire'?4:tag==='frost'||tag==='ice'?9:tag==='lightning'?6:10;
           this.stamp(f,x,py,29,23,.105,1720,{angle:dir===1?0:Math.PI,alpha:.70,growth:-.23});
         }
@@ -389,9 +394,9 @@ export class CombatEffects{
       light(this.ink,edge,2.3,0xa4ded5,alpha);
       return;
     }
-    // Keep just a quiet locator for the two basic physical fire bolts
-    // (点星 and 灯芯火). This is the current shot, not its decorative sprite,
-    // path prediction, impact flash, or any history that can outlive contact.
+    if(drawStarterMageBolt(this.ink,b,this.settings))return;
+    // Compatibility locator for an untagged physical fire bolt. No flight
+    // history or prediction, and never classify its art by its palette.
     if(!this.settings.effects&&b.team==='player'&&b.kind==='bolt'&&b.element==='fire'){
       const x=b.x,y=b.y-b.z,r=b.radius*.60;
       this.ink.fillStyle(0x231b1b,.93).fillCircle(x,y,r);

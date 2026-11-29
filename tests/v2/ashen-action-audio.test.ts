@@ -83,17 +83,19 @@ describe('赫尔吸到根结不是玩家回血',()=>{
  });
 });
 
-it('斜切与手动火弹只在真实出手时给各自声音，普通弹和静音照旧',()=>{
+it('斜切与火弹只在真实出手时响，斜火仍保留同一低频推力，静音照旧',()=>{
  const {sound,note,cloth}=probe();
  const shot:CombatEvent={id:45,type:'projectile',time:4,actorId:'player',kind:'wave',phase:'release',moveId:'reed_wave',element:'sword'};
  const fire:CombatEvent={...shot,id:46,time:5,moveId:'cinder_bolt',kind:'bolt',element:'fire'};
  sound.consume([shot,fire],low);
- expect(note.mock.calls.map(c=>c[0])).toEqual([790,173]);
+ expect(note.mock.calls.map(c=>c[0])).toEqual([790]);
+ expect(cloth.mock.calls.slice(-2).map(c=>c[0])).toEqual([585,1840]);
  sound.consume([{...shot,id:47,time:6,data:{manualLane:true}},{...fire,id:48,time:7,data:{manualLane:true}}],low);
- expect(note.mock.calls.map(c=>c[0])).toEqual([790,173,973,631]);
- expect(cloth.mock.calls.slice(-2).map(c=>c[0])).toEqual([2450,1450]);
+ expect(note.mock.calls.map(c=>c[0])).toEqual([790,973]);
+ expect(cloth.mock.calls.slice(-3).map(c=>c[0])).toEqual([2450,585,2535]);
  sound.consume([{...fire,time:8,data:{manualLane:true}}],{...low,muted:true});
- expect(note.mock.calls.length).toBe(4);
+ expect(note.mock.calls.length).toBe(2);
+ expect(cloth.mock.calls.length).toBe(6);
 });
 
 it('柴刀确实撞箭才响在场木裂与刀鸣，和玩家破弓不复用',()=>{

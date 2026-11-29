@@ -63,6 +63,8 @@ export interface ProjectileViewState extends Vec3 {
  targetId?: string; returning?: boolean; width?: number; rotation?: number;
  /** Explicit depth branch encoded only for the actual live shot. */
  manualLane?: true;
+ /** Art identity of the actual live starter fire bolt, independent of its palette or target. */
+ starterFire?: 'spark' | 'cinder';
  /** True only on the live Jade starter wave, not another imitation projectile. */
  starterReedWave?: true;
  /** Live outward/return projectile whose return lane can still be steered. */

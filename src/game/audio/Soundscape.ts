@@ -29,6 +29,8 @@ const tideEye=(e:CombatEvent)=>e.type==='zone'&&e.kind==='ritual-safe'&&tidalRit
 const tideBeat=(e:CombatEvent)=>e.time+':'+e.actorId;
 const committedSwallow=(e:CombatEvent)=>e.type==='projectile'&&e.actorId==='player'
   &&e.moveId==='swallow_blades'&&e.kind==='blades'&&e.data?.committedReturn===true;
+const starterEmber=(e:CombatEvent)=>e.actorId==='player'&&e.element==='fire'&&e.kind==='bolt'
+  &&(e.moveId==='cinder_bolt'||e.moveId==='mage_spark');
 const skyTakeoff=(e:CombatEvent)=>e.type==='action'&&e.actorId==='player'&&e.moveId==='sky_break'
   &&e.phase==='chase'&&!!e.targetId&&(e.z??0)>0;
 const routineTell=(e:CombatEvent)=>!!e.actorId&&e.actorId!=='player'&&
@@ -143,6 +145,9 @@ export class Soundscape{
       // These held poses already have a real strike edge: the floor outline
       // must not add a second, indistinguishable swing.
       if(event.type==='zone'&&routineTell(event))continue;
+      // These casts have a muzzle receipt on the same fixed step. They
+      // don't also swing a sword through the generic action-strike branch.
+      if(event.type==='action'&&event.phase==='strike'&&starterEmber(event))continue;
       // The emitter's pulse is not a second cut. Preserve the ordinary hunt,
       // but let the committed blade flight alone describe its harmless exit.
       if(swallowOutbound?.has(event.time)&&event.type==='zone'&&event.phase==='pulse'
@@ -337,9 +342,17 @@ export class Soundscape{
       else if(e.type==='projectile'&&e.phase==='release'&&e.actorId==='player'&&e.data?.manualLane===true&&e.moveId==='reed_wave'){
         // A brief dry cut, not the longer breath used by the through-line wave.
         this.rustle(2450,1320,.10,.13);this.note(973,552,.10,.052,'triangle');
-      }else if(e.type==='projectile'&&e.phase==='release'&&e.actorId==='player'&&e.data?.manualLane===true&&e.moveId==='cinder_bolt'){
-        // Same fire, but a short audible release for the manually sent bolt.
-        this.rustle(1450,565,.11,.15);this.note(631,289,.13,.053,'triangle');
+      }else if(e.type==='projectile'&&e.phase==='release'&&starterEmber(e)){
+        if(e.moveId==='mage_spark'){
+          // The normal fingertip light is a dry fleck, not a furnace.
+          this.rustle(3645,2020,.043,.085,1.42);
+        }else{
+          // A compact low pressure front under a longer, softer plume.
+          // The hand gives the same push on a miss; only a hit confirms damage.
+          this.rustle(585,182,.074,.094,.86);
+          if(e.data?.manualLane===true)this.rustle(2535,865,.126,.106,1.15);
+          else this.rustle(1840,420,.193,.123,.82);
+        }
       }
       else if(e.type==='projectile'||e.type==='zone'&&e.phase==='pulse'){
         if(e.kind==='chain'||e.element==='lightning'){this.rustle(5200,1600,.095,.22);this.note(640,149,.14,.05,'sawtooth');}

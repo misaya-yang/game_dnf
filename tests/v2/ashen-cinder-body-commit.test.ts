@@ -67,10 +67,12 @@ function proof(route:Route){
   hits:matched.filter(e=>e.type==='hit'),lift:matched.filter(e=>e.phase==='chase')};
 }
 const keys=(s:ReturnType<typeof proof>['path'])=>s.filter((v,i,a)=>i===0||a[i-1].g.key!==v.g.key).map(v=>v.g.key);
+const fittedLiveE=(r:ReturnType<typeof proof>['path'][number])=>
+ r.id==='sky_break'&&r.phase==='active'&&r.hit&&r.p[2]>8&&r.b.key==='attack_04/3'&&r.g.key==='air_01/1';
 function sameSteel(arm:ReturnType<typeof proof>){
  const live=arm.path.filter(r=>r.phase==='active');
  expect(live.length).toBeGreaterThan(0);
- expect(live.every(r=>r.g.key===r.b.key&&JSON.stringify(r.g.hand)===JSON.stringify(r.b.hand)&&JSON.stringify(r.g.tip)===JSON.stringify(r.b.tip))).toBe(true);
+ expect(live.every(r=>(r.g.key===r.b.key||fittedLiveE(r))&&JSON.stringify(r.g.hand)===JSON.stringify(r.b.hand)&&JSON.stringify(r.g.tip)===JSON.stringify(r.b.tip))).toBe(true);
 }
 it('独立余烬斩真第一房：肩后横蓄、原刃实中、刀下前膝承重并收肘；空镇不假承重',()=>{
  const q=proof('plain'),empty=proof('town');
@@ -107,6 +109,8 @@ it('实际离地E、空中Q、已有真实J接Q，不借这套地面姿势；根
  expect(link.confirmed).toBe(true);expect(link.hits[0]).toMatchObject({amount:53,heavy:true});
  expect(link.path[0].g.key).toBe('skill_wave/1');
  expect(guard.confirmed).toBe(false);expect(guard.hits[0]).toMatchObject({amount:21,data:{blocked:true}});
- for(const control of [e,air,link])expect(control.path.every(r=>r.g.key===r.b.key)).toBe(true);
+ for(const control of [air,link])expect(control.path.every(r=>r.g.key===r.b.key)).toBe(true);
+ expect(e.path.some(fittedLiveE)).toBe(true);
+ expect(e.path.every(r=>r.g.key===r.b.key||fittedLiveE(r))).toBe(true);
  for(const arm of [e,air,link,guard])sameSteel(arm);
 });
