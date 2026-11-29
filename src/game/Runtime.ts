@@ -119,6 +119,9 @@ class Runtime {
   this.sceneBridge?.checkpoint();this.returnCampaign=this.view.screen==='title'?null:this.campaign;
   const from=this.returnCampaign?.state.route==='town'&&this.returnCampaign.state.classId===classId?this.returnCampaign.currentBook():null;
   const practice=Campaign.newGame(classId,'standard',null),book=practice.currentBook();
+  // Practice is a real rehearsal of the current presentation, not a forced
+  // graphics/audio reset. The scalar copy remains independent of the save.
+  if(this.returnCampaign)practice.state.settings={...this.returnCampaign.state.settings};
   const catalog=Object.values(content.skills).filter(s=>s.classId===classId);
   // Keep the formal ranks of learned skills; all other arts are still available to try here.
   for(const s of catalog)book.skills[s.id]=from?.skills[s.id]||1;

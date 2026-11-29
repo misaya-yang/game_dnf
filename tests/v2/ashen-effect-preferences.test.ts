@@ -62,17 +62,35 @@ it('真实Pause界面两态可见，精简明确择入，不混用减闪，重�
 it('独立演武可试简化/完整，但不把试验写回正式选择',()=>{
  const disk=storage();vi.stubGlobal('localStorage',disk);Campaign.newGame('swordsman','standard',disk);
  runtime.attachScene('Title',attach);runtime.setScreen('title');runtime.continue();
- const origin=runtime.campaign!;origin.setSettings({effects:false,reducedFlash:true,muted:true});
- const previous=disk.getItem(SAVE_KEY);runtime.startTraining('swordsman');runtime.openPanel('pause');
+ const origin=runtime.campaign!,prefs={effects:false,reducedFlash:false,reducedShake:true,muted:true};
+ origin.setSettings(prefs);
+ const previous=disk.getItem(SAVE_KEY),writes=disk.writes();
+ runtime.startTraining('swordsman');runtime.openPanel('pause');
  const practice=runtime.campaign!;
  expect(practice).not.toBe(origin);expect(show()).toContain('演武调整不写入正式档');
- press(practice,'reduced',true);press(practice,'full',true);
- expect(practice.state.settings.effects).toBe(true);
+ expect(practice.state.settings).toEqual(prefs);expect(practice.state.settings).not.toBe(origin.state.settings);
+ expect(show()).toContain('data-effect-choice="reduced" aria-pressed="true"');
+ expect(disk.writes()).toBe(writes);
+ press(practice,'full',true);
+ practice.setSettings({reducedFlash:true,reducedShake:false,muted:false});
+ expect(practice.state.settings).toEqual({effects:true,reducedFlash:true,reducedShake:false,muted:false});
  expect(disk.getItem(SAVE_KEY)).toBe(previous);
  runtime.leaveTraining();
  expect(runtime.campaign).toBe(origin);
- expect(origin.state.settings).toEqual({effects:false,reducedFlash:true,reducedShake:false,muted:true});
+ expect(origin.state.settings).toEqual(prefs);
+ expect(disk.writes()).toBe(writes);
  expect(disk.getItem(SAVE_KEY)).toBe(previous);
+});
+
+it('title practice deliberately retains its defaults and does not load or alter a different formal save',()=>{
+ const disk=storage();vi.stubGlobal('localStorage',disk);
+ Campaign.newGame('mage','standard',disk).setSettings({effects:false,reducedFlash:false,reducedShake:true,muted:true});
+ const saved=disk.getItem(SAVE_KEY),writes=disk.writes();
+ runtime.campaign=null;runtime.attachScene('Title',attach);runtime.setScreen('title');
+ runtime.startTraining('mage');
+ expect(runtime.campaign!.state.settings).toEqual({effects:true,reducedFlash:true,reducedShake:false,muted:false});
+ expect(runtime.leaveTraining()).toBe(true);expect(runtime.getSnapshot().screen).toBe('title');expect(runtime.campaign).toBeNull();
+ expect(disk.getItem(SAVE_KEY)).toBe(saved);expect(disk.writes()).toBe(writes);
 });
 
 function lift(room:boolean,mode:'full'|'reduced'){
