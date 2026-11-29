@@ -220,6 +220,13 @@ export class CombatSystem implements CombatPort,Arena {
       const queued=this.pending[0];
       const skill=queued.kind==='skill'?this.slottedSkill(queued.slot):undefined;
       if(queued.kind==='skill'&&!skill){this.pending.shift();continue;}
+      // A ready but unaffordable mage spell still reports the shortfall.
+      // It doesn't spend the very beat of an explicitly pressed, legal J.
+      const fallback=this.pending[1];
+      if(skill?.classId==='mage'&&!p.cooldowns[skill.id]&&fallback?.kind==='light'&&fallback.pressed&&
+        this.allowed('skill',queued)&&this.allowed('light',fallback)&&p.mana<skillCost(skill).amount){
+        this.resourceTip('mana');this.pending.shift();continue;
+      }
       // If the drink is ready to be interpreted but cannot start, don't make
       // a nonexistent animation consume the next independently legal edge.
       if(queued.kind==='drink'&&this.allowed('drink')&&!this.canDrink()){
