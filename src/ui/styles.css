@@ -156,7 +156,7 @@
 
 /* The short training cues stay legible in the scaled HUD. Avoid
  * adding an overlay or taking space from any Boss warning. */
-.location-hud :is([data-first-stance],[data-root-trial-hint]){font-size:clamp(14px,calc(10.8px / max(var(--stage-scale,1),.35)),30px);line-height:1.38}
+.location-hud :is([data-first-stance],[data-root-trial-hint],[data-first-light]){font-size:clamp(14px,calc(10.8px / max(var(--stage-scale,1),.35)),30px);line-height:1.38}
 
 /* The chord note is presentation, not an additional touch target. */
 .slot-lane-mark{position:absolute;right:4px;top:3px;z-index:2;padding:1px 3px;border-radius:3px;background:#101c29f0;color:#e1f2ee;font-size:12px;line-height:1;pointer-events:none}
@@ -185,3 +185,6 @@
  .skillbook[data-retry-prep] .builds>div{grid-template-columns:repeat(2,minmax(0,1fr))}
  .skillbook[data-retry-prep] .builds b{font-size:max(10px,calc(11px / var(--stage-scale,1)))}
 }
+
+.location-hud [data-first-light='chase']{color:#ccf3e5}
+.touch-actions .touch-chase-ready{color:#cef3e7;border-color:#8dcdbc}

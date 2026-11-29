@@ -215,9 +215,24 @@ export function releaseArt(arena:Arena,fx:Effects,a:Action,book:PlayerLoadout):v
         }
       }
     }
+    const wingContacts=s.id==='glacier_fan'?new WeakMap<ActorViewState,number>():undefined;
     for(let i=0;i<n;i++){
       const col=i-(n-1)/2;
       const shotHit={...hit,amount:hit.amount/n,poise:hit.poise/n};
+      if(wingContacts)shotHit.onHit=(e,point)=>{
+        a.hit=true;
+        if(e.definitionId!=='moth'||e.boss||e.elite||e.hp<=0)return;
+        const first=wingContacts.get(e);
+        // Space determines overlap. A wing first reached during a committed
+        // attack can't be tagged as free by the second pellet after a recoil.
+        if(first===undefined){wingContacts.set(e,!e.action&&e.z>24?i:-1);return;}
+        if(first<0||first===i||e.action||e.z<=24)return;
+        wingContacts.set(e,-1);
+        // The old frost layer is the hold's lifetime. Do not change height,
+        // ordinary recoil, close attacks, or any already released dive.
+        e.statuses.fanWingFrost=hit.slow??0;
+        arena.emit('action',{...point,actorId:p.uid,targetId:e.uid,moveId:s.id,phase:'wing-catch',kind:'ice-wing',element,dir});
+      };
       if(s.style==='hook')shotHit.onHit=(e,point)=>{
         a.hit=true;if(e.boss||e.dead)return;
         const anchorX=clamp(p.x+dir*68,44,arena.width-44),anchorY=p.y,old=foot(e);

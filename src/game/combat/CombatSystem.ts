@@ -31,6 +31,7 @@ export class CombatSystem implements CombatPort,Arena {
   private current:Action|null=null;private pending:Command[]=[];private intent:InputFrame={...EMPTY_INPUT};
   private turn:Direction|0=0;private turnAge=0;private lastInputX=0;private facingBefore:Direction=1;
   private chain=0;private aerial=0;private chainTime=0;private combo=0;private comboDamage=0;private comboTime=0;
+  private wheelRecoveryUntil=0;
   private freeze=0;private impactGate=0;private complete=false;private chaseTarget?:ActorViewState;private riposteTarget?:ActorViewState;private riposteFromMageWard=false;private riposteFromHoundGuard=false;private evadeTarget?:ActorViewState;
   private readonly groundedChaseActions=new WeakSet<Action>();
   private readonly groundedConfirmActions=new WeakSet<Action>();
@@ -50,9 +51,9 @@ export class CombatSystem implements CombatPort,Arena {
   get snapshot():CombatSnapshot{
     const projectiles=this.fx.projectiles,zones=this.fx.zones;
     const terminalEnemyRings=this.player.dead||this.complete?undefined:this.fx.terminalEnemyRings;
-    const mirrorCounter=this.presentMirrorCounter();
+    const mirrorCounter=this.presentMirrorCounter(),groundLesson=this.presentGroundLesson();
     return {time:this.time,width:this.width,player:this.player,enemies:this.enemies,projectiles,zones,combo:this.combo,comboDamage:this.comboDamage,
-      ...(terminalEnemyRings?{terminalEnemyRings}:{}),...(mirrorCounter?{mirrorCounter}:{}),
+      ...(terminalEnemyRings?{terminalEnemyRings}:{}),...(mirrorCounter?{mirrorCounter}:{}),...(groundLesson?{groundLesson}:{}),
       hitstop:this.freeze,complete:this.complete,training:!!this.config.training,objects:1+this.enemies.filter(e=>!e.dead).length+projectiles.length+zones.length};
   }
   emit(type:CombatEvent['type'],data:Omit<CombatEvent,'type'|'id'|'time'>){this.events.push({...data,type,id:++this.serial,time:this.time});}
@@ -288,6 +289,17 @@ export class CombatSystem implements CombatPort,Arena {
       }
     }
   }
+  private presentGroundLesson():CombatSnapshot['groundLesson']{
+    const a=this.current,p=this.player;
+    if(!a||p.dead||this.complete||p.z>1||!groundChain.includes(a.motion)||p.stagger>0||p.statuses.down>0||p.statuses.stand>0)return undefined;
+    if(a.motion===groundChain[3]&&this.groundedChaseActions.has(a)&&this.chaseTarget&&!this.chaseTarget.dead&&
+      !this.pending.length&&this.allowed('jump'))return 'chase';
+    if(a.motion!==groundChain[5]&&this.groundedConfirmActions.has(a))return 'link';
+    // Startup is not a miss, and anything that actually touched (including a
+    // guard) should not tell the player to aim again.
+    if(a.released&&!a.hit&&a.age>=activeEnd(a.motion)&&!this.allowed('light'))return 'miss';
+    return undefined;
+  }
   private presentMirrorCounter():CombatSnapshot['mirrorCounter']{
     const a=this.current,p=this.player;
     if(a?.motion.id!=='ice_mirror'||p.dead||this.complete||p.stagger>0||p.statuses.down>0||p.statuses.stand>0||
@@ -313,6 +325,7 @@ export class CombatSystem implements CombatPort,Arena {
   private allowed(k:Intent,cmd?:Command){
     const p=this.player,m=this.current;if(p.stagger>0||p.statuses.down>0||p.statuses.stand>0)return false;
     if((k==='jump'&&p.z>0)||(k==='dodge'&&p.cooldowns.dodge>0)||(k==='parry'&&p.cooldowns.parry>0))return false;
+    if(this.time<this.wheelRecoveryUntil&&k!=='dodge'&&k!=='parry')return false;
     if(m&&p.statuses.cleanStep>0&&['dodge','mage_blink'].includes(m.motion.id)&&m.age>=.15&&(k==='light'||k==='skill'))return true;
     if(k==='light'&&m&&this.book.classId==='mage'&&m.motion.family==='light'){
       const recover=m.motion.id==='mage_orb'?.215:m.motion.id==='mage_twin'?.165:.133;
@@ -530,11 +543,21 @@ export class CombatSystem implements CombatPort,Arena {
     this.dropPaidGuard();this.current=null;this.player.action=null;this.player.charge=0;
   }
   private playerStep(dt:number){
-    const p=this.player,frame=this.intent,a=this.current;
+    const p=this.player,frame=this.intent;let a=this.current;
     if(p.statuses.down>0||p.statuses.stand>0||p.stagger>0){
       if(a)this.end('interrupted');
       pose(p,p.statuses.down>0?'knockdown':p.statuses.stand>0?'rise':'hurt');
       return;
+    }
+    if(a?.motion.id==='ground_5'&&p.z===0&&frame.y&&!frame.x&&!frame.light&&!this.pending.length&&
+      this.groundedConfirmActions.has(a)&&a.age>=activeEnd(a.motion)+.033){
+      // After the real wheel contact and complete sweep, release J and step
+      // out of the lane instead of carrying the chain into its finisher.
+      // Ordinary foot speed: no slide, armor, free roll, or preserved J6.
+      // The feet recover first. Offense still waits out the original tail:
+      // a tap of depth isn't a fast reset into another J1 (paid K/L remain legal).
+      this.wheelRecoveryUntil=this.time+lengthOf(a.motion)-a.age;
+      this.chain=0;this.chainTime=0;this.end('withdraw');a=null;
     }
     if(p.statuses.chase>0&&p.z>1&&this.chaseTarget&&!this.chaseTarget.dead){
       p.x+=clamp(this.chaseTarget.x-p.dir*59-p.x,-205*dt,205*dt);p.y+=clamp(this.chaseTarget.y-p.y,-105*dt,105*dt);
@@ -543,6 +566,14 @@ export class CombatSystem implements CombatPort,Arena {
     let speed=this.book.stats.speed;
     if(a){
       const m=a.motion,before=a.age;if(a.startedAt!==this.time)a.age+=dt;const end=activeEnd(m);
+      const committedDive=m.id==='grave_dive'&&m.landing&&a.start.z>=45&&!!a.chargeX&&!a.chargeY&&p.previous.z>0;
+      if(committedDive&&a.startedAt!==this.time){
+        // Aerial horizontal intent commits to a landing side. Tie the
+        // approach to real descent: never move twice while hitstop holds or
+        // grant extra reach to the actual footprint when touching ground.
+        const descended=Math.max(0,Math.min(a.start.z,p.previous.z)-p.z);
+        p.x=clamp(p.x+a.direction*72*descended/a.start.z,38,this.width-38);
+      }
       if(m.landing&&p.z>0)a.age=Math.min(a.age,Math.max(0,m.startup-.0001));
       let advance=rootAt(m,a.age)-rootAt(m,before);
       // Neutral third light step should not pass a solid target's center.
@@ -581,7 +612,7 @@ export class CombatSystem implements CombatPort,Arena {
       }
       // Movement for this fixed step must precede sockets, melee sweeps and releases.
       // The actor displayed during hitstop is now at the same foot point as the hit.
-      p.x=clamp(p.x+mx/norm*speed*dt,38,this.width-38);p.y=clamp(p.y+my/norm*speed*.76*dt,332,566);speed=0;
+      p.x=clamp(p.x+(committedDive?0:mx/norm)*speed*dt,38,this.width-38);p.y=clamp(p.y+my/norm*speed*.76*dt,332,566);speed=0;
       const due=a.age+.000001>=m.startup&&(!m.landing||p.z<=0);
       if(due&&!a.released&&m.family!=='charge'){
         a.released=true;this.emit('action',{...foot(p),actorId:p.uid,moveId:m.id,phase:'strike',kind:a.spell?.effect??m.blade??m.family,
@@ -695,6 +726,7 @@ export class CombatSystem implements CombatPort,Arena {
     }
     frost.skillMark=Math.max(0,frost.skillMark-dt);
     target.statuses.slow=remaining;
+    if(target.statuses.fanWingFrost>0&&!frost.layers.has(target.statuses.fanWingFrost))target.statuses.fanWingFrost=0;
     target.statuses.skillFrost=strongest>0&&frost.skillMark>0?1:0;
     // Observe the real paid mark for presentation; slow has its own tail.
     target.statuses.skillFrostTime=target.statuses.skillFrost?frost.skillMark:0;
@@ -838,7 +870,9 @@ export class CombatSystem implements CombatPort,Arena {
         }
       }
       if(!blocked&&h.element==='lightning'&&target.statuses.slow>0&&(!basicMagic||target.statuses.skillFrost)&&!h.secondary){
-        this.frost.delete(target);target.statuses.slow=0;target.statuses.skillFrost=0;target.statuses.skillFrostTime=0;const center=foot(target);
+        this.frost.delete(target);target.statuses.slow=0;target.statuses.skillFrost=0;target.statuses.skillFrostTime=0;
+        if(target.statuses.fanWingFrost>0)target.statuses.fanWingFrost=0;
+        const center=foot(target);
         this.fx.zone({owner:p,kind:'shatter',move:h.move,element:'frost',dir:h.dir,x:center.x,y:center.y,radius:88,depth:53,delay:.075,duration:.23,
           pulse:()=>this.fx.radial(center.x,center.y,88,center.z+130,{...h,element:'frost',amount:this.book.stats.attack*.56,poise:13,knock:22,secondary:true,onHit:undefined})});
       }
@@ -895,7 +929,7 @@ export class CombatSystem implements CombatPort,Arena {
   restore(c:CombatCheckpoint){
     if(!c?.player||!Array.isArray(c.enemies))return;
     this.foes.reset();this.fx.clear();this.burns.clear();this.end();this.clearInput();this.events=[];this.freeze=0;this.accumulator=0;
-    this.combo=0;this.comboDamage=0;this.comboTime=0;this.impactGate=0;this.chain=0;this.aerial=0;this.chainTime=0;
+    this.combo=0;this.comboDamage=0;this.comboTime=0;this.impactGate=0;this.chain=0;this.aerial=0;this.chainTime=0;this.wheelRecoveryUntil=0;
     this.chaseTarget=undefined;this.riposteTarget=undefined;this.riposteFromMageWard=false;this.riposteFromHoundGuard=false;this.evadeTarget=undefined;this.parryImprintSource=undefined;this.marks.clear();this.frost=new WeakMap();
     for(let i=this.enemies.length-1;i>=0;i--)if(this.enemies[i].statuses.temporary){this.foes.forget(this.enemies[i].uid);this.enemies.splice(i,1);}
     this.time=Math.max(0,c.time||0);const p=this.player,r=c.player;

@@ -11,6 +11,8 @@ type Pt={x:number;y:number};
 type Stamp={image:Phaser.GameObjects.Image;life:number;age:number;x:number;y:number;w:number;h:number;dx:number;dy:number;growth:number;alpha:number;turn:number;angle:number};
 type Arc={from:Pt;to:Pt;life:number;age:number;seed:number;color:number};
 type TrapBurst=Pt&{radius:number;age:number};
+type BladeRead=Pt&{ax:number;ay:number;time:number;dir:number;move:'sword_draw'|'sword_pivot'};
+const bladeReadLife=.067;
 const trapBurstLife=.18;
 const colors:Record<string,number>={physical:0xd1ad7e,sword:0xa2e3c7,fire:0xf3974a,ice:0x9de8fa,frost:0x9de8fa,lightning:0xc2b2fc,arcane:0xc1a1ec};
 const colorOf=(value:string|undefined,fallback:string|undefined)=>value&&/^#[a-f\d]{6}$/i.test(value)?parseInt(value.slice(1),16):colors[fallback||'physical']||0xead7a9;
@@ -75,6 +77,7 @@ export class CombatEffects{
   private fields=new Map<number,Phaser.GameObjects.Image[]>();
   private trapBursts:TrapBurst[]=[];
   private cleanEvade:{x:number;y:number;age:number;dir:number}|undefined;
+  private bladeRead:BladeRead|undefined;
   private arrowClash:{x:number;y:number;age:number;dir:number}|undefined;
   private stamps:Stamp[]=[];private arcs:Arc[]=[];private dashContacts:Array<{shape:BladeContactSweep;age:number}>=[];private free:Phaser.GameObjects.Image[]=[];
   private latest:CombatSnapshot|undefined;
@@ -101,7 +104,7 @@ export class CombatEffects{
   }
   configure(settings:VisualSettings):void{
     this.settings=settings;this.scene.registry.set('ash:reducedFlash',settings.reducedFlash);
-    if(settings.effects)this.trapBursts.length=0;
+    if(settings.effects){this.trapBursts.length=0;this.bladeRead=undefined;}
     if(!settings.effects){
       // Turning off friendly effects must also remove effects that already exist.
       // Enemy attack tells retain their own drawing pass.
@@ -138,6 +141,15 @@ export class CombatEffects{
       if(e.type==='action'&&e.phase==='intercept'&&(e.kind==='bolt-cover'||e.kind==='lance-clash'))
         this.arrowClash={x,y:py,age:0,dir};
       if(!this.settings.effects){
+        // Two different light branches share the same drawn blade frames.
+        // Mark the actual steel contact, not the active phase or a blocked tap.
+        if(e.type==='hit'&&e.actorId==='player'&&e.data?.blocked===false&&!e.data.secondary&&(e.amount??0)>0
+          &&e.x!==undefined&&e.y!==undefined&&e.z!==undefined&&
+          (e.moveId==='sword_draw'||e.moveId==='sword_pivot')){
+          const hand=actorHand(this.scene,e.actorId);
+          const dx=hand?hand.tipX-hand.x:0,dy=hand?hand.tipY-hand.y:0,length=Math.hypot(dx,dy);
+          if(length>1)this.bladeRead={x,y:py,ax:dx/length,ay:dy/length,time:e.time,dir:e.dir??(dx<0?-1:1),move:e.moveId};
+        }
         // Preserve only the tactical result of this truly triggered trap, not
         // the optional stock burst art. An expired/failed trap emits nothing.
         if(e.type==='zone'&&e.phase==='burst'&&e.kind==='ember-trap'&&e.moveId==='ember_orb'&&e.radius&&e.radius>0){
@@ -547,6 +559,21 @@ export class CombatEffects{
     if(frame.terminalEnemyRings)for(const z of frame.terminalEnemyRings)this.warningZone(z);
     for(const z of frame.zones)if(z.safe)this.drawField(z,frame,fieldIds);
     this.drawTrapBursts(dt);
+    const read=this.bladeRead;
+    if(read){
+      const age=frame.time-read.time;
+      if(age>=bladeReadLife||frame.player.dead||frame.player.action?.id!==read.move)this.bladeRead=undefined;
+      else if(!this.settings.effects&&age>=-1e-7){
+        const local=(a:number,b:number)=>({x:read.x+read.ax*a-read.ay*b*read.dir,y:read.y+read.ay*a+read.ax*b*read.dir});
+        // Keep the turn braced at the contact. The sliding draw instead
+        // runs through the point along the already painted sword edge.
+        const edge=read.move==='sword_pivot'?[local(-7,-4),local(0,0),local(-3,6)]
+          :[local(-6,0),local(0,0),local(9,0)];
+        const alpha=(1-cap(age/bladeReadLife))*(this.settings.reducedFlash?.76:.88);
+        light(this.ink,edge,3.4,0x242825,alpha);
+        light(this.ink,edge,1.6,0xf6e3b6,alpha);
+      }
+    }
     // The opening is earned by the precise overlap of evade and enemy contact.
     // A pair of short foot-level cuts reads as confirmation, never as safe ground.
     const clash=this.arrowClash;
@@ -607,6 +634,13 @@ export class CombatEffects{
       const x=marked.x,y=marked.y-marked.z-19,a=(.40+.45*cap(left/.4))*frostOpacity;
       this.ink.fillStyle(0x75cce7,a*.42).lineStyle(1.25,0xd4f4ff,a);
       polygon(this.ink,[{x:x-8,y},{x,y:y-8},{x:x+8,y},{x,y:y+5}],true);
+      if(marked.statuses.fanWingFrost>0){
+        // Fixed frost shoulders, not attack-warning ink: only an actual
+        // two-pellet catch keeps these visible, even in quiet effects mode.
+        this.ink.lineStyle(1.6,0xddf6ff,a*.94);
+        for(const side of [-1,1])
+          polygon(this.ink,[{x:x+side*11,y:y-1},{x:x+side*17,y:y-7},{x:x+side*21,y:y-6}],false);
+      }
     }
     if(this.settings.effects){
       const p=frame.player,hand=actorHand(this.scene,p.uid);

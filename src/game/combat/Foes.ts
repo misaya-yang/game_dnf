@@ -1,5 +1,5 @@
 import {committedReap,isReapingDouble,reapBeat,REAP_SWEEP} from '../ai/reapingBeat';
-import type {ActorViewState,CombatConfig,Direction,EnemyAttackSpec,EnemyDefinition,EnemySpawn,Vec3} from '../../shared/types';
+import type {ActorPose,ActorViewState,CombatConfig,Direction,EnemyAttackSpec,EnemyDefinition,EnemySpawn,Vec3} from '../../shared/types';
 import {content,type BossDefinition} from '../../data/content';
 import {EnemyDirector} from '../ai/EnemyDirector';
 import {capsLegacyFirstChapterCharge,clampLegacyWarningToRoomWall,insideMarkedGroundLane,isLaneRush,laneRushContact,planLaneRush,type LaneRush} from '../ai/charges';
@@ -43,8 +43,15 @@ export class Foes {
     a.previous=foot(a);a.statuses.pack=s.pack;if(temp)a.statuses.temporary=1;
     this.defs.set(a.uid,d);this.arena.enemies.push(a);return a;
   }
+  private keepsHollowShieldRecovery(a:ActorViewState,m:Attack):boolean{
+    return m.spec.id==='rootguard-0'&&m.opening&&!m.landed&&!a.dead&&
+      a.uid.startsWith('hollow/')&&!this.config.training;
+  }
   interrupt(a:ActorViewState,completed=false){
     const attack=this.attacks.get(a.uid);
+    // The ordinary hit reaction doesn't make an already missed shield swing
+    // reset its pose and suddenly re-block inside its announced opening.
+    if(attack&&!completed&&this.keepsHollowShieldRecovery(a,attack))return;
     if(attack){attack.active=false;this.attacks.delete(a.uid);if(!completed)this.director.interrupt(a.uid);}
     a.statuses.rootBound=0;a.action=null;
   }
@@ -99,10 +106,14 @@ export class Foes {
         a.invulnerable=keepRhythm?0:.44;a.poise=a.maxPoise;
         pose(a,'ritual');this.arena.emit('phase',{...foot(a),actorId:a.uid,phase:'2',text:def.phaseName??'誓相更迭'});continue;
       }
-      if(a.stagger>0||a.statuses.down>0){this.interrupt(a);pose(a,a.statuses.down>0?'knockdown':'hurt');continue;}
-      if(a.statuses.stand>0){pose(a,'rise');continue;}
       const m=this.attacks.get(a.uid);
-      if(m){this.actionStep(a,m,dt);continue;}
+      const reaction=a.statuses.down>0?'knockdown':a.stagger>0?'hurt':a.statuses.stand>0?'rise':undefined;
+      if(reaction&&(!m||!this.keepsHollowShieldRecovery(a,m))){
+        if(reaction!=='rise')this.interrupt(a);
+        pose(a,reaction);continue;
+      }
+      // Show the real recoil while the original recovery clock keeps moving.
+      if(m){this.actionStep(a,m,dt,reaction);continue;}
       const choice=this.director.decide(observation,def);
       a.aiState=choice.state;if(choice.face)a.dir=choice.face;
       if(choice.attack){
@@ -245,7 +256,7 @@ export class Foes {
     const s=m.spec;return {attacker:a,move:s.id,dir:m.dir,element:'physical',amount:s.damage,
       poise:15,knock:s.kind==='charge'?205:90,heavy:a.boss||s.kind==='slam',parryable:['melee','charge','combo','bolt'].includes(s.kind)};
   }
-  private actionStep(a:ActorViewState,m:Attack,dt:number){
+  private actionStep(a:ActorViewState,m:Attack,dt:number,reaction?:ActorPose){
     const s=m.spec,before=m.age;m.age+=dt;
     const phase=m.age<s.windup?'startup':m.age<s.windup+s.active?'active':'recovery';
     const recovery=s.recovery+(phase==='recovery'&&!m.landed&&s.id==='rootwarden-2'?.24:0);
@@ -263,7 +274,7 @@ export class Foes {
       this.arena.emit('land',{...foot(a),actorId:a.uid,moveId:s.id});
     a.action={id:s.id,name:s.name,kind:s.kind,phase,elapsed:m.age,duration:total,startup:s.windup,active:s.active,
       recovery,dir:m.dir,hit:m.contacts.size>0,progress:clamp(m.age/total,0,1)};
-    a.aiState=phase==='startup'?'windup':phase==='active'?'attack':'recover';pose(a,phase==='startup'?'windup':phase==='recovery'?'recover':s.kind==='ritual'?'ritual':'attack');
+    a.aiState=phase==='startup'?'windup':phase==='active'?'attack':'recover';pose(a,reaction??(phase==='startup'?'windup':phase==='recovery'?'recover':s.kind==='ritual'?'ritual':'attack'));
     if(m.age>=s.windup&&!m.fired){m.fired=true;this.release(a,m);}
     const reap=isReapingDouble(s.id),interval=s.interval??.29;
     if(reap&&before<s.windup+REAP_SWEEP&&m.age>=s.windup+REAP_SWEEP)
@@ -298,7 +309,7 @@ export class Foes {
         if(s.id==='rootwarden-2')this.arena.emit('message',{...foot(a),actorId:a.uid,moveId:s.id,text:'赫尔冲锋落空 · 追击破绽'});
       }
     }
-    if(m.age>=total){this.interrupt(a,true);a.aiState='observe';pose(a,'idle');}
+    if(m.age>=total){this.interrupt(a,true);a.aiState='observe';pose(a,reaction??'idle');}
   }
   private release(a:ActorViewState,m:Attack){
     const s=m.spec,hit=this.enemyHit(a,m),p=this.arena.player;

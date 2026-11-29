@@ -11,7 +11,7 @@ export type ImprintCue={id:'pursuit'|'counter';until:number};
 export interface UiState {
  revision:number;screen:'loading'|'title'|'play'|'map'|'results';campaign:CampaignState|null;
  combat:CombatSnapshot|null;panels:Panel[];interaction:Interaction|null;training:boolean;
- imprintCue:ImprintCue|null;wardAbsorbUntil:number;mirrorSpentUntil?:number;loading:number;focused:boolean;message:string|null;toast:string|null;scene:string;hasSave:boolean;
+ imprintCue:ImprintCue|null;wardAbsorbUntil:number;mirrorSpentUntil?:number;groundLesson?:CombatSnapshot['groundLesson'];loading:number;focused:boolean;message:string|null;toast:string|null;scene:string;hasSave:boolean;
 }
 export interface SceneBridge {interact():void;checkpoint():void;reset?():void;refresh?():void}
 export class PauseReasons {
@@ -60,7 +60,17 @@ class Runtime {
  private clearWardCues(){this.view.wardAbsorbUntil=0;this.view.mirrorSpentUntil=0;}
  setLoading(value:number){this.view.loading=value;this.publish();}
  fail(message:string){this.view.message=message;this.publish();}
- publish(){this.view={...this.view,revision:++this.serial,campaign:this.campaign?.state||null,combat:this.combat?.snapshot||null,training:this.training,scene:this.sceneName,panels:[...this.view.panels]};for(const fn of this.listeners)fn();}
+ private firstGroundLesson(){
+  const s=this.campaign?.state;
+  return this.sceneName==='Dungeon'&&this.view.screen==='play'&&this.view.focused&&!this.view.panels.length&&!this.training&&
+   s?.route==='dungeon'&&s.classId==='swordsman'&&s.run?.dungeon==='rootcourt'&&s.run.room==='path'&&s.quests.q1==='active'&&!s.clears.rootcourt;
+ }
+ publish(){
+  const combat=this.combat?.snapshot||null;
+  const groundLesson=this.firstGroundLesson()?combat?.groundLesson:undefined;
+  this.view={...this.view,revision:++this.serial,campaign:this.campaign?.state||null,combat,training:this.training,scene:this.sceneName,panels:[...this.view.panels],groundLesson};
+  for(const fn of this.listeners)fn();
+ }
  publishFrame(now:number){if(now-this.publishTime>90){this.publishTime=now;this.publish();}}
  toast(text:string){if(this.toastTimer)clearTimeout(this.toastTimer);this.view.toast=text;this.publish();this.toastTimer=setTimeout(()=>{this.view.toast=null;this.publish();},4200);}
  interaction(value:Interaction|null){if(value?.id===this.view.interaction?.id&&value?.name===this.view.interaction?.name&&value?.open===this.view.interaction?.open)return;this.view.interaction=value;this.publish();}
@@ -166,6 +176,7 @@ class Runtime {
   const c=this.campaign,sim=this.combat;if(!c||!sim)return;
   const battle=frame??sim.snapshot,{player,enemies,combo}=battle;
   let mirrorChanged=this.view.combat?.mirrorCounter!==battle.mirrorCounter;
+  const groundLesson=this.firstGroundLesson()?battle.groundLesson:undefined;
   if(c.state.classId==='mage'&&!player.dead){
    const absorb=events.find(e=>e.actorId===player.uid&&e.type==='action'&&e.phase==='ward-absorb'&&e.kind==='ward'&&e.moveId==='ward'&&(e.amount??0)>0);
    // This is a view receipt, not a parry or an action. Keep the same live
@@ -204,7 +215,7 @@ class Runtime {
    if(event.type==='player-death')c.finishRun('death');
   }
   if(c.state.level>before){sim.applyLoadout(c.getLoadout());this.toast('誓阶 '+before+' → '+c.state.level+' · 获得 '+(c.state.level-before)+' 悟点，按 N 学习新传承');}
-  if(mirrorChanged)this.publish(); // The catch is shorter than the normal 90ms HUD sampling.
+  if(mirrorChanged||this.view.groundLesson!==groundLesson)this.publish(); // Read branches on their real beat, not the 90ms HUD throttle.
   // The Scene keeps the final hit and authored fall visible before changing view.
  }
  metric(frame:number,cost:number,objects:number){for(const [key,value] of [['frame',frame],['update',cost]] as const){this.timings[key].push(value);if(this.timings[key].length>3600)this.timings[key].shift();}this.timings.objects=objects;this.timings.peakObjects=Math.max(this.timings.peakObjects,objects);}

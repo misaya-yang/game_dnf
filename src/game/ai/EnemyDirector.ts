@@ -117,6 +117,9 @@ export class EnemyDirector {
       allies.some(a=>a.uid===z.owner&&!a.dead&&a.definitionId==='censer'));
     if(brace)return {x:0,y:0,face:t.direction,state:'告解板稳势'};
     const choices=d.moves.filter(m=>{
+      // A real two-pellet wing hold blocks a new dive, not its ground claw.
+      // Already committed actions are stepped before this decision point.
+      if(m.id==='moth-0'&&self.statuses.fanWingFrost>0)return false;
       if(houndHasBeat)return false;
       if((m.minPhase||1)>self.phase||(t.ready[m.id]||0)>time)return false;
       if(m.id===follow&&(contract&&t.attacks<2||lessons.has(d.id)&&!t.attacks))return false;

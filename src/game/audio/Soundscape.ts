@@ -6,6 +6,12 @@ const themes:Record<string,[number,number,number[]]>={
  frostwatch:[110,.64,[0,5,7,10,7,2]],ashwood:[110,.58,[0,3,7,5,10,3]],bellcrypt:[138.59,.70,[0,1,7,8,5,1]],
  drowned:[146.83,.65,[0,2,5,9,7,2]],frostpeak:[123.47,.74,[0,2,7,9,14,7]],sunforge:[82.41,.45,[0,1,7,6,3,1]],throne:[92.5,.65,[0,1,7,8,13,7]]
 };
+// Cut, back, thrust, lift, wheel and finish share one blade, not six volume
+// steps. Each entry is air alone; it still plays on a real miss.
+const groundCuts:Record<string,readonly [number,number,number,number,number?]>={
+  ground_1:[2940,1400,.064,.108],ground_2:[1920,2860,.082,.104],ground_3:[3120,5460,.048,.108,1.8],
+  ground_4:[1640,3900,.093,.102],ground_5:[3880,730,.130,.100],ground_6:[2240,335,.168,.135]
+};
 export class Soundscape{
   private ctx:AudioContext|undefined;private bus:GainNode|undefined;private noise:AudioBuffer|undefined;
   private region='sanctuary';private boss=false;private step=0;private remaining=.2;private muted=false;private paused=false;
@@ -33,10 +39,10 @@ export class Soundscape{
     amp.gain.exponentialRampToValueAtTime(.0001,at+seconds);osc.connect(amp);amp.connect(this.bus);
     this.voices.add(osc);osc.start(at);osc.stop(at+seconds+.012);osc.onended=()=>{this.voices.delete(osc);osc.disconnect();amp.disconnect();};
   }
-  private rustle(freq:number,to:number,length:number,volume:number):void{
+  private rustle(freq:number,to:number,length:number,volume:number,quality=.68):void{
     const ctx=this.ctx;if(!ctx||!this.bus||!this.noise)return;
     const at=ctx.currentTime,src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),amp=ctx.createGain();
-    src.buffer=this.noise;filter.type='bandpass';filter.Q.value=.68;filter.frequency.setValueAtTime(freq,at);
+    src.buffer=this.noise;filter.type='bandpass';filter.Q.value=quality;filter.frequency.setValueAtTime(freq,at);
     filter.frequency.exponentialRampToValueAtTime(Math.max(32,to),at+length);amp.gain.setValueAtTime(volume,at);
     amp.gain.exponentialRampToValueAtTime(.0001,at+length);src.connect(filter);filter.connect(amp);amp.connect(this.bus);
     this.voices.add(src);src.start(at);src.stop(at+length);src.onended=()=>{this.voices.delete(src);src.disconnect();filter.disconnect();amp.disconnect();};
@@ -73,8 +79,16 @@ export class Soundscape{
         if(impact==='break'){this.rustle(3650,510,.145,.22);this.note(142,44,.195,.14,'triangle');}
         else if(impact==='launch')this.note(322,581,.12,.067,'triangle');
         else if(impact==='slam')this.note(87,33,.24,.145);
-        const heavy=e.heavy?.19:.115;this.rustle(e.heavy?1100:1730,e.heavy?190:470,heavy,e.heavy?.32:.23);
-        this.note(e.heavy?114:156,e.heavy?35:61,heavy,.14);
+        const bodyBlade=e.actorId==='player'&&e.element==='sword'&&!!e.targetId&&!e.data?.secondary&&impact!=='break';
+        if(bodyBlade&&e.moveId==='ground_3'){
+          // Tip pops, close and dry. No such contact on air or a held shield.
+          this.rustle(2190,875,.065,.19);this.note(705,312,.074,.092,'triangle');
+        }else if(bodyBlade&&e.moveId==='ground_6'){
+          this.rustle(1200,206,.205,.255);this.note(117,38,.185,.126,'triangle');
+        }else{
+          const heavy=e.heavy?.19:.115;this.rustle(e.heavy?1100:1730,e.heavy?190:470,heavy,e.heavy?.32:.23);
+          this.note(e.heavy?114:156,e.heavy?35:61,heavy,.14);
+        }
         if(e.element==='frost'||e.element==='ice')this.note(1800,1420,.12,.036,'sine');
         else if(e.element==='lightning')this.note(910,204,.08,.046,'sawtooth');
       }else if(e.type==='parry'){this.note(995,976,.40,.15,'sine');this.note(1550,1535,.31,.07,'sine',.018);this.rustle(4900,1900,.085,.23);}
@@ -176,10 +190,21 @@ export class Soundscape{
         else if(e.element==='fire'){this.rustle(1700,240,.24,.28);this.note(173,45,.19,.10);}
         else if(e.kind==='vortex'){this.note(148,51,.32,.10,'sine');}
         else{this.rustle(4300,e.phase==='return'?3150:1270,.15,.16);this.note(e.phase==='return'?460:790,e.phase==='return'?890:411,.20,.045,'sine');}
+      }else if(e.type==='action'&&e.actorId==='player'&&e.moveId&&Object.hasOwn(groundCuts,e.moveId)){
+        const move=e.moveId;
+        if(e.phase==='strike')this.rustle(...groundCuts[move]);
+        else if(e.phase==='start'&&e.kind==='light'){
+          if(move==='ground_3')this.rustle(1060,1530,.044,.043);
+          else if(move==='ground_6')this.rustle(575,1130,.120,.058);
+        }else if(move==='ground_6'&&e.phase==='end'){
+          // Let the edge settle only after natural completion, not if staggered
+          // or canceled. This quiet return is not an impact or an opening.
+          this.rustle(1025,500,.060,.044);
+        }
       }else if(e.type==='action'&&e.moveId!=='ember_hook'&&['active','release','strike'].includes(e.phase||'')){
-        const finish=e.heavy||e.moveId==='ground_6';
+        const finish=e.heavy;
         this.rustle(finish?1900:3400,finish?440:1110,finish?.19:.10,finish?.15:.10);
-      }else if(e.type==='action'&&e.phase==='start'&&(e.heavy||e.moveId==='ground_6')){
+      }else if(e.type==='action'&&e.phase==='start'&&e.heavy){
         // Short cloth/metal preparation is distinct from the actual contact.
         this.rustle(650,900,.08,.045);
       }else if(e.type==='action'&&e.phase==='formation'){[147,220,330].forEach((f,i)=>this.note(f,f*1.48,.36,.055,'sine',i*.04));}
