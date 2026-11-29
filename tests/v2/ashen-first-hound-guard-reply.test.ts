@@ -12,13 +12,13 @@ const attack=(a:Arm={})=>{
  const dog=a.otherActor?'ashbone':'thornhound',data={...content.enemies[dog],hp:256,speed:0,moves:[]};
  const other={...content.enemies.ashbone,hp:256,speed:0,moves:[]};
  const sim=new CombatSystem({player:currentLoadout(freshState('swordsman')),enemies:[
-   {id:'pounce',definition:data,x:spawn.x-(face*27),y:spawn.y,pack:1},
+   {id:'pounce',definition:data,x:spawn.x+face*(a.dx!==undefined&&a.dx>0?a.dx:-27),y:spawn.y,pack:1},
    {id:'decoy',definition:other,x:spawn.x+(face*56),y:spawn.y+4,pack:0}],
    width:1280,difficulty:'standard',spawn});
  const p=sim.player,e=sim.enemies[0],io=new InputController(new EventTarget() as Window);
  p.dir=face;
  const key=(id:string)=>{io.setKey(id,true);io.setKey(id,false);};
- if(a.broken)sim.hit(e,{attacker:p,move:'fixture-break',amount:1,poise:200,dir:face,element:'physical'});
+ if(a.broken)sim.hit(e,{attacker:p,move:'fixture-break',amount:1,poise:200,dir:face===1?-1:1,element:'physical'});
  else {
    key('KeyL');sim.update(dt,io.sample());
    if(!a.bare)sim.hit(p,{attacker:e,move:a.wrongMove?'thornhound-1':'thornhound-0',amount:21,poise:15,

@@ -8,8 +8,8 @@ import type {CombatEvent} from '../../src/shared/types';
 
 const raw=readFileSync(new URL('./fixtures/steps-earned-pillar-burn.raw.json',import.meta.url));
 type Plan={walk:number;row:number;field:number;answer:number;from:number;until:number;dir:string;end:number;key?:'KeyK';skipField?:true};
-const glider:Plan={walk:36,row:-18,field:148,answer:204,from:204,until:216,dir:'KeyS',end:354};
-const waste:Plan={walk:115,row:36,field:197,answer:300,from:297,until:309,dir:'KeyD',end:450};
+const glider:Plan={walk:36,row:-18,field:148,answer:209,from:209,until:221,dir:'KeyS',end:354};
+const waste:Plan={walk:115,row:37,field:197,answer:290,from:289,until:299,dir:'KeyD',end:450};
 function run(k:Plan){
   expect(createHash('sha256').update(raw).digest('hex')).toBe('ec029dc263f848ef87d68a50378ff10d59ddb9590398b1a7b11ea12cf17e0c63');
   const c=new Campaign(JSON.parse(raw.toString()),null);
@@ -54,48 +54,48 @@ function run(k:Plan){
 
 it('同一溺灵起手，可烧掉燎原三拍换火柱反打，也可按原折光步保留五拍并省蓝',()=>{
   const press=run(glider),escape=run({...glider,key:'KeyK'}),noField=run({...glider,skipField:true});
-  expect(press.frames.slice(0,204)).toEqual(escape.frames.slice(0,204));
-  expect(press.frames[204].pre).toEqual(escape.frames[204].pre);
-  expect(press.frames[204].pre).toMatchObject({fire:true,gliderHP:71,gliderAttack:'drownedglider-0'});
+  expect(press.frames.slice(0,209)).toEqual(escape.frames.slice(0,209));
+  expect(press.frames[209].pre).toEqual(escape.frames[209].pre);
+  expect(press.frames[209].pre).toMatchObject({fire:true,gliderHP:71,gliderAttack:'drownedglider-0'});
   expect(noField.frames[148].post.mp-press.frames[148].post.mp).toBeCloseTo(22,8);
-  expect(escape.frames[204].post.mp-press.frames[204].post.mp).toBeCloseTo(18,8);
-  expect(press.frames[204].post.column).toBeCloseTo(6.8,8);
-  expect(press.frames[204].post.st-escape.frames[204].post.st).toBeCloseTo(17,8);
+  expect(escape.frames[209].post.mp-press.frames[209].post.mp).toBeCloseTo(18,8);
+  expect(press.frames[209].post.column).toBeCloseTo(6.8,8);
+  expect(press.frames[209].post.st-escape.frames[209].post.st).toBeCloseTo(17,8);
   expect(press.mark('hearth_pillar')).toHaveLength(1);
-  expect(press.mark('hearth_pillar')[0]).toMatchObject({t:211,r:112});
-  expect(press.frames[210].post.fire).toBe(true);
-  expect(press.frames[211].post.fire).toBe(false);
-  expect(press.events.filter(({e})=>e.type==='message'&&e.phase==='burn-transfer').map(x=>[x.t,x.e.text])).toEqual([[211,'借燎原火 · 火柱提前']]);
+  expect(press.mark('hearth_pillar')[0]).toMatchObject({t:216,r:112});
+  expect(press.frames[215].post.fire).toBe(true);
+  expect(press.frames[216].post.fire).toBe(false);
+  expect(press.events.filter(({e})=>e.type==='message'&&e.phase==='burn-transfer').map(x=>[x.t,x.e.text])).toEqual([[216,'借燎原火 · 火柱提前']]);
   expect(escape.events.some(({e})=>e.phase==='burn-transfer')).toBe(false);
-  expect(press.pulse('ash_carpet')).toEqual([156,195]);
-  expect(press.pulse('hearth_pillar')).toEqual([215]);
-  expect(press.hit('hearth_pillar')).toEqual([[215,'steps/mob1',71]]);
-  expect(press.frames[215].post.gliderHP).toBe(0);
-  expect(press.frames.slice(204).every(x=>x.post.inv===0)).toBe(true);
+  expect(press.pulse('ash_carpet')).toEqual([156,202]);
+  expect(press.pulse('hearth_pillar')).toEqual([220]);
+  expect(press.hit('hearth_pillar')).toEqual([[220,'steps/mob1',71]]);
+  expect(press.frames[220].post.gliderHP).toBe(0);
+  expect(press.frames.slice(209).every(x=>x.post.inv===0)).toBe(true);
   expect(press.hurt).toEqual([]);expect(escape.hurt).toEqual([]);
-  expect(escape.pulse('ash_carpet')).toEqual([156,195,235,272,310]);
+  expect(escape.pulse('ash_carpet')).toEqual([156,202,242,279,317]);
   expect(escape.pulse('hearth_pillar')).toEqual([]);
   expect(escape.frames[353].post.gliderHP).toBeGreaterThan(0);
 });
 it('站住、轻点、逆退仍是原柱，而不是火场自动消耗或免伤',()=>{
-  for(const arm of [run({...glider,until:204}),run({...glider,until:207}),run({...glider,dir:'KeyW'})]){
-    expect(arm.frames[211].post.fire).toBe(true);
+  for(const arm of [run({...glider,until:209}),run({...glider,until:212}),run({...glider,dir:'KeyW'})]){
+    expect(arm.frames[216].post.fire).toBe(true);
     expect(arm.events.some(({e})=>e.phase==='burn-transfer')).toBe(false);
-    expect(arm.pulse('ash_carpet')).toEqual([156,195,238,275,313]);
-    expect(arm.pulse('hearth_pillar')).toEqual([233]);
-    expect(arm.hurt[0]).toEqual([217,'drownedglider-0',25]);
+    expect(arm.pulse('ash_carpet')).toEqual([156,202,247,284,322]);
+    expect(arm.pulse('hearth_pillar')).toEqual([240]);
+    expect(arm.hurt[0]).toEqual([227,'drownedglider-0',25]);
   }
 });
 it('潮卫局面错用借火仍会丢两段地火并后来吃到真实攻击',()=>{
-  const wrong=run(waste),keep=run({...waste,until:300});
-  expect(wrong.frames.slice(0,300)).toEqual(keep.frames.slice(0,300));
-  expect(wrong.frames[300].pre).toEqual(keep.frames[300].pre);
-  expect(wrong.frames[308].post.fire).toBe(true);
-  expect(wrong.frames[309].post.fire).toBe(false);
-  expect(wrong.pulse('ash_carpet')).toEqual([205,244,287]);
-  expect(wrong.pulse('hearth_pillar')).toEqual([313]);
-  expect(wrong.hurt).toEqual([[414,'harpooner-0',26],[445,'brineknight-0',30]]);
-  expect(keep.pulse('ash_carpet')).toEqual([205,244,287,326,366]);
-  expect(keep.pulse('hearth_pillar')).toEqual([330]);
+  const wrong=run(waste),keep=run({...waste,until:290});
+  expect(wrong.frames.slice(0,290)).toEqual(keep.frames.slice(0,290));
+  expect(wrong.frames[290].pre).toEqual(keep.frames[290].pre);
+  expect(wrong.frames[298].post.fire).toBe(true);
+  expect(wrong.frames[299].post.fire).toBe(false);
+  expect(wrong.pulse('ash_carpet')).toEqual([205,246,291]);
+  expect(wrong.pulse('hearth_pillar')).toEqual([303]);
+  expect(wrong.hurt).toEqual([[374,'harpooner-0',26],[425,'brineknight-0',30]]);
+  expect(keep.pulse('ash_carpet')).toEqual([205,246,291,342,382]);
+  expect(keep.pulse('hearth_pillar')).toEqual([318]);
   expect(keep.hurt).toEqual([]);
 });

@@ -1,3 +1,4 @@
+import {migrateSkillSlots} from '../domain/skillSlots';
 import {content} from '../data/content';
 import {freshState,initialBook,classIds,creditXP} from '../domain/progression';
 import type {CampaignState,Earnings,Expedition,MissionStatus,RunResult} from '../domain/types';
@@ -23,10 +24,7 @@ function normalizeBook(id:ClassId,raw:Fields,buildData:unknown,fallbackPoints=2)
   for(const [key,rank] of Object.entries(learned)){
     const s=content.skills[key];if(s?.classId===id)book.skills[key]=Math.min(rank,s.maxRank);
   }
-  const slots=(v:unknown):Array<string|null>=>{
-    const all=list(v),seen=new Set<string>();
-    return Array.from({length:6},(_,i)=>{const key=str(all[i]);if(!book.skills[key]||content.skills[key]?.kind!=='active'||seen.has(key))return null;seen.add(key);return key;});
-  };
+  const slots=(v:unknown)=>migrateSkillSlots(list(v),book.skills);
   const equipped=raw.equipped??raw.equippedSkills;if(Array.isArray(equipped))book.equipped=slots(equipped);
   const builds=list(buildData||raw.builds);book.builds=[0,1,2].map(i=>Array.isArray(builds[i])?slots(builds[i]):null);
   const weapon=content.items[str(raw.weapon)];if(weapon?.kind==='weapon'&&(!weapon.classId||weapon.classId===id))book.weapon=weapon.id;
@@ -57,7 +55,7 @@ function readRun(st:CampaignState,data:Fields,legacy:boolean):Expedition|null{
     if(d.rooms.some(r=>r.key===key))roomEnemies[key]=checkpointEnemies(values).filter(e=>e.uid.startsWith(key+'/'));
   }
   const oldEarnings=earned(data.earned);if(legacy)oldEarnings.drops=totals(data.drops);
-  return {id:legacy?'legacy-'+integer(data.serial,1):str(data.id,'run-'+st.runCounter),dungeon:d.id,room:room.key,origin:d.town,difficulty:difficulty(data.difficulty),
+  return {...(data.chapterOneWaves===true?{chapterOneWaves:true as const}:{}),id:legacy?'legacy-'+integer(data.serial,1):str(data.id,'run-'+st.runCounter),dungeon:d.id,room:room.key,origin:d.town,difficulty:difficulty(data.difficulty),
     entryLevel:integer(data.entryLevel??data.level,st.level),path,visited:[...new Set([...keep(data.visited),room.key])],slain:kills,roomEnemies,events:truths(data.events),
     escortX:typeof data.escortX==='number'?data.escortX:null,checkpoint:checkpoint(data.checkpoint,room.key,legacy),earned:oldEarnings,
     maxCombo:integer(data.maxCombo),damageTaken:num(data.damageTaken),seconds:num(data.seconds)};
@@ -115,6 +113,8 @@ export function restoreCampaign(raw2:unknown,raw1:unknown):CampaignState|null{
   st.lore=strings(o.lore);st.tutorial=strings(o.tutorial);st.kills=integer(o.kills);st.deaths=integer(o.deaths);st.playtime=num(o.playtime);
   st.ending=content.endings[str(o.ending)]?str(o.ending):null;
   const settings=obj(o.settings);for(const key of Object.keys(st.settings) as Array<keyof typeof st.settings>)if(typeof settings[key]==='boolean')st.settings[key]=settings[key] as boolean;
+  if(typeof settings.dangerAssist==='boolean')st.settings.dangerAssist=settings.dangerAssist;
+  if(typeof settings.damageNumbers==='boolean')st.settings.damageNumbers=settings.damageNumbers;
   const rawRun=obj(legacy?j.run:o.run);st.run=readRun(st,rawRun,legacy);
   if(st.run){
     st.route='dungeon';const result=obj(legacy?rawRun.settlement:o.result);

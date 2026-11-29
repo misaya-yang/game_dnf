@@ -129,7 +129,18 @@ const specials: Partial<Record<string,Timeline>>={
     recovery:[{t:0,art:pose('plunge',3)},{t:.66,art:pose('recover',0)},{t:.89,art:pose('recover',2)}],
   },
 };
-const moveTimeline=(move:string)=>specials[move]??motion(swordMoveClips[move]??'cast');
+const groundStage=(move:string)=>/^ground_[1-6]$/.test(move);
+const groundTimelines=new Map<string,Timeline>();
+const moveTimeline=(move:string)=>{
+  const clip=swordMoveClips[move]??'cast',original=specials[move]??motion(clip);
+  if(!groundStage(move))return original;
+  const cached=groundTimelines.get(move);if(cached)return cached;
+  const contact=pose(clip,sheets[clip].contact);
+  const phase={startup:[{t:0,art:original.startup.at(-1)!.art}],
+    active:[{t:0,art:contact}, ...original.active.filter(k=>k.art.index>contact.index)],
+    recovery:[{t:0,art:original.recovery[0].art}]};
+  groundTimelines.set(move,phase);return phase;
+};
 const cinderConfirm:Timeline={
   // The follow-up takes a low backswing into a planted finish; plain Q
   // stays upright. Keep the original last prep and every active socket.
@@ -190,7 +201,7 @@ export function sampleSword(a:ActorViewState,stride:number,hookProgress?:number,
       if(act.variant==='lamp-pursuit-turn')return pose('turn',1);
     }
     const lead=linked&&phase==='startup'&&a.z<=.5?linkedPreps[act.id]:undefined;
-    if(lead)return section(lead.track,unit(t));
+    if(lead)return groundStage(act.id)?lead.track[0].art:section(lead.track,unit(t));
     if(act.id==='sky_break'&&phase==='recovery'&&a.z>8&&act.hit){
       // Preserve the full sampled blade until its actual sweep ends.
       // From a real self-launch, keep the last upswing high on tucked

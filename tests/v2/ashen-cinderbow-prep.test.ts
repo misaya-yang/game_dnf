@@ -33,9 +33,9 @@ function play(interrupt=false){
   const tap=(key:string)=>{keys.setKey(key,true);keys.setKey(key,false);};
   try{
     keys.setKey('KeyD',true);
-    for(let t=0;t<166;t++){
+    for(let t=0;t<184;t++){
       if(t===23)keys.setKey('KeyD',false);if(t===25)tap('KeyE');
-      if(t===60){if(interrupt)keys.setKey('KeyD',true);tap('KeyR');if(interrupt)keys.setKey('KeyD',false);}
+      if(t===66){if(interrupt)keys.setKey('KeyD',true);tap('KeyR');if(interrupt)keys.setKey('KeyD',false);}
       s.update(1/60,keys.sample());const f=s.snapshot,now=s.drainEvents(),b=f.enemies.find(x=>x.uid==='kiln/mob1')!,bodies=[f.player,...f.enemies];
       events.push(...now.map(e=>({...e,tick:t})));
       for(const actor of bodies){
@@ -55,19 +55,19 @@ function play(interrupt=false){
 it('首炭窑弓的实际木臂和已绷弦接管在屏内的打弓提醒；截掉就没有，箭与伤害仍真',()=>{
   const uncut=play(),cut=play(true);const bow=uncut.records.filter(r=>r.p);
   expect(bow[0].t).toBe(26);
-  expect(bow.filter(r=>r.art.frame===0)).toHaveLength(33);
-  expect(bow.filter(r=>r.art.frame===1)).toHaveLength(35);
+  expect(bow.filter(r=>r.art.frame===0)).toHaveLength(35);
+  expect(bow.filter(r=>r.art.frame===1)).toHaveLength(43);
   expect(bow.every(r=>r.commands===0&&r.off>0&&r.art.dir===-1)).toBe(true);
   const first=bow[0],loaded=bow.find(r=>r.art.frame===1)!;
   expect(first.p?.paths).toHaveLength(1);expect(loaded.p?.paths).toHaveLength(2);
   expect(first.p?.paths[0][0]).toEqual({x:first.art.footX-(369-first.art.originX)*first.art.scale,
     y:first.art.footY+(191-first.art.originY)*first.art.scale});
-  expect(uncut.events.find(e=>e.moveId==='cinderbow-0'&&e.phase==='release')?.tick).toBe(94);
-  expect(uncut.events.find(e=>e.moveId==='cinderbow-0'&&e.type==='hit')).toMatchObject({tick:163,amount:15});
-  expect(uncut.records[94].p).toBeUndefined();
-  expect(uncut.records[94].commands).toBe(0);expect(uncut.records[94].off).toBeGreaterThan(0);
-  expect(cut.events.find(e=>e.moveId==='spark_chain'&&e.phase==='intercept')?.tick).toBe(69);
-  expect(cut.records[69].p).toBeUndefined();
+  expect(uncut.events.find(e=>e.moveId==='cinderbow-0'&&e.phase==='release')?.tick).toBe(104);
+  expect(uncut.events.find(e=>e.moveId==='cinderbow-0'&&e.type==='hit')).toMatchObject({tick:173,amount:15});
+  expect(uncut.records[104].p).toBeUndefined();
+  expect(uncut.records[104].commands).toBe(0);expect(uncut.records[104].off).toBeGreaterThan(0);
+  expect(cut.events.find(e=>e.moveId==='spark_chain'&&e.phase==='intercept')?.tick).toBe(75);
+  expect(cut.records[75].p).toBeUndefined();
   expect(cut.events.some(e=>e.moveId==='cinderbow-0'&&e.phase==='release')).toBe(false);
 });
 it('不存在的画格与遮罩盖住的木臂不抢走落区回退，实际反向仅镜像一次',()=>{

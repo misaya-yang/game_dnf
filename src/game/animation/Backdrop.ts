@@ -46,6 +46,7 @@ export class Backdrop{
   private floor:Phaser.GameObjects.TileSprite | undefined;
   private artOffset=0;
   private plates:string[]=[];
+  private combatVeil?:Phaser.GameObjects.Rectangle;
   constructor(private readonly scene:Phaser.Scene,regionId:string,private readonly width:number,townId?:string,roomSceneId?:string){
     const key=townId&&backgrounds[townId]?townId:backgrounds[regionId]?regionId:'sanctuary';
     const title=scene.sys.settings.key==='Title',city=['greyharbor','moonquay','frostwatch'].includes(key);
@@ -129,6 +130,13 @@ export class Backdrop{
     if(manager.exists(key))return key;
     const skin=manager.createCanvas(key,w,h);if(!skin)return;
     paint(skin.getContext());skin.refresh();this.plates.push(key);return key;
+  }
+  setCombat(fighting:boolean,dt:number,intro=false){
+    if(!fighting&&!intro&&!this.combatVeil)return;
+    const veil=this.combatVeil??(this.combatVeil=this.scene.add.rectangle(0,0,1380,820,0x14151a)
+      .setOrigin(0).setPosition(-50,-50).setScrollFactor(0).setDepth(-685).setAlpha(0).setName('bg:combat-veil'));
+    const goal=intro?.65:fighting?.22:0,alpha=intro?goal:veil.alpha+(goal-veil.alpha)*(1-Math.exp(-Math.max(0,dt)*11));
+    veil.setAlpha(Math.abs(alpha-goal)<.003?goal:alpha);
   }
   sync(cameraX:number):void{
     if(this.sky.scrollFactorX===1)return; // Attached to world coordinates, not the screen.

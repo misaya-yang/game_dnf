@@ -1,0 +1,98 @@
+{
+  "image": "hurt_low.webp",
+  "role": "hero_sword",
+  "action": "hurt_low",
+  "frameWidth": 274,
+  "frameHeight": 399,
+  "frames": [
+    {
+      "hand": [
+        95,
+        199
+      ],
+      "tip": [
+        261,
+        328
+      ],
+      "phase": "recovery",
+      "ms": 37,
+      "foot": [
+        110,
+        394
+      ],
+      "emit": [
+        261,
+        328
+      ]
+    },
+    {
+      "hand": [
+        90,
+        232
+      ],
+      "tip": [
+        249,
+        366
+      ],
+      "phase": "recovery",
+      "ms": 46,
+      "foot": [
+        110,
+        394
+      ],
+      "emit": [
+        249,
+        366
+      ]
+    },
+    {
+      "hand": [
+        81,
+        249
+      ],
+      "tip": [
+        242,
+        376
+      ],
+      "phase": "recovery",
+      "ms": 58,
+      "foot": [
+        110,
+        394
+      ],
+      "emit": [
+        242,
+        376
+      ]
+    },
+    {
+      "hand": [
+        129,
+        227
+      ],
+      "tip": [
+        270,
+        360
+      ],
+      "phase": "recovery",
+      "ms": 65,
+      "foot": [
+        110,
+        394
+      ],
+      "emit": [
+        270,
+        360
+      ]
+    }
+  ],
+  "grid": [
+    4,
+    1
+  ],
+  "pivot": [
+    110,
+    394
+  ],
+  "bodyHeight": 391
+}

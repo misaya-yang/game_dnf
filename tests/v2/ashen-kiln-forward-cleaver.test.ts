@@ -67,7 +67,7 @@ it('真炭窑正向拖刀扫过后，近处身体和刀仍可读，整个人在�
  expect(a.events.find(e=>e.actorId==='player'&&e.type==='hit')).toMatchObject({
   tick:292,moveId:'ground_1',targetId:ash,amount:29,data:{opening:true}
  });
- expect(a.beats(arrow,'release').map(e=>e.tick)).toEqual([92,337]);
+ expect(a.beats(arrow,'release').map(e=>e.tick)).toEqual([92,339]);
  expect(a.hurt).toEqual([]);
 });
 
@@ -77,8 +77,8 @@ it('同脚早返、身体仍叠在刀线上、原地吃刀的三个对照保留�
  expect(shoulder.frames[258]).toEqual(wait.frames[258]);
  expect(early.frames[262].front).toBe(5.8972);
  expect(shoulder.frames[266]).toMatchObject({front:-15.5428,previous:-10.1828,halfBody:19,inCap:true});
- expect(early.hurt).toEqual([[262,slash,12],[358,arrow,15]]);
- expect(shoulder.hurt).toEqual([[266,slash,12],[358,arrow,15]]);
+ expect(early.hurt).toEqual([[262,slash,12],[360,arrow,15]]);
+ expect(shoulder.hurt).toEqual([[266,slash,12],[360,arrow,15]]);
  expect(front.hurt[0]).toEqual([266,slash,12]);
  for(const s of [early,shoulder,front])expect(s.beats(slash,'opening')).toEqual([]);
 });
@@ -88,8 +88,8 @@ it('不是关掉远程：真刀接箭与错位挨箭，仍是同一口实发的�
  expect(cover.beats(arrow,'release')[0]).toMatchObject({tick:102,actorId:bow,type:'projectile'});
  expect(exposed.beats(arrow,'release')[0]).toEqual(cover.beats(arrow,'release')[0]);
  expect(cover.frames[101].bow).toMatchObject({tag:true,floor:false,cropped:true});
- expect(cover.beats(arrow,'intercept')[0]).toMatchObject({tick:160,targetId:ash,kind:'bolt-cover'});
+ expect(cover.beats(arrow,'intercept')[0]).toMatchObject({tick:162,targetId:ash,kind:'bolt-cover'});
  expect(exposed.beats(arrow,'intercept')).toEqual([]);
  expect(cover.hurt).toEqual([[151,'ashbone-0',14]]);
- expect(exposed.hurt).toEqual([[134,'ashbone-0',14],[163,arrow,15]]);
+ expect(exposed.hurt).toEqual([[134,'ashbone-0',14],[169,arrow,15]]);
 });

@@ -8,16 +8,16 @@ import earned from './fixtures/first-sword-bell-choir-standard.raw.json';
 const censer='choir/mob1',shield='choir/mob2';
 type Edge=readonly [number,string,0|1];
 const TARGET_LINE:Edge[]=[
- [0,'KeyD',1],[0,'KeyS',1],[25,'KeyS',0],[106,'KeyW',1],[110,'KeyW',0],[136,'KeyJ',1],[156,'KeyD',0],
- [163,'KeyD',1],[163,'KeyW',1],[183,'KeyD',0],
+ [0,'KeyD',1],[0,'KeyS',1],[22,'KeyS',0],[106,'KeyW',1],[111,'KeyW',0],[133,'KeyJ',1],[147,'KeyD',0],
+ [162,'KeyD',1],[162,'KeyW',1],[181,'KeyD',0],
 ];
 const OFF_LINE:Edge[]=[
  [0,'KeyD',1],[0,'KeyS',1],[13,'KeyS',0],[132,'KeyJ',1],[151,'KeyD',0],[153,'KeyD',1],[154,'KeyD',0],[157,'KeyS',1],
  [159,'KeyJ',0],[159,'KeyS',0],[159,'KeyD',1],[159,'KeyW',1],[167,'KeyJ',1],[187,'KeyD',0],[208,'KeyA',1],
 ];
 const SHORTEST:Edge[]=[
- [0,'KeyD',1],[0,'KeyS',1],[25,'KeyS',0],[106,'KeyW',1],[110,'KeyW',0],[134,'KeyJ',1],[148,'KeyD',0],
- [161,'KeyD',1],[161,'KeyW',1],[175,'KeyD',0],
+ [0,'KeyD',1],[0,'KeyS',1],[22,'KeyS',0],[106,'KeyW',1],[109,'KeyW',0],[132,'KeyJ',1],[147,'KeyD',0],
+ [161,'KeyD',1],[161,'KeyW',1],[180,'KeyD',0],
 ];
 const tape=(keys:Edge[])=>{
  const c=new Campaign(structuredClone(earned) as unknown as ConstructorParameters<typeof Campaign>[0],null);
@@ -45,10 +45,10 @@ const tape=(keys:Edge[])=>{
 };
 
 describe('灰港唱席：贯步的实际倒炉撞正面，后续普攻才有续斩窗口',()=>{
- it.each([[TARGET_LINE,162,169,179],[SHORTEST,160,168,177]]as const)('两个真实前推脚位均可兑现短窗口', (recipe,kill,open,j4)=>{
+ it.each([[TARGET_LINE,163,176,188],[SHORTEST,162,175,187]]as const)('两个真实前推脚位均可兑现短窗口', (recipe,kill,open,j4)=>{
   const q=tape(recipe);
   expect(q.killed).toMatchObject({tick:kill,moveId:'ground_3'});
-  expect(q.wind?.tick).toBeLessThan(kill);
+  expect(q.wind?.tick).toBeLessThan(kill);expect(open).toBeGreaterThan(kill);
   expect(q.relay).toHaveLength(1);expect(q.relay[0]).toMatchObject({tick:open,duration:.52,actorId:censer,targetId:shield});
   expect(q.open).toMatchObject({stagger:.52,hp:157,pending:null});
   expect(q.open!.prior).toBeGreaterThan(45);expect(q.open!.front).toBeLessThanOrEqual(45);expect(q.open!.lane).toBeLessThanOrEqual(32);
@@ -56,8 +56,8 @@ describe('灰港唱席：贯步的实际倒炉撞正面，后续普攻才有续�
   expect(q.hurt).toEqual([]);
  });
  it('同一实得存档从外线照样杀司祭，倒炉碰不到盾，后续仍是原真格挡与冲击',()=>{
-  const q=tape(OFF_LINE);expect(q.killed).toMatchObject({tick:158,moveId:'ground_3'});
-  expect(q.relay).toEqual([]);expect(q.reply[0]).toEqual([178,'ground_4',19,false,true]);
-  expect(q.hurt.map(e=>[e.tick,e.amount])).toEqual([[197,18]]);
+  const q=tape(OFF_LINE);expect(q.killed).toMatchObject({tick:162,moveId:'ground_3'});
+  expect(q.relay).toEqual([]);expect(q.reply[0]).toEqual([187,'ground_4',19,false,true]);
+  expect(q.hurt.map(e=>[e.tick,e.amount])).toEqual([[211,18]]);
  });
 });

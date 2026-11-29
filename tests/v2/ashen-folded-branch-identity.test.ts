@@ -7,13 +7,13 @@ import type { ActorViewState,ClassId,CombatEvent } from '../../src/shared/types'
 
 const dt=1/60;
 const contact=(e:CombatEvent)=>e.type==='hit'&&['riposte','mage_riposte'].includes(e.moveId||'');
-function chamber(job:ClassId='swordsman',options:{actorY?:number,sideY?:number,sideX?:number,imprint?:boolean,mainFirst?:boolean,boss?:boolean}={}){
+function chamber(job:ClassId='swordsman',options:{actorX?:number,actorY?:number,sideY?:number,sideX?:number,imprint?:boolean,mainFirst?:boolean,boss?:boolean}={}){
  const state=freshState(job),book=currentLoadout(state);
  if(options.imprint!==false)book.passives.rootImprintCounter=1;
  // Explicit controlled unit case. Stationary catalog bodies keep real collision
  // and key handling; trigger(A/B) below injects an opposing contact at a known tick.
  const def={...content.enemies.ashbone,hp:600,speed:0,moves:[]};
- const a={id:'A',definition:{...def,boss:options.boss??false},x:520,y:options.actorY??445,pack:0};
+ const a={id:'A',definition:{...def,boss:options.boss??false},x:options.actorX??520,y:options.actorY??445,pack:0};
  const b={id:'B',definition:def,x:options.sideX??495,y:options.sideY??445,pack:0};
  const s=new CombatSystem({player:book,width:1280,difficulty:'standard',spawn:{x:440,y:445},
   enemies:options.mainFirst?[a,b]:[b,a]});
@@ -105,7 +105,7 @@ describe('折枝印必须来自同一次招架、同一反击、实际命中原�
   h.dispose();
  });
  it.each(jobs)('%s 原目标及时反击保留，即便受到无关打击后恢复，且换同职业装配不吞',job=>{
-  const h=chamber(job,{mainFirst:true,sideY:490,sideX:542});h.guard(h.A);
+  const h=chamber(job,{mainFirst:true,sideY:490,sideX:542,actorX:500});h.guard(h.A);
   h.until(()=>h.p.invulnerable<=0);expect(h.trigger(h.B,true)).toBeGreaterThan(0);
   h.until(()=>h.p.stagger<=0);
   h.s.applyLoadout({...h.book,passives:{...h.book.passives}});
@@ -130,7 +130,7 @@ describe('折枝印必须来自同一次招架、同一反击、实际命中原�
   expect(origins(h)).toEqual([]);h.dispose();
  });
  it('已绑定的J在实际接触前受击中断，后续普通B不可延迟偷印',()=>{
-  const h=chamber('swordsman',{mainFirst:true,sideY:473,sideX:534});h.guard(h.A);
+  const h=chamber('swordsman',{mainFirst:true,sideY:473,sideX:522});h.guard(h.A);
   h.until(()=>h.p.invulnerable<=0);h.tap('KeyJ');h.until(()=>h.p.action?.id==='riposte');
   expect(h.trigger(h.B,true)).toBeGreaterThan(0);
   h.until(()=>h.p.stagger<=0);h.ordinaryBreak(h.B);h.tap('KeyJ');h.steps(45);

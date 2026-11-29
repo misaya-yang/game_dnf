@@ -70,14 +70,17 @@ function fight(c:Campaign,f:F,cell:'line'|'pressure'){
  const sim=new CombatSystem({player:c.getLoadout(),enemies:c.spawns(),width:c.currentRoom()!.width??1280,
   seed:c.state.runCounter+17,spawn:{x:176,y:445},difficulty:c.state.difficulty});
  const io=new InputController(new EventTarget() as Window),p=sim.player;
- const replay=f.hero==='swordsman',walk=cell==='line'?40:replay?62:60,wait=cell==='line'?0:replay?12:30;
- const tapAt=walk+wait,follow=replay?cell==='line'?61:88:-1,side=cell==='pressure'&&replay;
+ const replay=f.hero==='swordsman',side=cell==='pressure'&&replay;
+ // FR1.1 only changes the sword pressure replay; settings, presets, and line stay identical.
+ const walk=cell==='line'?40:replay?(parent?62:58):60;
+ const tapAt=cell==='line'?40:replay?(parent?74:95):90;
+ const follow=replay?(cell==='line'?61:parent?88:107):-1;
  const edges:unknown[]=[],hits:unknown[]=[],hurts:unknown[]=[],absorb:unknown[]=[],starts:unknown[]=[],opened:unknown[]=[];
  const set=(i:number,k:string,b:boolean)=>{io.setKey(k,b);edges.push([i,k,b]);};
  try{
   set(0,'KeyD',true);if(side)set(0,'KeyS',true);
   for(let i=0;i<tapAt+84;i++){
-   if(side&&i===7)set(i,'KeyS',false);
+   if(side&&i===(parent?7:4))set(i,'KeyS',false);
    if(i===walk)set(i,'KeyD',false);
    if(i===tapAt){
     opened.push([p.x,p.y,p.hp,p.mana,p.stamina,sim.enemies.map(a=>[a.uid,a.x,a.y,a.hp])]);
@@ -135,7 +138,7 @@ describe('原路重试前能用同一页更换已存打法，触屏不必回城�
    expect(again.getLoadout().equipped[5]).toBe(index?f.control:f.pierce);
    const line=fight(again,f,'line'),pressure=fight(again,f,'pressure');
    expect(line.starts[0]).toEqual([40,index?f.control:f.pierce]);
-   expect(pressure.starts[0]).toEqual([f.hero==='swordsman'?74:90,index?f.control:f.pierce]);
+   expect(pressure.starts[0]).toEqual([f.hero==='swordsman'?(parent?74:95):90,index?f.control:f.pierce]);
    group.push({index,noWriteOnOpen:true,receipt:r,book:again.currentBook(),line,pressure});
    runtime.clearPanels();runtime.attachScene('Title',()=>{});runtime.setScreen('title');
   }
@@ -143,9 +146,9 @@ describe('原路重试前能用同一页更换已存打法，触屏不必回城�
   expect(pierce.line.opened).toEqual(control.line.opened);expect(pierce.line.edges).toEqual(control.line.edges);
   expect(pierce.pressure.opened).toEqual(control.pressure.opened);expect(pierce.pressure.edges).toEqual(control.pressure.edges);
   expect(pierce.line.hits.map(e=>(e as [number,string,string,number]).slice(2))).toEqual(f.hero==='swordsman'?[['path/mob0',100],['path/mob1',78]]:[['path/mob0',86],['path/mob1',78]]);
-  expect(control.pressure.hurts).toEqual([]);expect(pierce.pressure.hurts).toEqual([[f.hero==='swordsman'?157:155,'thornhound-0',18]]);
+  expect(control.pressure.hurts).toEqual([]);expect(pierce.pressure.hurts).toEqual([[f.hero==='swordsman'?(parent?157:178):155,'thornhound-0',18]]);
   if(f.hero==='mage')expect(control.pressure.absorb).toEqual([[155,'path/mob1',18.48]]);
-  else expect(control.pressure.hits).toEqual([[83,'ember_hook','path/mob0',55],[98,'sky_break','path/mob0',45]]);
+  else expect(control.pressure.hits).toEqual([[parent?83:103,'ember_hook','path/mob0',55],[parent?98:127,'sky_break','path/mob0',45]]);
   trace.push({hero:f.hero,sha:f.sha,group});
  });
 });

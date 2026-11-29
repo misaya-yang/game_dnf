@@ -67,7 +67,7 @@ it('剑士真档：F 在近刀外能中，真 J 命中再 Q 少付三气，没�
  expect(ranged.events.find(e=>e.moveId==='reed_wave'&&e.phase==='start')).toMatchObject({sample:0,x:176});
  expect(strike(ranged,'reed_wave')[0]).toMatchObject({targetId:'path/mob0'});
  expect(strike(hit,'ground_1')[0]).toMatchObject({sample:40,amount:23});
- expect(strike(hit,'cinder_slash')[0]).toMatchObject({sample:56,amount:53,targetId:'path/mob0'});
+ expect(strike(hit,'cinder_slash')[0]).toMatchObject({sample:58,amount:53,targetId:'path/mob0'});
  expect([hit.cost,plain.cost]).toEqual([11,14]);
  const charge=drive('swordsman',[[0,'KeyI',true]]);
  expect(charge.charge).toContain('charge-readout');expect(plate(charge.charge)).toBe('');

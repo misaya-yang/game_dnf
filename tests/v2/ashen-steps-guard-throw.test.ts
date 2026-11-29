@@ -47,20 +47,20 @@ it('真井阶第二支叉已锁，侧闪穿盾反身 J 才能趁敌方分工打�
   expect(f.p.x-f.g.x).toBeGreaterThan(f.g.half+20);
   expect(f.p.dir).toBe(-1);expect(f.h).toMatchObject({phase:'startup',id:move});
   expect([f.g.x,f.g.y]).toEqual([start.x,start.y]);
-  expect(r.shots.map(x=>[x.tick,x.targetX,x.targetY])).toEqual([[81,346.9499999999997,445],[331,688.8499999999991,445]]);
+  expect(r.shots.map(x=>[x.tick,x.targetX,x.targetY])).toEqual([[81,346.9499999999997,445],[333,688.8499999999991,445]]);
 });
 it('同一首段不穿盾，真正面仍挡；护叉不取消浮灵的实伤或后方投掷',()=>{
-  const r=play(front),f=r.frames[319];
-  expect(r.hits).toMatchObject([{tick:319,moveId:'mage_spark',amount:13,data:{blocked:true,opening:false}}]);
+  const r=play(front),f=r.frames[320];
+  expect(r.hits).toMatchObject([{tick:320,moveId:'mage_spark',amount:13,data:{blocked:true,opening:false}}]);
   expect(f.p.x-f.g.x).toBeLessThan(-f.g.half);
   expect(f.g).toMatchObject({dir:-1,opening:0});expect(f.p.dir).toBe(1);
   expect(r.hurt.map(e=>[e.tick,e.moveId,e.amount])).toEqual([[299,'drownedglider-0',25]]);
-  expect(r.shots.map(e=>e.tick)).toEqual([81,334]);
+  expect(r.shots.map(e=>e.tick)).toEqual([81,337]);
 });
 it('第一支叉没有前卫就不凭空站定，第二支离手后停止护叉并再次面对对手',()=>{
   const r=play(flank);
   expect(r.frames.slice(0,287).some(f=>f.g.state===holding)).toBe(false);
   expect(r.frames[287].g.state).toBe(holding);expect(r.frames[287].h.phase).toBe('startup');
-  expect(r.frames[339].g).toMatchObject({dir:1,action:'brineknight-0'});
-  expect(r.frames.slice(331).some(f=>f.g.state===holding)).toBe(false);
+  expect(r.frames[341].g).toMatchObject({dir:1,action:'brineknight-0'});
+  expect(r.frames.slice(333).some(f=>f.g.state===holding)).toBe(false);
 });

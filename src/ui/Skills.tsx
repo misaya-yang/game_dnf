@@ -1,3 +1,4 @@
+import {acceptsSkill} from '../domain/skillSlots';
 import {useEffect,useRef,useState} from 'react';
 import {content} from '../data/content';
 import {runtime} from '../game/Runtime';
@@ -21,10 +22,10 @@ export function Skills({retryPrep=false}:{retryPrep?:boolean}={}){
  const relay=mage?mageRelayBindings(b):null;
  const intendedKey=slotIntent===null?null:SKILL_KEYS[slotIntent];
  const newActive=rank===0&&skill.kind==='active',learnSlot=newActive?slotIntent:null;
- const firstEmpty=b.equipped.indexOf(null);
+ const firstEmpty=b.equipped.findIndex((id,i)=>id===null&&acceptsSkill(i,skill.id));
  const target=newActive?learnSlot??(firstEmpty>=0?firstEmpty:null):null;
  const targetKey=target===null?null:SKILL_KEYS[target],targetTaken=learnSlot!==null&&b.equipped[learnSlot]!==null;
- const eligible=!runtime.training&&c.canLearn(skill.id),canConfirm=eligible&&!targetTaken;
+ const eligible=!runtime.training&&c.canLearn(skill.id),canConfirm=eligible&&!targetTaken&&(learnSlot===null||acceptsSkill(learnSlot,skill.id));
  const formal=runtime.practiceFormalSkill(skill.id);
  const formalNote=formal&&(formal.rank>0?'正式档已习得 · '+(skill.kind==='passive'?'被动生效':formal.slot>=0?SKILL_KEYS[formal.slot]+' 槽':'尚未装槽')
   :formal.learnable?'正式档可领悟 · '+skill.cost+' 悟点':'正式档尚缺：'+(formal.missing.join('、')||'当前不可领悟'));
@@ -38,9 +39,9 @@ export function Skills({retryPrep=false}:{retryPrep?:boolean}={}){
   if(id){setSelected(id);setSlotIntent(null);return;}
   // An explicit open slot complements, rather than replaces, a chosen new art.
   // As before, only the lower confirmation is allowed to change the book.
-  const suitable=skill.kind==='active'&&(rank>0||eligible)?skill
-   :list.find(v=>v.kind==='active'&&b.skills[v.id]>0&&!boundSkillKey(b,v.id))
-    ||list.find(v=>v.kind==='active'&&b.skills[v.id]>0);
+  const suitable=acceptsSkill(i,skill.id)&&(rank>0||eligible)?skill
+   :list.find(v=>acceptsSkill(i,v.id)&&b.skills[v.id]>0&&!boundSkillKey(b,v.id))
+    ||list.find(v=>acceptsSkill(i,v.id)&&b.skills[v.id]>0);
   if(suitable)setSelected(suitable.id);
   if(i===slotIntent)confirmSlot.current?.focus();else setSlotIntent(i);
  }
@@ -96,7 +97,7 @@ export function Skills({retryPrep=false}:{retryPrep?:boolean}={}){
        :name?bound?'与 '+name+' 互换，原招移到 '+bound+' 槽':'装入 '+skill.name+'，卸下 '+name
        :bound?'移至空槽，原 '+bound+' 槽留空':'装入空槽';
       return <button key={key} ref={slotIntent===i?confirmSlot:null} className={slotIntent===i?'selected':undefined}
-       data-equip-skill={skill.id} data-slot={i} aria-label={key} aria-description={consequence} title={consequence} disabled={same}
+       data-equip-skill={skill.id} data-slot={i} aria-label={key} aria-description={consequence} title={consequence} disabled={same||!acceptsSkill(i,skill.id)}
        onClick={()=>assign(i,key)}><span>{key}</span><small aria-hidden="true">{name||'空槽'}</small></button>;
      })}</div>
     </div>

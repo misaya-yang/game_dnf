@@ -67,18 +67,18 @@ function play(q:Route,choice:Choice){
 }
 
 it('首访真亡卒：二刀命中回收脚，快速续刺保原拍，主动向前照吃柴刀',()=>{
- const q:Route={room:'path',walk:25,wait:31,lean:-6,beats:2,delay:1};
+ const q:Route={room:'path',walk:25,wait:37,lean:-6,beats:2,delay:1};
  const settle=play(q,'neutral'),walk=play(q,'forward'),continueJ=play({...q,delay:1},'hold');
  expect(walk.fork).toEqual(settle.fork);expect(continueJ.fork).toEqual(settle.fork);
- expect(settle.fork?.tick).toBe(71);
+ expect(settle.fork?.tick).toBe(79);
  expect(settle.fork?.at).toEqual([301.2164,430.86635,0,220,110,0]);
- expect(settle.outgoing('ground_2')).toEqual([['path/mob0',26,1.18333]]);
- const foot=settle.frames[83];expect(foot.phase).toBe('recovery');
+ expect(settle.outgoing('ground_2')).toEqual([['path/mob0',26,1.28333]]);
+ const foot=settle.frames[93];expect(foot.phase).toBe('recovery');
  expect(foot.at).toEqual([285.73837,430.86635,0,220,110,0]);
- expect(settle.harm).toEqual([]);expect(walk.harm).toEqual([['ashbone-0',14,2.25]]);
+ expect(settle.harm).toEqual([]);expect(walk.harm).toEqual([['ashbone-0',14,2.2]]);
  expect(settle.outgoing('ground_3')).toEqual([]);
- expect(continueJ.outgoing('ground_3')[0]).toEqual(['path/mob0',30,1.33333]);
- expect(settle.by('ground_2','end').tick).toBe(85);
+ expect(continueJ.outgoing('ground_3')[0]).toEqual(['path/mob0',30,1.43333]);
+ expect(settle.by('ground_2','end').tick).toBe(95);
 });
 
 it('空回刃仍原地正常收，窑窟相反情境不允许把收脚当无敌',()=>{
@@ -86,7 +86,7 @@ it('空回刃仍原地正常收，窑窟相反情境不允许把收脚当无敌'
  expect(whiff.outgoing('ground_2')).toEqual([]);
  const g=whiff.frames.filter(f=>f.move==='ground_2'&&f.phase==='recovery');
  expect(g.length).toBeGreaterThan(4);expect(new Set(g.map(x=>x.at[0])).size).toBe(1);
- const kiln=play({room:'kiln',walk:34,wait:45,lean:2,beats:2,delay:20},'neutral');
+ const kiln=play({room:'kiln',walk:34,wait:60,lean:4,beats:2,delay:20},'neutral');
  expect(kiln.fork?.foe[4]).toBe('ashbone-0');
  expect(kiln.harm).toEqual([['cinderbow-0',15,2.61667]]);
 });
@@ -107,10 +107,10 @@ it('首访赫尔：六段可见卸重但仍真打44；前推和留重分别适�
  const wind=auto.frames[autoStart.tick+4];
  expect(wind.move).toBe('ground_6');expect(wind.phase).toBe('startup');
  expect(autoStart.x!-wind.at[0]).toBeLessThan(3);
- const back=q(154,29,-18,16),front=q(138,42,-2,16);
+ const back=q(149,27,-16,24),front=q(137,38,0,24);
  const a=play(back,'neutral'),b=play(back,'forward'),c=play(front,'neutral'),d=play(front,'forward');
  expect(a.fork).toEqual(b.fork);expect(c.fork).toEqual(d.fork);
- expect([a.outgoing('ground_6'),b.outgoing('ground_6')]).toEqual([[],[['chief/chief',44,4.4]]]);
+ expect([a.outgoing('ground_6'),b.outgoing('ground_6')]).toEqual([[],[['chief/chief',44,4.36667]]]);
  expect([a.harm,b.harm]).toEqual([[['rootwarden-2',26,4.33333]],[]]);
  expect([c.outgoing('ground_6'),d.outgoing('ground_6')]).toEqual([[['chief/chief',44,4.35]],[]]);
  expect([c.harm,d.harm]).toEqual([[['rootwarden-2',26,4.35]],[['rootwarden-2',26,4.33333]]]);

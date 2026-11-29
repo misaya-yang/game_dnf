@@ -1,0 +1,138 @@
+{
+  "image": "sword_lunge.webp",
+  "role": "hero_sword",
+  "action": "sword_lunge",
+  "frameWidth": 574,
+  "frameHeight": 360,
+  "frames": [
+    {
+      "hand": [
+        185,
+        199
+      ],
+      "tip": [
+        321,
+        305
+      ],
+      "phase": "startup",
+      "ms": 44,
+      "foot": [
+        184,
+        355
+      ],
+      "emit": [
+        321,
+        305
+      ]
+    },
+    {
+      "hand": [
+        274,
+        205
+      ],
+      "tip": [
+        425,
+        265
+      ],
+      "phase": "startup",
+      "ms": 56,
+      "foot": [
+        184,
+        355
+      ],
+      "emit": [
+        425,
+        265
+      ]
+    },
+    {
+      "hand": [
+        447,
+        148
+      ],
+      "tip": [
+        564,
+        150
+      ],
+      "phase": "active",
+      "ms": 37,
+      "foot": [
+        184,
+        355
+      ],
+      "emit": [
+        564,
+        150
+      ]
+    },
+    {
+      "hand": [
+        176,
+        169
+      ],
+      "tip": [
+        331,
+        216
+      ],
+      "phase": "recovery",
+      "ms": 46,
+      "foot": [
+        184,
+        355
+      ],
+      "emit": [
+        331,
+        216
+      ]
+    },
+    {
+      "hand": [
+        279,
+        201
+      ],
+      "tip": [
+        406,
+        270
+      ],
+      "phase": "recovery",
+      "ms": 58,
+      "foot": [
+        184,
+        355
+      ],
+      "emit": [
+        406,
+        270
+      ]
+    },
+    {
+      "hand": [
+        184,
+        205
+      ],
+      "tip": [
+        328,
+        313
+      ],
+      "phase": "recovery",
+      "ms": 65,
+      "foot": [
+        184,
+        355
+      ],
+      "emit": [
+        328,
+        313
+      ]
+    }
+  ],
+  "grid": [
+    4,
+    2
+  ],
+  "pivot": [
+    184,
+    355
+  ],
+  "bodyHeight": 352
+}

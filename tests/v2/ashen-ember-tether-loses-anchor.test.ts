@@ -79,26 +79,26 @@ it('真初访唱席的同一付费 V：被打断的同一拍停位清线，真�
  expect(a.frames[73].p[4]-a.frames[74].p[4]).toBe(15);
  expect(a.frames[74].p[6]).toBe(5);
  expect(a.hit).toEqual([[105,'ember_hook','choir/mob2',23]]);expect(evade.hit).toEqual(a.hit);
- expect(a.frames[111]).toMatchObject({z:true,foes:[expect.anything(),expect.anything(),[645.41967,408.22518,0,152]]});
- expect(a.hurt).toEqual([[112,'censer-0',25]]);
- expect(a.frames[112]).toMatchObject({z:false,line:[],foes:[expect.anything(),expect.anything(),[645.41967,408.22518,0,152]]});
- expect(a.frames[112].p[5]).toBe(.25);expect(a.frames[116].foes[2]).toEqual(a.frames[112].foes[2]);
+ expect(a.frames[112]).toMatchObject({z:true,foes:[expect.anything(),expect.anything(),[645.41967,408.22518,0,152]]});
+ expect(a.hurt).toEqual([[113,'censer-0',25]]);
+ expect(a.frames[113]).toMatchObject({z:false,line:[],foes:[expect.anything(),expect.anything(),[646.00551,408.22518,0,152]]});
+ expect(a.frames[113].p[5]).toBe(.25);expect(a.frames[117].foes[2]).toEqual(a.frames[113].foes[2]);
  expect(evade.hurt).toEqual([]);
- expect(evade.events.find(e=>e.tick===112&&e.phase==='evade')).toMatchObject({moveId:'dodge',targetId:'choir/mob1'});
- expect(evade.frames[112].line).toHaveLength(1);
- expect(evade.frames[116]).toMatchObject({z:false,line:[],foes:[expect.anything(),expect.anything(),[430.22715,416.7327,0,152]]});
+ expect(evade.events.find(e=>e.tick===113&&e.phase==='evade')).toMatchObject({moveId:'dodge',targetId:'choir/mob1'});
+ expect(evade.frames[113].line).toHaveLength(1);
+ expect(evade.frames[117]).toMatchObject({z:false,line:[],foes:[expect.anything(),expect.anything(),[430.22715,416.7327,0,152]]});
 });
 
 it('真接 L 不算跌势，原钩司祭51拉满；现实付费定身射也还可E真挑62',()=>{
  const ward=play({walk:18,y:23,cast:106,key:'KeyL',defend:141});
  expect(ward.hit).toEqual([[136,'ember_hook','choir/mob1',51]]);
  expect(ward.hurt).toEqual([]);
- expect(ward.events.find(e=>e.tick===142&&e.type==='parry')).toMatchObject({moveId:'moth-0',targetId:'choir/mob0'});
- expect(ward.frames[142].line).toHaveLength(1);
- expect(ward.frames[152].line).toHaveLength(1);
- expect(ward.frames[153].foes[1]).toEqual([299.79073,504.05762,0,74]);
+ expect(ward.events.find(e=>e.tick===150&&e.type==='parry')).toMatchObject({moveId:'moth-0',targetId:'choir/mob0'});
+ expect(ward.frames[150].line).toHaveLength(1);
+ expect(ward.frames[166].line).toHaveLength(1);
+ expect(ward.frames[167].foes[1]).toEqual([299.79073,504.05762,0,74]);
  const straight=play({walk:60,y:-9,cast:211,follow:243});
- expect(straight.hit).toEqual([[230,'ember_hook','choir/mob2',23],[250,'sky_break','choir/mob2',62]]);
+ expect(straight.hit).toEqual([[229,'ember_hook','choir/mob2',23],[250,'sky_break','choir/mob2',62]]);
  expect(straight.events.some(e=>e.phase==='chase'&&e.targetId==='choir/mob2')).toBe(true);
 });
 
@@ -106,9 +106,9 @@ it('远处飞钩仍可在本人受伤之后真实击中，却不能新生牵拉�
  const a=play({walk:46,y:-20,cast:54});
  expect(a.events.find(e=>e.moveId==='ember_hook'&&e.type==='projectile'&&e.phase==='release')?.tick).toBe(61);
  expect(a.hurt[0]).toEqual([80,'moth-1',16]);
- expect(a.frames[89].rope).toBe(true);expect(a.frames[89].line).toHaveLength(1);
- expect(a.hit).toEqual([[90,'ember_hook','choir/mob2',23]]);
- expect(a.frames[90].p[5]).toBeGreaterThan(0);
- expect(a.frames[90]).toMatchObject({z:false,line:[],rope:false});
+ expect(a.frames[91].rope).toBe(true);expect(a.frames[91].line).toHaveLength(1);
+ expect(a.hit).toEqual([[92,'ember_hook','choir/mob2',23]]);
+ expect(a.frames[92].p[5]).toBeGreaterThan(0);
+ expect(a.frames[92]).toMatchObject({z:false,line:[],rope:false});
  expect(a.events.some(e=>e.moveId==='ember_hook'&&e.kind==='tether')).toBe(false);
 });

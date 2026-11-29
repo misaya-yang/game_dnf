@@ -88,23 +88,23 @@ it('正式第一战：北侧漏过犬扑；南侧则脚位真实穿栏才碎冰�
   expect(a.frames[140].post.wall).toBeUndefined();
   expect(a.frames[140].post.dog).toMatchObject({action:undefined,hp:42,frost:1});
   expect(a.hit('rime_bolt')).toEqual([[140,'path/mob1',36,false]]);
-  expect(a.hurt).toEqual([[246,'ashbone-1',12]]);
+  expect(a.hurt).toEqual([[254,'ashbone-1',12]]);
   expect(wrong.marks.map(({e})=>e.phase)).toEqual(['mark']);expect(wrong.hit('rime_bolt')).toEqual([]);
-  expect(wrong.hurt).toEqual([[148,'thornhound-0',18],[241,'ashbone-1',12]]);
+  expect(wrong.hurt).toEqual([[148,'thornhound-0',18],[243,'ashbone-1',12]]);
   expect(wrong.frames.at(-1)?.post.wall).toBeUndefined();
-  expect(combo.hit('spark_chain')).toEqual([[155,'path/mob1',27,false],[161,'path/mob1',14,true]]);
-  expect(combo.frames[155].post.dog.frost).toBe(0);
+  expect(combo.hit('spark_chain')).toEqual([[162,'path/mob1',27,false],[170,'path/mob1',14,true]]);
+  expect(combo.frames[162].post.dog.frost).toBe(0);
 });
 it('原直针保留贯穿；布栏并非附送冰针，在空中也不能伪造落地冰栏',()=>{
-  const alt={advance:24,depth:18,cast:205,end:340};
+  const alt={advance:24,depth:23,cast:217,end:350};
   const line=play(alt),trap=play({...alt,aim:'KeyS'}),air=play({...dog,jump:102});
-  expect(line.frames.slice(0,205)).toEqual(trap.frames.slice(0,205));
+  expect(line.frames.slice(0,217)).toEqual(trap.frames.slice(0,217));
   expect(line.marks).toEqual([]);
   expect(line.shots).toHaveLength(1);
-  expect(line.hit('rime_bolt')).toEqual([[210,'path/mob0',40,false]]);
+  expect(line.hit('rime_bolt')).toEqual([[223,'path/mob0',40,false]]);
   expect(trap.shots).toEqual([]);
-  expect(trap.hit('rime_bolt')).toEqual([[279,'path/mob1',36,false]]);
-  expect(line.hurt).toEqual([[287,'thornhound-0',18]]);expect(trap.hurt).toEqual([]);
+  expect(trap.hit('rime_bolt')).toEqual([[291,'path/mob1',36,false]]);
+  expect(line.hurt).toEqual([[301,'thornhound-0',18]]);expect(trap.hurt).toEqual([]);
   expect(air.frames[111].pre.z).toBeGreaterThan(50);
   expect(air.shots).toHaveLength(1);expect(air.marks).toEqual([]);
 });
@@ -158,7 +158,7 @@ it('E 直冰针只响实出杖，两个真布栏只响结冰；南线实际同�
     expect(a.at(shot).f.map(v=>v[0])).not.toContain(3400);
     expect(a.at(shot).n.map(v=>v[0]).filter(f=>[1340,2370].includes(f))).toEqual([]);
   }
-  expect(line.hit('rime_bolt')).toEqual([[210,'path/mob0',40,false]]);
+  expect(line.hit('rime_bolt')).toEqual([[211,'path/mob0',40,false]]);
 });
 it('晚 E 扣费后真被截停不造栏，低 FX、减闪和静音不改变任何事件',()=>{
  const o:Plan={advance:0,depth:0,cast:196,end:221,aim:'KeyS'},stopped=play(o);
@@ -194,10 +194,10 @@ it('与柴刀同拍真实出杖或结栏，原敌声和受击声都不被换掉'
 
 it('低效果真 E 也有窄冰针；穿过两敌继续、失活即无，只有真实冰栏占纵深',()=>{
   const firing=play({advance:0,depth:0,cast:24,end:109}),wall=play(dog),air=play({...dog,jump:102});
-  expect(firing.hit('rime_bolt')).toEqual([[39,'path/mob0',36,false],[65,'path/mob1',36,false]]);
+  expect(firing.hit('rime_bolt')).toEqual([[39,'path/mob0',36,false],[67,'path/mob1',36,false]]);
   expect(firing.frames[39].post.needle?.starterRimeNeedle).toBe(true);
-  expect(firing.frames[65].post.needle?.starterRimeNeedle).toBe(true);
-  const timeout=firing.frames.findIndex((f,i)=>i>65&&f.post.needle===undefined);
+  expect(firing.frames[67].post.needle?.starterRimeNeedle).toBe(true);
+  const timeout=firing.frames.findIndex((f,i)=>i>67&&f.post.needle===undefined);
   expect(timeout).toBeGreaterThan(90);expect(firing.frames[timeout-1].post.needle?.life).toBeGreaterThan(0);
   expect(wall.frames.every(f=>f.post.needle===undefined)).toBe(true);
   expect(air.frames[116].post.needle?.starterRimeNeedle).toBe(true);

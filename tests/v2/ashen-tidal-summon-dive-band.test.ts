@@ -28,7 +28,7 @@ function route(gate:number,d:number,k:string|null,duration:number,trace=false){
  const tap=(t:number,k:string)=>{set(t,k,true);set(t,k,false);};
  const aim=(t:number,wanted:Set<string>)=>{for(const k of held)if(!wanted.has(k))set(t,k,false);for(const k of wanted)if(!held.has(k))set(t,k,true);};
  try{
-  for(let t=0;t<=1438;t++){
+  for(let t=0;t<=1540;t++){
    if(t>=gate){
     if(t===gate)aim(t,new Set());
     if(t===gate+d&&k) set(t,k,true);
@@ -44,7 +44,8 @@ function route(gate:number,d:number,k:string|null,duration:number,trace=false){
     }else{
      if(Math.abs(dx)>66||p.dir!==face&&Math.abs(dx)>9)next.add(dx<0?'KeyA':'KeyD');
      if(Math.abs(dy)>11)next.add(dy<0?'KeyW':'KeyS');
-     if(Math.abs(dx)<100&&Math.abs(dy)<29&&p.dir===face)next.add('KeyJ');
+     // Stop pressing attacks before the killing blow so phase two can actually summon.
+     if(enemy.hp>750&&Math.abs(dx)<100&&Math.abs(dy)<29&&p.dir===face)next.add('KeyJ');
     }
     aim(t,next);
     if(p.hp<p.maxHp*.64&&p.flasks>0&&!p.action&&t-lastSkill>14){tap(t,'KeyH');lastSkill=t;}
@@ -57,7 +58,7 @@ function route(gate:number,d:number,k:string|null,duration:number,trace=false){
    }else aim(t,new Set());
    game.update(1/60,input.sample());const delta=game.drainEvents(),f=game.snapshot;
    if(delta.some(e=>e.actorId===owner&&e.moveId===summon&&e.type==='action'&&e.phase==='strike'))spawnAt=t;
-   if(t>=1250){
+   if(t>=1400){
     journal.push(...delta.map(e=>({...e,t})));
     const z=f.zones.filter(z=>(z.owner===left||z.owner===right)&&z.kind===zone).map(z=>({owner:z.owner,active:z.active,geom:geometry(z,p),zone:[z.x,z.y,z.targetX,z.targetY,z.dir,z.depth,z.delay,z.life]}));
     if(z.length||trace)frames.push({t,p:[p.x,p.y,p.z,p.hp,p.invulnerable],z});
@@ -71,18 +72,20 @@ function route(gate:number,d:number,k:string|null,duration:number,trace=false){
 
 it('summoned dive honours its visible band, including the exact early/late side step',()=>{
  expect(sha).toBe('8ac4bcf81cb805ba24b455a3f631e74ba75c1e5681cecd184c7b4a354bc020c6');
- const dodge=route(1360,0,'KeyD',12,true),tooLate=route(1361,0,'KeyD',12,true);
- expect(dodge.spawnAt).toBe(1068);
- expect(dodge.frames!.find(v=>v.t===1366)).toMatchObject({p:[expect.any(Number),445,0,290,0],
-   z:[{owner:left,active:true,geom:[104.47316,-30.95776,145.47972]}]});
+ const dodge=route(1499,0,'KeyD',18,true),tooLate=route(1500,0,'KeyD',18,true);
+ expect(dodge.spawnAt).toBe(1209);
+ expect(dodge.frames!.find(v=>v.t===1506)).toMatchObject({p:[expect.any(Number),445,0,256,0],
+   z:[{owner:right,active:true,geom:[92.25239,32.14223,149.48226]}]});
  expect(dodge.hits).toEqual([]);
- expect(tooLate.hits).toEqual([[1366,25,left,[103.7292,-26.63803,145.47972],expect.any(Array)]]);
- expect(dodge.journal!.filter(e=>e.actorId===left&&e.moveId===dive&&e.phase==='opening')).toMatchObject([{t:1381,duration:1.05}]);
- expect(tooLate.journal!.filter(e=>e.actorId===left&&e.moveId===dive&&e.phase==='opening')).toEqual([]);
+ expect(tooLate.hits).toEqual([[1506,25,right,[93.62529,27.97945,149.48226],expect.any(Array)]]);
+ expect(dodge.journal!.filter(e=>e.actorId===right&&e.moveId===dive&&e.phase==='opening')).toMatchObject([{t:1521,duration:1.05}]);
+ expect(tooLate.journal!.filter(e=>e.actorId===right&&e.moveId===dive&&e.phase==='opening')).toEqual([]);
 });
 it('stationary centre still takes the true dive; feet fully past either end do not',()=>{
- const on=route(9999,0,null,0,true),past=route(1356,0,'KeyS',20,true),behind=route(1340,0,'KeyW',33,true);
- expect(on.hits).toEqual([[1366,25,left,[99.26547,-.71959,145.47972],expect.any(Array)]]);
+ const on=route(9999,0,null,0,true),past=route(1483,0,'KeyW',45,true),behind=route(1483,0,'KeyS',45,true);
+ expect(on.hits).toEqual([[1506,25,right,[103.23555,-1.16004,149.48226],expect.any(Array)]]);
  expect(past.hits).toEqual([]);expect(behind.hits).toEqual([]);
- for(const r of [on,past,behind])expect(r.journal!.find(e=>e.actorId===left&&e.moveId===dive&&e.phase==='strike')).toMatchObject({t:1363});
+ const end=(a:typeof on)=>a.frames!.find(x=>x.t===1506)!.z.find(x=>x.owner===right)!.geom;
+ expect(end(past)[0]).toBeGreaterThan(end(past)[2]);expect(end(behind)[0]).toBeLessThan(0);
+ for(const r of [on,past,behind])expect(r.journal!.find(e=>e.actorId===right&&e.moveId===dive&&e.phase==='strike')).toMatchObject({t:1503});
 });

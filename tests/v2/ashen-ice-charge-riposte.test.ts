@@ -59,32 +59,32 @@ it('冰兽肩头真L接住但横深49.7；明确向它横踏才打中，普通/�
  expect(toward.frames[121].foot).toEqual([526.66667,445,0]);
  expect(toward.frames[121].foes[1].slice(0,4)).toEqual([beast,603.76629,395.2961,205]);
  expect(toward.response).toBe(122);
- expect(toward.start).toMatchObject({n:124,e:{moveId:'riposte',text:'横踏反刃',data:{startup:.08,active:.1,recovery:.22}}});
- expect(toward.frames[124].foot[1]).toBe(445);
- expect(toward.frames[128].foot[1]).toBe(420.92593);
- expect(toward.frames[129]).toMatchObject({foot:[532.83689,419,0],attack:['riposte','active',.08333]});
- expect(toward.frames.slice(124,131).map(x=>x.ifr)).toEqual(neutral.frames.slice(124,131).map(x=>x.ifr));
- expect(toward.hits).toEqual([[131,'riposte',beast,205],[196,'frostseer-0','player',33]]);
- expect(toward.log.find(({e})=>e.type==='kill'&&e.targetId===beast)?.n).toBe(131);
+ expect(toward.start).toMatchObject({n:130,e:{moveId:'riposte',text:'横踏反刃',data:{startup:.08,active:.1,recovery:.22}}});
+ expect(toward.frames[130].foot[1]).toBe(445);
+ expect(toward.frames[134].foot[1]).toBe(420.92593);
+ expect(toward.frames[135]).toMatchObject({foot:[532.83689,419,0],attack:['riposte','active',.08333]});
+ expect(toward.frames.slice(130,137).map(x=>x.ifr)).toEqual(neutral.frames.slice(130,137).map(x=>x.ifr));
+ expect(toward.hits).toEqual([[137,'riposte',beast,205],[210,'frostseer-0','player',33]]);
+ expect(toward.log.find(({e})=>e.type==='kill'&&e.targetId===beast)?.n).toBe(137);
  for(const a of [neutral,wrong,held]){
-  expect(a.start).toMatchObject({n:124,e:{moveId:'ground_1',text:'探锋'}});
-  expect(a.frames[124].riposte).toBeGreaterThan(1);
-  expect(a.hits).toEqual([[192,'frostseer-0','player',33]]);
+  expect(a.start).toMatchObject({n:130,e:{moveId:'ground_1',text:'探锋'}});
+  expect(a.frames[130].riposte).toBeGreaterThan(1);
+  expect(a.hits).toEqual([[198,'frostseer-0','player',33]]);
  }
- expect(e.start?.e.moveId).toBe('sky_break');expect(e.hits).toEqual([[192,'frostseer-0','player',33]]);
+ expect(e.start?.e.moveId).toBe('sky_break');expect(e.hits).toEqual([[198,'frostseer-0','player',33]]);
 });
 
 it('同章收短前冲的代价：先真后撤后仍在原刀内，长反能中，错用横踏则空；下方横踏也确实可选',()=>{
- const long=fight({lean:-21,guard:118,back:15}),short=fight({lean:-21,guard:118,back:15,reply:'w'});
+ const long=fight({lean:-21,guard:118,back:13}),short=fight({lean:-21,guard:118,back:13,reply:'w'});
  expect(long.frames.slice(0,long.response)).toEqual(short.frames.slice(0,short.response));
- expect(long.frames[long.response-1].foot).toEqual([438.33918,395.53222,0]);
+ expect(long.frames[long.response-1].foot).toEqual([473.40585,395.53222,0]);
  expect(long.start?.e.text).toBe('誓隙处决');expect(short.start?.e.text).toBe('横踏反刃');
- expect(long.hits).toEqual([[159,'riposte',beast,205],[206,'frostseer-0','player',33]]);
- expect(short.hits).toEqual([[202,'frostseer-0','player',33]]);
+ expect(long.hits).toEqual([[158,'riposte',beast,205],[220,'frostseer-0','player',33]]);
+ expect(short.hits).toEqual([[208,'frostseer-0','player',33]]);
  const mirrored=fight({walk:90,lean:-35,guard:118,reply:'s'});
  expect(mirrored.parry?.e.targetId).toBe(beast);
- expect(mirrored.start?.e.text).toBe('横踏反刃');expect(mirrored.frames[138].foot[1]).toBe(388.55371);
- expect(mirrored.hits[0]).toEqual([138,'riposte',beast,205]);
+ expect(mirrored.start?.e.text).toBe('横踏反刃');expect(mirrored.frames[144].foot[1]).toBe(388.55371);
+ expect(mirrored.hits[0]).toEqual([144,'riposte',beast,205]);
 });
 
 it('抢按或背对着空L再横向J不生反击；已经在正确刀路的原反击保持',()=>{
@@ -94,5 +94,5 @@ it('抢按或背对着空L再横向J不生反击；已经在正确刀路的原�
  }
  const aligned=fight({lean:-21,guard:118});
  expect(aligned.parry?.e.targetId).toBe(beast);expect(aligned.start?.e.text).toBe('誓隙处决');
- expect(aligned.hits[0]).toEqual([141,'riposte',beast,205]);
+ expect(aligned.hits[0]).toEqual([147,'riposte',beast,205]);
 });

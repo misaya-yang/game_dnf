@@ -23,8 +23,9 @@ describe('真 L 接触时定架，收势不钉住动作输入',()=>{
    expect(block.some(x=>x.type==='parry')).toBe(true);expect(p.hp).toBe(p.maxHp);
    const at=sim.snapshot.time;
    expect(draw()).toMatchObject({sheet:{id:'guard'},index:id==='mage'?1:2});
+   expect(sim.snapshot.hitstop).toBeCloseTo(10/60,9);
    sim.update(1/60,{...EMPTY_INPUT,light:true,lightPressed:true});
-   for(let i=0;i<3;i++){
+   for(let i=1;i<10;i++){
      expect(sim.snapshot.time).toBe(at);
      expect(draw()).toMatchObject({sheet:{id:'guard'},index:id==='mage'?1:2});
      sim.update(1/60,EMPTY_INPUT);
@@ -38,7 +39,9 @@ describe('真 L 接触时定架，收势不钉住动作输入',()=>{
  it.each(['swordsman','mage'] as const)('%s 格中后真行走当即用脚步帧，不锁脚滑行',id=>{
    const {sim,p,attack,draw}=setup(id);
    sim.update(1/60,{...EMPTY_INPUT,parry:true});attack();
-   for(let i=0;i<5;i++)sim.update(1/60,{...EMPTY_INPUT,x:1});
+   for(let i=0;i<10;i++)sim.update(1/60,{...EMPTY_INPUT,x:1});
+   expect(p.x).toBe(400);
+   sim.update(1/60,{...EMPTY_INPUT,x:1});
    expect(p.statuses.guardCatch).toBeGreaterThan(0);
    expect(p.x).toBeGreaterThan(400);expect(p.pose).toBe('run');expect(draw().sheet.id).toBe('run');
  });

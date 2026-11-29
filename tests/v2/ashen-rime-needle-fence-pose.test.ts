@@ -32,7 +32,7 @@ function renderProbe(){
 }
 type Trial='neutral'|'pairFence'|'hound'|'north'|'air'|'mirror'|'cut';
 const pts:Record<Trial,{walk:number;depth?:number;cast:number;aim?:'KeyW'|'KeyS';jump?:number;coat?:number}>={
-  neutral:{walk:24,depth:18,cast:205},pairFence:{walk:24,depth:18,cast:205,aim:'KeyS'},
+  neutral:{walk:22,depth:21,cast:221},pairFence:{walk:22,depth:21,cast:221,aim:'KeyS'},
   hound:{walk:94,cast:111,aim:'KeyS'},north:{walk:94,cast:111,aim:'KeyW'},
   air:{walk:94,cast:111,aim:'KeyS',jump:102},mirror:{walk:0,cast:26,aim:'KeyS',coat:0},
   cut:{walk:98,depth:-18,cast:153,aim:'KeyS'},
@@ -105,12 +105,12 @@ const tags=(r:ReturnType<typeof play>)=>Array.from(new Set(r.draw.map(f=>f.phase
 const angle=(f:ReturnType<typeof at>)=>{const dx=Math.abs(f.tip.x-f.hand.x),dy=Math.abs(f.tip.y-f.hand.y);return dx/Math.max(.01,dy);};
 it('同一真实首房、同足起手：直针明横杖，只有真立冰栏的那拍双手立杖，无第二颗针',()=>{
   const needle=play('neutral'),fence=play('pairFence'),nr=needle.cast!,fr=fence.cast!;
-  expect(needle.steps.slice(0,205)).toEqual(fence.steps.slice(0,205));
-  expect(needle.steps[205].before).toEqual(fence.steps[205].before);
+  expect(needle.steps.slice(0,221)).toEqual(fence.steps.slice(0,221));
+  expect(needle.steps[221].before).toEqual(fence.steps[221].before);
   expect(needle.draw[0].newlyPaid).toBe(11);expect(fence.draw[0].newlyPaid).toBe(11);
   expect(needle.draw[0].cd).toBe(3.3);expect(fence.draw[0].cd).toBe(3.3);
   const n=at(needle,nr.t),f=at(fence,fr.t);
-  expect([needle.shot?.t,fence.wall?.t]).toEqual([210,210]);
+  expect([needle.shot?.t,fence.wall?.t]).toEqual([226,226]);
   expect(needle.wall).toBeUndefined();expect(fence.shot).toBeUndefined();
   expect(n).toMatchObject({clip:'beam',atlas:'beam',frame:1,origin:[256,448]});
   expect(f).toMatchObject({clip:'rime-fence',variant:'rime-fence',atlas:'guard',frame:1,origin:[260,448]});
@@ -121,8 +121,8 @@ it('同一真实首房、同足起手：直针明横杖，只有真立冰栏的�
   expect(n.emit.y).toBeCloseTo(needle.shot!.e.y!-needle.shot!.e.z!,10);
   const beam=rigSheets.mage.beam;
   expect(mageReleaseSocket('rime_bolt')).toEqual(localSocket({sheet:beam,index:phasedIndex(beam,'active',0),physicalZ:false},'emit',MAGE_HEIGHT));
-  expect(needle.hits.map(h=>h.slice(0,3))).toEqual([[210,'path/mob0',40]]);
-  expect(fence.hits.map(h=>h.slice(0,3))).toEqual([[279,'path/mob1',36]]);
+  expect(needle.hits.map(h=>h.slice(0,3))).toEqual([[227,'path/mob0',40]]);
+  expect(fence.hits.map(h=>h.slice(0,3))).toEqual([[295,'path/mob1',36]]);
 });
 it('对错两个真冰栏身体相同；只有确实穿过栏脚位才碎，动作不冒充破击',()=>{
   const a=play('hound'),b=play('north');

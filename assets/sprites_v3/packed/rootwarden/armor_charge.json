@@ -1,0 +1,118 @@
+{
+  "image": "armor_charge.webp",
+  "role": "rootwarden",
+  "action": "armor_charge",
+  "frameWidth": 602,
+  "frameHeight": 384,
+  "frames": [
+    {
+      "hand": [
+        241,
+        224
+      ],
+      "tip": [
+        433,
+        330
+      ],
+      "phase": "startup",
+      "ms": 44,
+      "foot": [
+        189,
+        379
+      ],
+      "emit": [
+        433,
+        330
+      ]
+    },
+    {
+      "hand": [
+        272,
+        235
+      ],
+      "tip": [
+        473,
+        356
+      ],
+      "phase": "startup",
+      "ms": 56,
+      "foot": [
+        189,
+        379
+      ],
+      "emit": [
+        473,
+        356
+      ]
+    },
+    {
+      "hand": [
+        300,
+        235
+      ],
+      "tip": [
+        550,
+        332
+      ],
+      "phase": "active",
+      "ms": 23,
+      "foot": [
+        189,
+        379
+      ],
+      "emit": [
+        550,
+        332
+      ]
+    },
+    {
+      "hand": [
+        384,
+        244
+      ],
+      "tip": [
+        597,
+        302
+      ],
+      "phase": "active",
+      "ms": 29,
+      "foot": [
+        189,
+        379
+      ],
+      "emit": [
+        597,
+        302
+      ]
+    },
+    {
+      "hand": [
+        233,
+        158
+      ],
+      "tip": [
+        13,
+        141
+      ],
+      "phase": "recovery",
+      "ms": 65,
+      "foot": [
+        189,
+        379
+      ],
+      "emit": [
+        13,
+        141
+      ]
+    }
+  ],
+  "grid": [
+    4,
+    2
+  ],
+  "pivot": [
+    189,
+    379
+  ],
+  "bodyHeight": 376
+}

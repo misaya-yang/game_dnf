@@ -1,0 +1,33 @@
+{
+  "grid": [
+    2,
+    1
+  ],
+  "frames": [
+    {
+      "hand": [
+        184,
+        73
+      ],
+      "tip": [
+        398,
+        78
+      ],
+      "phase": "recovery",
+      "ms": 62
+    },
+    {
+      "hand": [
+        187,
+        73
+      ],
+      "tip": [
+        398,
+        77
+      ],
+      "phase": "recovery",
+      "ms": 160
+    }
+  ],
+  "nominalBodyHeight": 322
+}

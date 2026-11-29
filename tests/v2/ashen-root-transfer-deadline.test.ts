@@ -16,8 +16,8 @@ function play(lastJ:number|null){
   const keys:Array<[number,string,boolean]>=[
     [0,'KeyD',true],[135,'KeyJ',true],[160,'KeyD',false],[171,'KeyJ',false],[279,'KeyA',true],[290,'KeyA',false],
     ...[347,351,355,359,363].flatMap((i):Array<[number,string,boolean]>=>[[i,'KeyA',true],[i+1,'KeyA',false]]),
-    [365,'KeyD',true],[365,'KeyS',true],[401,'KeyS',false],
-    [403,'KeyD',false],[403,'KeyJ',true],[403,'KeyA',true],[404,'KeyA',false],[419,'KeyJ',false],
+    [365,'KeyD',true],[365,'KeyS',true],[372,'KeyS',false],[372,'KeyW',true],[398,'KeyW',false],
+    [403,'KeyD',false],[414,'KeyJ',true],[414,'KeyA',true],[415,'KeyA',false],[438,'KeyJ',false],
   ];
   if(lastJ!==null)keys.push([lastJ,'KeyJ',true],[lastJ+1,'KeyJ',false]);
   const boss=sim.enemies[0],chips:number[][]=[],heals:number[][]=[],openings:number[][]=[],damage:number[]=[];
@@ -57,8 +57,8 @@ function play(lastJ:number|null){
 }
 
 describe('赫尔同根借寿：扣住真正的输血拍',()=>{
-  it.each([633,637])('最后一刀及时起手 #%i：实际命中先于脉冲，打断回血并拿反击',press=>{
-    const r=play(press);expect(r.chips).toEqual([[406,27],[418,30],[press+3,14.25]]);
+  it.each([644,648])('最后一刀及时起手 #%i：实际命中先于脉冲，打断回血并拿反击',press=>{
+    const r=play(press);expect(r.chips).toEqual([[417,27],[431,30],[press+3,14.25]]);
     expect(r.art[press-1].visible).toBe(true);
     expect(r.art[press+2].visible).toBe(true);
     expect(r.art.slice(press+3,664).some(a=>a.visible)).toBe(false);
@@ -70,15 +70,15 @@ describe('赫尔同根借寿：扣住真正的输血拍',()=>{
     expect(cue.length).toBeGreaterThan(12);
     expect(cue.every((a,i)=>i===0||a.fraction!>=cue[i-1].fraction!)).toBe(true);
     expect(cue[0].fraction).toBeLessThan(.06);
-    expect(cue.at(-1)!.tick).toBe(639);
+    expect(cue.at(-1)!.tick).toBe(650);
     expect(cue.at(-1)!.remaining).toBeLessThan(1/60+.00001);
-    expect(r.art[640].fraction).toBeUndefined();
-    expect(play(637).art[640].fraction).toBeUndefined();
+    expect(r.art[651].fraction).toBeUndefined();
+    expect(play(648).art[651].fraction).toBeUndefined();
   });
-  it.each([638,641,null])('晚一拍、已经回血才挥或根本不挥（%s）：不能再从枯根索取硬直',press=>{
-    const r=play(press);expect(r.heals).toEqual([[640,80]]);expect(r.chips).toEqual([[406,27],[418,30]]);
-    expect(r.art[639].visible).toBe(true);
-    expect(r.art.slice(640).some(a=>a.visible)).toBe(false);
+  it.each([649,652,null])('晚一拍、已经回血才挥或根本不挥（%s）：不能再从枯根索取硬直',press=>{
+    const r=play(press);expect(r.heals).toEqual([[651,80]]);expect(r.chips).toEqual([[417,27],[431,30]]);
+    expect(r.art[650].visible).toBe(true);
+    expect(r.art.slice(651).some(a=>a.visible)).toBe(false);
     expect(r.knotOnTransfer).toEqual({dead:true,expired:true});expect(r.openings).toEqual([]);expect(r.damage).toEqual([]);
   });
 });

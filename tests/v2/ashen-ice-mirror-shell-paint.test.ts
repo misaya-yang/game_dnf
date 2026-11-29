@@ -58,7 +58,7 @@ it('真墓市低/全效：实 C 才出现薄壳，吸收同一拍有玻璃应力
   expect(gone).toMatchObject({shell:0,edge:0,ward:0,marker:false,hp:catchFrame.hp});
   expect(gone.events.some(e=>e.phase==='mirror-counter')).toBe(true);
   expect(s.events.filter(e=>e.moveId==='rime_bolt'&&e.type==='hit').map(e=>[e.tick,e.targetId,e.amount]))
-   .toEqual([[118,'market/mob0',23],[142,'market/mob1',50],[168,'market/mob2',50]]);
+   .toEqual([[118,'market/mob0',23],[143,'market/mob1',50],[169,'market/mob2',50]]);
  }
 });
 it('空按和晚于攻击无虚假接触；保壳时应力先收，剩余池真实耗尽或到时才退壳',()=>{

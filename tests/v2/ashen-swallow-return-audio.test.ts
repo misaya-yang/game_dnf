@@ -29,7 +29,7 @@ function trial(arm:Arm,settings=low){
     input.setKey('KeyS',true);
     for(let tick=0;tick<=285;tick++){
       const stamina=sim.player.stamina;
-      if(tick===22)input.setKey('KeyS',false);
+      if(tick===24)input.setKey('KeyS',false);
       if(tick===119){
         prefix=structuredClone(sim.snapshot);
         if(arm!=='hunt')input.setKey('KeyW',true);tap('KeyC');if(arm!=='hunt')input.setKey('KeyW',false);
@@ -57,13 +57,13 @@ describe('燕归匣：无伤去程不是切人，真正武装的返刃才有声'
     const recall=trial('thread'),hunt=trial('hunt');
     expect(recall.prefix).toEqual(hunt.prefix);
     expect([recall.paid,recall.cd,hunt.paid,hunt.cd]).toEqual([16,5.1,16,5.1]);
-    expect(recall.hits).toEqual([[198,'script/mob1',24,false],[210,'script/mob1',21,false],[226,'script/mob1',27,false]]);
-    expect(hunt.hits).toEqual([[140,'script/mob1',12,true],[148,'script/mob1',12,true],[156,'script/mob1',12,true]]);
-    expect(recall.special).toEqual([[128,outSound],[137,outSound],[147,outSound],[159,armedSound],[171,armedSound],[181,armedSound]]);
+    expect(recall.hits).toEqual([[200,'script/mob1',24,false],[215,'script/mob1',21,false],[233,'script/mob1',27,false]]);
+    expect(hunt.hits).toEqual([[140,'script/mob1',12,true],[149,'script/mob1',12,true],[157,'script/mob1',12,true]]);
+    expect(recall.special).toEqual([[128,outSound],[137,outSound],[147,outSound],[159,armedSound],[173,armedSound],[183,armedSound]]);
     expect(hunt.special).toEqual([]);
     expect(recall.blades.map(e=>[e.tick,e.phase,e.data?.committedReturn])).toEqual([
-      [128,'release',true],[137,'release',true],[147,'release',true],[159,'return',true],[171,'return',true],[181,'return',true]]);
-    expect(hunt.blades.filter(e=>e.phase==='return').map(e=>e.tick)).toEqual([140,148,156]);
+      [128,'release',true],[137,'release',true],[147,'release',true],[159,'return',true],[173,'return',true],[183,'return',true]]);
+    expect(hunt.blades.filter(e=>e.phase==='return').map(e=>e.tick)).toEqual([140,149,157]);
     expect(hunt.blades.every(e=>e.data?.committedReturn===undefined)).toBe(true);
     for(const tick of [128,137,147]){
       expect(recall.events.some(e=>e.tick===tick&&e.moveId===move&&e.type==='zone'&&e.phase==='pulse')).toBe(true);

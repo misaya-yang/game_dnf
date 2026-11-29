@@ -79,11 +79,11 @@ it('真二章：W+R 不再被持真霜标的正面盾吸走，抢断北侧祷术
 it('同一真房另一处选择：中立保真实 E→R 长跳；错拨纵深节省不了费用，会错过碎霜',()=>{
  const neutral=play(teach),north=play({...teach,axis:'KeyW'}),omit=play({...teach,prime:undefined});
  expect(north.states[230].pre).toEqual(neutral.states[230].pre);
- expect(neutral.move('rime_bolt')[0]).toMatchObject({n:207,e:{targetId:moth,amount:50,data:{blocked:false}}});
- expect(neutral.arcs.map(({n,e})=>[n,e.targetId,e.data?.primed,e.data?.conducted])).toEqual([[239,moth,true,false],[251,censer,false,true]]);
+ expect(neutral.move('rime_bolt')[0]).toMatchObject({n:208,e:{targetId:moth,amount:50,data:{blocked:false}}});
+ expect(neutral.arcs.map(({n,e})=>[n,e.targetId,e.data?.primed,e.data?.conducted])).toEqual([[239,moth,true,false],[259,censer,false,true]]);
  const carried=neutral.arcs[1].e,reach=laneDistance({x:carried.x!,y:carried.y!},{x:carried.targetX!,y:carried.targetY!});
- expect(reach).toBeCloseTo(203.48996,4);expect(reach).toBeGreaterThan(175);expect(reach).toBeLessThanOrEqual(175*1.3);
- expect(neutral.move('spark_chain').map(({n,e})=>[n,e.targetId,e.amount,!!e.data?.secondary])).toEqual([[239,moth,38,false],[247,moth,17,true],[251,censer,16,false]]);
+ expect(reach).toBeCloseTo(186.25500,4);expect(reach).toBeGreaterThan(175);expect(reach).toBeLessThanOrEqual(175*1.3);
+ expect(neutral.move('spark_chain').map(({n,e})=>[n,e.targetId,e.amount,!!e.data?.secondary])).toEqual([[239,moth,38,false],[255,moth,17,true],[259,censer,16,false]]);
  expect(neutral.states[239].post.en[2].mark).toBe(0);
  expect(north.arcs).toHaveLength(1);expect(north.arcs[0].e.targetId).toBe(censer);
  expect(north.states[239].post.en[2].mark).toBeGreaterThan(.5); // not an auto-consuming retarget.

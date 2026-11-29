@@ -1,11 +1,12 @@
 import {useRef, type MouseEvent, type PointerEvent} from 'react';
 import {runtime,type UiState} from '../game/Runtime';
+import {keyLabel,type KeyboardControl} from '../game/combat/bindings';
 import {content} from '../data/content';
 import type {SkillDefinition} from '../shared/types';
 import {Icon} from './components';
 import {skillReadout,skillLaneHint,touchLaneSummary} from './skillReadout';
 
-const slots=['Q','E','R','F','C','V'];
+const slots=['U','I','O','P','空格'];
 
 function SkillSlot({label,index,skill,readout,laneHint,fastTouch}:{label:string;index:number;skill:SkillDefinition|null;readout:ReturnType<typeof skillReadout>;laneHint:ReturnType<typeof skillLaneHint>;fastTouch:boolean}){
  const touchStarted=useRef(false);
@@ -38,13 +39,14 @@ function SkillSlot({label,index,skill,readout,laneHint,fastTouch}:{label:string;
 export function CombatHotbar({view,touch=false}:{view:UiState;touch?:boolean}){
  const s=view.campaign,p=view.combat?.player;if(!s||!p)return null;
  const book=s.books[s.classId],inCombat=view.scene==='Dungeon'||view.scene==='Training',combatTouch=touch&&inCombat;
- const equipped=slots.map((key,i)=>{
+ const equipped=slots.map((defaultKey,i)=>{
+  const binding=runtime.input?.keyboardFor(('slot'+i) as KeyboardControl),key=binding?keyLabel(binding):defaultKey;
   const id=book.equipped[i],skill=id?content.skills[id]:null;
   return {key,skill,hint:inCombat&&skill?skillLaneHint(skill,key,touch):null};
  });
  const touchLane=combatTouch&&view.focused&&!view.panels.length?touchLaneSummary(equipped.map(({hint})=>hint)):null;
  return <div className={'hotbar'+(touch?' touch-hotbar':'')}>
-  <button className="flask-slot" onClick={()=>runtime.heal()} aria-label="使用圣露瓶"><kbd>H</kbd><img src="assets/icon-flask.webp" alt=""/><b>{p.flasks} / {s.maxFlasks}</b></button><span className="hotbar-divider"/>
+  <button className="flask-slot" onClick={()=>runtime.heal()} aria-label="使用圣露瓶"><kbd>{keyLabel(runtime.input?.keyboardFor('heal')??'KeyQ')}</kbd><img src="assets/icon-flask.webp" alt=""/><b>{p.flasks} / {s.maxFlasks}</b></button><span className="hotbar-divider"/>
   {equipped.map(({key,skill,hint},i)=><SkillSlot key={key} label={key} index={i} skill={skill} readout={skill?skillReadout(skill,p):null} laneHint={hint} fastTouch={combatTouch&&!!skill}/>)}
   {touchLane&&<span className="hotbar-lane-note" aria-hidden="true">{touchLane}</span>}
  </div>;

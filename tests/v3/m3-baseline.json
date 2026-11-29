@@ -1,0 +1,125 @@
+{
+  "source": "138bf39",
+  "rooms": {
+    "rootcourt/path": {
+      "xp": 70,
+      "runes": 70,
+      "encounter": "cf47a3a4f262b32eb01ebf47ba48c63b193a4f7962c66ef1e282c60bd8614ad9"
+    },
+    "rootcourt/kiln": {
+      "xp": 108,
+      "runes": 108,
+      "encounter": "cefcbadb42342959039aeb30e12534bc1e0f421f07e76febfb16413e11d0a2c6"
+    },
+    "rootcourt/hollow": {
+      "xp": 115,
+      "runes": 115,
+      "encounter": "e9ad2acdaeec27ae3514228adbc1e0e7779d2f3a714bc745ba304bebd8daeb4d"
+    },
+    "sevenbridge/ford": {
+      "xp": 76,
+      "runes": 76,
+      "encounter": "ddd41222ef52eee1dc9403362f094aef544f97ccf4c452fd46579c703b37da7c"
+    },
+    "sevenbridge/cages": {
+      "xp": 34,
+      "runes": 34,
+      "encounter": "8ca3c5902d5d48df9cfa591d78788cd44412239db9f89e92120723ebfe1a3b77"
+    }
+  },
+  "untouched": {
+    "rootcourt/chief": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "sevenbridge/chief": "a872d37371583338408091d6d99ae758f87404efab1e3c70dab6b5805f4ba937",
+    "belltower/market": "51aacfcb2337ee4e018c878e91b90aec76b36abad1fa93cb8672bf78dd3b5420",
+    "belltower/script": "a82ad1aeb9644eeb10f4db4025f3e458b5195696c304963be2e6bfcd0e313780",
+    "belltower/vestry": "1d12f832c0aa671b9692368af34c519ccefd6a63ab7080e0913ddac10ba84b54",
+    "belltower/choir": "c3595f5b90c6c024b2f185cb7659db8a2115413f4a0299af263782286d51189b",
+    "belltower/chief": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "waxarchive/press": "dc671349ff3c07e20a125ddcdeb60ebb0523c7d9e0df6946eae7155ae74ad832",
+    "waxarchive/stack": "80ca5610368845b463ae96a6813f1cc314a739d28268bb6671334c4d6d1bc7f1",
+    "waxarchive/chief": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "tidalwell/steps": "5dc3ba8475427078df0ed28dbcb3fe2654cc13f31125b6e0556868e992366169",
+    "tidalwell/sluice": "a6f857b91b40e65ec2d3ec72907f05d15f65b909d0f6e89feb3a564b7765e488",
+    "tidalwell/jetty": "27a3275f4eab75f1fdf5ae32af14c1bbb8e2f05d07f506a420a5c49fea0898a3",
+    "tidalwell/mirror": "2b51f2ed4f108adc0f0299f76ccc9ebab80f876659431ca06b355959e8408835",
+    "tidalwell/chief": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "lastferry/pier": "35a6b7c07df995a0cd4b94e41a96de4f4296018859d579c4420961873d49665a",
+    "lastferry/tow": "24ecdb180268badb3c5a327f912fee107a558e872d6302ce19dca21cd86c68b1",
+    "lastferry/chief": "f57725191df4040320484692256dbf7d761f1200106c1458e63815c217e6496f",
+    "bonepass/trench": "4e0dabcdef638e9f3e4a0f1f598c8c114f8e4c718a57420f75a69c76733051fb",
+    "bonepass/ribs": "222ee440b751b89a47285f19e7002d55dc27d01a42bb5af4275e3545c3411e3e",
+    "bonepass/spur": "4eef3c9615a154cc47a295fc7730b8f3c629050c7e115bf54981f57403c92cc7",
+    "bonepass/camp": "f698f4ed8b233ce3bad5a1216bb2876a304914cb4a2e2acc0345ff04ec8029ff",
+    "bonepass/chief": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "bannertrail/fork": "55c1a7bd5076ee87ebe0b2707836319f9d72ecfb2c8a86487665187cfa815b13",
+    "bannertrail/north": "1a96d03bcf18550b4af9783c9e4aae3daf79e9c8e616b336432ef07ec8f2fd2a",
+    "bannertrail/south": "52b915081bb3020e2658f5f12127ac00b5aa4dd30109771e3d0e40dff9c9d676",
+    "bannertrail/chief": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "sunworks/lift": "f7d6321bf9f6034a0f0853d2b4e05f3ffb25cbf316d7c31510a5845111a8c3b4",
+    "sunworks/crucible": "61071fd83a628fde8c2c920439b1aff6fc35c42c3d7bd49bd490c69783c8a4eb",
+    "sunworks/store": "7c4852f1712fda03596110d5360ef98fe6d35e1ce775cdf714f7a58fc17341d2",
+    "sunworks/chain": "481f5d7b4883900acf7b992b64293d1eff657a1ce403df5cc3b4a52de0891093",
+    "sunworks/chief": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "axleworks/valve": "50c1b1cfd7bff3583d1872d17404844991b0e5f58f625de21e330bcb7b6b47d7",
+    "axleworks/quench": "f81490473ba587de710862e492ba213fb4967a0e492fb02c28a7ca36d6ea11dc",
+    "axleworks/chief": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "hollowthrone/namegate": "2d9f75532ad559013abed04b96ee9f6326a16cc78709df4c0d01100718ca22b6",
+    "hollowthrone/gallery": "ae1cfe75e06d75afb9b1edc185049ca8fec3e190868b24f3cbb0bd1a61c6f894",
+    "hollowthrone/court": "e3c87256aa2803657abecd5dd0ba60aa91c613fd94464ed76ab2191cec04d100",
+    "hollowthrone/axis": "79810fb140d145e68acadced88a44846bd81ddb320991b5deddb1d2dbce1e824",
+    "hollowthrone/chief": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "unsigned/vestibule": "3dfc70939fb12685b61654fcdc3a538c0f5698280a6946fa7e5adb0de595d73b",
+    "unsigned/record": "f14e7325461c45da65b471b75f879c0fc22b33fbd5ba05d41107427375973bae",
+    "unsigned/chief": "4a77187071ca640f6e8c25d44c7761d47a9dcaed980fe0ee5b4e3f9cf2510943"
+  },
+  "totals": {
+    "rootcourt": {
+      "xp": 418,
+      "runes": 1543
+    },
+    "sevenbridge": {
+      "xp": 245,
+      "runes": 245
+    },
+    "belltower": {
+      "xp": 966,
+      "runes": 2706
+    },
+    "waxarchive": {
+      "xp": 322,
+      "runes": 322
+    },
+    "tidalwell": {
+      "xp": 1272,
+      "runes": 3772
+    },
+    "lastferry": {
+      "xp": 575,
+      "runes": 575
+    },
+    "bonepass": {
+      "xp": 1780,
+      "runes": 5170
+    },
+    "bannertrail": {
+      "xp": 645,
+      "runes": 645
+    },
+    "sunworks": {
+      "xp": 2210,
+      "runes": 6700
+    },
+    "axleworks": {
+      "xp": 765,
+      "runes": 765
+    },
+    "hollowthrone": {
+      "xp": 2960,
+      "runes": 10550
+    },
+    "unsigned": {
+      "xp": 1100,
+      "runes": 1100
+    }
+  }
+}

@@ -77,8 +77,8 @@ it('二章墓市：空中压低同一雷梭能截断真实地面砸地，但无�
   expect(high.frames[109].pre.foes[2]).toMatchObject({id:'market/mob2',action:'censer-0',phase:'startup'});
   expect(high.lance).toEqual([]);expect(low.lance).toEqual([[134,'market/mob2',78]]);
   expect(high.strike('censer-0')).toEqual([152]);expect(low.strike('censer-0')).toEqual([]);
-  expect(high.hurt).toEqual([[152,'censer-0',25],[187,'moth-0',20]]);
-  expect(low.hurt).toEqual([[188,'moth-0',20]]);
+  expect(high.hurt).toEqual([[152,'censer-0',25],[189,'moth-0',20]]);
+  expect(low.hurt).toEqual([[196,'moth-0',20]]);
 });
 it('同一幕威胁是已经起手的飞蛾时高梭才正确；盲压地空挥，方向、费用和准备仍相同',()=>{
   const high=play(moth,false),low=play(moth,true);

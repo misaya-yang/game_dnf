@@ -1,3 +1,4 @@
+import {migrateSkillSlots} from './skillSlots';
 import {content} from '../data/content';
 import type {ClassId,Difficulty,PlayerLoadout} from '../shared/types';
 import type {CampaignState,SkillBook,Earnings,RootImprintId,RootImprintOption} from './types';
@@ -23,7 +24,8 @@ export function xpNeeded(level:number):number{
 }
 export function initialBook(id:ClassId):SkillBook{
   const c=content.classes[id];
-  return {points:2,skills:Object.fromEntries(c.initialSkills.map(key=>[key,1])),equipped:[...c.initialHotbar],weapon:c.startWeapon,builds:[null,null,null]};
+  const skills=Object.fromEntries(c.initialSkills.map(key=>[key,1]));
+  return {points:2,skills,equipped:migrateSkillSlots(c.initialHotbar,skills),weapon:c.startWeapon,builds:[null,null,null]};
 }
 export function freshState(classId:ClassId='swordsman',difficulty:Difficulty='standard'):CampaignState{
   return {version:2,revision:0,classId,difficulty,level:1,xp:0,runes:0,maxFlasks:3,forge:{weapon:0,armor:0,flask:0},

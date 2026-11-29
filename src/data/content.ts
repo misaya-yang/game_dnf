@@ -1,7 +1,9 @@
 import worldData from './world-content.json';
 import combatData from './combat-content.json';
 import storyData from './story-content.json';
-import type { ClassId, Difficulty, EnemyDefinition, EnemyAttackSpec, EnemyRole, SkillDefinition } from '../shared/types';
+import {herlGraph} from './herlMoves';
+import type {BossGraph} from '../game/ai/BossMoveGraph';
+import type { ClassId, Difficulty, EnemyDefinition, EnemyAttackSpec, EnemyRole, EnemyTier, SkillDefinition } from '../shared/types';
 
 export interface Spot {x:number; y:number}
 export interface TownDefinition {
@@ -10,8 +12,10 @@ export interface TownDefinition {
   width:number; board:Spot; innSpot:Spot; gateSpot:Spot; spawn:Spot; grace:Spot & {name:string}; background:string;
 }
 export interface RoomObject extends Spot {id:string; name:string; prop:string; message:string; optional?:true}
+type FoePlacement=Spot & {type:string;pack:number};
 export interface RoomDefinition {
-  key:string; sceneId:string; name:string; exits:string[]; foes:Array<Spot & {type:string;pack:number}>;
+  key:string; sceneId:string; name:string; exits:string[]; foes:FoePlacement[];
+  waves?:boolean; legacyFoes?:FoePlacement[]; rewardScale?:{xp:number;runes:number};
   feature?:string; optional?:boolean; chief?:boolean; width?:number; objects?:RoomObject[];
   escort?:{name:string;body:string;start:number;end:number;y:number};
 }
@@ -42,12 +46,12 @@ interface OriginalMove {
 interface OriginalEnemy {
   id:string;name:string;kind?:string;hp:number;damage:number;speed:number;range?:number;poise:number;xp:number;reward:number;
   color:string;scale:number;telegraph?:number;attackCooldown?:number;block?:number;altitude?:number;projectileSpeed?:number;
-  shots?:number;comboHits?:number;elite?:boolean;boss?:boolean;description?:string;phaseAt?:number;phaseName?:string;phaseGuard?:number;
+  shots?:number;comboHits?:number;tier?:string;elite?:boolean;boss?:boolean;description?:string;phaseAt?:number;phaseName?:string;phaseGuard?:number;
   intro?:string;defeat?:string;lore?:string;relic?:string;fieldMove?:OriginalMove;moves?:OriginalMove[];
   signature?:{id:string;name:string;tell:string;counter:string;reward:string};
 }
 export interface BossDefinition extends EnemyDefinition {
-  relic?:string; tell?:string; counter?:string; signatureName?:string; phaseGuard?:number;
+  graph?:BossGraph; relic?:string; tell?:string; counter?:string; signatureName?:string; phaseGuard?:number;
 }
 const kinds:Record<string,EnemyAttackSpec['kind']>={sweep:'melee',slam:'slam',charge:'charge',projectile:'bolt',beam:'beam',nova:'ring',combo:'combo',summon:'summon'};
 function moveSpec(e:OriginalEnemy,m:OriginalMove,i:number):EnemyAttackSpec {
@@ -67,8 +71,11 @@ function asEnemy(e:OriginalEnemy):BossDefinition {
   if(e.id==='rootwarden')moves.push({id:'rootwarden-thorn',name:'远根叩地',kind:'slam',windup:1.16,active:.16,recovery:1.14,cooldown:4.2,damage:26,range:930,depth:43,radius:85,targeted:true,minPhase:1,color:e.color});
   if(e.signature)moves.push({id:e.id+'-rite',name:e.signature.name,kind:'ritual',windup:1.15,active:5.3,recovery:1.5,cooldown:9.7,damage:e.damage,
     range:1250,depth:120,mechanic:e.signature.id,minPhase:1,color:e.color});
-  return {id:e.id,name:e.name,kind:role,visualId:e.boss?e.id:role,hp:e.hp,damage:e.damage,speed:e.speed,range:e.range??240,poise:e.poise,
-    xp:e.xp,reward:e.reward,scale:e.scale,color:e.color,elite:e.elite,boss:e.boss,block:e.block,altitude:e.altitude,description:e.description,
+  const material:EnemyDefinition['material']=e.id==='rootwarden'||e.id==='rootguard'?'wood':
+    e.id==='ashbone'||e.id==='frostdead'?'bone':role==='shield'?'metal':
+    role==='flier'||role==='caster'?'spirit':'flesh';
+  return {id:e.id,name:e.name,graph:e.id==='rootwarden'?herlGraph:undefined,kind:role,material,visualId:e.boss?e.id:role,hp:e.hp,damage:e.damage,speed:e.speed,range:e.range??240,poise:e.poise,
+    xp:e.xp,reward:e.reward,scale:e.scale,color:e.color,tier:e.tier as EnemyTier|undefined,elite:e.elite,boss:e.boss,block:e.block,altitude:e.altitude,description:e.description,
     phaseAt:e.phaseAt,phaseName:e.phaseName,phaseGuard:e.phaseGuard,intro:e.intro,defeat:e.defeat,lore:e.lore,moves,signature:e.signature?.id,relic:e.relic,
     tell:e.signature?.tell,counter:e.signature?.counter,signatureName:e.signature?.name};
 }
@@ -92,7 +99,7 @@ export function validateContent(): string[]{
     const tree=Object.values(content.skills).filter(s=>s.classId===classId);
     if(tree.length!==30||tree.filter(s=>s.kind==='active').length!==24)errors.push('职业传承数量 '+classId);
     for(const id of c.initialSkills)if(!tree.some(s=>s.id===id))errors.push('初始技能 '+id);
-    if(c.initialHotbar.length!==6||c.initialHotbar.some(id=>id!==null&&(!c.initialSkills.includes(id)||content.skills[id]?.kind!=='active')))errors.push('初始装备槽 '+classId);
+    if(c.initialHotbar.length!==5||c.initialHotbar.some((id,i)=>id!==null&&(!c.initialSkills.includes(id)||content.skills[id]?.kind!=='active'||!!content.skills[id]?.ultimate!==(i===4))))errors.push('初始装备槽 '+classId);
     for(const s of tree)if(s.prerequisites?.some(id=>!content.skills[id])||s.requiresBoss&&!content.bosses[s.requiresBoss])errors.push('技能前置 '+s.id);
   }
   for(const t of Object.values(content.towns)){

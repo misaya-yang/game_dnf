@@ -54,11 +54,11 @@ describe('输入与动作时序',()=>{
   });
   it('第三段中立贯步不自动穿过近身，主动贯穿与空旷、错层目标仍保留原位移',()=>{
     type Course='solid'|'direction'|'empty'|'side'|'air'|'behind'|'corpse'|'far';
-    function third(course:Course,face:1|-1){
+    function third(course:Course,face:1|-1,near=29){
       const sx=640,sy=445;
       const player=currentLoadout(freshState('swordsman'));
       // Isolated geometric obstacle, not a claimed story combat or boss route.
-      const rel=course==='behind'?-29:course==='far'?144:29;
+      const rel=course==='behind'?-29:course==='far'?144:near;
       const foe:EnemySpawn={id:'third-step-obstacle',x:sx+face*(rel+player.stats.speed/60),y:sy+(course==='side'?31:0),pack:0,
         definition:{...(course==='air'?content.enemies.drownedglider:content.enemies.ashbone),speed:0,moves:[],
           poise:2000,hp:course==='corpse'?1:4000,...(course==='air'?{altitude:171}:{})}};
@@ -88,13 +88,19 @@ describe('输入与动作时序',()=>{
       }finally{input.dispose();sim.dispose();}
     }
     for(const face of [-1,1] as const){
-      const solid=third('solid',face);
+      // Stronger J1/J2 push means the obstacle must start closer to exercise
+      // the whole-body cross without an incidental J3 hit.
+      const solid=third('solid',face,15);
       expect(solid.gap).toBeGreaterThanOrEqual(8-1e-6);
       expect(solid.root).toBeLessThan(35);
       expect(solid.contact).toBe(6);expect(solid.damage).toBe(30);
-      const drive=third('direction',face);
+      const drive=third('direction',face,15);
       expect(drive.gap).toBeLessThan(-25);
       expect(drive.root).toBeGreaterThan(43);expect(drive.contact).toBe(-1);
+      // At the original start distance the driven blade really touches before
+      // crossing; neutral still stays on its near side.
+      expect(third('solid',face)).toMatchObject({gap:expect.closeTo(11.95706,5),contact:6,damage:30});
+      expect(third('direction',face)).toMatchObject({gap:expect.closeTo(-6.97375,5),contact:6,damage:30});
       for(const c of ['empty','side','air','behind','corpse'] as const){
         const open=third(c,face);
         expect(open.root).toBeCloseTo(43,5);expect(open.contact).toBe(-1);
@@ -103,7 +109,7 @@ describe('输入与动作时序',()=>{
       }
       const far=third('far',face);
       expect(far.root).toBeGreaterThan(40);expect(far.gap).toBeGreaterThan(75);
-      expect(far.contact).toBe(6);expect(far.damage).toBe(30);
+      expect(far.contact).toBe(7);expect(far.damage).toBe(30);
     }
   });
   it('实测旧缺陷的转向顺序：轻击剑尖向右、有效帧短按A后松开、E在取消窗向左射中背后目标',()=>{

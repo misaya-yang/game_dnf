@@ -1,10 +1,10 @@
 import {content} from '../data/content';
 import {currentLoadout,ROOT_IMPRINTS,selectedRootImprint} from '../domain/progression';
 import type {CampaignState,RootImprintId,SkillBook} from '../domain/types';
-import {BINDINGS} from '../game/combat/bindings';
+import {BINDINGS,keyLabel} from '../game/combat/bindings';
 import type {ClassId,PlayerLoadout,SkillDefinition} from '../shared/types';
 
-export const SKILL_KEYS=[BINDINGS.slot0[0],BINDINGS.slot1[0],BINDINGS.slot2[0],BINDINGS.slot3[0],BINDINGS.slot4[0],BINDINGS.slot5[0]].map(code=>code.slice(3));
+export const SKILL_KEYS=[BINDINGS.slot0[0],BINDINGS.slot1[0],BINDINGS.slot2[0],BINDINGS.slot3[0],BINDINGS.slot4[0]].map(keyLabel);
 
 export function boundSkillKey(book:Pick<SkillBook,'equipped'|'skills'>,id:string):string|null{
  return book.skills[id]>0?SKILL_KEYS[book.equipped.indexOf(id)]??null:null;
@@ -21,8 +21,8 @@ export function liveSkillCooldown(skill:SkillDefinition,rank:number,passives:Pla
 }
 
 export function rootImprintTactic(id:RootImprintId,classId:ClassId):string{
- if(id==='counter')return '面向敌人按 L 招架，成功后立刻按 J。反击命中时，只波及紧邻目标的一名敌人。';
- const gesture=classId==='mage'?'折光步（K / Shift，不是技能折镜步）':'翻滚（K / Shift）';
+ if(id==='counter')return '面向敌人按左 Shift 招架，成功后立刻按 J。反击命中时，只波及紧邻目标的一名敌人。';
+ const gesture=classId==='mage'?'折光步（L）':'翻滚（L）';
  return '用'+gesture+'闪过攻击，立刻按 J。攻击者仍在附近且有距离时才追一步；空闪不触发。';
 }
 export function equippedImprintTip(state:CampaignState){

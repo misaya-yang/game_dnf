@@ -14,8 +14,8 @@ type Room=keyof typeof fixtures;
 type Arm='plant'|'drive'|'directed'|'lunge'|'light';
 type Route={room:Room;x?:number;y?:number;walk:number;lean?:number;wait?:number;rim?:boolean;turnLate?:boolean};
 const close:Route={room:'chief',x:635,y:360,walk:135};
-const far:Route={room:'chief',x:310,y:360,walk:70};
-const shank:Route={room:'steps',walk:118,lean:20,wait:0};
+const far:Route={room:'chief',x:330,y:360,walk:70};
+const shank:Route={room:'steps',walk:119,lean:20,wait:0};
 const round=(n:number)=>Math.round(n*1e5)/1e5;
 const shot='tidalwidow-rite';
 
@@ -116,10 +116,10 @@ function sameCost(a:ReturnType<typeof run>,b:ReturnType<typeof run>){
 it('true out/back into the tide eye leaves a same-side J at the paid blade, not from multiplied damage',()=>{
  const plant=run(close,'plant'),drive=run(close,'drive'),lunge=run(close,'lunge'),light=run(close,'light');
  sameCost(plant,drive);
- expect(plant.times).toEqual([{t:7.43333,rel:[-144.65008,0,0]},{t:8.81667,rel:[65.74992,0,0]}]);
+ expect(plant.times).toEqual([{t:7.43333,rel:[-144.65021,0,0]},{t:8.81667,rel:[65.74979,0,0]}]);
  expect(plant.opens).toEqual([[8.81667,1.5]]);expect(drive.opens).toEqual(plant.opens);
- expect(plant.fork?.p).toEqual([688.88197,362.55371,0,300,126,0]);
- expect(plant.hits).toEqual([['moon_thrust',182,true,8.95],['ground_1',62,true,9.1]]);
+ expect(plant.fork?.p).toEqual([670.89863,362.55371,0,300,126,0]);
+ expect(plant.hits).toEqual([['moon_thrust',182,true,8.96667],['ground_1',62,true,9.1]]);
  expect(drive.hits).toEqual([['moon_thrust',182,true,8.95]]);
  expect(plant.foot[0]).toBeLessThan(plant.foe[0]);expect(drive.foot[0]).toBeGreaterThan(drive.foe[0]);
  expect([plant,lunge,light,drive].map(v=>v.taken)).toEqual([[],[],[],[]]);
@@ -130,20 +130,24 @@ it('true out/back into the tide eye leaves a same-side J at the paid blade, not 
 it('a real far tide read needs to travel; paying for the short thrust does not grant a hit or cheeky opening',()=>{
  const plant=run(far,'plant'),drive=run(far,'drive'),rim=run({...close,rim:true},'plant'),turn=run({...close,turnLate:true},'drive');
  sameCost(plant,drive);
- expect(plant.opens).toEqual([[8.53333,1.5]]);expect(plant.hits).toEqual([]);
- expect(drive.hits).toEqual([['moon_thrust',182,true,8.85],['ground_1',62,true,8.93333]]);
+ expect(plant.opens).toEqual([[8.48333,1.5]]);expect(plant.hits).toEqual([]);
+ expect(drive.hits).toEqual([['moon_thrust',182,true,8.8],['ground_1',62,true,8.88333]]);
  expect(rim.opens).toEqual([]);
  expect(rim.hits).toEqual([['moon_thrust',146,false,8.95],['ground_1',49,false,9.1]]);
  // Crossing and deliberately turning back can pay more, at a later time and from the other side.
- expect(turn.hits).toEqual([['moon_thrust',182,true,8.95],['sword_pivot',80,true,9.16667]]);
+ expect(turn.hits).toEqual([['moon_thrust',182,true,8.95],['sword_pivot',80,true,9.13333]]);
  expect(turn.foot[0]).toBeGreaterThan(turn.foe[0]);
+ const beyond=run({...far,x:310},'drive');
+ expect(beyond.opens).toEqual([[8.53333,1.5]]);
+ expect(beyond.fork!.e[0]-beyond.fork!.p[0]).toBeGreaterThan(drive.fork!.e[0]-drive.fork!.p[0]);
+ expect(beyond.hits).toEqual([]);
 });
 
 it('at the actual first brine knight the plain thrust and the committed near-side thrust still share cost and damage',()=>{
  const plant=run(shank,'plant'),drive=run(shank,'drive'),lunge=run(shank,'lunge'),directed=run(shank,'directed');
  sameCost(plant,drive);
- expect(plant.hits).toEqual([['moon_thrust',127,false,2.15],['ground_1',43,false,2.25]]);
- expect(drive.hits).toEqual([['moon_thrust',127,false,2.11667]]);
+ expect(plant.hits).toEqual([['moon_thrust',127,false,2.16667],['ground_1',43,false,2.26667]]);
+ expect(drive.hits).toEqual([['moon_thrust',127,false,2.13333]]);
  expect(lunge.taken.map(e=>[e.moveId,e.amount])).toEqual([['brineknight-1',26]]);
  expect(directed.charged?.text).toBe('踏星穿月');
 });

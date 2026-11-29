@@ -11,7 +11,7 @@ import type {CombatEvent,VisualSettings} from '../../src/shared/types';
 
 const raw=readFileSync(new URL('./fixtures/first-mage-kiln-frost-mark.raw.json',import.meta.url));
 type Case={walk:number;row:number;e:number;q:number;r:number;dir?:'KeyW'|'KeyS'};
-const base:Case={walk:50,row:45,e:204,dir:'KeyW',q:223,r:272};
+const base:Case={walk:48,row:40,e:198,dir:'KeyW',q:180,r:272};
 const low:VisualSettings={effects:false,reducedFlash:true,reducedShake:true,muted:false};
 type Noise=readonly [from:number,to:number,duration:number,gain:number,q?:number,pan?:number];
 type Note=readonly [from:number,to:number,duration:number,gain:number,w?:OscillatorType,delay?:number];
@@ -52,9 +52,10 @@ function play(o:Case,settings=low){
     arcs:of(e=>e.phase==='arc'&&e.moveId==='spark_chain'),cut:of(e=>e.kind==='frost-relay-arrow'),
     hurt:of(e=>e.type==='hit'&&e.targetId==='player').filter(v=>v.t>=o.r)};
 }
-it.each([[223,296,8,291],[-1,293,7,293]] as const)
+it.each([[180,303,7,293],[-1,301,7,301]] as const)
 ('标准炭窑 Q=%s：旧刀口位置不变，已放箭的实体穿第二导线才断、用掉第三跳',(q,t,id,relay)=>{
   const x=play({...base,q});
+  expect(x.events.some(({e})=>e.type==='hit'&&e.actorId==='player'&&e.moveId==='cinder_bolt')).toBe(q>=0);
   expect(x.steps[272].paid).toBeCloseTo(12-6.4/60,7);
   expect(x.steps[272].cd).toBe(4.5);
   expect(x.cut.map(({t,e})=>[t,e.targetId,e.data?.arrow])).toEqual([[t,'kiln/mob1',id]]);
@@ -71,9 +72,12 @@ it.each([[223,296,8,291],[-1,293,7,293]] as const)
   expect(Math.hypot(ax-dx*u,ay-dy*u,az-dz*u)).toBeLessThan(arrow.radius);
 });
 it('偏线、没有真霜、太早或太晚，以及没有真第三受体的导线不吞旧箭',()=>{
+  // Keep the established independent negative lanes; they are not a shift
+  // of the successful cast replay, and still put a real arrow into the player.
+  const legacy:Case={walk:50,row:45,e:204,dir:'KeyW',q:223,r:272};
   const plans=[
-    {...base,row:41},{...base,e:-1},{...base,r:266},{...base,r:281},
-    {...base,walk:96,row:-42,e:394,q:425,r:461,dir:undefined},
+    {...legacy,row:41},{...legacy,e:-1},{...legacy,r:266},{...legacy,r:281},
+    {...legacy,walk:96,row:-42,e:394,q:425,r:461,dir:undefined},
   ];
   expect(plans.map(p=>{
     const a=play(p);expect(a.cut).toEqual([]);expect(a.snaps).toEqual([]);
@@ -109,7 +113,7 @@ it('截弧火花只读真截箭收据、钉在正飞弹的实际 x/y−z；高�
 });
 
 it('炭窑仅实际截箭点响短脆裂，两种真接触保留原导线/伤，不给预报、空线或静音附加音',()=>{
- for(const [o,t,id] of [[base,296,8],[{...base,q:-1},293,7]] as const){
+ for(const [o,t,id] of [[base,303,7],[{...base,q:-1},301,7]] as const){
   const a=play(o),e=a.cut[0].e;
   expect([a.cut[0].t,e.data?.arrow]).toEqual([t,id]);
   expect(a.snaps.map(r=>r[0])).toEqual([t]);

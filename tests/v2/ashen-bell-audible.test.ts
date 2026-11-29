@@ -72,11 +72,11 @@ it('同一前摇中多按一次火珠提早打崩架势：未敲的钟绝不预�
     let held='',breakAt=-1;
     try{
       for(let i=0;i<610;i++){
-        // Exactly the same approach and basic string; Q at frame 360 is the only extra edge.
+        // Exactly the same approach and basic string; Q at frame 390 is the only extra edge.
         const dx=boss.x-80-p.x,move=i<350&&Math.abs(dx)>4?(dx>0?'KeyD':'KeyA'):'';
         if(held!==move){if(held)input.setKey(held,false);if(move)input.setKey(move,true);held=move;}
-        if(i===60||i===455)input.setKey('KeyJ',i===60);
-        const spell=i===120?'KeyE':i===240?'KeyR':i===360&&extra?'KeyQ':null;
+        if(i===60||i===500)input.setKey('KeyJ',i===60);
+        const spell=i===126?'KeyE':i===245?'KeyR':i===390&&extra?'KeyQ':null;
         if(spell){input.setKey(spell,true);input.setKey(spell,false);}
         game.update(1/60,input.sample());const events=game.drainEvents();
         note.mockClear();rustle.mockClear();sound.consume(events,low);
@@ -91,8 +91,8 @@ it('同一前摇中多按一次火珠提早打崩架势：未敲的钟绝不预�
   }
   const early=branch(true),late=branch(false);
   if(process.env.BELL_DUMP)console.log(JSON.stringify({early,late}));
-  expect(early.starts).toEqual([350]);expect(early.starts).toEqual(late.starts);expect(early.snap).toEqual(late.snap);
-  expect(early.breakAt).toBe(422);expect(late.breakAt).toBe(451);
+  expect(early.starts).toEqual([389]);expect(early.starts).toEqual(late.starts);expect(early.snap).toEqual(late.snap);
+  expect(early.breakAt).toBe(474);expect(late.breakAt).toBe(500);
   expect(early.beats).toEqual([]);expect(early.tolls).toEqual([]);
   expect(late.beats).toEqual(['ritual-ring']);expect(late.tolls).toEqual([186,478]);
 });

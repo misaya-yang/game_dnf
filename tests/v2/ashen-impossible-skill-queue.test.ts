@@ -28,18 +28,18 @@ function drive(keys:Pattern[],cap=140){
 }
 const setup:Pattern[]=[[0,'KeyD','down'],[44,'KeyD','up'],[56,'KeyF','tap']];
 it('无字唱席：香炉同拍压身时，仍冷2.82秒的F不得吞掉已就绪的掠火步R',()=>{
-  const either=drive([...setup,[112,'KeyF','tap'],[112,'KeyR','tap']]),only=drive([...setup,[112,'KeyR','tap']]);
+  const either=drive([...setup,[113,'KeyF','tap'],[113,'KeyR','tap']]),only=drive([...setup,[113,'KeyR','tap']]);
   expect(either.starts('reed_wave')).toEqual([56]);expect(either.hits('reed_wave')[0]).toMatchObject({t:96,v:{targetId:'choir/mob2'}});
-  expect(either.trace[112].f).toBeCloseTo(2.8166666667,7);expect(either.trace[112].r).toBe(0);
-  expect(either.trace.slice(0,112)).toEqual(only.trace.slice(0,112));
-  expect(either.starts('ashen_step')).toEqual([112]);expect(either.incoming).toEqual([]);
-  expect(either.hits('ashen_step')[0]).toMatchObject({t:116,v:{targetId:'choir/mob0',amount:24}});
+  expect(either.trace[113].f).toBeCloseTo(2.8166666667,7);expect(either.trace[113].r).toBe(0);
+  expect(either.trace.slice(0,113)).toEqual(only.trace.slice(0,113));
+  expect(either.starts('ashen_step')).toEqual([113]);expect(either.incoming).toEqual([]);
+  expect(either.hits('ashen_step')[0]).toMatchObject({t:117,v:{targetId:'choir/mob0',amount:24}});
   expect(either.e).toEqual(only.e);
 });
 it('慢一拍才按R仍然吃真实伤害：没有白给闪避或扩展窗口',()=>{
-  const late=drive([...setup,[112,'KeyF','tap'],[113,'KeyR','tap']]);
+  const late=drive([...setup,[113,'KeyF','tap'],[114,'KeyR','tap']]);
   expect(late.starts('ashen_step')).toEqual([]);
-  expect(late.incoming).toEqual([expect.objectContaining({t:112,v:expect.objectContaining({moveId:'censer-0',amount:25})})]);
+  expect(late.incoming).toEqual([expect.objectContaining({t:113,v:expect.objectContaining({moveId:'censer-0',amount:25})})]);
 });
 it('自然原档的R只差8个固定步：K恢复中提前按，原顺位等待就绪仍然交付',()=>{
   const x=drive([[14,'KeyK','tap'],[28,'KeyR','tap']],92);
@@ -53,6 +53,6 @@ it('真实掠火命中停顿内进队的键不令钟或冷却流动，弃长冷�
   expect(x.trace[103].r).toBeCloseTo(5.40,6);
   expect(x.trace[103].time).toBe(x.trace[103].after);
   expect(x.trace[104].r).toBe(x.trace[103].r);
-  expect(x.starts('sky_break')).toEqual([109]);
+  expect(x.starts('sky_break')).toEqual([113]);
   expect(x.incoming).toEqual([]);
 });

@@ -68,7 +68,7 @@ describe('真实反击选择能在动作中被读到，消耗和命中仍沿原�
   expect(s.events.filter(([,e])=>e.phase==='ward-absorb').map(([t,e])=>[t,e.amount])).toEqual([[112,17.6]]);
   expect(s.events.filter(([,e])=>e.phase==='mirror-counter').map(([t,e])=>[t,Math.round(100*e.amount!)/100])).toEqual([[113,40.8]]);
   expect(s.events.filter(([,e])=>e.type==='hit'&&e.moveId==='rime_bolt').map(([t,e])=>[t,e.targetId,e.amount]))
-   .toEqual([[118,'market/mob0',23],[142,'market/mob1',50],[168,'market/mob2',50]]);
+   .toEqual([[118,'market/mob0',23],[143,'market/mob1',50],[169,'market/mob2',50]]);
   if(mode){expect(Object.values(s.rendered).every(html=>!html.includes('data-mirror-counter'))).toBe(true);return;}
   expect(at(104)[1]).toBeNull();
   expect(at(105).slice(1,3)).toEqual(['prepare','prepare']);
@@ -107,7 +107,7 @@ describe('真实反击选择能在动作中被读到，消耗和命中仍沿原�
   const sell=record({title:'mixed threat spend and miss',...pressure,answer:313,manual:true});
   const hp=(v:typeof keep)=>v.events.filter(([,e])=>e.type==='hit'&&e.targetId==='player').map(([t,e])=>[t,e.moveId,e.amount]);
   expect(hp(keep)).toEqual([[424,'moth-0',2]]);
-  expect(hp(sell)).toEqual([[381,'censer-0',25],[428,'moth-0',20]]);
+  expect(hp(sell)).toEqual([[381,'censer-0',25],[432,'moth-0',20]]);
   if(!mode){
    expect(keep.rendered[312]).toContain('data-mirror-counter="ready"');
    expect(keep.rendered[320]).toContain('data-ward-pool');

@@ -1,3 +1,5 @@
+import {groundChain} from '../combat/motions';
+import {ImpactCamera,feelOf,impactScreenFlash} from '../feel/impactPresentation';
 import {BELL_SCYTHE_ID,bellScytheBeat} from '../ai/bellChain';
 import Phaser from 'phaser';
 import type { ActorViewState, BladeContactSweep, CombatEvent, CombatSnapshot, ProjectileViewState, VisualSettings, ZoneViewState } from '../../shared/types';
@@ -13,7 +15,7 @@ import {DepthDashTail,starterSwordContact,starterSwordContactStrokes,type Starte
 import {StarterMageSignatures} from './starterMageSignatures';
 import {drawStarterMageBolt} from './starterMageProjectiles';
 import {drawStarterRimeNeedle} from './starterRimeNeedle';
-import {showEnemyFloorTell,enemyBodyTell} from './enemyTellPresentation';
+import {enemyGroundCue,enemyBodyTell} from './enemyTellPresentation';
 import {frostCampGrip} from './frostCampGrip';
 import {cleanNormalContact,contactRays,normalBladeStrip,type SteelContact} from './normalBladeStyle';
 import {mirrorCrossEdges,mirrorCrossInk,quietFrostEdges,quietFrostReceipt,type MirrorCrossInk,type QuietFrostStep} from './quietFrostStep';
@@ -84,6 +86,12 @@ void main(){
 /** Damage is produced by the combat model. Effects consume actual hits, live projectiles
  * and world-space areas, with a dedicated top pass for enemy warnings. */
 export class CombatEffects{
+  readonly impactCamera=new ImpactCamera();
+  private screenImpact?:{age:number;life:number;opacity:number;edge:boolean};
+  private impactOverlay?:Phaser.GameObjects.Graphics;
+  private damageText:{label:Phaser.GameObjects.Text;x:number;y:number;age:number;dir:number}[]=[];
+  private swordStrokes:{x:number;y:number;dir:number;reach:number;shape:string;age:number}[]=[];
+  private hitSparks:{x:number;y:number;age:number;size:number;seed:number;color:number;style:string}[]=[];
   private steelContacts?:SteelContact[];
   private starterContacts?:StarterSwordContact[];
   private depthDash=new DepthDashTail();
@@ -140,6 +148,7 @@ export class CombatEffects{
   }
   configure(settings:VisualSettings):void{
     this.settings=settings;this.scene.registry.set('ash:reducedFlash',settings.reducedFlash);
+    this.scene.registry.set('ash:combatEffects',settings.effects);
     if(settings.effects){this.trapBursts.length=0;this.bladeRead=undefined;}
     if(!settings.effects){
       // Turning off friendly effects must also remove effects that already exist.
@@ -171,9 +180,63 @@ export class CombatEffects{
     this.starterMage?.consume(events);
     for(const e of events){
       const x=e.x??0,y=e.y??0,z=e.z??0,py=y-z,dir=e.dir??1,h=e.heavy===true,tag=e.element||'physical',col=colorOf(e.color,tag);
-      if(e.type==='shake'&&!this.settings.reducedShake){
-        const amount=cap(e.amount??(h?5:2),.8,8);
-        this.scene.cameras.main.shake((e.duration||.07)*1000,new Phaser.Math.Vector2(amount/2200,amount/5700),true);
+      if(e.type==='shake')this.impactCamera?.add(e,this.settings.reducedShake);
+      if(e.actorId==='player'&&e.type==='action'&&this.settings.effects){
+        const softness=this.settings.reducedFlash?.63:1;
+        if(e.kind==='awakening'&&(e.phase==='volley'||e.phase==='finisher')){
+          const final=e.phase==='finisher',mage=e.moveId==='falling_sun',r=e.radius??414,beat=Number(e.data?.beat??0);
+          if(mage){
+            for(let i=0;i<(final?5:4);i++){
+              const x0=x+((i+(beat%3)*.18)/4-.49)*r*1.88;
+              this.stamp(8,x0,py-113+(i%2)*25,final?193:145,final?309:251,.35,1730,
+                {dx:-41+13*i,dy:75,angle:-.42,alpha:softness*.92,growth:.38});
+            }
+            this.stamp(15,x,py+4,r*1.94,90,.35,1607,{alpha:softness*.62,growth:.16});
+          }else{
+            this.stamp(2,x,py-64-(beat%2)*40,r*1.93,final?186:107,.28,1771,
+              {angle:final?-.14:(beat%2?.052:-.22)*dir,alpha:softness*.9,dx:dir*35,growth:.27});
+            if(final)this.stamp(15,x,py-8,r*1.92,92,.38,1700,{alpha:softness*.78,growth:.32});
+          }
+        }
+        if(e.phase==='strike'){
+          const add=(i:number,x0:number,y0:number,w:number,h:number,a=0,dx=0,dy=0)=>
+            this.stamp(i,x0,y0,w,h,.23,1737,{growth:.20,angle:a,dx,dy,alpha:softness*.81});
+          if(e.moveId==='cinder_slash')add(8,x+dir*88,py-63,239,112,-dir*.27,dir*31,-9);
+          else if(e.moveId==='sky_break')add(6,x+dir*67,py-99,111,245,dir*.13,dir*5,-37);
+          else if(e.moveId==='ashen_step')add(12,x+dir*124,py-51,299,75,0,dir*50,0);
+          else if(e.moveId==='reed_wave')add(13,x+dir*104,py-48,224,164,dir*.12,dir*63,0);
+        }
+      }
+      if(e.type==='kill'&&e.kind==='grunt'&&this.settings.effects){
+        for(let i=0;i<3;i++)this.stamp(12,x+i*8*dir,py+i*7,15+i*5,9,.20+i*.04,1802,
+          {dx:dir*(30+i*21),dy:-18+i*14,angle:.68*i,turn:dir*(3-i),alpha:this.settings.reducedFlash?.55:.72});
+      }
+      const impact=feelOf(e);
+      const flash=impactScreenFlash(e,this.settings.reducedFlash);
+      if(flash)this.screenImpact=flash;
+      if(this.settings.damageNumbers!==false&&this.damageText&&e.type==='hit'&&e.actorId==='player'&&(e.amount??0)>0){
+        if(this.damageText.length>=18)this.damageText.shift()!.label.destroy();
+        const broken=e.data?.impact==='break'||e.data?.earnedBreak===true,precise=e.data?.opening===true;
+        const label=this.scene.add.text(x,py-25,String(e.amount),{fontFamily:'Ashen, serif',fontSize:broken?'32px':precise?'26px':'22px',
+          color:broken?'#ffd879':precise?'#fff2c1':'#f6ede9',stroke:'#211718',strokeThickness:broken?5:3,fontStyle:broken||precise?'bold':'normal'})
+          .setName('impact:damage-number').setOrigin(.5,1).setDepth(2150);
+        this.damageText.push({label,x,y:py-25,age:0,dir});
+      }
+      if(this.settings.effects&&this.swordStrokes&&e.actorId==='player'&&e.type==='action'&&e.phase==='strike'){
+        const m=groundChain.find(m=>m.id===e.moveId);
+        if(m?.blade){
+          if(this.swordStrokes.length>=6)this.swordStrokes.shift();
+          this.swordStrokes.push({x,y:py,dir,reach:m.reach,shape:m.blade,age:0});
+        }
+      }
+      if(this.settings.effects&&impact&&impact.sparkPx&&e.data?.secondary!==true&&(e.type==='hit'||e.type==='parry')){
+        const sparks=this.hitSparks;
+        if(sparks){
+          if(sparks.length>=18)sparks.shift();
+          const shield=impact.sparkStyle==='shield';
+          const color=shield?0xa5bdd4:({flesh:0xffa574,bone:0xffe0a2,wood:0xe5b471,metal:0xc4dcf3,spirit:0xb5eaf9} as Record<string,number>)[String(e.data?.material)]??col;
+          sparks.push({x,y:py,age:0,size:impact.sparkPx,seed:e.id,color,style:impact.sparkStyle});
+        }
       }
       const rupture=herlPulseReceipt(e);if(rupture)this.herlPulse=rupture;
       const mirrorCatch=iceMirrorAbsorbTime(e,this.latest?.player);
@@ -488,8 +551,53 @@ export class CombatEffects{
   }
   private warningZone(z:ZoneViewState):void{
     const kind=z.kind,owner=this.latest?.enemies?.find(e=>e.uid===z.owner);
-    const bow=owner&&(kind==='tell-bolt'&&needsCinderBowPrep(owner)||kind==='tell-melee'&&needsCinderBowBash(owner));
     const frame=this.latest,view=this.scene?.cameras?.main?.worldView;
+    if(kind==='graph-crack'){
+      const u=cap(1-z.delay/.8),g=this.warning;
+      for(let i=0;i<7;i++){
+        const a=(i+.2)*Math.PI*2/7,part=[.08,.32,.56,.86];
+        const pts=part.map((f,n)=>({x:z.x+Math.cos(a)*z.radius*f+Math.sin(a)*(n%2?8:-3),
+          y:z.y+Math.sin(a)*z.depth*f+Math.cos(a)*(n%2?-2:3)}));
+        light(g,pts,z.active?6:3.6,0x2f1c1b,.75);
+        light(g,pts,z.active?3:1.6,z.active?0xffc384:0xc17956,.57+.35*u);
+      }
+      return;
+    }
+    if(kind==='graph-crown'&&z.crownGapHeading!==undefined){
+      const r=z.radius*z.progress,g=this.warning,gap=z.crownGapHeading;
+      for(let i=0;i<48;i++){
+        const a=i*Math.PI/24;if(Math.abs(Math.sin(a-gap))<Math.sin(.29))continue;
+        const x=z.x+Math.cos(a)*r,y=z.y+Math.sin(a)*r*.61;
+        const pts=[{x:x-7,y:y+4},{x:x-4+9*Math.cos(a),y:y-17-(i%3)*4},{x:x+6,y:y+2}];
+        g.fillStyle(0x644031,.93).lineStyle(1.4,0xc89056,.86);polygon(g,pts,true);
+      }
+      return;
+    }
+    if(kind.startsWith('tell-')){
+      const cue=enemyGroundCue(z,owner,this.settings.dangerAssist===true);
+      if(cue==='none')return;
+      const g=this.warning,x=z.x,y=z.y;
+      if(cue==='outline'){
+        const c=0xe3ae80;
+        g.lineStyle(1.4,c,.63);
+        if(kind==='tell-melee'||kind==='tell-combo'||kind==='tell-beam'||kind==='tell-charge'||kind==='tell-bolt'){
+          const ex=z.targetX??x+z.dir*z.width,ey=z.targetY??y,w=Math.max(8,z.depth),
+            angle=Math.atan2((ey-y)*1.45,ex-x),nx=-Math.sin(angle)*w,ny=Math.cos(angle)*w/1.45;
+          const pts=[{x:x+nx,y:y+ny},{x:ex+nx,y:ey+ny},{x:ex-nx,y:ey-ny},{x:x-nx,y:y-ny}];
+          light(g,[...pts,pts[0]],1.4,c,.63);
+        }else g.strokeEllipse(x,y,z.radius*2,z.depth*2);
+        return;
+      }
+      // Remote impact is read as the material about to break, not a HUD circle.
+      const colors=[0x331e1a,0xba7754],r=z.radius,depth=z.depth||r*.62;
+      for(let n=0;n<6;n++){
+        const angle=(n+.23)*Math.PI/3,at=[.18,.45,.58,.88];
+        const vein=at.map((f,i)=>({x:x+Math.cos(angle)*r*f+Math.sin(angle)*(i%2?-8:4),
+          y:y+Math.sin(angle)*depth*f+Math.cos(angle)*(i%2?4:-3)}));
+        light(g,vein,4,colors[0],.81);light(g,vein,1.25,colors[1],.77);
+      }
+      return;
+    }
     if(isRinglessEcho(z,owner))return;
     if(isHerlKnotMark(z,owner))return;
     if(kind==='tell-combo'&&owner?.action?.id===BELL_SCYTHE_ID&&owner.action.phase==='active'&&
@@ -512,7 +620,6 @@ export class CombatEffects{
       }
       return;
     }
-    if(bow?this.cinderBowCue(owner):!showEnemyFloorTell(z,owner,actorHand(this.scene,z.owner),view))return;
     if(frame&&kind==='tell-bolt'&&owner?.action?.id==='cinderbow-0'&&owner.action.phase==='active'&&
       frame.projectiles.some(b=>b.owner===owner.uid&&cinderArrowInView(b,[frame.player,...frame.enemies],
         id=>actorHand(this.scene,id)?actorGeometry(this.scene,id):undefined,view)))return;
@@ -757,6 +864,7 @@ export class CombatEffects{
     light(this.ink,outer,1.3,0xffecc6,.80);
   }
   sync(frame:CombatSnapshot,dt:number):void{
+    const visualDt=Math.min(.10,dt);
     dt=this.sampleTime===undefined?dt:cap(frame.time-this.sampleTime,0,Math.min(.1,dt));
     this.sampleTime=frame.time;this.latest=frame;this.ground.clear();this.ink.clear();this.trail.clear();this.warning.clear();this.beam?.setVisible(false);
     const shotIds=new Set<number>(),fieldIds=new Set<number>();
@@ -1012,6 +1120,57 @@ export class CombatEffects{
       const k=1+s.growth*t;s.image.setVisible(this.settings.effects).setPosition(s.x+s.dx*t,s.y+s.dy*t)
         .setDisplaySize(s.w*k,s.h*k).setRotation(s.angle+s.turn*t).setAlpha(s.alpha*(1-t*t));
     }
+    for(let i=(this.swordStrokes?.length??0)-1;i>=0;i--){
+      const s=this.swordStrokes[i],alpha=Math.max(0,1-s.age/(3/60));s.age+=visualDt;
+      if(alpha<=0||!this.settings.effects){this.swordStrokes.splice(i,1);continue;}
+      const points=Array.from({length:13},(_,j)=>{
+        const u=j/12,a=Math.PI*u;
+        const dy=s.shape==='thrust'?-66+Math.sin(a)*5:s.shape==='rise'?-28-90*u:
+          s.shape==='heavy'?-118+105*u:s.shape==='back'?-55-40*Math.sin(a):
+          s.shape==='wheel'?-56-30*Math.sin(a*2):-95+67*u;
+        return {x:s.x+s.dir*(u*s.reach),y:s.y+dy};
+      });
+      light(this.ink,points,13,0xb1e1d4,alpha*.20);
+      light(this.ink,points,5,0xe3b66d,alpha*.54);
+      light(this.ink,points,1.6,0xfff4dc,alpha*.90);
+    }
+    for(let i=(this.damageText?.length??0)-1;i>=0;i--){
+      const d=this.damageText[i],u=cap(d.age/.54);d.age+=visualDt;
+      if(u>=1||this.settings.damageNumbers===false){d.label.destroy();this.damageText.splice(i,1);continue;}
+      d.label.setPosition(d.x+d.dir*(9*u),d.y-65*u).setAlpha(1-u*u);
+    }
+    const overlay=this.impactOverlay;
+    overlay?.clear();
+    const flash=this.screenImpact;
+    if(flash){
+      if(flash.age>=flash.life)this.screenImpact=undefined;
+      else if(flash.edge||!this.settings.reducedFlash){
+        const layer=overlay??(this.impactOverlay=this.scene.add.graphics().setName('impact:screen').setScrollFactor(0).setDepth(4190));
+        const a=(1-flash.age/flash.life)*flash.opacity;
+        if(flash.edge){
+          for(let i=0;i<8;i++)layer.lineStyle(7,0xab302e,a*(1-i/8)*.70).strokeRect(i*7,i*6,1280-i*14,720-i*12);
+        }else layer.fillStyle(0xfff4e5,a).fillRect(-90,-70,1460,860);
+      }
+      flash.age+=visualDt;
+    }
+    // These short-lived sparks are presentation-only; advancing them here
+    // does not age a hazard, attack, afterimage socket, or physical projectile.
+    for(let i=(this.hitSparks?.length??0)-1;i>=0;i--){
+      const spark=this.hitSparks[i],u=cap(spark.age/.145);
+      spark.age+=visualDt;
+      if(u>=1||!this.settings.effects){this.hitSparks.splice(i,1);continue;}
+      const r=spark.size/2*(.58+u*.42),l=(1-u)**1.7*(this.settings.reducedFlash?.56:1),g=this.ink;
+      if(spark.style==='ground-crack'){
+        const xs=Array.from({length:7},(_,j)=>({x:spark.x+(j-3)*r/3,y:spark.y+Math.sin(j*5+spark.seed)*r*.09}));
+        light(g,xs,3,spark.color,l*.84);
+      }
+      light(g,[{x:spark.x-r,y:spark.y},{x:spark.x+r,y:spark.y}],2.7,spark.color,l);
+      light(g,[{x:spark.x,y:spark.y-r*.57},{x:spark.x,y:spark.y+r*.57}],1.8,0xfff4da,l);
+      for(let j=0;j<7;j++){
+        const a=j*tau/7+spark.seed*.37,d=r*(.24+.78*u);g.fillStyle(spark.color,l).fillCircle(
+          spark.x+Math.cos(a)*d,spark.y+Math.sin(a)*d*.57,Math.max(.7,2.4*(1-u)));
+      }
+    }
     if(dt>0)this.emit.preUpdate(frame.time*1000,dt*1000);
   }
   destroy():void{
@@ -1032,6 +1191,7 @@ export class CombatEffects{
       if(renderer.glBufferWrappers.includes(vertex))renderer.deleteBuffer(vertex);
       this.quad=undefined;
     }
+    for(const d of this.damageText??[])d.label.destroy();this.impactOverlay?.destroy();
     this.ground.destroy();this.ink.destroy();this.warning.destroy();this.trail.destroy();this.emit.destroy();this.beam?.destroy();
   }
 }

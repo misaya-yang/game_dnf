@@ -9,8 +9,8 @@ import mage from './fixtures/vestry-first-mage-double-cut.raw.json';
 const reap='bellsentinel-1',moth='moth-0';
 type Edge=readonly [number,string,0|1];
 const swordRead:Edge[]=[
- [0,'KeyD',1],[84,'KeyW',1],[85,'KeyD',0],[99,'KeyW',0],[446,'KeyS',1],[462,'KeyS',0],
- [462,'KeyJ',1],[462,'KeyD',1],[463,'KeyJ',0],[463,'KeyD',0],
+ [0,'KeyD',1],[84,'KeyW',1],[85,'KeyD',0],[99,'KeyW',0],[450,'KeyS',1],[466,'KeyS',0],
+ [466,'KeyJ',1],[466,'KeyD',1],[467,'KeyJ',0],[467,'KeyD',0],
 ];
 const firstDive:Edge[]=[
  [0,'KeyD',1],[0,'KeyS',1],[26,'KeyS',0],[120,'KeyD',0],[120,'KeyA',1],[120,'KeyW',1],
@@ -18,8 +18,8 @@ const firstDive:Edge[]=[
  [159,'KeyJ',1],[159,'KeyA',1],[160,'KeyJ',0],[160,'KeyA',0],
 ];
 const mageRead:Edge[]=[
- [0,'KeyD',1],[74,'KeyD',0],[84,'KeyW',1],[99,'KeyW',0],[423,'KeyS',1],[439,'KeyS',0],
- [439,'KeyJ',1],[439,'KeyD',1],[440,'KeyJ',0],[440,'KeyD',0],
+ [0,'KeyD',1],[74,'KeyD',0],[84,'KeyW',1],[99,'KeyW',0],[427,'KeyS',1],[443,'KeyS',0],
+ [443,'KeyJ',1],[443,'KeyD',1],[444,'KeyJ',0],[444,'KeyD',0],
 ];
 function replay(hero:'sword'|'mage',first=false){
  // These are two normal first-entry records. Continue only through the
@@ -38,8 +38,8 @@ function replay(hero:'sword'|'mage',first=false){
 }
 describe('铅封衣室：首扑照旧，后续俯冲才为已锁定的真实第二挥留拍',()=>{
  it.each([
-   ['sword',421,439,448,462,465,45,470],
-   ['mage',398,416,425,439,444,34,444],
+   ['sword',425,443,452,466,469,45,469],
+   ['mage',402,420,429,443,448,34,446],
  ]as const)('同一首访 %s：读完两真刀、短回击得果，蛾仍随后俯冲',(hero,first,second,open,j,hit,amount,fly)=>{
   const e=replay(hero),reapEvents=e.filter(x=>x.moveId===reap&&x.tick>=first&&x.tick<=open);
   expect(reapEvents.filter(x=>x.type==='action'&&x.phase==='strike').map(x=>x.tick)).toEqual([first,second]);

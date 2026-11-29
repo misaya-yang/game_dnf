@@ -1,0 +1,58 @@
+{
+  "image": "knockdown.webp",
+  "role": "hero_sword",
+  "action": "knockdown",
+  "frameWidth": 390,
+  "frameHeight": 80,
+  "frames": [
+    {
+      "hand": [
+        166,
+        56
+      ],
+      "tip": [
+        380,
+        61
+      ],
+      "phase": "recovery",
+      "ms": 62,
+      "foot": [
+        182,
+        75
+      ],
+      "emit": [
+        380,
+        61
+      ]
+    },
+    {
+      "hand": [
+        167,
+        56
+      ],
+      "tip": [
+        378,
+        60
+      ],
+      "phase": "recovery",
+      "ms": 160,
+      "foot": [
+        182,
+        75
+      ],
+      "emit": [
+        378,
+        60
+      ]
+    }
+  ],
+  "grid": [
+    2,
+    1
+  ],
+  "pivot": [
+    182,
+    75
+  ],
+  "bodyHeight": 322
+}

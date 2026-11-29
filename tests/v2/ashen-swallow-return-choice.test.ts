@@ -29,7 +29,7 @@ function play(room:keyof typeof raw,mode:'return'|'neutral'){
  try{
   if(room==='script')key.setKey('KeyS',true);
   for(let i=0;i<=at+166&&!p.dead;i++){
-   if(room==='script'&&i===22)key.setKey('KeyS',false);
+   if(room==='script'&&i===23)key.setKey('KeyS',false);
    if(room==='path'&&i===at+8)key.setKey('KeyW',true);
    if(room==='path'&&i===at+32)key.setKey('KeyW',false);
    const st=p.stamina;
@@ -48,11 +48,11 @@ function play(room:keyof typeof raw,mode:'return'|'neutral'){
 it('真抄钟回廊的三剑返程实际跨到正面盾背后，去程不穿怪白拿伤害',()=>{
  const a=play('script','return'),b=play('script','neutral');
  expect(a.prefix).toEqual(b.prefix);expect([a.money,a.cd,b.money,b.cd]).toEqual([16,5.1,16,5.1]);
- expect(a.turns).toEqual([159,171,181]);
- expect(a.contacts).toEqual([[198,'script/mob1',24,false],[210,'script/mob1',21,false],[226,'script/mob1',27,false]]);
- expect(b.contacts).toEqual([[140,'script/mob1',12,true],[148,'script/mob1',12,true],[156,'script/mob1',12,true]]);
- expect(a.hurt).toEqual([[162,'bellpilgrim-1',18],[219,'censer-0',25]]);
- expect(b.hurt).toEqual([[168,'bellpilgrim-1',18],[221,'censer-0',25]]);
+ expect(a.turns).toEqual([159,173,183]);
+ expect(a.contacts).toEqual([[200,'script/mob1',24,false],[215,'script/mob1',21,false],[233,'script/mob1',27,false]]);
+ expect(b.contacts).toEqual([[140,'script/mob1',12,true],[149,'script/mob1',12,true],[157,'script/mob1',12,true]]);
+ expect(a.hurt).toEqual([[163,'bellpilgrim-1',18],[224,'censer-0',25]]);
+ expect(b.hurt).toEqual([[170,'bellpilgrim-1',18],[226,'censer-0',25]]);
  expect(a.views.every(x=>x.blade.committedReturn===true)).toBe(true);
  expect(a.views.some(x=>!x.blade.returning&&x.blade.vx>0)).toBe(true);
  expect(a.views.some(x=>x.blade.returning&&x.blade.vx<0)).toBe(true);
@@ -61,10 +61,10 @@ it('真抄钟回廊的三剑返程实际跨到正面盾背后，去程不穿怪�
 it('真小径近压力反例：快速寻敌 3×25 且无伤；等返身 3×19，仍会吃柴刀14',()=>{
  const a=play('path','return'),b=play('path','neutral');
  expect(a.prefix).toEqual(b.prefix);
- expect(b.contacts).toEqual([[90,'path/mob0',25,false],[100,'path/mob0',25,false],[113,'path/mob0',25,false]]);
+ expect(b.contacts).toEqual([[90,'path/mob0',25,false],[103,'path/mob0',25,false],[116,'path/mob0',25,false]]);
  expect(b.hurt).toEqual([]);
- expect(a.contacts).toEqual([[134,'path/mob0',19,false],[146,'path/mob0',19,false],[159,'path/mob0',19,false]]);
- expect(a.hurt).toEqual([[232,'ashbone-0',14]]);
+ expect(a.contacts).toEqual([[134,'path/mob0',19,false],[149,'path/mob0',19,false],[162,'path/mob0',19,false]]);
+ expect(a.hurt).toEqual([[219,'ashbone-0',14]]);
 });
 
 it('低效果显示的只是正在飞的真剑，外出空轮廓、返程实刃',()=>{

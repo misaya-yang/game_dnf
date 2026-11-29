@@ -10,12 +10,13 @@ import type {ActorViewState,CombatEvent,ZoneViewState} from '../../src/shared/ty
 type Edge=readonly [tick:number,key:string,down:boolean];
 const archive=readFileSync(new URL('./fixtures/first-rootcourt-path-entry.raw.json',import.meta.url),'utf8');
 const ash='path/mob0',dog='path/mob1',cleave='ashbone-0',bite='thornhound-1';
-const entered:Edge[]=[[0,'KeyD',true],[98,'KeyD',false],[98,'KeyW',true],[128,'KeyW',false]];
-const draw:Edge[]=[[402,'KeyW',true],[402,'KeyK',true],[403,'KeyK',false],
- [420,'KeyJ',true],[421,'KeyJ',false],[421,'KeyW',false]];
-const reverse:Edge[]=[[402,'KeyA',true],[402,'KeyL',true],[403,'KeyL',false],[413,'KeyA',false],
- [420,'KeyJ',true],[421,'KeyJ',false]];
-const forward:Edge[]=[[402,'KeyL',true],[403,'KeyL',false],[420,'KeyJ',true],[421,'KeyJ',false]];
+// Normal inputs re-establish the same front/back pinch after longer hitstop.
+const entered:Edge[]=[[0,'KeyD',true],[100,'KeyD',false],[100,'KeyW',true],[130,'KeyW',false]];
+const draw:Edge[]=[[407,'KeyW',true],[407,'KeyK',true],[408,'KeyK',false],
+ [426,'KeyJ',true],[427,'KeyJ',false],[427,'KeyW',false]];
+const guard:Edge[]=[[403,'KeyL',true],[404,'KeyL',false]];
+const reverse:Edge[]=[...guard,[421,'KeyA',true],[421,'KeyJ',true],[422,'KeyA',false],[422,'KeyJ',false]];
+const forward:Edge[]=[...guard,[417,'KeyJ',true],[418,'KeyJ',false]];
 const round=(n:number)=>+n.toFixed(4);
 
 function worldBody(a:ActorViewState,zones:ZoneViewState[]){
@@ -50,36 +51,38 @@ function play(suffix:Edge[]){
 
 it('标准首房：正面真斩与背后的真咬分开起势；不加地红框，不把两种真威胁删掉',()=>{
  const a=play([]);
- expect(a.samples[401].p).toEqual([660.305,345.06,0,190,1]);
- const cut=a.samples[409];
+ expect(a.samples[401].p).toEqual([674.3211,345.06,0,190,1]);
+ const cut=a.samples[414];
  expect(cut.a).toMatchObject({move:cleave,phase:'active',body:true,reticle:false,zones:[['tell-melee',false]]});
- expect(cut.b).toMatchObject({x:605.7576,y:340.2167,pose:'run',body:false,reticle:false,zones:[]});
+ expect(cut.b).toMatchObject({x:620.4135,y:336.0241,pose:'run',body:false,reticle:false,zones:[]});
+ expect(cut.a.x).toBeGreaterThan(cut.p[0]);
+ expect(cut.b.x).toBeLessThan(cut.p[0]);
  expect(cut.b.move).toBeUndefined();
- expect(a.bats(ash,cleave,'strike')[0]).toBe(409);
- const reply=a.samples[421];
+ expect(a.bats(ash,cleave,'strike')[0]).toBe(414);
+ const reply=a.samples[428];
  expect(reply.a).toMatchObject({phase:'recovery',body:false});
- expect(reply.b).toMatchObject({x:593.384,y:349.0764,move:bite,phase:'startup',body:true,reticle:false,
+ expect(reply.b).toMatchObject({x:607.7008,y:344.6211,move:bite,phase:'startup',body:true,reticle:false,
    zones:[['tell-melee',false]]});
- expect(a.bats(dog,bite,'windup')[0]).toBe(421);
- expect(a.bats(dog,bite,'strike')[0]).toBe(458);
- expect(a.hurt.slice(0,2)).toEqual([[409,cleave,14],[458,bite,14]]);
+ expect(a.bats(dog,bite,'windup')[0]).toBe(428);
+ expect(a.bats(dog,bite,'strike')[0]).toBe(465);
+ expect(a.hurt.slice(0,2)).toEqual([[414,cleave,14],[465,bite,14]]);
 });
 
 it('相同落脚读刀后可横闪拔刀真抓收势；跟来的犬咬实际发出，却够不着',()=>{
  const a=play([]),b=play(draw);
  expect(b.samples[401]).toEqual(a.samples[401]);
- expect(b.bats(ash,cleave,'strike')[0]).toBe(409);
- expect(b.bats(ash,cleave,'opening')[0]).toBe(418);
- expect(b.bats(dog,bite,'windup')[0]).toBe(418);
+ expect(b.bats(ash,cleave,'strike')[0]).toBe(414);
+ expect(b.bats(ash,cleave,'opening')[0]).toBe(423);
+ expect(b.bats(dog,bite,'windup')[0]).toBe(423);
  expect(b.journal.find(e=>e.tick>=402&&e.moveId==='sword_draw'&&e.type==='hit')).toMatchObject({
-  tick:424,targetId:ash,amount:58,data:{opening:true}
+  tick:430,targetId:ash,amount:58,data:{opening:true}
  });
- expect(b.bats(dog,bite,'strike')[0]).toBe(459);
- expect(b.bats(dog,bite,'opening')[0]).toBe(468);
- expect(b.samples[459].p[0]-b.samples[459].b.x).toBeGreaterThan(108);
- expect(b.hurt.filter(([t])=>Number(t)<=468)).toEqual([]);
- expect(b.samples[468].a.hp).toBe(42);
- expect(b.samples[468].b.hp).toBe(78);
+ expect(b.bats(dog,bite,'strike')[0]).toBe(472);
+ expect(b.bats(dog,bite,'opening')[0]).toBe(481);
+ expect(b.samples[472].p[0]-b.samples[472].b.x).toBeGreaterThan(108);
+ expect(b.hurt.filter(([t])=>Number(t)<=481)).toEqual([]);
+ expect(b.samples[481].a.hp).toBe(42);
+ expect(b.samples[481].b.hp).toBe(78);
 });
 
 it('同脚站定格正面、再调刀截背犬也能进攻；光顾正面会被剩下的一只真咬',()=>{
@@ -87,13 +90,14 @@ it('同脚站定格正面、再调刀截背犬也能进攻；光顾正面会被�
  expect(a.samples[401]).toEqual(idle.samples[401]);
  expect(b.samples[401]).toEqual(idle.samples[401]);
  for(const v of [a,b]){
-   expect(v.journal.find(e=>e.tick>=402&&e.type==='parry')).toMatchObject({tick:409,moveId:cleave,targetId:ash});
-   // A true interrupt already freed the blade. Don't wait on a stale clock.
-   expect(v.bats(dog,bite,'windup')[0]).toBe(409);
+   expect(v.journal.find(e=>e.tick>=402&&e.type==='parry')).toMatchObject({tick:414,moveId:cleave,targetId:ash});
+   // Interrupt the sword on its true contact step, before the hound begins its next windup.
+   expect(v.samples[414].a.move).toBeUndefined();
+   expect(v.bats(dog,bite,'windup')[0]).toBe(430);
  }
- expect(a.journal.find(e=>e.tick>=402&&e.type==='hit'&&e.moveId==='riposte')).toMatchObject({tick:427,targetId:dog,amount:78});
- expect(a.bats(ash,cleave,'windup')[0]).toBe(478);
- expect(a.hurt.filter(([t])=>Number(t)<=468)).toEqual([]);
- expect(b.journal.find(e=>e.tick>=402&&e.type==='hit'&&e.moveId==='riposte')).toMatchObject({tick:427,targetId:ash,amount:100});
- expect(b.hurt[0]).toEqual([454,bite,14]);
+ expect(a.journal.find(e=>e.tick>=402&&e.type==='hit'&&e.moveId==='riposte')).toMatchObject({tick:432,targetId:dog,amount:78});
+ expect(a.bats(ash,cleave,'windup')[0]).toBe(507);
+ expect(a.hurt.filter(([t])=>Number(t)<=481)).toEqual([]);
+ expect(b.journal.find(e=>e.tick>=402&&e.type==='hit'&&e.moveId==='riposte')).toMatchObject({tick:432,targetId:ash,amount:100});
+ expect(b.hurt[0]).toEqual([479,bite,14]);
 });

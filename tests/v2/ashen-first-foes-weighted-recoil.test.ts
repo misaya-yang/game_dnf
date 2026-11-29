@@ -17,7 +17,7 @@ function replay(tape:Edge[],hound=false){
    difficulty:c.state.difficulty,seed:c.state.runCounter+17,spawn:{x:176,y:445}});
  s.restore(c.checkpoint()!);const k=new InputController(new EventTarget() as Window),a=s.enemies[hound?1:0];
  const events:(CombatEvent&{tick:number})[]=[];
- const frames=Array.from({length:hound?243:206},(_,t)=>{
+ const frames=Array.from({length:hound?270:206},(_,t)=>{
    for(const [tick,key,on] of tape)if(tick===t)k.setKey(key,on);
    s.update(1/60,k.sample());for(const e of s.drainEvents())events.push({...e,tick:t});
    const clip=foeClip(a,nativeFoe(a)!);
@@ -33,28 +33,28 @@ it('真首房第二刀的轻触不整身后折，短收架后仍按原节拍迈�
  // neutral release ineligible. Verify the entire enemy return on that route.
  const x=replay([[91,'KeyJ',true],[112,'KeyD',true],[112,'KeyJ',false],[129,'KeyD',false]]);
  expect(x.starts).toEqual(['ground_1','ground_2']);
- expect(x.hits).toEqual([[111,'ground_2','path/mob0',26,'tap'],[182,'ashbone-0','player',14,'tap']]);
+ expect(x.hits).toEqual([[111,'ground_2','path/mob0',26,'tap'],[191,'ashbone-0','player',14,'tap']]);
  const f=x.frames;
- expect(f[111]).toMatchObject({clip:'hurt',z:0,vx:16,hp:74,stagger:.105});
- expect(f[115].show).toMatchObject({key:'actor:melee:hurt',frame:0});expect(f[115].physical.frame).toBe(1);
- expect(f[116].show).toMatchObject({key:'actor:melee:hurt',frame:2});
- expect(f[120]).toMatchObject({clip:'walk',stagger:0,show:{key:'actor:melee:walk'}});
- expect(f[115].show.origin).toEqual(f[115].physical.origin);
+ expect(f[111]).toMatchObject({clip:'hurt',z:0,hp:74,stagger:.105});expect(f[111].vx).toBeCloseTo(104.85441,4);
+ expect(f[117].show).toMatchObject({key:'actor:melee:hurt',frame:0});expect(f[117].physical.frame).toBe(1);
+ expect(f[118].show).toMatchObject({key:'actor:melee:hurt',frame:2});
+ expect(f[122]).toMatchObject({clip:'walk',stagger:0,show:{key:'actor:melee:walk'}});
+ expect(f[117].show.origin).toEqual(f[117].physical.origin);
 });
 it('真首房第六刀由原有大推力先打出后折，再接原本的跪和倒，不延长硬直',()=>{
  const x=replay([[12,'KeyJ',true],[96,'KeyJ',false]]);
  expect(x.starts).toEqual(['ground_1','ground_2','ground_3','ground_4','ground_5','ground_6']);
- expect(x.hits).toEqual([[77,'ground_5','path/mob0',30,'tap'],[94,'ground_6','path/mob0',38,'break']]);
+ expect(x.hits).toEqual([[77,'ground_5','path/mob0',30,'tap'],[97,'ground_6','path/mob0',38,'break']]);
  const f=x.frames;
- expect(f[94]).toMatchObject({clip:'down',hp:32,vx:245,z:0,stagger:1.02});
- expect(f[94].physical).toMatchObject({key:'actor:melee:down',frame:0});
- expect(f[94].show).toMatchObject({key:'actor:melee:hurt',frame:1});
- expect(f[94].show.origin).toEqual(f[94].physical.origin);
- expect([f[103],f[107],f[110]].map(v=>[v.show.key,v.show.frame])).toEqual([
+ expect(f[97]).toMatchObject({clip:'down',hp:32,z:0,stagger:1.02});expect(f[97].vx).toBeCloseTo(299.58403,4);
+ expect(f[97].physical).toMatchObject({key:'actor:melee:down',frame:0});
+ expect(f[97].show).toMatchObject({key:'actor:melee:hurt',frame:1});
+ expect(f[97].show.origin).toEqual(f[97].physical.origin);
+ expect([f[117],f[118],f[121]].map(v=>[v.show.key,v.show.frame])).toEqual([
   ['actor:melee:down',0],['actor:melee:down',1],['actor:melee:down',2],
  ]);
- expect(f[103].x).toBeGreaterThan(f[94].x+10);
- expect(f[110].stagger).toBeCloseTo(.82,5);
+ expect(f[117].x).toBeGreaterThan(f[97].x+10);
+ expect(f[121].stagger).toBeCloseTo(.82,5);
 });
 it('远处空斩不会给敌人送假后仰或盖住他的真实挥击',()=>{
  const x=replay([[12,'KeyJ',true],[27,'KeyJ',false]]);
@@ -62,25 +62,26 @@ it('远处空斩不会给敌人送假后仰或盖住他的真实挥击',()=>{
  expect(x.frames.every(f=>JSON.stringify(f.show)===JSON.stringify(f.physical)||f.show.key==='actor:melee:cast')).toBe(true);
 });
 it('真犬的轻触收前爪，不借本来抬胸抬头的重受力帧，原扑势继续',()=>{
- const x=replay([[12,'KeyJ',true],[117,'KeyJ',false],[118,'KeyD',true],[157,'KeyD',false],[184,'KeyJ',true],[206,'KeyD',true],[206,'KeyJ',false],[226,'KeyD',false]],true);
- expect(x.hits.at(-1)).toEqual([202,'ground_2','path/mob1',26,'tap']);
+ const x=replay([[12,'KeyJ',true],[118,'KeyJ',false],[110,'KeyD',true],[148,'KeyD',false],[207,'KeyJ',true],[226,'KeyD',true],[226,'KeyJ',false],[246,'KeyD',false]],true);
+ expect(x.hits.filter(h=>h[2]==='path/mob1')).toEqual([[225,'ground_2','path/mob1',26,'tap']]);
  const f=x.frames;
- expect(f[202]).toMatchObject({clip:'hurt',hp:52,z:0,vx:16,stagger:.105});
- expect(f[202].physical).toMatchObject({key:'actor:charger:hurt',frame:0});
- expect(f[202].show).toMatchObject({key:'actor:charger:hurt',frame:1});
- expect(f[207].show).toMatchObject({key:'actor:charger:hurt',frame:2});
- expect(f[211]).toMatchObject({clip:'walk',stagger:0});
- expect(f[212].show).toMatchObject({key:'actor:charger:attack',frame:0});
+ expect(f[225]).toMatchObject({clip:'hurt',hp:52,z:0,stagger:.105});expect(f[225].vx).toBeCloseTo(104.85441,4);
+ expect(f[225].physical).toMatchObject({key:'actor:charger:hurt',frame:0});
+ expect(f[225].show).toMatchObject({key:'actor:charger:hurt',frame:1});
+ expect(f[232].show).toMatchObject({key:'actor:charger:hurt',frame:2});
+ expect(f[236]).toMatchObject({clip:'walk',stagger:0});
+ expect(f[237].show).toMatchObject({key:'actor:charger:attack',frame:0});
 });
-it('同一只真犬撞到J6才用原画抬首、原跪、原落地，实际旧伤和斩后原推进不动',()=>{
- const x=replay([[12,'KeyJ',true],[117,'KeyJ',false],[118,'KeyJ',true],[200,'KeyJ',false]],true);
- expect(x.hits.at(-1)).toEqual([203,'ground_6','path/mob1',38,'break']);
+it('同一只真犬撞到J6才用原画抬首、原跪、原落地，保留伤害及硬直',()=>{
+ const x=replay([[12,'KeyJ',true],[118,'KeyJ',false],[126,'KeyJ',true],[226,'KeyJ',false]],true);
+ expect(x.hits.filter(h=>h[2]==='path/mob1')).toEqual([[223,'ground_6','path/mob1',38,'break']]);
  const f=x.frames;
- expect(f[203]).toMatchObject({clip:'down',z:0,hp:40,stagger:1.02,vx:245});
- expect(f[203].physical).toMatchObject({key:'actor:charger:down',frame:0});
- expect(f[203].show).toMatchObject({key:'actor:charger:hurt',frame:0});
- expect([f[212],f[216],f[219]].map(q=>[q.show.key,q.show.frame])).toEqual([
+ expect(f[223]).toMatchObject({clip:'down',z:0,hp:40,stagger:1.02});
+ expect(f[223].vx).toBeCloseTo(299.58403,4);
+ expect(f[223].physical).toMatchObject({key:'actor:charger:down',frame:0});
+ expect(f[223].show).toMatchObject({key:'actor:charger:hurt',frame:0});
+ expect([f[243],f[244],f[247]].map(q=>[q.show.key,q.show.frame])).toEqual([
   ['actor:charger:down',0],['actor:charger:down',1],['actor:charger:down',2],
  ]);
- expect(f[212].x).toBeGreaterThan(f[203].x+10);
+ expect(f[243].x).toBeGreaterThan(f[223].x+10);
 });

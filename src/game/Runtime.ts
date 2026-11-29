@@ -1,3 +1,4 @@
+import {migrateSkillSlots} from '../domain/skillSlots';
 import { Campaign } from '../domain/Campaign';
 import { content } from '../data/content';
 import type { CampaignState } from '../domain/types';
@@ -128,8 +129,8 @@ class Runtime {
  closePanel(){const old=this.view.panels.pop();if(old)this.pause.remove('panel:'+old.id);this.input?.clear();this.publish();}
  clearPanels(){for(const panel of this.view.panels)this.pause.remove('panel:'+panel.id);this.view.panels=[];this.input?.clear();}
  act(operation:()=>boolean|void,success?:string){const result=operation();if(result===false){this.toast('条件尚未满足，请查看所需等级、物品或任务。');return false;}this.combat?.applyLoadout(this.campaign!.getLoadout(this.training));this.sceneBridge?.refresh?.();if(success)this.toast(success);this.publish();return true;}
- cast(slot:number){const key=BINDINGS[('slot'+slot) as 'slot0'][0];this.input?.setKey(key,true);this.input?.setKey(key,false);}
- heal(){this.input?.setKey('KeyH',true);this.input?.setKey('KeyH',false);}
+ cast(slot:number){if(slot>=0&&slot<5)this.input?.trigger(('slot'+slot) as 'slot0');}
+ heal(){this.input?.trigger('heal');}
  startTraining(classId:ClassId,lightChain=false){
   this.sceneBridge?.checkpoint();this.returnCampaign=this.view.screen==='title'?null:this.campaign;
   const from=this.returnCampaign?.state.route==='town'&&this.returnCampaign.state.classId===classId?this.returnCampaign.currentBook():null;
@@ -147,7 +148,7 @@ class Runtime {
   }else{
    book.equipped=classId==='swordsman'?['reed_wave','returning_wave','ashen_step','swallow_blades','star_cage','oath_wake']:['hearth_pillar','ice_spire','spark_chain','winter_well','meridian','falling_sun'];
    const effects=classId==='swordsman'?['wave','wave','dash','blades','field','awakening']:['pillar','nova','chain','field','beam','meteor'];
-   book.equipped=book.equipped.map((id,i)=>id&&content.skills[id]?.classId===classId?id:catalog.find(s=>s.kind==='active'&&s.effect===effects[i])?.id||content.classes[classId].initialSkills[i%4]||null);
+   book.equipped=migrateSkillSlots(book.equipped.map((id,i)=>id&&content.skills[id]?.classId===classId?id:catalog.find(s=>s.kind==='active'&&s.effect===effects[i])?.id||content.classes[classId].initialSkills[i%4]||null),book.skills);
   }
   this.training=true;this.practiceDrill=false;this.practiceLightChain=lightChain&&classId==='swordsman';this.useCampaign(practice);this.clearPanels();this.view.screen='play';this.navigate('Training');
  }
@@ -164,9 +165,9 @@ class Runtime {
     ?['cinder_slash','sky_break','grave_dive','reed_wave','ashen_step','oath_wake']
     :['cinder_bolt','rime_bolt','spark_chain','winter_well','meridian','falling_sun'];
   if(!moves.every(id=>content.skills[id]?.classId===c.state.classId&&book.skills[id]>0))return false;
-  this.practiceDrill=true;this.practiceLightChain=false;book.equipped=[...moves];this.combat?.applyLoadout(c.getLoadout(true));
+  this.practiceDrill=true;this.practiceLightChain=false;book.equipped=migrateSkillSlots(moves,book.skills);this.combat?.applyLoadout(c.getLoadout(true));
   this.sceneBridge?.reset?.();this.closePanel();
-  this.toast(c.state.classId==='swordsman'?'练习：J 命中接 Q；E 挑起后接 J，再按 R 落地。':'练习：E 凝霜针控制，R 引雷；对准怪群所在的纵深。');
+  this.toast(c.state.classId==='swordsman'?'练习：J 命中接 U；第四刀挑飞后用 K 追跳，空中按住 J 下劈。':'练习：I 凝霜针控制，O 引雷；对准怪群所在的纵深。');
   return true;
  }
  private practiceOrigin(skillId:string):Campaign|null{
@@ -228,7 +229,7 @@ class Runtime {
     c.noteRootImprintTrialUse(imprint);
    }
    if(event.type==='action'&&event.phase==='strike'&&(/^(ground_|air_|sword_|mage_)/.test(move)||move==='heel_break'||move==='stance_draw')&&!['mage_blink','mage_ward'].includes(move))c.markTutorial('attack');
-   // K is protective on start; paid steps can still be interrupted during
+   // Dodge is protective on start; paid steps can still be interrupted during
    // a spent windup. Count those steps only when the blink actually resolves.
    if(event.type==='parry'||event.type==='action'&&(
     event.phase==='start'&&['dodge','mage_blink'].includes(move)||

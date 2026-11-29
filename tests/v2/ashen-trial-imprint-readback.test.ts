@@ -82,11 +82,11 @@ describe('真正触发后才给一房试印回执，并把下一次可执行的�
     if(t===f.jFrame)tap('KeyJ');
     step();
    }
-   expect(markers).toEqual(use?f.imprint==='pursuit'?[[184,'path/mob1','pursuit']]:[[196,'path/mob0','counter']]:[]);
+   expect(markers).toEqual(use?f.imprint==='pursuit'?[[184,'path/mob1','pursuit']]:[[202,'path/mob0','counter']]:[]);
    const frontTrace=[...trace],frontInputs=[...inputs];
    function offensive(rows:unknown[]){return rows.map(x=>x as unknown[]).filter(x=>x[1]==='hit'&&x[3]!=='player').map(x=>[x[0],x[3],x[4]]);}
    expect(offensive(frontTrace)).toEqual(f.hero==='swordsman'?(use?[[185,'path/mob1',66]]:[])
-    :use?[[196,'path/mob1',78],[196,'path/mob0',43]]:[[196,'path/mob1',78]]);
+    :use?[[202,'path/mob1',78],[202,'path/mob0',43]]:[[202,'path/mob1',78]]);
    warmed=hud();
    if(!pre&&use)expect(warmed).not.toContain('data-root-trial-hint');
    expect(c.saveCheckpoint(sim.checkpoint())).toBe(true);coldBytes=game.store.getItem(SAVE_KEY)!;

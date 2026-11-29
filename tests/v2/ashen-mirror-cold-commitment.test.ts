@@ -73,7 +73,7 @@ it('真二章墓市：可舍唯一剩余的盾换七拍真空档，贯穿三敌�
   expect(step.frames[113].pre.mp-step.frames[113].post.mp).toBe(11);
   expect(wait.frames[120].pre.mp-wait.frames[120].post.mp).toBe(11);
   expect(step.sold).toEqual([[113,'rime_bolt',40.8]]);
-  expect(step.needle).toEqual([[118,'market/mob0',23,true],[142,'market/mob1',50,false],[168,'market/mob2',50,false]]);
+  expect(step.needle).toEqual([[118,'market/mob0',23,true],[143,'market/mob1',50,false],[169,'market/mob2',50,false]]);
   expect(wait.needle).toEqual([[170,'market/mob2',50,false]]);
   expect(step.events.some(({e})=>e.type==='parry'||e.phase==='evade')).toBe(false);
 });
@@ -84,7 +84,7 @@ it('两个后续威胁都在时，保盾能挡实际司祭震击；盲目折盾�
   expect(wait.absorb).toEqual([[312,'moth-1',15.84],[381,'censer-0',24.64]]);
   expect(step.absorb).toEqual([[312,'moth-1',15.84]]);
   expect(wait.hurt).toEqual([[424,'moth-0',2]]);
-  expect(step.hurt).toEqual([[381,'censer-0',25],[428,'moth-0',20]]);
+  expect(step.hurt).toEqual([[381,'censer-0',25],[432,'moth-0',20]]);
 });
 it('预输入、太晚、盾已离手、斜向和别的法术都不误卖；跟随的是真正技能而非E按键',()=>{
   for(const k of [{...line,follow:112},{...line,cast:109},{...line,cast:88},{...line,follow:120},{...line,diagonal:true as const},{...line,trail:'KeyR' as const}]){

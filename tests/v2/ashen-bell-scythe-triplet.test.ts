@@ -29,14 +29,14 @@ function run(mode:Mode){
    if(a?.id===move){
     if(entered<0)entered=n;
     const age=a.elapsed-a.startup;
-    if(mode==='step'&&a.phase==='startup'&&n-entered>=8&&n-entered<43)w.add(y>=0?'KeyW':'KeyS');
+    if(mode==='step'&&a.phase==='startup'&&n-entered<40)w.add('KeyW');
     if(mode==='guard'&&reply<0&&a.phase==='startup'&&-age<.115){w.add(dir===1?'KeyD':'KeyA');aim(w);tap('KeyL');reply=n;}
     if(mode==='gap'||mode==='linger'){
      if(a.phase==='startup'&&p.y>b.y-depth-1)w.add('KeyW');
      const edge=mode==='gap'?.17:.145;
-     if(a.phase==='active'&&age>=edge&&age<.207)w.add('KeyS');
-     if(a.phase==='active'&&age>=.207&&age<.48)w.add('KeyW');
-     if(a.phase==='active'&&age>=.20&&age<.218&&!poked){tap('KeyJ');poked=true;}
+     if(a.phase==='active'&&age>=edge&&age<.20)w.add('KeyS');
+     if(a.phase==='active'&&age>=.20&&age<.48)w.add('KeyW');
+     if(a.phase==='active'&&age>=.192&&age<.209&&!poked){tap('KeyJ');poked=true;}
      if(mode==='gap'&&a.phase==='recovery'){
       if(Math.abs(y)>14)w.add(y>0?'KeyS':'KeyW');
       if(dir!==p.dir)w.add(dir>0?'KeyD':'KeyA');
@@ -44,16 +44,18 @@ function run(mode:Mode){
      }
     }
    }else if(entered<0){
-    if(Math.abs(x)>55||dir!==p.dir)w.add(dir===1?'KeyD':'KeyA');
+    if(Math.abs(x)>52||dir!==p.dir)w.add(dir===1?'KeyD':'KeyA');
     if(Math.abs(y)>9)w.add(y>0?'KeyS':'KeyW');
     if(Math.abs(x)<=103&&Math.abs(y)<38&&p.dir===dir){
      w.add('KeyJ');
-     if(n-last>91){
+     if(n-last>94){
       const book=c.currentBook().equipped,I=[0,1,3,2].find(j=>book[j]&&(p.cooldowns[book[j]!]??0)<.001&&p.stamina>22);
       if(I!==undefined)tap(['KeyQ','KeyE','KeyR','KeyF'][I]);last=n;
      }
     }
-    if(p.hp<.46*p.maxHp&&p.flasks>0&&n%31===0)tap('KeyH');
+    if(p.hp<.72*p.maxHp&&p.flasks>0&&n%13===0)tap('KeyH');
+    // Survive the real phase-two nova without changing the boss or the shared prefix.
+    if(a?.id==='bellsaint-3'&&a.phase==='startup'){w.clear();w.add(dir>0?'KeyA':'KeyD');}
    }
    aim(w);g.update(1/60,k.sample());
    for(const e of g.drainEvents())tape.push({n,e});
@@ -67,21 +69,21 @@ function run(mode:Mode){
 }
 it('三镰各有真接触和收镰再举；站满仍吃旧伤，早格能中且不虚画后续挥',()=>{
  const a=run('stay'),g=run('guard'),s=run('step');
- expect(a.entered).toBe(485);
- expect(a.taken.map(x=>[x.n,x.e.amount])).toEqual([[532,23],[571,23]]);
- expect(a.frames[532]).toMatchObject({key:'motion:bellsaint',frame:19,phase:'active'});
- expect(a.frames[571]).toMatchObject({key:'motion:bellsaint',frame:19,phase:'active'});
- expect(g.taken).toEqual([]);expect(g.tape.some(x=>x.n===532&&x.e.type==='parry'&&x.e.moveId===move)).toBe(true);
- expect(g.frames[533].phase).toBeUndefined();
+ expect(a.entered).toBe(558);
+ expect(a.taken.map(x=>[x.n,x.e.amount])).toEqual([[607,23],[648,23]]);
+ expect(a.frames[607]).toMatchObject({key:'motion:bellsaint',frame:19,phase:'active'});
+ expect(a.frames[648]).toMatchObject({key:'motion:bellsaint',frame:19,phase:'active'});
+ expect(g.taken).toEqual([]);expect(g.tape.some(x=>x.n===607&&x.e.type==='parry'&&x.e.moveId===move)).toBe(true);
+ expect(g.frames[607].stop).toBeCloseTo(10/60,9);expect(g.frames[608].phase).toBeUndefined();
  expect(s.taken).toEqual([]);
 });
 it('同一真前缀：收镰中窄进出无伤，三拍空完可追刀，跨进真正后刃仍吃伤',()=>{
  const a=run('gap'),b=run('linger');
- expect(a.frames[531].frame).toBe(17);
- expect(a.frames[532].frame).toBe(19);
- expect(a.frames.slice(544,551).map(x=>x.frame)).toEqual([23,24,14,16,16,17,19]);
+ expect(a.frames[606].frame).toBe(17);
+ expect(a.frames[607].frame).toBe(19);
+ expect(a.frames.slice(619,626).map(x=>x.frame)).toEqual([23,24,14,16,16,17,19]);
  expect(a.taken).toEqual([]);
- expect(a.tape.find(x=>x.e.moveId===move&&x.e.phase==='opening')).toMatchObject({n:586,e:{duration:.83}});
- expect(a.tape.find(x=>x.n===601&&x.e.moveId==='ground_1'&&x.e.type==='hit')).toMatchObject({e:{amount:49,data:{opening:true}}});
- expect(b.taken.map(x=>[x.n,x.e.amount])).toEqual([[550,23]]);
+ expect(a.tape.find(x=>x.e.moveId===move&&x.e.phase==='opening')).toMatchObject({n:661,e:{duration:.83}});
+ expect(a.tape.find(x=>x.n===676&&x.e.moveId==='ground_1'&&x.e.type==='hit')).toMatchObject({e:{amount:49,data:{opening:true}}});
+ expect(b.taken.map(x=>[x.n,x.e.amount])).toEqual([[625,23]]);
 });

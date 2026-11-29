@@ -3,6 +3,7 @@ import {committedReap,isReapingDouble,reapBeat,REAP_SWEEP} from '../ai/reapingBe
 import type {ActorPose,ActorViewState,CombatConfig,Direction,EnemyAttackSpec,EnemyDefinition,EnemySpawn,Vec3,ZoneViewState} from '../../shared/types';
 import {content,type BossDefinition} from '../../data/content';
 import {EnemyDirector} from '../ai/EnemyDirector';
+import {attackForBeat,BossGraphBrain,nextGraphBeat,type BeatRead,type GraphBeat,type GraphMove} from '../ai/BossMoveGraph';
 import {capsLegacyFirstChapterCharge,clampLegacyWarningToRoomWall,insideMarkedGroundLane,isLaneRush,laneRushContact,planLaneRush,type LaneRush} from '../ai/charges';
 import {aftershockTimeline,chainRitualRay,ritualTimeline} from '../ai/rituals';
 import {Effects,shotVelocity,type ShotOptions} from './Effects';
@@ -12,7 +13,9 @@ import {ENEMY_NOVA_HALF_BAND,slamWarningAxes} from './groundGeometry';
 import {actorBase,direction,foot,pose,type Arena,type Hit} from './model';
 import {clamp} from './motions';
 
-interface Attack {spec:EnemyAttackSpec; age:number; start:Vec3; target:Vec3; dir:Direction; fired:boolean; contacts:Set<number>; active:boolean; landed:boolean; opening:boolean;rush?:LaneRush;laneEnd?:Pick<Vec3,'x'|'y'>;bolts?:ShotOptions[];trackRitualAim?:()=>void}
+interface GraphActive {move:GraphMove;beat:GraphBeat;read:BeatRead;wall?:boolean}
+interface GraphFight {brain:BossGraphBrain;readyAt:number;transitionUntil?:number;queued?:GraphActive}
+interface Attack {graph?:GraphActive;spec:EnemyAttackSpec; age:number; start:Vec3; target:Vec3; dir:Direction; fired:boolean; contacts:Set<number>; active:boolean; landed:boolean; opening:boolean;rush?:LaneRush;laneEnd?:Pick<Vec3,'x'|'y'>;bolts?:ShotOptions[];trackRitualAim?:()=>void}
 const DEFAULT_SLAM_RADIUS=95;
 /** The painted axe interrupts an arrow, not an invisible inflated body box. */
 function cleaverArrowEntry(e:ActorViewState,from:Vec3,to:Vec3,r:number){
@@ -37,22 +40,45 @@ function withinTideDiveTell(from:{x:number;y:number},to:{x:number;y:number},p:{x
   const x=p.x-from.x,y=(p.y-from.y)*1.45,along=(x*dx+y*dy)/L,across=(y*dx-x*dy)/L;
   return along>=-1e-6&&along<=L+1e-6&&Math.abs(across)<=30+1e-6;
 }
+const parryable=(s:EnemyAttackSpec)=>!s.unparryable&&['melee','charge','combo','bolt'].includes(s.kind);
 export class Foes {
   readonly defs=new Map<string,BossDefinition>();private attacks=new Map<string,Attack>();
-  private director:EnemyDirector;private serial=0;private nextFootstep=0;
+  private director:EnemyDirector;private serial=0;private nextFootstep=0;private time=0;
+  private waiting:EnemySpawn[]=[];
+  private graphFights=new Map<string,GraphFight>();
   private footsteps:Array<{x:number;y:number}>=[];
   private fallenCensers=new Set<ActorViewState>();
   constructor(private arena:Arena,private fx:Effects,private config:CombatConfig){
     this.director=new EnemyDirector(config.seed??1);
-    for(const spawn of config.enemies)this.spawn(spawn);
+    if(config.waves){this.waiting=[...config.enemies].sort((a,b)=>a.pack-b.pack);this.nextWave();}
+    else for(const spawn of config.enemies)this.spawn(spawn);
   }
+  nextWave():number|undefined{
+    const pack=this.waiting[0]?.pack;
+    if(pack===undefined||this.arena.enemies.some(e=>!e.dead&&!e.statuses.temporary))return;
+    while(this.waiting[0]?.pack===pack)this.spawn(this.waiting.shift()!);
+    return pack;
+  }
+  get pendingWaves(){return this.waiting.length>0;}
   private spawn(s:EnemySpawn,temp=false){
-    const a=actorBase(s.id,s.x,s.y),d=s.definition;
+    const a=actorBase(s.id,s.x,s.y),source=s.definition;
+    const d=this.config.waves&&source.tier==='grunt'?{...source,poise:Math.min(20,source.poise),
+      moves:source.moves.slice(0,1).map(m=>({...m,windupBounds:[.4,.6] as const}))}:
+      this.config.waves&&source.tier==='elite'?{...source,moves:source.moves.map((m,i)=>!i&&m.kind==='melee'?
+        {...m,kind:'combo' as const,hits:2,interval:.39,active:.55,recovery:.79}:m)}:source;
     Object.assign(a,{name:d.name,definitionId:d.id,visualId:d.visualId,hp:d.hp,maxHp:d.hp,poise:d.poise,maxPoise:d.poise,
-      boss:!!d.boss,elite:!!d.elite||!!s.chief,color:d.color,scale:d.scale||1,dir:-1,z:d.altitude||0});
+      boss:!!d.boss,elite:!!d.elite||!!s.chief,tier:d.tier,color:d.color,scale:d.scale||1,dir:-1,z:d.altitude||0});
     a.previous=foot(a);a.statuses.pack=s.pack;if(temp)a.statuses.temporary=1;
-    this.defs.set(a.uid,d);this.arena.enemies.push(a);return a;
+    this.defs.set(a.uid,d);this.arena.enemies.push(a);
+    if(source.boss&&(source as BossDefinition).graph)this.createGraph(a.uid,(source as BossDefinition).graph!);
+    return a;
   }
+  private createGraph(uid:string,graph:NonNullable<BossDefinition['graph']>){
+    const salt=Array.from(uid).reduce((n,c)=>Math.imul(n,31)+c.charCodeAt(0),1);
+    this.graphFights.set(uid,{brain:new BossGraphBrain(graph,(this.config.seed??1)^salt),readyAt:.28});
+  }
+  notePlayer(signal:'dodge'|'heal',time:number){for(const fight of this.graphFights.values())fight.brain.note(signal,time);}
+  executeWindow(a:ActorViewState):number{return this.defs.get(a.uid)?.graph?.executeTime??0;}
   private keepsHollowShieldRecovery(a:ActorViewState,m:Attack):boolean{
     return m.spec.id==='rootguard-0'&&m.opening&&!m.landed&&!a.dead&&
       a.uid.startsWith('hollow/')&&!this.config.training;
@@ -63,10 +89,12 @@ export class Foes {
     // reset its pose and suddenly re-block inside its announced opening.
     if(attack&&!completed&&this.keepsHollowShieldRecovery(a,attack))return;
     if(attack){attack.active=false;this.attacks.delete(a.uid);if(!completed)this.director.interrupt(a.uid);}
+    if(!completed){const g=this.graphFights.get(a.uid);if(g)g.queued=undefined;}
     a.statuses.rootBound=0;a.action=null;
   }
-  forget(uid:string){this.defs.delete(uid);this.attacks.delete(uid);this.director.forget(uid);}
-  reset(){for(const a of this.attacks.values())a.active=false;this.attacks.clear();this.director.reset();this.footsteps=[];this.nextFootstep=0;this.fallenCensers.clear();}
+  forget(uid:string){this.graphFights.delete(uid);this.defs.delete(uid);this.attacks.delete(uid);this.director.forget(uid);}
+  reset(){for(const a of this.attacks.values())a.active=false;this.attacks.clear();this.director.reset();this.footsteps=[];this.nextFootstep=0;this.fallenCensers.clear();this.graphFights.clear();
+    for(const [id,d] of this.defs)if(d.graph)this.createGraph(id,d.graph); }
   noteGroundThrustKill(a:ActorViewState){
     if(!this.config.training&&a.definitionId==='censer'&&a.uid.startsWith('choir/'))
       this.fallenCensers.add(a);
@@ -95,7 +123,7 @@ export class Foes {
   }
 
   update(dt:number,time:number){
-    this.resolveFallenCensers();
+    this.time=time;this.resolveFallenCensers();
     if(time>=this.nextFootstep){
       const player=this.arena.player;this.footsteps.push({x:player.x,y:player.y});
       if(this.footsteps.length>7)this.footsteps.shift();
@@ -105,16 +133,30 @@ export class Foes {
     for(const a of this.arena.enemies.slice()){
       if(a.dead||a.statuses.anchor)continue;
       const def=this.defs.get(a.uid);if(!def)continue;
+      const graph=this.graphFights.get(a.uid);
       const observation={time,dt,self:a,player:this.arena.player,allies:this.arena.enemies,width:this.arena.width,
         difficulty:this.config.difficulty,threats};
       this.director.observe(observation);
-      if(def.boss&&a.phase===1&&a.hp/a.maxHp<(def.phaseAt??.5)){
+      if(def.boss&&a.phase===1&&!(a.statuses.bossCollapse>0)&&a.hp/a.maxHp<(def.phaseAt??.5)){
+        if(graph&&def.graph){
+          a.phase=2;this.interrupt(a);a.poise=a.maxPoise;
+          graph.transitionUntil=time+def.graph.transition;graph.readyAt=graph.transitionUntil;
+          a.invulnerable=Math.max(a.invulnerable,def.graph.transition);a.statuses.bossTransition=def.graph.transition;
+          pose(a,'ritual');this.arena.emit('phase',{...foot(a),actorId:a.uid,phase:'2',kind:'boss-transition',
+            duration:def.graph.transition,text:def.phaseName??'誓相更迭'});continue;
+        }
         const keepRhythm=def.id==='rootwarden'||def.id==='bellsaint';
         // The early chapters' visible transformation is a pause in boss attacks,
         // not a hidden immunity gate. Preserve any already earned break or opening.
         a.phase=2;this.interrupt(a);a.stagger=keepRhythm?Math.max(a.stagger,a.statuses.opening||0,.68):.68;
         a.invulnerable=keepRhythm?0:.44;a.poise=a.maxPoise;
         pose(a,'ritual');this.arena.emit('phase',{...foot(a),actorId:a.uid,phase:'2',text:def.phaseName??'誓相更迭'});continue;
+      }
+      if(graph?.transitionUntil!==undefined){
+        const remain=graph.transitionUntil-time;
+        a.statuses.bossTransition=Math.max(0,remain);
+        if(remain>1e-6){pose(a,'ritual');continue;}
+        graph.transitionUntil=undefined;a.statuses.bossTransition=0;pose(a,'idle');
       }
       const m=this.attacks.get(a.uid);
       const reaction=a.statuses.down>0?'knockdown':a.stagger>0?'hurt':a.statuses.stand>0?'rise':undefined;
@@ -124,6 +166,22 @@ export class Foes {
       }
       // Show the real recoil while the original recovery clock keeps moving.
       if(m){this.actionStep(a,m,dt,reaction);continue;}
+      const player=this.arena.player,distance=Math.hypot(player.x-a.x,(player.y-a.y)*1.6);
+      const plan=graph&&time>=graph.readyAt?(graph.queued??graph.brain.choose(time,a.phase,distance)):undefined;
+      if(graph){
+        if(plan){
+          graph.queued=undefined;this.startGraphBeat(a,plan,dt);continue;
+        }
+        // Approach when there is no viable node; the graph owns every commitment.
+        const dx=player.x-a.x,dy=player.y-a.y;
+        a.dir=direction(dx,a.dir);
+        const moving=distance>114&&time>=graph.readyAt;
+        if(moving){
+          a.x=clamp(a.x+dx/(distance||1)*def.speed*dt,38,this.arena.width-38);
+          a.y=clamp(a.y+dy/(distance||1)*def.speed*dt,332,566);
+        }
+        pose(a,moving?'run':'idle');continue;
+      }
       const choice=this.director.decide(observation,def);
       a.aiState=choice.state;if(choice.face)a.dir=choice.face;
       if(choice.attack){
@@ -163,6 +221,21 @@ export class Foes {
       pose(a,Math.abs(choice.x)+Math.abs(choice.y)>.1?'run':'idle');
     }
     this.separateCrowd(dt);
+  }
+  private startGraphBeat(a:ActorViewState,plan:GraphActive,dt:number){
+    const p=this.arena.player,spec=attackForBeat(plan.move,plan.beat),start=foot(a);
+    a.dir=direction(p.x-a.x,a.dir);
+    const aim={x:p.x,y:p.y,z:0};
+    if(plan.beat.move){
+      const dx=p.x-a.x,dy=(p.y-a.y)*1.6,length=Math.hypot(dx,dy)||1;
+      const dxUnit=dx||dy?dx/length:a.dir;
+      const uncapped=a.x+dxUnit*plan.beat.move;
+      aim.x=clamp(uncapped,40,this.arena.width-40);aim.y=clamp(a.y+dy/length*plan.beat.move/1.6,332,566);
+      plan={...plan,wall:Math.abs(uncapped-aim.x)>.1};
+    }
+    const m:Attack={graph:plan,spec,age:0,start,target:aim,dir:a.dir,fired:false,contacts:new Set(),active:true,landed:false,opening:false};
+    a.target={x:aim.x,y:aim.y};a.vx=0;a.vy=0;a.statuses.opening=0;
+    this.attacks.set(a.uid,m);this.mark(a,m,dt);this.actionStep(a,m,0);
   }
   private separateCrowd(dt:number){
     const live=this.arena.enemies.filter(e=>!e.dead&&!e.statuses.anchor);
@@ -206,6 +279,7 @@ export class Foes {
       duration:s.windup,targetX:m.target.x,targetY:m.target.y,dir:m.dir,element:'physical',color:s.color||a.color});
     if(s.id==='rootwarden-3')this.arena.emit('message',{...foot(a),actorId:a.uid,moveId:s.id,text:'棘环将至 · 向内闪过可反击'});
     if(s.kind==='ritual'){this.ritual(a,m);return;}
+    if(m.graph?.beat.footprint==='tracking-cracks')return;
     if(isReapingDouble(s.id)){this.markReap(a,m,s.windup,tick);return;}
     const markedEnd=m.laneEnd??m.target,bowFront=this.kilnBowFront(a,s);
     // The graphics clock consumes this birth step; the attached attack is
@@ -293,7 +367,7 @@ export class Foes {
   }
   private enemyHit(a:ActorViewState,m:Attack):Hit{
     const s=m.spec;return {attacker:a,move:s.id,dir:m.dir,element:'physical',amount:s.damage,
-      poise:15,knock:s.kind==='charge'?205:90,heavy:a.boss||s.kind==='slam',parryable:['melee','charge','combo','bolt'].includes(s.kind)};
+      poise:15,knock:s.kind==='charge'?205:90,heavy:a.boss||s.kind==='slam',parryable:parryable(s)};
   }
   private actionStep(a:ActorViewState,m:Attack,dt:number,reaction?:ActorPose){
     const s=m.spec,before=m.age;m.age+=dt;
@@ -304,7 +378,9 @@ export class Foes {
       if(m.age+1e-6>=s.windup)m.trackRitualAim=undefined;
     }
     const phase=m.age<s.windup?'startup':m.age<s.windup+s.active?'active':'recovery';
-    const recovery=s.recovery+(phase==='recovery'&&!m.landed&&s.id==='rootwarden-2'?.24:0);
+    const recovery=phase==='recovery'&&m.graph?(m.graph.wall&&m.graph.beat.wallRecovery?
+      m.graph.beat.wallRecovery:!m.landed&&m.graph.beat.missRecovery?m.graph.beat.missRecovery:s.recovery):
+      s.recovery+(phase==='recovery'&&!m.landed&&s.id==='rootwarden-2'?.24:0);
     const total=s.windup+s.active+recovery;
     const dive=s.id==='moth-0';
     if(s.kind==='charge'&&m.age>=s.windup){
@@ -317,10 +393,19 @@ export class Foes {
     }
     if(dive&&phase==='recovery'&&before<s.windup+s.active&&m.start.z>8)
       this.arena.emit('land',{...foot(a),actorId:a.uid,moveId:s.id});
+    const danger=!parryable(s)&&s.kind!=='summon'&&s.kind!=='ritual';
+    const dangerCue=s.windup-.15;
+    if(danger&&before<dangerCue&&m.age>=dangerCue)
+      this.arena.emit('sound',{...foot(a),actorId:a.uid,moveId:s.id,kind:'enemy-danger',phase:'prepare'});
     a.action={id:s.id,name:s.name,kind:s.kind,phase,elapsed:m.age,duration:total,startup:s.windup,active:s.active,
+      ...(danger?{unparryable:true as const}:{}),...(m.graph?{graphPose:m.graph.beat.pose}:{}),
+      ...(this.config.waves&&a.tier==='elite'&&s.kind==='combo'?{repeatInterval:s.interval??.39}:{}),
       recovery,dir:m.dir,hit:m.contacts.size>0,progress:clamp(m.age/total,0,1)};
     a.aiState=phase==='startup'?'windup':phase==='active'?'attack':'recover';pose(a,reaction??(phase==='startup'?'windup':phase==='recovery'?'recover':s.kind==='ritual'?'ritual':'attack'));
+    if(m.graph?.beat.footprint==='tracking-cracks')this.trackGraphCracks(a,m);
     if(m.age>=s.windup&&!m.fired){m.fired=true;this.release(a,m);}
+    if(this.config.waves&&a.tier==='elite'&&s.kind==='combo'&&before<s.windup+(s.interval??.39)&&m.age>=s.windup+(s.interval??.39))
+      this.arena.emit('action',{...foot(a),actorId:a.uid,moveId:s.id,kind:'combo',phase:'strike',dir:m.dir,data:{beat:2}});
     const reap=isReapingDouble(s.id),interval=s.interval??.29;
     if(reap&&before<s.windup+REAP_SWEEP&&m.age>=s.windup+REAP_SWEEP)
       this.markReap(a,m,s.windup+interval-m.age,dt);
@@ -368,24 +453,50 @@ export class Foes {
         const behindCleaver=forwardCleaver&&!this.config.training&&
           Math.max(dx,(p.previous.x-a.previous.x)*m.dir)<-body(p).x;
         if(!m.contacts.has(beat)&&contact&&visible&&!behindCleaver&&!overScriptDive&&p.z<top){
-          m.contacts.add(beat);m.landed=this.arena.hit(p,hit)||m.landed;
+          m.contacts.add(beat);
+          const landed=this.arena.hit(p,hit);m.landed=landed||m.landed;
+          if(landed&&!p.dead&&m.graph?.beat.footprint==='throw'){p.vx=m.dir*680;p.vz=230;}
+
         }
       }
     }
     if(!m.active)return;
     if(phase==='recovery'&&!m.opening){
       m.opening=true;
-      if(!m.landed&&(s.kind==='charge'||s.kind==='melee'||s.kind==='combo')){
+      if((m.graph?.wall&&m.graph.beat.wallRecovery)||(!m.landed&&(m.graph?!!m.graph.beat.missRecovery:s.kind==='charge'||s.kind==='melee'||s.kind==='combo'))){
         a.statuses.opening=recovery;
         this.arena.emit('action',{...foot(a),actorId:a.uid,moveId:s.id,phase:'opening',kind:s.kind,dir:a.dir,duration:recovery});
         if(s.id==='rootwarden-2')this.arena.emit('message',{...foot(a),actorId:a.uid,moveId:s.id,text:'赫尔冲锋落空 · 追击破绽'});
       }
     }
-    if(m.age>=total){this.interrupt(a,true);a.aiState='observe';pose(a,reaction??'idle');}
+    if(m.age>=total){
+      this.interrupt(a,true);a.aiState='observe';pose(a,reaction??'idle');
+      const graph=this.graphFights.get(a.uid),active=m.graph;
+      if(graph&&active){
+        const p=this.arena.player,now=this.time;
+        const read=graph.brain.read(now,Math.hypot(p.x-a.x,(p.y-a.y)*1.6),m.landed);
+        read.dodged||=active.read.dodged;read.healed||=active.read.healed;
+        const next=nextGraphBeat(active.move,active.beat,read);
+        if(next)graph.queued={move:active.move,beat:next,read};
+        graph.readyAt=now+(next?0:.12);
+      }
+    }
+  }
+  private trackGraphCracks(a:ActorViewState,m:Attack){
+    const s=m.spec, p=this.arena.player, hit=this.enemyHit(a,m),r=s.radius??104;
+    for(const [i,at] of [0,.28,.56].entries()){
+      if(m.age+1e-6<at||m.contacts.has(i))continue;
+      m.contacts.add(i);
+      const x=p.x,y=p.y,lag=.8;
+      this.fx.zone({kind:'graph-crack',owner:a,x,y,radius:r,depth:r/1.65,dir:m.dir,element:'physical',move:s.id,
+        delay:lag,duration:lag+.23,color:s.color??a.color,cancel:()=>a.dead||!m.active,
+        pulse:()=>this.fx.radial(x,y,r,68,hit)});
+    }
   }
   private release(a:ActorViewState,m:Attack){
     const s=m.spec,hit=this.enemyHit(a,m),p=this.arena.player;
     this.arena.emit('action',{...foot(a),actorId:a.uid,moveId:s.id,kind:s.kind,phase:'strike',targetX:m.target.x,targetY:m.target.y,dir:m.dir});
+    if(m.graph?.beat.footprint==='tracking-cracks')return;
     if(s.kind==='bolt'){
       for(const shot of m.bolts??[])this.fx.shoot(shot);
     }else if(s.kind==='beam')this.fx.beam(m.start,m.dir,s.range,s.depth*.52,hit);
@@ -410,10 +521,13 @@ export class Foes {
       let touched=false,crossed=false,won=false,previousFront=0;const radius=s.radius??s.range;
       // The tell, the expanding ring and its damage share the committed origin.
       // A Winter Well can pull the caster between those beats without moving the strike.
-      this.fx.zone({owner:a,kind:'ring',move:s.id,x:m.start.x,y:m.start.y,radius,depth:radius*.61,dir:m.dir,element:'physical',color:a.color,
-        delay:0,duration:.55,every:(_dt,t)=>{
+      const gap=m.graph?.beat.footprint==='crown-gaps'?Math.atan2(m.target.y-m.start.y,(m.target.x-m.start.x)*.62)+.56:undefined;
+      const ring=this.fx.zone({owner:a,kind:gap===undefined?'ring':'graph-crown',move:s.id,x:m.start.x,y:m.start.y,radius,depth:radius*.61,dir:m.dir,element:'physical',color:a.color,
+        delay:0,duration:gap===undefined?.55:s.active,every:(_dt,t)=>{
           const footDistance=laneDistance(p,m.start),front=t*radius,edge=footDistance-front;
-          if(!touched&&p.z<43&&Math.abs(edge)<ENEMY_NOVA_HALF_BAND)touched=this.arena.hit(p,hit);
+          const angle=Math.atan2((p.y-m.start.y)/.61,p.x-m.start.x);
+          const sheltered=gap!==undefined&&Math.abs(Math.sin(angle-gap))<Math.sin(.29);
+          if(!touched&&!sheltered&&p.z<43&&Math.abs(edge)<ENEMY_NOVA_HALF_BAND)touched=this.arena.hit(p,hit);
           if(s.id==='rootwarden-3'&&m.active&&!a.dead&&!p.dead&&!touched&&!won){
             const priorDistance=laneDistance(p.previous,m.start),evading=p.invulnerable>0&&
               (p.action?.id==='dodge'||p.action?.id==='mage_blink');
@@ -432,6 +546,7 @@ export class Foes {
           }
           previousFront=front;
         }});
+      if(gap!==undefined)ring.crownGapHeading=gap;
     }else if(s.kind==='summon'){
       const type=s.summon?content.enemies[s.summon]:undefined;if(!type)return;
       const living=this.arena.enemies.filter(v=>v.statuses.temporary&&!v.dead&&!v.statuses.anchor).length;
@@ -464,7 +579,9 @@ export class Foes {
         anchor=this.spawn({id,definition:def,pack:0,x:beat.x,y:beat.y},true);anchor.statuses.anchor=1;a.statuses.rootBound=1;
       }
       const danger=beat.kind!=='safe'&&beat.kind!=='anchor';
-      const canceled=()=>{if(anchor?.dead&&!anchor.statuses.expired&&m.active&&!a.dead){this.interrupt(a);a.stagger=1.35;a.statuses.opening=1.35;this.arena.emit('message',{actorId:a.uid,text:'誓结破裂 · 反击'});}return !m.active||a.dead;};
+      const canceled=()=>{if(anchor?.dead&&!anchor.statuses.expired&&m.active&&!a.dead){
+      this.interrupt(a);a.stagger=1.35;a.statuses.opening=1.35;
+      if(this.executeWindow(a)>0){a.poise=0;a.statuses.bossCollapse=1.35;}this.arena.emit('message',{actorId:a.uid,text:'誓结破裂 · 反击'});}return !m.active||a.dead;};
       const view=this.fx.zone({owner:a,kind:'ritual-'+beat.kind,move:s.id,dir:m.dir,element:'arcane',x:beat.x,y:beat.y,radius:beat.radius,
         width:beat.radius*2,depth:beat.depth,safe:beat.kind==='safe',endX:beat.endX,endY:beat.endY,color:beat.kind==='safe'?'#6ed8b1':'#e68080',
         delay:at,duration:at+Math.max(.14,beat.duration),cancel:canceled,pulse:()=>{

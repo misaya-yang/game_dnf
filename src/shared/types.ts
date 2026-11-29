@@ -17,7 +17,7 @@ export interface SkillDefinition {
  healFraction?: number; wardFraction?: number; airBonus?: number; rankPower?: number; rankCooldown?: number;
  color?: string; element?: Element; icon?: string; artKey?: string; profile?: string; style?: string;
  role?: string; lore?: string; default?: boolean; unlockLevel?: number; requiresBoss?: string | null;
- prerequisites?: string[]; type?: string;
+ prerequisites?: string[]; type?: string; ultimate?: boolean;
 }
 export interface PlayerStats {
  maxHp: number; maxStamina: number; maxMana: number; attack: number; defense: number;
@@ -30,30 +30,32 @@ export interface PlayerLoadout {
 }
 export interface EnemyAttackSpec {
  id: string; name: string; kind: 'melee' | 'charge' | 'bolt' | 'slam' | 'ring' | 'beam' | 'summon' | 'combo' | 'ritual';
- windup: number; active: number; recovery: number; cooldown: number; damage: number;
+ windup: number; active: number; recovery: number; cooldown: number; damage: number; windupBounds?:readonly [number,number];
  range: number; depth: number; radius?: number; speed?: number; hits?: number; interval?: number;
  projectiles?: number; spread?: number; summon?: string; count?: number; minPhase?: number;
- targeted?: boolean; mechanic?: string; color?: string;
+ targeted?: boolean; mechanic?: string; color?: string; unparryable?:true;
 }
+export type EnemyTier = 'grunt' | 'ranged' | 'elite';
+export type EnemyMaterial = 'flesh' | 'bone' | 'wood' | 'metal' | 'spirit';
 export type EnemyRole = 'melee' | 'shield' | 'ranged' | 'caster' | 'charger' | 'flier' | 'boss';
 export interface EnemyDefinition {
  id: string; name: string; kind: EnemyRole; visualId: string; hp: number; damage: number; speed: number;
  range: number; poise: number; xp: number; reward: number; scale: number; color: string;
- elite?: boolean; boss?: boolean; block?: number; altitude?: number; description?: string;
+ material?: EnemyMaterial; tier?:EnemyTier; elite?: boolean; boss?: boolean; block?: number; altitude?: number; description?: string;
  phaseAt?: number; phaseName?: string; intro?: string; defeat?: string; lore?: string;
  moves: EnemyAttackSpec[]; signature?: string;
 }
 export interface EnemySpawn { id: string; definition: EnemyDefinition; x: number; y: number; pack: number; chief?: boolean }
 export interface ActionView {
- id: string; name: string; kind: string; phase: ActionPhase; landsFromAir?: true; variant?:'compact'|'ember-trap'|'cinder-confirm'|'cinder-side-settle'|'ash-step-depth'|'rime-fence'|'storm-lance-down'|'lamp-pursuit'|'lamp-pursuit-turn'; elapsed: number; duration: number;
- startup: number; active: number; recovery: number; dir: Direction; hit: boolean; progress: number;
+ id: string; name: string; kind: string; phase: ActionPhase; landsFromAir?: true; unparryable?:true; variant?:'compact'|'ember-trap'|'cinder-confirm'|'cinder-side-settle'|'ash-step-depth'|'rime-fence'|'storm-lance-down'|'lamp-pursuit'|'lamp-pursuit-turn'; elapsed: number; duration: number;
+ startup: number; active: number; recovery: number; dir: Direction; hit: boolean; progress: number; graphPose?:string; repeatInterval?:number;
 }
 export interface ActorViewState extends Vec3 {
  uid: string; definitionId: string; visualId: string; team: 'player' | 'enemy'; classId?: ClassId;
  name: string; previous: Vec3; dir: Direction; pose: ActorPose; poseTime: number; action: ActionView | null;
  hp: number; maxHp: number; poise: number; maxPoise: number; stamina: number; maxStamina: number;
  mana: number; maxMana: number; flasks: number; vx: number; vy: number; vz: number;
- dead: boolean; invulnerable: number; hitFlash: number; stagger: number; boss: boolean; elite: boolean;
+ dead: boolean; invulnerable: number; hitFlash: number; stagger: number; boss: boolean; elite: boolean; tier?:EnemyTier;
  phase: number; scale: number; color: string; cooldowns: Record<string, number>; statuses: Record<string, number>;
  aiState?: string; target?: {x: number; y: number}; charge?: number;
 }
@@ -94,6 +96,7 @@ export interface ZoneViewState {
  /** Grounded receiver extents used by the actual swept projectile check. An
   * explicitly empty floor leg is a flight that never reaches this slab. */
  boltFootprint?: {x:number;y:number;floorLeg?:[Pick<Vec3,'x'|'y'>,Pick<Vec3,'x'|'y'>]|null};
+ crownGapHeading?:number;
  /** How far a grounded body can overlap the committed beam source from behind. */
  beamRear?: number;
   /** Fixed world height of a released beam; shared by collision and presentation. */
@@ -111,6 +114,7 @@ export interface CombatEvent extends Partial<Vec3> {
 }
 export interface CombatSnapshot {
  time: number; width: number; player: ActorViewState; enemies: ActorViewState[];
+ awakening?:{id:string;name:string;age:number};
  projectiles: ProjectileViewState[]; zones: ZoneViewState[]; combo: number; comboDamage: number;
  /** Read-only offer from the live, paid Frost Mirror cast, not a second action. */
  mirrorCounter?: 'prepare'|'ready';
@@ -130,12 +134,12 @@ export interface PadInputLoss {epoch:number; heavy:'none'|'continued'|'lost'}
 export interface InputFrame {
  events?: readonly CombatInputEdge[];
  padLost?: readonly PadInputLoss[];
- x: number; y: number; light: boolean; lightPressed: boolean; heavy: boolean; heavyPressed: boolean;
+ x: number; y: number; running?:boolean; lightCancelled?:boolean; light: boolean; lightPressed: boolean; heavy: boolean; heavyPressed: boolean;
  heavyReleased: boolean; jump: boolean; dodge: boolean; parry: boolean; heal: boolean; skill: number | null;
 }
 export interface CombatConfig {
  player: PlayerLoadout; enemies: EnemySpawn[]; width: number; difficulty: Difficulty;
- spawn?: {x: number; y: number}; training?: boolean; seed?: number;
+ spawn?: {x: number; y: number}; training?: boolean; seed?: number; waves?:boolean;
 }
 export interface CombatCheckpoint {
  time: number; player: {x: number; y: number; hp: number; stamina: number; mana: number; flasks: number; cooldowns: Record<string, number>};
@@ -162,5 +166,5 @@ export interface AIIntent {
  x: number; y: number; face?: Direction; state: string; attack?: EnemyAttackSpec;
  target?: {x: number; y: number};
 }
-export interface VisualSettings { reducedShake: boolean; reducedFlash: boolean; effects: boolean; muted: boolean }
+export interface VisualSettings { reducedShake: boolean; reducedFlash: boolean; effects: boolean; muted: boolean; damageNumbers?: boolean; dangerAssist?:boolean }
 export const EMPTY_INPUT: InputFrame = {x:0,y:0,light:false,lightPressed:false,heavy:false,heavyPressed:false,heavyReleased:false,jump:false,dodge:false,parry:false,heal:false,skill:null};

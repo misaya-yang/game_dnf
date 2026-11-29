@@ -63,7 +63,7 @@ function inventory(){
     ids.add(key);paths.add(path);
     const raw=file(path);assert(raw.length>0,key+' 资源为空');
     const entry={key,path,consumer,kind,bytes:raw.length,sha256:sha(raw)};
-    if(kind!=='font'){[entry.width,entry.height]=dimensions(raw,path);}
+    if(kind!=='font'&&kind!=='audio'){[entry.width,entry.height]=dimensions(raw,path);}
     manifest.files.push(entry);return entry;
   };
   const scalar=(key,path)=>add('phaser',key,'assets/'+path);
@@ -151,6 +151,31 @@ function inventory(){
     assert.equal(t.maxTextureDimension,Math.max(...t.pages.flatMap(p=>[p.width,p.height])));
     assert.deepEqual([...actual].sort(),[...expected].sort(),'四页未覆盖原全部动作');
   }
+  const newRoot='assets/sprites_v3/packed';
+  const packed=existsSync(resolve(root,newRoot))?readdirSync(resolve(root,newRoot),{withFileTypes:true})
+    .filter(f=>f.isDirectory()).flatMap(f=>readdirSync(resolve(root,newRoot,f.name))
+      .filter(name=>name.endsWith('.json')).map(name=>newRoot+'/'+f.name+'/'+name)).sort():[];
+  for(const path of packed){
+    const meta=json(path),n=meta.frames.length,{frameWidth:w,frameHeight:h,pivot}=meta;
+    assert(['hero_sword','rootwarden'].includes(meta.role)&&path===newRoot+'/'+meta.role+'/'+meta.action+'.json');
+    assert(meta.image===meta.action+'.webp'&&n>=2&&w>0&&h>0&&meta.bodyHeight>0,'v3 actor meta '+path);
+    const entry=add('phaser','actor:v3_'+meta.role+':'+meta.action,newRoot+'/'+meta.role+'/'+meta.image,'spritesheet');
+    const [cols,rows]=meta.grid;
+    assert(n<=cols*rows&&entry.width===w*cols&&entry.height===h*rows&&entry.width<=4096&&entry.height<=4096,'v3 atlas dimensions '+path);
+    for(const [i,f] of meta.frames.entries()){
+      assert(['startup','active','recovery'].includes(f.phase)&&Number.isInteger(f.ms)&&f.ms>=1&&f.ms<=600,'v3 frame timing '+path+'/'+i);
+      for(const socket of ['foot','hand','tip','emit']){
+        const pt=f[socket];assert(pt?.length===2&&pt.every(Number.isFinite)&&pt[0]>=0&&pt[0]<w&&pt[1]>=0&&pt[1]<h,
+          'v3 painted socket '+path+'/'+i+'/'+socket);
+      }
+      assert(Math.hypot(pivot[0]-f.foot[0],pivot[1]-f.foot[1])<=2,'v3 anchor '+path+'/'+i);
+    }
+    for(const [beat,tr] of Object.entries(meta.tracks??{}))for(const [phase,frames] of Object.entries(tr))
+      assert(beat&&['startup','active','recovery'].includes(phase)&&frames.length&&frames.every(i=>Number.isInteger(i)&&i>=0&&i<n),
+        'v3 beat track '+path+'/'+beat+'/'+phase);
+    Object.assign(entry,{frameWidth:w,frameHeight:h,frames:n,character:meta.role,action:meta.action});
+    manifest.animationSources.push({path,sha256:sha(file(path))});
+  }
   for(const [name,data] of Object.entries(json(foeMeta))){
     if(name==='mage')continue;
     const entry=add('phaser','motion:'+name,'assets/motion/'+name+'.webp','spritesheet');
@@ -167,6 +192,15 @@ function inventory(){
   for(const id of Object.keys(catalog.skills))add('ui','skill:'+id,'assets/skills/'+id+'.webp');
   add('ui','flask','assets/icon-flask.webp');
   add('ui','font:ashen','assets/ashen-serif.woff','font');
+  const impacts=json('src/game/audio/impact-samples.json');
+  for(const [group,clips] of Object.entries(impacts)){
+    assert.equal(clips.length,3,group+' 需要三种实际采样');
+    for(const [n,clip] of clips.entries()){
+      const path='assets/audio/sfx/'+clip;
+      assert.equal(file(path).toString('ascii',0,4),'OggS');
+      add('webaudio','sfx:'+group+':'+n,path,'audio');
+    }
+  }
   manifest.files.sort((a,b)=>a.key<b.key?-1:a.key>b.key?1:0);
   return manifest;
 }

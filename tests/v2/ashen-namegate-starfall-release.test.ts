@@ -92,8 +92,8 @@ describe('无名门占星者：锁脚预兆不抢在仍可中断的真实落星�
     expect(outside.damage).toEqual([]);
     const second=namegate(hold('KeyD',0,120),310);
     expect(second.events.filter(({e})=>e.actorId===seer&&e.moveId===selfRing&&e.type==='action'&&e.phase==='strike')
-      .map(({t})=>t)).toEqual([275]);
+      .map(({t})=>t)).toEqual([277]);
     expect(second.events.filter(({e})=>e.actorId===seer&&e.moveId===selfRing&&e.type==='hit'&&e.targetId==='player')
-      .map(({t,e})=>[t,e.amount])).toEqual([[292,37]]);
+      .map(({t,e})=>[t,e.amount])).toEqual([[294,37]]);
   });
 });

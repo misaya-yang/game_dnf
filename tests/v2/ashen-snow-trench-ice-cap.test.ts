@@ -51,19 +51,20 @@ it('真霜望冰兽，锁线端头外再回去能拿真实破绽；同一条斜�
  expect(escaped.f[73]).toEqual(inside.f[73]);
  expect(escaped.phase('windup')[0]).toEqual(inside.phase('windup')[0]);
  expect(escaped.phase('strike')[0]).toEqual(inside.phase('strike')[0]);
- expect(inside.f[143]).toMatchObject({x:363.418203,y:445,z:0,inv:0,phase:'active',zone:{...axes,on:true}});
- const beyond=escaped.f[151],v=beyond.zone!,cap={x:v.targetX,y:v.targetY};
- expect(beyond).toMatchObject({x:293.280833,y:445,z:0,inv:0,hp:409,foe:[370.245522,453.379076,0,205],
+ expect(inside.f[143]).toMatchObject({x:369.558808,y:445,z:0,inv:0,phase:'active',zone:{...axes,on:true}});
+ const beyond=escaped.f[153],v=beyond.zone!,cap={x:v.targetX,y:v.targetY};
+ expect(beyond).toMatchObject({x:299.418988,y:445,z:0,inv:0,hp:409,foe:[370.245522,453.379076,0,205],
    phase:'active',zone:{...axes,on:true}});
  expect(insideMarkedGroundLane(v,cap,inside.f[143],v.halfWidth/1.45)).toBe(true);
  expect(insideMarkedGroundLane(v,cap,beyond,v.halfWidth/1.45)).toBe(false);
  const dx=cap.x-v.x,dy=1.45*(cap.y-v.y),span=Math.hypot(dx,dy);
  const along=((beyond.x-v.x)*dx+(beyond.y-v.y)*1.45*dy)/span;
- expect(along-span).toBeGreaterThan(53.7);
- expect(inside.taken.map(x=>[x.t,x.moveId,x.amount])).toEqual([[77,'frostdead-1',27],[143,move,37],[199,'frostseer-0',33]]);
+ expect(along-span).toBeCloseTo(47.942620,5);
+ expect(along).toBeGreaterThan(span);
+ expect(inside.taken.map(x=>[x.t,x.moveId,x.amount])).toEqual([[77,'frostdead-1',27],[144,move,37],[203,'frostseer-0',33]]);
  expect(escaped.taken.map(x=>[x.t,x.moveId,x.amount])).toEqual([[77,'frostdead-1',27]]);
  expect(inside.phase('opening')).toEqual([]);
- expect(escaped.phase('opening')).toEqual([expect.objectContaining({t:153,duration:1.05})]);
+ expect(escaped.phase('opening')).toEqual([expect.objectContaining({t:155,duration:1.05})]);
  expect(escaped.e.find(v=>v.type==='hit'&&v.moveId==='spark_chain'&&v.targetId===foe))
   .toMatchObject({t:173,amount:76,data:{opening:true}});
 });
@@ -72,17 +73,17 @@ it('同一条真预警线不再抢拍亮，贯穿整个冲身有效期',()=>{
  const out=play(turn(127));
  expect(out.phase('windup')[0]).toMatchObject({t:55});
  expect(out.phase('windup')[0].duration).toBeCloseTo(.972,9);
- expect(out.f[116]).toMatchObject({phase:'startup',zone:{...axes,on:false,delay:.005333}});
- expect(out.phase('strike')[0]).toMatchObject({t:117});
- expect(out.f[117]).toMatchObject({phase:'active',zone:{...axes,on:true,delay:0}});
- expect(out.f[152]).toMatchObject({phase:'active',zone:{...axes,on:true}});
- expect(out.f[153]).toMatchObject({phase:'recovery',zone:null});
+ expect(out.f[118]).toMatchObject({phase:'startup',zone:{...axes,on:false,delay:.005333}});
+ expect(out.phase('strike')[0]).toMatchObject({t:119});
+ expect(out.f[119]).toMatchObject({phase:'active',zone:{...axes,on:true,delay:0}});
+ expect(out.f[154]).toMatchObject({phase:'active',zone:{...axes,on:true}});
+ expect(out.f[155]).toMatchObject({phase:'recovery',zone:null});
 });
 
 it('真正面冰兽和另外两个敌人的实伤如旧，不能白抢收势',()=>{
  const stand=play(stem),short=play(turn(111));
- expect(stand.taken.map(x=>[x.t,x.moveId,x.amount])).toEqual([[123,move,37],[196,'frostseer-0',33]]);
- expect(short.taken.map(x=>[x.t,x.moveId,x.amount])).toEqual([[77,'frostdead-1',27],[143,move,37],[199,'frostseer-0',33]]);
+ expect(stand.taken.map(x=>[x.t,x.moveId,x.amount])).toEqual([[123,move,37],[198,'frostseer-0',33]]);
+ expect(short.taken.map(x=>[x.t,x.moveId,x.amount])).toEqual([[77,'frostdead-1',27],[144,move,37],[203,'frostseer-0',33]]);
  expect(stand.phase('opening').length).toBe(0);expect(short.phase('opening').length).toBe(0);
 });
 

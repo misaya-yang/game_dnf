@@ -8,7 +8,7 @@ import type {CombatEvent} from '../../src/shared/types';
 
 const raw=readFileSync(new URL('./fixtures/steps-earned-pillar-burn.raw.json',import.meta.url));
 type Route={walk:number,row:number,cast:number,exit:number,end:number,skip?:true};
-const near:Route={walk:148,row:36,cast:365,exit:28,end:570};
+const near:Route={walk:144,row:36,cast:365,exit:28,end:570};
 function run(r:Route){
   expect(createHash('sha256').update(raw).digest('hex')).toBe('ec029dc263f848ef87d68a50378ff10d59ddb9590398b1a7b11ea12cf17e0c63');
   const c=new Campaign(JSON.parse(raw.toString()),null);
@@ -62,7 +62,7 @@ it('真实潮井绕过近团向空道侧退，寒井才留在让出的地面；�
   expect(well.frames[372].post.y-m.e.y!).toBeGreaterThan(12);
   expect(well.hits.slice(0,3)).toEqual([[373,'steps/mob0',27,false],[373,'steps/mob1',30,false],[373,'steps/mob2',10,true]]);
   expect(well.hurt).toEqual([]);
-  expect(walk.hurt).toEqual([[425,'brineknight-0',30],[506,'drownedglider-0',25]]);
+  expect(walk.hurt).toEqual([[427,'brineknight-0',30],[518,'drownedglider-0',25]]);
   expect(well.frames.slice(365).every(f=>f.post.inv===0)).toBe(true);
 });
 it('反向走进近团和只轻点一次都不伪造撤步；早已发出的敌环照样造成真实伤害',()=>{
@@ -72,12 +72,12 @@ it('反向走进近团和只轻点一次都不伪造撤步；早已发出的敌�
     expect(arm.marks[0].e.y).toBeCloseTo(arm.start!.targetY!,8);
     expect(arm.hits).toEqual([]);
   }
-  expect(wrong.hurt).toEqual([[372,'drownedglider-1',18],[419,'harpooner-1',22],[510,'drownedglider-0',25]]);
-  expect(tap.hurt).toEqual([[423,'brineknight-0',30],[487,'harpooner-0',26]]);
+  expect(wrong.hurt).toEqual([[375,'drownedglider-1',18],[424,'harpooner-1',22],[539,'drownedglider-0',25]]);
+  expect(tap.hurt).toEqual([[425,'brineknight-0',30],[494,'harpooner-0',26]]);
 });
 it('正常远处冻场仍生效，两个目标在前方覆盖时也不被侧退夺走',()=>{
-  const remote=run({walk:0,row:-17,cast:95,exit:-28,end:300});
-  expect(remote.marks[0].e.x).toBeCloseTo(409.815,4);
+  const remote=run({walk:0,row:-18,cast:95,exit:-28,end:300});
+  expect(remote.marks[0].e.x).toBeCloseTo(411.1385,4);
   expect(remote.hurt).toEqual([]);
   expect(remote.hits).toHaveLength(5);expect(remote.hits.every(h=>h[1]==='steps/mob1'&&h[2]===27)).toBe(true);
   const dense=run({walk:132,row:36,cast:316,exit:28,end:521});

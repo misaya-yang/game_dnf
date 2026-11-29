@@ -1,3 +1,4 @@
+import {ImpactSamples} from './ImpactSamples';
 import Phaser from 'phaser';
 import type { ActorViewState, CombatEvent, Vec3, VisualSettings } from '../../shared/types';
 
@@ -78,6 +79,7 @@ function fromListener(e:Readonly<Partial<Vec3>>,listener?:ListenerFoot):readonly
   return [Math.max(-.82,Math.min(.82,dx/190)),Math.max(.42,1/(1+Math.max(0,range-38)/220))];
 }
 export class Soundscape{
+  private samples?:ImpactSamples;
   private ctx:AudioContext|undefined;private bus:GainNode|undefined;private noise:AudioBuffer|undefined;
   private region='sanctuary';private boss=false;private step=0;private remaining=.2;private muted=false;private paused=false;
   private last=new Map<string,number>();
@@ -93,6 +95,7 @@ export class Soundscape{
     if(!ctx||ctx.state!=='running')return false;
     this.ctx=ctx;this.bus=ctx.createGain();this.bus.gain.value=this.muted||this.paused?0:.34;
     this.bus.connect(manager.destination||ctx.destination);
+    this.samples=new ImpactSamples(ctx,this.bus);
     this.noise=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.40),ctx.sampleRate);
     const out=this.noise.getChannelData(0);let seed=12345;
     for(let i=0;i<out.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;out[i]=seed/2147483648-1;}
@@ -215,7 +218,17 @@ export class Soundscape{
       const key=e.type+':'+(e.phase||'')+':'+(e.element||'')+':'+(e.actorId||'')+(wireArrow?':arrow-wire':'');
       if(e.time-(this.last.get(key)??-9)<.033)continue;
       this.last.set(key,e.time);
+      const authoredSword=e.actorId==='player'&&!!e.moveId&&(/^ground_[1-6]$/.test(e.moveId)||e.moveId==='sword_heavy');
+      if(authoredSword&&e.type==='action'&&e.phase==='strike'){
+        if(this.samples?.play('swing',.43,0))continue;
+      }
       if(e.type==='hit'){
+        if(authoredSword&&e.data?.secondary!==true){
+          const [pan,level]=fromListener(e,listener);
+          const material=e.data?.blocked?'metal':String(e.data?.material??'flesh');
+          const weight=e.data?.feel==='break'||e.data?.feel==='finisher'||e.data?.earnedBreak===true;
+          if(this.samples?.strike(material,weight,pan,level))continue;
+        }
         const visual=String(e.data?.targetVisual??'').replace(/^(enemy|boss)[:-]/,'');
         if(['shield','bellsaint','frostking','swordsman'].includes(visual)){
           this.note(984,912,.18,.058,'sine');this.note(1623,1520,.11,.031,'sine');
@@ -562,6 +575,18 @@ export class Soundscape{
       }else if(e.type==='action'&&e.moveId!=='ember_hook'&&['active','release','strike'].includes(e.phase||'')){
         const finish=e.heavy;
         this.rustle(finish?1900:3400,finish?440:1110,finish?.19:.10,finish?.15:.10);
+      }else if(e.type==='sound'&&e.kind==='enemy-danger'){
+        const [,level]=fromListener(e,listener);
+        this.note(204,103,.14,.11*level,'sawtooth',0);
+        this.note(806,481,.075,.056*level,'triangle',.028);
+      }else if(e.type==='action'&&e.phase==='windup'&&e.actorId&&e.actorId!=='player'&&e.moveId){
+        // Authored voiceprints above take precedence. For the remainder, derive a
+        // stable pitch/noise pair from the move, not the owner or frame number.
+        let voice=1;for(const ch of e.moveId)voice=(Math.imul(voice,31)+ch.charCodeAt(0))>>>0;
+        const [pan,level]=fromListener(e,listener),gain=level*threatGain(e.time);
+        const note=165+voice%390;
+        this.rustle(460+voice%1950,245+voice%490,.10,.068*gain,.86,pan);
+        this.note(note,note*.76,.103,.044*gain,'triangle',.015);
       }else if(e.type==='action'&&e.phase==='start'&&e.heavy){
         // Short cloth/metal preparation is distinct from the actual contact.
         this.rustle(650,900,.08,.045);
@@ -587,6 +612,7 @@ export class Soundscape{
   get activeVoices():number{return this.voices.size;}
   destroy():void{
     for(const voice of this.voices){try{voice.stop();}catch{/* It may have ended in the same audio quantum. */}voice.disconnect();}
+    this.samples?.destroy();this.samples=undefined;
     this.voices.clear();this.bus?.disconnect();this.bus=undefined;this.noise=undefined;this.ctx=undefined;this.last.clear();this.skyAirborne=false;this.ashFoot=undefined;
   }
 }

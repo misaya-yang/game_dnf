@@ -1,0 +1,161 @@
+{
+  "grid": [
+    4,
+    2
+  ],
+  "frames": [
+    {
+      "hand": [
+        187,
+        265
+      ],
+      "tip": [
+        393,
+        318
+      ],
+      "phase": "startup",
+      "ms": 44
+    },
+    {
+      "hand": [
+        288,
+        219
+      ],
+      "tip": [
+        427,
+        236
+      ],
+      "phase": "startup",
+      "ms": 56
+    },
+    {
+      "hand": [
+        195,
+        253
+      ],
+      "tip": [
+        45,
+        324
+      ],
+      "phase": "active",
+      "ms": 23
+    },
+    {
+      "hand": [
+        276,
+        206
+      ],
+      "tip": [
+        419,
+        211
+      ],
+      "phase": "active",
+      "ms": 29
+    },
+    {
+      "hand": [
+        286,
+        166
+      ],
+      "tip": [
+        398,
+        41
+      ],
+      "phase": "recovery",
+      "ms": 37
+    },
+    {
+      "hand": [
+        123,
+        64
+      ],
+      "tip": [
+        353,
+        76
+      ],
+      "phase": "recovery",
+      "ms": 46
+    },
+    {
+      "hand": [
+        264,
+        271
+      ],
+      "tip": [
+        433,
+        387
+      ],
+      "phase": "recovery",
+      "ms": 58
+    },
+    {
+      "hand": [
+        181,
+        271
+      ],
+      "tip": [
+        382,
+        354
+      ],
+      "phase": "recovery",
+      "ms": 65
+    }
+  ],
+  "tracks": {
+    "entry": {
+      "startup": [
+        0
+      ],
+      "active": [
+        1
+      ],
+      "recovery": [
+        2
+      ]
+    },
+    "return": {
+      "startup": [
+        2
+      ],
+      "active": [
+        3
+      ],
+      "recovery": [
+        0
+      ]
+    },
+    "lift": {
+      "startup": [
+        2
+      ],
+      "active": [
+        4
+      ],
+      "recovery": [
+        7
+      ]
+    },
+    "hold_short": {
+      "startup": [
+        5
+      ],
+      "active": [
+        6
+      ],
+      "recovery": [
+        7
+      ]
+    },
+    "hold_long": {
+      "startup": [
+        5
+      ],
+      "active": [
+        6
+      ],
+      "recovery": [
+        7
+      ]
+    }
+  }
+}

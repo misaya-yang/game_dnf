@@ -16,7 +16,7 @@ it('火柱的首撞照常挑起，后续灼烧命中实体而非旧碰撞点，�
   const keys=new InputController(new EventTarget() as Window);
   const fire:CombatEvent[]=[];let firstLaunch=0,saltOnFloorAtTick=false;
   try{
-    for(let i=0;i<=250;i++){
+    for(let i=0;i<=261;i++){
       if(i===0){keys.setKey('KeyD',true);keys.setKey('KeyW',true);}
       if(i===32)keys.setKey('KeyW',false);
       if(i===87)keys.setKey('KeyD',false);
@@ -25,8 +25,8 @@ it('火柱的首撞照常挑起，后续灼烧命中实体而非旧碰撞点，�
       for(const e of s.drainEvents()){
         if(e.type!=='hit'||e.actorId!=='player'||e.moveId!=='hearth_pillar')continue;
         fire.push(e);
-        if(i===145&&e.targetId==='steps/mob0'&&!e.data?.secondary)firstLaunch=s.enemies.find(a=>a.uid===e.targetId)!.vz;
-        if(i===246&&e.targetId==='steps/mob2'&&e.data?.secondary){const a=s.enemies.find(a=>a.uid===e.targetId)!;saltOnFloorAtTick=a.z===0&&a.vz===0;}
+        if(i===147&&e.targetId==='steps/mob0'&&!e.data?.secondary)firstLaunch=s.enemies.find(a=>a.uid===e.targetId)!.vz;
+        if(i===258&&e.targetId==='steps/mob2'&&e.data?.secondary){const a=s.enemies.find(a=>a.uid===e.targetId)!;saltOnFloorAtTick=a.z===0&&a.vz===0;}
       }
     }
     expect(firstLaunch).toBe(300);

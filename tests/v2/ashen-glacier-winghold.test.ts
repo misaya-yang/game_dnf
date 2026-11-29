@@ -58,8 +58,8 @@ it('墓市：相同两片、同等伤害；留住翼霜才能赢得原地等待�
   expect(dodge.fan).toEqual([[287,'market/mob1',28],[287,'market/mob1',28]]);
   expect(dodge.catches).toEqual([[287,'market/mob1','ice-wing']]);
   expect(wait.frames[287]).toMatchObject({wing:.42,frost:1,hp:49,inv:0});
-  expect(wait.frames[388].wing).toBe(.42);expect(wait.frames[389].wing).toBe(0);
-  expect(wait.diving).toEqual([389]);expect(wait.hurt).toEqual([[440,'moth-0',20]]);
+  expect(wait.frames[390].wing).toBe(.42);expect(wait.frames[391].wing).toBe(0);
+  expect(wait.diving).toEqual([391]);expect(wait.hurt).toEqual([[443,'moth-0',20]]);
   expect(dodge.hurt).toEqual([]);
 });
 it('可提前花真实蓝耗用叩星电消耗翼霜，普通命中之后敌人仍活，旧碎霜脉冲才击杀',()=>{
@@ -69,14 +69,15 @@ it('可提前花真实蓝耗用叩星电消耗翼霜，普通命中之后敌人�
   expect(r.frames[320].cd).toBeCloseTo(4.5,7);
   expect(r.frames[328].wing).toBe(.42);
   expect(r.frames[329]).toMatchObject({wing:0,frost:0,hp:11});
-  expect(r.frames[337].hp).toBe(0);
+  expect(r.frames[344].hp).toBe(11);
+  expect(r.frames[345].hp).toBe(0);
 });
 it('已起招的飞蛾不会被翼霜回溯封招，靠得太近仍可从地面出爪',()=>{
   const late=play({fresh:true,row:32,cast:318,end:388});
   expect(late.frames[329]).toMatchObject({move:'moth-0',phase:'startup',wing:0});
   expect(late.fan).toEqual(Array.from({length:3},()=>[330,'market/mob1',28]));
   expect(late.catches).toEqual([]);
-  const greed=play({fresh:true,row:45,cast:282,end:442});
-  expect(greed.catches).toEqual([[300,'market/mob1','ice-wing']]);
-  expect(greed.hurt).toEqual([[434,'moth-1',16]]);
+  const greed=play({fresh:true,row:42,cast:285,end:462});
+  expect(greed.catches).toEqual([[302,'market/mob1','ice-wing']]);
+  expect(greed.hurt).toEqual([[446,'moth-1',16]]);
 });

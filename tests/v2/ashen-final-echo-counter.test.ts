@@ -64,7 +64,7 @@ function drive(distance:number,stay=false){
   contacts:events.filter(e=>e.type==='hit'&&e.actorId==='player'&&e.targetId===foe.uid).map(e=>[e.time,e.amount,e.data?.opening===true])};
 }
 it('真终战原生门档：贴身留下两道实际倒影，第二道击中王时才有1.7秒真追击，并且第三道停止',()=>{
- const root=drive(44),wide=drive(76);
+ const root=drive(34),wide=drive(76);
  expect(root.waves).toHaveLength(3);
  expect(root.hurts).toEqual([]);expect(wide.hurts).toEqual([]);
  expect(root.pulses).toHaveLength(2);expect(wide.pulses).toHaveLength(3);
@@ -75,8 +75,18 @@ it('真终战原生门档：贴身留下两道实际倒影，第二道击中王�
  expect(root.contacts.some(e=>e[2]===false)).toBe(true);
 });
 it('同一贴身双响，没走出真正落点依旧吃伤，反噬不送无敌',()=>{
- const stay=drive(44,true);
+ const stay=drive(34,true);
  expect(stay.pulses).toHaveLength(2);
  expect(stay.hurts).toEqual([51,51]);
  expect(stay.openings).toHaveLength(1);
+});
+
+it('边缘贴近只让第三道真倒影反噬，不提前取消还没取得的惩罚',()=>{
+ const edge=drive(44);
+ expect(edge.pulses).toHaveLength(3);
+ expect(edge.hurts).toEqual([]);
+ expect(edge.openings).toHaveLength(1);
+ expect(edge.pulses.slice(0,2).every(p=>p.time<edge.cracked)).toBe(true);
+ expect(edge.pulses[2].time).toBe(edge.cracked);
+ expect(edge.openings[0]).toMatchObject({time:edge.cracked,duration:1.7});
 });

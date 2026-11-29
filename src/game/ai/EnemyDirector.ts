@@ -113,7 +113,11 @@ export class EnemyDirector {
         return reach>=-12&&reach<=z.width&&rear>=8&&rear<=96&&
           Math.abs(t.watched.y-z.y)<=z.depth&&ay<=34;
       });
-    const waiting=behindCleaver||active.length>=tempo.attackLimit||time-this.lastAttack<tempo.spacing;
+    const tier=d.tier;
+    const sameTier=(tier==='grunt'||tier==='elite')?allies.filter(e=>e!==self&&!e.dead&&e.tier===tier&&
+      (e.action?.phase==='startup'||e.action?.phase==='active')).length:0;
+    const atTierCap=tier==='grunt'?sameTier>=2:tier==='elite'?sameTier>=1:false;
+    const waiting=behindCleaver||atTierCap||active.length>=tempo.attackLimit||time-this.lastAttack<tempo.spacing;
     const follow=d.moves[1]?.id,contract=contractElites.has(d.id),ranged=backline(d);
     const screened=ranged&&allies.some(a=>a!==self&&!a.dead&&!a.statuses?.anchor&&(a.x-self.x)*face>8&&
       (a.x-self.x)*face<Math.min(ax,165)&&Math.abs(a.y-(self.y+dy*(a.x-self.x)/(dx||1)))<21);
@@ -166,7 +170,8 @@ export class EnemyDirector {
       const gap=o.difficulty==='challenge'?.22:.37;
       const vestry=self.uid.startsWith('vestry/')&&(d.id==='moth'||d.id==='bellsentinel');
       const weighted=choices.map(raw=>{
-        const m={...raw,windup:Math.max(.43,raw.windup*tempo.windup*(self.phase===2?.94:1)),recovery:raw.recovery*tempo.recovery};
+        const baseWindup=raw.windup*tempo.windup*(self.phase===2?.94:1),bounds=raw.windupBounds;
+        const m={...raw,windup:bounds?bound(baseWindup,bounds[0],bounds[1]):Math.max(.43,baseWindup),recovery:raw.recovery*tempo.recovery};
         if(m.kind==='ritual'&&m.mechanic==='root'){m.active=3.56;m.recovery=.94*tempo.recovery;}
         const speed=m.speed??520;
         const rush=m.kind==='charge'&&isLaneRush(m.id)?planLaneRush(self,t.watched,o.width,face,m):undefined;

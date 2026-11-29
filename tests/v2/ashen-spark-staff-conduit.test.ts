@@ -98,7 +98,7 @@ it.each(['connect','frost'] as const)('standard first room: %s staff holds only 
   expect(new Set(frames.filter(f=>f.phase==='startup').map(body))).toEqual(new Set(['iceburst/0','meteor/0']));
   expect(frames.find(f=>f.phase==='recovery')&&body(frames.find(f=>f.phase==='recovery')!)).toBe('meteor/2');
   expect(body(frames.at(-1)!)).toBe('chain/2');
-  expect(bodyAt.mp).toBeCloseTo(arm==='frost'?77.32:88,7);
+  expect(bodyAt.mp).toBeCloseTo(arm==='frost'?77.21333333333334:88,7);
   expect(first.e.targetId).toBe(arm==='frost'?'path/mob1':'path/mob0');
   if(arm==='frost'){
     expect(first.e.data?.primed).toBe(true);expect(got.hits).toContainEqual(['path/mob1',27,false]);

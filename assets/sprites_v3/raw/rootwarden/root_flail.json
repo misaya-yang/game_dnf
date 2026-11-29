@@ -1,0 +1,140 @@
+{
+  "grid": [
+    3,
+    2
+  ],
+  "frames": [
+    {
+      "hand": [
+        201,
+        360
+      ],
+      "tip": [
+        424,
+        388
+      ],
+      "phase": "startup",
+      "ms": 44
+    },
+    {
+      "hand": [
+        294,
+        91
+      ],
+      "tip": [
+        121,
+        19
+      ],
+      "phase": "active",
+      "ms": 29
+    },
+    {
+      "hand": [
+        292,
+        293
+      ],
+      "tip": [
+        416,
+        385
+      ],
+      "phase": "recovery",
+      "ms": 37
+    },
+    {
+      "hand": [
+        282,
+        176
+      ],
+      "tip": [
+        381,
+        47
+      ],
+      "phase": "recovery",
+      "ms": 46
+    },
+    {
+      "hand": [
+        281,
+        303
+      ],
+      "tip": [
+        411,
+        387
+      ],
+      "phase": "recovery",
+      "ms": 58
+    },
+    {
+      "hand": [
+        183,
+        255
+      ],
+      "tip": [
+        372,
+        334
+      ],
+      "phase": "recovery",
+      "ms": 65
+    }
+  ],
+  "tracks": {
+    "third": {
+      "startup": [
+        0,
+        1
+      ],
+      "active": [
+        2
+      ],
+      "recovery": [
+        5
+      ]
+    },
+    "third_late": {
+      "startup": [
+        0,
+        1
+      ],
+      "active": [
+        2
+      ],
+      "recovery": [
+        5
+      ]
+    },
+    "lift": {
+      "startup": [
+        0
+      ],
+      "active": [
+        3
+      ],
+      "recovery": [
+        5
+      ]
+    },
+    "end": {
+      "startup": [
+        1
+      ],
+      "active": [
+        4
+      ],
+      "recovery": [
+        5
+      ]
+    },
+    "end_late": {
+      "startup": [
+        0,
+        1
+      ],
+      "active": [
+        4
+      ],
+      "recovery": [
+        5
+      ]
+    }
+  }
+}

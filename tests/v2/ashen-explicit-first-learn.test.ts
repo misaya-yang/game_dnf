@@ -109,7 +109,12 @@ describe('首通回城，选择空 V 槽后的一次领悟要兑现为真实新�
    hooks.state.clear();const {c,store}=game(p),ui=learnThroughUi(skill,true);ui.onClick!();
    const cold=Campaign.load(store)!;expect(cold.enterDungeon('rootcourt')).toBe(true);
    const room=Campaign.load(store)!;expect(room.currentRoom()?.key).toBe('path');
-   const r=fight(room,p,oldTrace?'KeyC':'KeyV',{walk:60,wait:30,side:p.id==='swordsman'?13:0,follow:p.id==='swordsman'?104:-1});
+   // Re-time only the sword pressure replay for FR1.1, keeping both
+   // builds on the exact same physical inputs and the original outcomes.
+   const recipe=p.id==='swordsman'
+     ? (oldTrace?{walk:60,wait:30,side:13,follow:104}:{walk:58,wait:43,side:9,follow:113})
+     : {walk:60,wait:30,side:0,follow:-1};
+   const r=fight(room,p,oldTrace?'KeyC':'KeyV',recipe);
    return {skill,r};
   });
   const [control,pierce]=out.map(x=>x.r);

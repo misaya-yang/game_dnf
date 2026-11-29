@@ -28,15 +28,15 @@ function drive(keys:Pattern[],cap=140){
 }
 const setup:Pattern[]=[[0,'KeyD','down'],[44,'KeyD','up'],[56,'KeyF','tap']];
 it('真实唱席空槽不吞同拍的合法闪切；晚一拍没有免费保护',()=>{
-  const empty=drive([...setup,[112,'KeyC','tap'],[112,'KeyR','tap']]);
-  const clean=drive([...setup,[112,'KeyR','tap']]);
-  const late=drive([...setup,[112,'KeyC','tap'],[113,'KeyR','tap']]);
+  const empty=drive([...setup,[113,'KeyC','tap'],[113,'KeyR','tap']]);
+  const clean=drive([...setup,[113,'KeyR','tap']]);
+  const late=drive([...setup,[113,'KeyC','tap'],[114,'KeyR','tap']]);
   expect(empty.hits('reed_wave')[0]).toMatchObject({t:96,v:{targetId:'choir/mob2'}});
-  expect(empty.starts('ashen_step')).toEqual([112]);
-  expect(empty.hits('ashen_step')[0]).toMatchObject({t:116,v:{targetId:'choir/mob0',amount:24}});
+  expect(empty.starts('ashen_step')).toEqual([113]);
+  expect(empty.hits('ashen_step')[0]).toMatchObject({t:117,v:{targetId:'choir/mob0',amount:24}});
   expect(empty.incoming).toEqual([]);expect(empty.e).toEqual(clean.e);expect(empty.trace).toEqual(clean.trace);
   expect(late.starts('ashen_step')).toEqual([]);
-  expect(late.incoming[0]).toMatchObject({t:112,v:{moveId:'censer-0',amount:25}});
+  expect(late.incoming[0]).toMatchObject({t:113,v:{moveId:'censer-0',amount:25}});
 });
 it('无效空槽不占有序缓冲容量，也不挤掉快转完的真实付费槽',()=>{
   const rejected=Array.from({length:12},(_,n)=>[112,n%2?'KeyC':'KeyV','tap'] as const);

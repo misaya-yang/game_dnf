@@ -66,7 +66,7 @@ it('真小径追割：等整个身体过去再回线，刀仍按原速跑，已�
  expect(a.frames[255]).toMatchObject({a:[239.0882,447.1995,0,100,-1],phase:'recovery',opening:1.05});
  expect(a.riposte).toHaveLength(1);
  expect(a.riposte[0]).toMatchObject({tick:256,targetId:ash,amount:38,data:{opening:true}});
- expect(a.events.find(e=>e.moveId===dog&&e.phase==='strike')).toMatchObject({tick:277,actorId:'path/mob1'});
+ expect(a.events.find(e=>e.moveId===dog&&e.phase==='strike')).toMatchObject({tick:285,actorId:'path/mob1'});
  expect(a.hits).toEqual([]);
 });
 
@@ -80,9 +80,9 @@ it('同脚提前返线仍真吃12，半身重叠与正面追割也不被放过',
    expect(s.beat('opening')).toBeUndefined();
  }
  expect(early.frames[233]).toMatchObject({front:5.7827,p:[355.7167,408.3553,0,208,1]});
- expect(early.hits).toEqual([[233,chase,12],[295,dog,18]]);
+ expect(early.hits).toEqual([[233,chase,12],[299,dog,18]]);
  expect(early.riposte[0]).toMatchObject({tick:255,targetId:ash,amount:30,data:{opening:false}});
  expect(shoulder.frames[237]).toMatchObject({front:-16.4974,bodyX:19});
- expect(shoulder.hits).toEqual([[237,chase,12],[293,dog,18]]);
- expect(direct.hits).toEqual([[232,chase,12],[290,dog,18]]);
+ expect(shoulder.hits).toEqual([[237,chase,12],[295,dog,18]]);
+ expect(direct.hits).toEqual([[232,chase,12],[292,dog,18]]);
 });

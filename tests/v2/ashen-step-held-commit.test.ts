@@ -58,11 +58,11 @@ it('炭窑真实J1接地面R：一直按J保第三刀；主动松按仍能比它
  expect(held.frames[142]).toMatchObject({foot:[358.65791,404.95466,0],hp:220,stamina:110,action:['ground_1','recovery',.20]});
  for(const a of [held,released,fresh,dodge])expect(a.frames[143]).toMatchObject({iframes:.18,stamina:92,cool:5.5});
  // A held J must exactly match the original R-alone result through the first recovery step.
- expect(held.frames.slice(143,166)).toEqual(released.frames.slice(143,166));
+ expect(held.frames.slice(143,171)).toEqual(released.frames.slice(143,171));
  expect(held.beats).toEqual([[147,1],[153,2],[159,3]]);
  expect(held.hits(rush)).toEqual([[159,bow,22]]);
- expect(held.trace('ground_1','start').map(x=>x.n)).toEqual([166]);
- expect(held.hits('ground_1')).toEqual([[169,bow,23]]);
+ expect(held.trace('ground_1','start').map(x=>x.n)).toEqual([171]);
+ expect(held.hits('ground_1')).toEqual([[175,bow,23]]);
  expect(fresh.beats).toEqual([[147,1],[153,2]]);
  expect(fresh.trace(rush,'cancel')[0]).toMatchObject({n:157,e:{kind:'ground_1'}});
  expect(fresh.hits(rush)).toEqual([]);expect(fresh.hits('ground_1')).toEqual([[161,bow,23]]);
@@ -72,11 +72,11 @@ it('炭窑真实J1接地面R：一直按J保第三刀；主动松按仍能比它
 it('同脚位斜掠命中护卫而非后弓，反错线仍真空；空气连击和可用的剑潮照旧',()=>{
  const toward=play('hold',1),leave=play('release',1),wrong=play('hold',-1),air=play('air',1),wave=play('wave'),far=play('wave-far');
  expect(toward.frames.slice(0,143)).toEqual(wrong.frames.slice(0,143));
- expect(toward.frames.slice(143,165)).toEqual(leave.frames.slice(143,165));
- expect(toward.beats).toEqual([[147,1],[155,2],[161,3]]);
+ expect(toward.frames.slice(143,167)).toEqual(leave.frames.slice(143,167));
+ expect(toward.beats).toEqual([[147,1],[157,2],[163,3]]);
  expect(toward.hits(rush)).toEqual([[147,cleaver,19]]);
  expect(toward.hits()).toEqual([[147,cleaver,19]]);
- expect(toward.trace('ground_1','start')[0]?.n).toBe(165);
+ expect(toward.trace('ground_1','start')[0]?.n).toBe(167);
  expect(wrong.beats).toEqual([[147,1],[153,2],[159,3]]);
  expect(wrong.hits()).toEqual([]);
  expect(wrong.frames[162].action).toEqual([rush,'recovery',.31667]);

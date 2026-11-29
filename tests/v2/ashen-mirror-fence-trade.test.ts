@@ -75,7 +75,7 @@ it('真实雪沟：用活镜接住亡卒后交余壳给地面冰栏，拦下奔�
   expect(placed.harm).toEqual([]);expect(kept.harm).toEqual([]);
   expect(kept.hits).toEqual([[177,'storm_lance','trench/mob2',124]]);
   expect(placed.hits.filter(x=>x[1]==='storm_lance')).toEqual([
-    [158,'storm_lance','trench/mob1',124],[181,'storm_lance','trench/mob2',124],
+    [158,'storm_lance','trench/mob1',124],[189,'storm_lance','trench/mob2',124],
   ]);
   expect(placed.select(e=>e.type==='kill'&&e.targetId==='trench/mob1')).toHaveLength(1);
   expect(kept.select(e=>e.type==='kill')).toHaveLength(0);
@@ -85,7 +85,7 @@ it('读错时壳比栏值钱；早按、斜按、结束后均不吞余盾',()=>{
   expect(placed.frames.slice(0,114)).toEqual(kept.frames.slice(0,114));
   expect(placed.absorbed).toEqual([[113,'trench/mob0','frostdead-1',27.28]]);
   expect(placed.paid).toEqual([[114,'rime_bolt',59.92]]);
-  expect(placed.wall).toEqual([]);expect(placed.harm).toEqual([[234,'icecharger-0',37],[271,'frostdead-0',31]]);
+  expect(placed.wall).toEqual([]);expect(placed.harm).toEqual([[234,'icecharger-0',37],[273,'frostdead-0',31]]);
   expect(kept.absorbed).toContainEqual([234,'trench/mob1','icecharger-0',36.96]);
   expect(kept.harm).toEqual([[268,'frostdead-0',8]]);
   for(const x of [{...late,needle:113},{...late,needle:131},{...late,diagonal:true as const},{...late,ward:0}]){

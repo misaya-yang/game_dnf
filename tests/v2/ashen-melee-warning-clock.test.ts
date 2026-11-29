@@ -17,7 +17,7 @@ describe('负薪亡卒真最后有效斩击与地面预警同一拍',()=>{
    const zone=()=>s.snapshot.zones.find(z=>z.owner===guard.uid&&z.kind==='tell-melee');
    let wind=-1,firstActive=-1,lastActive=-1;
    try{
-    for(let t=0;t<=214;t++){
+    for(let t=0;t<=216;t++){
      if(t===146)keys.setKey('KeyW',true);if(t===157)keys.setKey('KeyW',false);
      if(t===209&&comeBack)keys.setKey('KeyS',true);
      s.update(d,keys.sample());
@@ -29,7 +29,7 @@ describe('负薪亡卒真最后有效斩击与地面预警同一拍',()=>{
       if(e.type==='hit'&&e.targetId==='player')hits.push([t,e.amount!,zone()?.active]);
      }
     }
-    expect(wind).toBe(145);expect(firstActive).toBe(201);expect(lastActive).toBe(comeBack?212:209); // Contact holds the already active snapshot through three stop calls.
+    expect(wind).toBe(145);expect(firstActive).toBe(201);expect(lastActive).toBe(comeBack?214:209); // Contact holds the already active snapshot through five stop calls.
     expect(states.every(([,phase,active])=>phase==='active'?active===true:phase==='startup'?active===false:active===undefined)).toBe(true);
     return hits;
    }finally{keys.dispose();s.dispose();}

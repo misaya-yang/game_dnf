@@ -1,0 +1,235 @@
+{
+  "image": "chop_triple.webp",
+  "role": "rootwarden",
+  "action": "chop_triple",
+  "frameWidth": 769,
+  "frameHeight": 454,
+  "frames": [
+    {
+      "hand": [
+        484,
+        270
+      ],
+      "tip": [
+        690,
+        323
+      ],
+      "phase": "startup",
+      "ms": 44,
+      "foot": [
+        421,
+        397
+      ],
+      "emit": [
+        690,
+        323
+      ]
+    },
+    {
+      "hand": [
+        610,
+        226
+      ],
+      "tip": [
+        749,
+        243
+      ],
+      "phase": "startup",
+      "ms": 56,
+      "foot": [
+        421,
+        397
+      ],
+      "emit": [
+        749,
+        243
+      ]
+    },
+    {
+      "hand": [
+        496,
+        260
+      ],
+      "tip": [
+        346,
+        331
+      ],
+      "phase": "active",
+      "ms": 23,
+      "foot": [
+        421,
+        397
+      ],
+      "emit": [
+        346,
+        331
+      ]
+    },
+    {
+      "hand": [
+        598,
+        213
+      ],
+      "tip": [
+        741,
+        218
+      ],
+      "phase": "active",
+      "ms": 29,
+      "foot": [
+        421,
+        397
+      ],
+      "emit": [
+        741,
+        218
+      ]
+    },
+    {
+      "hand": [
+        598,
+        171
+      ],
+      "tip": [
+        710,
+        46
+      ],
+      "phase": "recovery",
+      "ms": 37,
+      "foot": [
+        421,
+        397
+      ],
+      "emit": [
+        710,
+        46
+      ]
+    },
+    {
+      "hand": [
+        422,
+        68
+      ],
+      "tip": [
+        652,
+        80
+      ],
+      "phase": "recovery",
+      "ms": 46,
+      "foot": [
+        421,
+        397
+      ],
+      "emit": [
+        652,
+        80
+      ]
+    },
+    {
+      "hand": [
+        267,
+        274
+      ],
+      "tip": [
+        436,
+        390
+      ],
+      "phase": "recovery",
+      "ms": 58,
+      "foot": [
+        421,
+        397
+      ],
+      "emit": [
+        436,
+        390
+      ]
+    },
+    {
+      "hand": [
+        455,
+        275
+      ],
+      "tip": [
+        656,
+        358
+      ],
+      "phase": "recovery",
+      "ms": 65,
+      "foot": [
+        421,
+        397
+      ],
+      "emit": [
+        656,
+        358
+      ]
+    }
+  ],
+  "grid": [
+    4,
+    2
+  ],
+  "pivot": [
+    421,
+    397
+  ],
+  "bodyHeight": 394,
+  "tracks": {
+    "entry": {
+      "startup": [
+        0
+      ],
+      "active": [
+        1
+      ],
+      "recovery": [
+        2
+      ]
+    },
+    "return": {
+      "startup": [
+        2
+      ],
+      "active": [
+        3
+      ],
+      "recovery": [
+        0
+      ]
+    },
+    "lift": {
+      "startup": [
+        2
+      ],
+      "active": [
+        4
+      ],
+      "recovery": [
+        7
+      ]
+    },
+    "hold_short": {
+      "startup": [
+        5
+      ],
+      "active": [
+        6
+      ],
+      "recovery": [
+        7
+      ]
+    },
+    "hold_long": {
+      "startup": [
+        5
+      ],
+      "active": [
+        6
+      ],
+      "recovery": [
+        7
+      ]
+    }
+  }
+}

@@ -37,10 +37,10 @@ function paint(effects:boolean){
   cameras:{main:{worldView:viewport,shake(){}}}} as unknown as Phaser.Scene;
  const fx=new CombatEffects(scene,{effects,reducedFlash:true,reducedShake:true,muted:true}),frames=[];
  try{
-  for(let t=0;t<450;t++){
+  for(let t=0;t<480;t++){
    if(t===0)input.setKey('KeyD',true);if(t===34)input.setKey('KeyD',false);
-   if(t===90)input.setKey('KeyS',true);if(t===105)input.setKey('KeyS',false);
-   if(t===167)input.setKey('KeyA',true);if(t===205)input.setKey('KeyA',false);
+   if(t===90)input.setKey('KeyS',true);if(t===110)input.setKey('KeyS',false);
+   if(t===167)input.setKey('KeyA',true);if(t===209)input.setKey('KeyA',false);
    sim.update(1/60,input.sample());const f=sim.snapshot,e=sim.drainEvents(),actors=[f.player,...f.enemies];
    for(const a of actors){
     let v=views.get(a.uid);if(!v){v=new ActorView(scene,a);views.set(a.uid,v);}
@@ -61,13 +61,13 @@ function paint(effects:boolean){
 
 it('空饷行营真存档：被挡拖刀的可见后护手才亮，身体与长线警告留着；低和正常绘制相同',()=>{
  for(const v of [paint(false),paint(true)]){
-  const crowd=v[368];
+  const crowd=v[372];
   expect(crowd).toMatchObject({ph:'startup',ink:true,warn:true,glint:{wrist:true,edge:ice}});
   expect(crowd.clear).toBeUndefined();expect(crowd.culled).toBeUndefined();
   expect(crowd.glint!.points).toHaveLength(3);
-  expect(v[376].ink).toBe(false);
+  expect(v[387].ink).toBe(false);
   expect(v[89]).toMatchObject({damage:[27],ink:false});
-  expect(v[440]).toMatchObject({damage:[27],ink:false,ph:'active'});
-  expect(v.filter(q=>q.ink).map(q=>q.t)).toEqual([366,367,368,369,370,371,372,381,382,383,384]);
+  expect(v[459]).toMatchObject({damage:[27],ink:false,ph:'active'});
+  expect(v.filter(q=>q.ink).map(q=>q.t)).toEqual([372,373,374,375,376,377,378,379,380,381,382,383,384,385,386]);
  }
 });

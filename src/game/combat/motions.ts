@@ -15,12 +15,12 @@ const authored = (id: string, name: string, blade: BladeShape, startup: number, 
   ({id,name,family:'light',blade,startup,active,recovery,reach,lane,travel,power,poise,knock,...extra});
 
 export const groundChain = [
-  authored('ground_1','探锋','cut',.050,.078,.135,113,29,16,.93,13,23),
-  authored('ground_2','回刃','back',.053,.083,.145,130,36,9,1.04,16,16),
-  authored('ground_3','贯步','thrust',.096,.094,.165,147,26,43,1.18,20,71),
-  authored('ground_4','挑烬','rise',.110,.102,.15,122,34,17,1.09,23,24,{launch:410}),
-  authored('ground_5','回环','wheel',.070,.112,.16,148,38,22,1.20,21,34),
-  authored('ground_6','断誓','heavy',.157,.116,.25,152,34,33,1.53,54,245,{slam:true,heavyContact:true})
+  authored('ground_1','探锋','cut',.06,.078,.135,113,44,16,.93,13,23),
+  authored('ground_2','回刃','back',.053,.083,.145,130,44,14,1.04,16,16),
+  authored('ground_3','贯步','thrust',.096,.094,.165,147,46,43,1.18,20,71),
+  authored('ground_4','挑烬','rise',.110,.102,.15,122,46,17,1.09,23,24,{launch:410}),
+  authored('ground_5','回环','wheel',.070,.112,.16,148,48,22,1.20,21,34),
+  authored('ground_6','断誓','heavy',.157,.116,.25,152,48,33,1.53,54,245,{slam:true,heavyContact:true})
 ];
 export const airChain = [
   authored('air_1','飞切','cut',.063,.072,.13,125,34,21,1.03,15,26,{launch:165}),

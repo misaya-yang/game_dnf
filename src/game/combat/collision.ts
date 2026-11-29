@@ -6,8 +6,8 @@ import type {BladeShape,Motion} from './motions';
 type Blade=ReturnType<typeof bladeSample>;
 // The first authored sample holds the overhead load; the next key cuts.
 // Sharing a rig (e.g. riposte) does not make another move use this gate.
-const finisherCut=bladeKeys('ground_6')[1],neutralHeavyCut=bladeKeys('sword_heavy')[1];
-export const downstrokeCommit=(id:string)=>id==='ground_6'?finisherCut:id==='sword_heavy'?neutralHeavyCut:0;
+const neutralHeavyCut=bladeKeys('sword_heavy')[1];
+export const downstrokeCommit=(id:string)=>id==='sword_heavy'?neutralHeavyCut:0;
 const legacyMoves:Record<BladeShape,string>={cut:'ground_1',back:'ground_2',thrust:'ground_3',rise:'ground_4',wheel:'ground_5',heavy:'sword_heavy',fall:'air_3'};
 /** Legacy preview entry point. Live combat asks for the move's painted pose by id. */
 export function bladeTrace(shape:BladeShape,_reach:number,t:number){return bladeSample(legacyMoves[shape],t);}

@@ -27,7 +27,7 @@ function run(room:Location,play:Play){
     difficulty:'standard',seed:c.state.runCounter+17});
   s.restore(c.checkpoint()!);
   const input=new InputController(new EventTarget() as Window),p=s.player;
-  const actAt=room==='choir'?69:room==='vestry'?100:86;
+  const actAt=room==='choir'?69:room==='vestry'?105:87;
   const beginAt=room==='choir'?20:room==='vestry'?56:40;
   const keys:Edge[]=[[0,'KeyD',true],[beginAt,'KeyJ',true]];
   if(room!=='script'){
@@ -41,15 +41,15 @@ function run(room:Location,play:Play){
   else if(play!=='keepJ'){
     if(play==='away'||play==='toward')keys.push([n,play==='away'?'KeyA':'KeyD',true]);
     keys.push([n,'Space',true],[n+1,'Space',false]);
-    if(play==='away'||play==='toward')keys.push([n+8,play==='away'?'KeyA':'KeyD',false]);
+    if(play==='away'||play==='toward')keys.push([n+11,play==='away'?'KeyA':'KeyD',false]);
   }
   let contact:{t:number,v:CombatEvent}|undefined,debit:number|undefined;
   let atHit={x:0,y:0,z:0,h:0},after={...atHit};const journal:{t:number,v:CombatEvent}[]=[];
-  for(let t=0;t<=actAt+37;t++){
+  for(let t=0;t<=actAt+55;t++){
     for(const [at,key,down]of keys)if(at===t)input.setKey(key,down);
     const st=p.stamina;s.update(1/60,input.sample());
     if(t===actAt)atHit={x:p.x,y:p.y,z:p.z,h:p.hp};
-    if(t===actAt+15)after={x:p.x,y:p.y,z:p.z,h:p.hp};
+    if(t===actAt+18)after={x:p.x,y:p.y,z:p.z,h:p.hp};
     for(const v of s.drainEvents()){
       journal.push({t,v});
       if(v.type==='hit'&&v.actorId==='player'&&v.moveId==='ground_4'&&!contact)contact={t,v};
@@ -61,7 +61,7 @@ function run(room:Location,play:Play){
   const elite=s.enemies.find(e=>e.uid===contact?.v.targetId)?.elite;
   const ev=journal.map(({t,v})=>[t,v.moveId,v.phase,v.dir,v.targetId]);input.dispose();s.dispose();return {contact,jump,hits,elite,debit,atHit,after,ev};
 }
-it.each([['vestry','vestry/mob0',100,104,true],['choir','choir/mob0',69,73,false]] as const)(
+it.each([['vestry','vestry/mob0',105,112,true],['choir','choir/mob0',69,76,false]] as const)(
   '%s：同一真J4挑升之后朝后+A/Space出普通后跳，不被牵回去；中立仍追', (room,id,hit,jump,isElite)=>{
     const retreat=run(room,'away'),forward=run(room,'toward'),neutral=run(room,'neutral'),air=run(room,'airJ');
     for(const v of [retreat,forward,neutral,air]){
@@ -78,12 +78,12 @@ it('同一精英可以继续 J5→J6 把他砸回地面或原窗口接11气力�
   const ground=run('vestry','keepJ'),fire=run('vestry','Q');
   expect(ground.jump).toBeUndefined();expect(ground.hits('ground_5')).toEqual([['vestry/mob0',47]]);
   expect(ground.hits('ground_6')).toEqual([['vestry/mob0',60]]);
-  expect(ground.ev).toContainEqual([132,'ground_6',undefined,1,'vestry/mob0']);
+  expect(ground.ev).toContainEqual([143,'ground_6',undefined,1,'vestry/mob0']);
   expect(fire.jump).toBeUndefined();expect(fire.hits('cinder_slash')).toEqual([['vestry/mob0',82]]);
   expect(fire.debit).toBe(11);expect(fire.ev.some(e=>e[1]==='cinder_slash'&&e[2]==='confirm')).toBe(true);
 });
 it('回廊真盾只格挡并未挑起时，按A+Space不白送J4跳取消',()=>{
   const block=run('script','away');
-  expect(block.contact).toMatchObject({t:86,v:{targetId:'script/mob1',amount:19,data:{impact:'guard',blocked:true}}});
+  expect(block.contact).toMatchObject({t:87,v:{targetId:'script/mob1',amount:19,data:{impact:'guard',blocked:true}}});
   expect(block.jump).toBeUndefined();
 });

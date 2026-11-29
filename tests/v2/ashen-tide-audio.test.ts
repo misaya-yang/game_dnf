@@ -22,9 +22,9 @@ function mixer(){
 type Arm='return'|'corner'|'stay'|'cancel'|'full';
 type Edge=readonly [number,string,boolean];
 const tap=(t:number,k:string):Edge[]=>[[t,k,true],[t,k,false]];
-// The aligned attack pair differs only by V at #510, well after the first splash.
+// The aligned attack pair differs only by V at #515, well after the first splash.
 const fight:Edge[]=[[0,'KeyD',true],[90,'KeyJ',true],[169,'KeyD',false],...tap(170,'KeyV'),[199,'KeyD',true],[200,'KeyD',false],
-  ...tap(255,'KeyR'),[304,'KeyA',true],[322,'KeyA',false],...tap(340,'KeyQ'),...tap(425,'KeyE'),[472,'KeyD',true],
+  ...tap(255,'KeyR'),[304,'KeyA',true],[322,'KeyA',false],...tap(340,'KeyQ'),...tap(433,'KeyE'),[472,'KeyD',true],
   [495,'KeyD',false],[511,'KeyD',true],[512,'KeyD',false]];
 function replay(arm:Arm,settings=low){
   expect(createHash('sha256').update(raw).digest('hex')).toBe('2440d0d3da4c37a1cdacb7195eaef6b223aac72ba3c33c7b1f041fe7b540da31');
@@ -34,7 +34,7 @@ function replay(arm:Arm,settings=low){
     difficulty:c.state.difficulty,seed:c.state.runCounter+17});game.restore(c.checkpoint()!);
   const ctl=new InputController(new EventTarget() as Window),p=game.player,probe=mixer();
   const journal:Array<CombatEvent&{tick:number}>=[],sounds=new Map<number,{note:number[];noise:number[]}>();
-  const fightArm=arm==='full'||arm==='cancel',tape=arm==='cancel'?[...fight,...tap(510,'KeyV')]:fight;
+  const fightArm=arm==='full'||arm==='cancel',tape=arm==='cancel'?[...fight,...tap(515,'KeyV')]:fight;
   let held=new Set<string>(),mark:ZoneViewState|undefined,first=0,circles=0;
   try{
     for(let tick=0;tick<620;tick++){
@@ -49,7 +49,7 @@ function replay(arm:Arm,settings=low){
       const events=game.drainEvents();journal.push(...events.map(e=>({...e,tick})));
       const a=probe.read(events,settings);if(a.note.length||a.noise.length)sounds.set(tick,a);
       for(const e of events)if(hazard(e)&&e.kind==='ritual-circle'){first||=e.time;circles++;}
-      if(!fightArm&&circles===2||fightArm&&tick===577)break;
+      if(!fightArm&&circles===2||fightArm&&tick===607)break;
     }
   }finally{ctl.dispose();game.dispose();probe.s.destroy();}
   const pulses=journal.filter(hazard),hits=journal.filter(e=>e.type==='hit'&&e.moveId===move&&e.targetId==='player');
@@ -79,11 +79,11 @@ describe('倒月潮井 · 首印、潮眼和末浪不共用一记风切',()=>{
   });
   it('相同的首印已经响，V 雷枪后真转相取消末浪和潮眼，无预播；静音保持、友效关闭照响',()=>{
     const full=replay('full'),cut=replay('cancel'),enabled=replay('full',{...low,effects:true}),muted=replay('full',{...low,muted:true});
-    expect(full.journal.filter(e=>e.tick<510)).toEqual(cut.journal.filter(e=>e.tick<510));
-    expect(cut.pulses.map(e=>[e.tick,e.kind])).toEqual([[467,'ritual-circle']]);expect(cut.at(467)).toEqual(full.at(467));
-    expect(cut.journal.find(e=>e.type==='phase')).toMatchObject({tick:543,phase:'2',actorId:'chief/chief'});
-    expect(full.pulses.map(e=>[e.tick,e.kind])).toEqual([[467,'ritual-circle'],[561,'ritual-safe'],[561,'ritual-circle']]);
-    expect(full.at(561).note.filter(n=>n===83)).toEqual([83]);expect([...cut.sounds.values()].flatMap(n=>n.note).filter(n=>n===83)).toEqual([]);
+    expect(full.journal.filter(e=>e.tick<515)).toEqual(cut.journal.filter(e=>e.tick<515));
+    expect(cut.pulses.map(e=>[e.tick,e.kind])).toEqual([[497,'ritual-circle']]);expect(cut.at(497)).toEqual(full.at(497));
+    expect(cut.journal.find(e=>e.type==='phase')).toMatchObject({tick:550,phase:'2',actorId:'chief/chief'});
+    expect(full.pulses.map(e=>[e.tick,e.kind])).toEqual([[497,'ritual-circle'],[601,'ritual-safe'],[601,'ritual-circle']]);
+    expect(full.at(601).note.filter(n=>n===83)).toEqual([83]);expect([...cut.sounds.values()].flatMap(n=>n.note).filter(n=>n===83)).toEqual([]);
     expect(full.sounds).toEqual(enabled.sounds);expect(muted.journal).toEqual(full.journal);
     expect(muted.sounds.size).toBe(0);expect(muted.ready).toBe(0);
   });

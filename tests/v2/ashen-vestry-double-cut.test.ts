@@ -81,6 +81,6 @@ describe('铅封衣室 · 镰柄反撩先扫、收柄、再撩',()=>{
     const {events}=replay('guard');
     expect(events.filter(e=>e.type==='hit'&&e.targetId==='player')).toEqual([]);
     expect(events.find(e=>e.type==='parry')).toMatchObject({tick:112,targetId:foe,moveId:move});
-    expect(events.find(e=>e.type==='hit'&&e.targetId===foe)).toMatchObject({tick:122,moveId:'mage_riposte',amount:151,data:{opening:true}});
+    expect(events.find(e=>e.type==='hit'&&e.targetId===foe)).toMatchObject({tick:128,moveId:'mage_riposte',amount:151,data:{opening:true}});
   });
 });

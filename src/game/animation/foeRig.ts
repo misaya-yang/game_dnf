@@ -23,7 +23,8 @@ function foeHeight(a:ActorViewState,id:string):number {
 }
 export function foeClip(a:ActorViewState,palette:string):string{
   if(palette==='rootnode')return a.dead?'down':a.pose==='idle'&&a.poseTime<.30?'cast':'idle';
-  if(a.dead||a.pose==='knockdown'||a.pose==='rise')return 'down';
+  if(a.dead||a.pose==='knockdown'||a.pose==='rise'||a.statuses.bossCollapse>0)return 'down';
+  if(a.statuses.bossTransition>0)return 'cast';
   // Don't play a grounded collapse merely because a launcher grants long stun.
   if(a.z>6&&a.stagger>0)return 'hurt';
   const guard=palette==='shield'?guardReaction(a.statuses.frontalBreak||0):null;
@@ -63,7 +64,11 @@ export function foeModel(a:ActorViewState,clip:string,stride:number):FrameModel 
   }
   else if(a.action){
     const f=phaseUnit(a.action);
-    if(sheet)return painted({sheet,index:phasedIndex(sheet,a.action.phase,f),physicalZ:false},height);
+    if(sheet){
+      const repeat=a.action.phase==='active'?a.action.repeatInterval:undefined;
+      const playback=repeat?clamp(((a.action.elapsed-a.action.startup)%repeat)/.13):f;
+      return painted({sheet,index:phasedIndex(sheet,a.action.phase,playback),physicalZ:false},height);
+    }
     if(isReapingDouble(a.action.id)&&a.action.phase==='active'){
       const age=a.action.elapsed-a.action.startup,interval=a.action.active-REAP_SWEEP;
       // Swung out, handle drawn back to the wind-up silhouette, then return cut.
@@ -109,9 +114,9 @@ export function foePresentationModel(a:ActorViewState,clip:string,stride:number)
       const low=!fold&&clip==='down';
       return painted({sheet:low?body.down:body.hurt,index:low?0:fold?(role==='charger'?0:1):2,physicalZ:false},foeHeight(a,role));
     }
-    const slide=Math.abs(a.vx);
-    if(clip==='hurt'&&!recoil&&slide>2&&slide<=36){
-      // Light steel only checks a shoulder or paw, not the whole body.
+    if(clip==='hurt'&&!recoil&&Math.abs(a.vx)>2){
+      // Use authored heavy/guard classification, not the legacy velocity cap.
+      // FR1.1 pushes light contacts farther without turning them into heavy folds.
       return painted({sheet:body.hurt,index:a.poseTime<.05?(role==='charger'?1:0):2,physicalZ:false},foeHeight(a,role));
     }
   }

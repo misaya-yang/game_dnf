@@ -74,7 +74,7 @@ describe('末个空中纯下重击方位',()=>{
  it.each(['active','buffered'] as const)('已有动作与原有队列不借末空边绕过取消门（%s）',arm=>{
   const r=replay(arm);expect(r.states[96].action).toBe('air_1');expect(r.land).toEqual([96]);
   const active=arm==='active';
-  expect(r.starts).toEqual([[active?94:95,'air_1',0],[active?106:107,'heel_break',8]]);
+  expect(r.starts).toEqual([[active?94:95,'air_1',0],[active?107:108,'heel_break',8]]);
  });
  it('原上挑和带横向的命令不借用纯下重击',()=>{
   expect(replay('up').starts).toEqual([[96,'sword_rise',6]]);
@@ -82,7 +82,7 @@ describe('末个空中纯下重击方位',()=>{
  });
  it('命中停顿读取的边按已有规则等待，不继承末空判定',()=>{
   const r=replay('frozen');expect(r.states[96].hitstop).toBeGreaterThan(0);
-  expect(r.land).toEqual([98]);expect(r.starts).toEqual([[98,'heel_break',8]]);
+  expect(r.land).toEqual([100]);expect(r.starts).toEqual([[100,'heel_break',8]]);
  });
  it('相同下降帧先被打断时，过早下重击不绕过硬直',()=>{
   const r=replay('hurt');expect(r.states[96].hitstop).toBeGreaterThan(0);

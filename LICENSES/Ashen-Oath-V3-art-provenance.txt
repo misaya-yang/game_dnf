@@ -1,0 +1,9 @@
+Ashen Oath v3 curated animation assets
+Source: generated with OpenAI image generation for this project, 2026-11-29.
+Reference: one canonical idle frame per character from the project's existing
+assets/sprites_v2/hero_sword/processed/idle.png and
+assets/sprites_v2/rootwarden/processed/idle.png. No external franchise assets.
+Approved opaque regions, pose choices, phase/frame timing and weapon socket
+placements were reviewed and adjusted for these game figures. Transparent atlas
+copies are derived from the approved RGBA sequences under assets/sprites_v3/raw.
+See design/ART_AND_AUDIO.md and design/playtest/v3/M6/REPORT.md for scope.

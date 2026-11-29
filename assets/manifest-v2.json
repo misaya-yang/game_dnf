@@ -53,6 +53,106 @@
     {
       "path": "assets/sprites_v2/hero_sword/trim-v1/index.json",
       "sha256": "8f08d28393c9d660adac7791e61a76042c3c304ab12d799544cb1fc415f8b730"
+    },
+    {
+      "path": "assets/sprites_v3/packed/hero_sword/air_1.json",
+      "sha256": "46fde829632fae67e2a9cbc54f564af95bab28e32dcb276f1e9fe1bc7100c652"
+    },
+    {
+      "path": "assets/sprites_v3/packed/hero_sword/air_2.json",
+      "sha256": "252094506bc216cd7117a6478d3d7b0e228d98e537eed704ca0a5791627eb500"
+    },
+    {
+      "path": "assets/sprites_v3/packed/hero_sword/air_3.json",
+      "sha256": "c6d889c10b403ab8ee505575f07d671a1c45456ff61612b89a203ae21e6b2b8b"
+    },
+    {
+      "path": "assets/sprites_v3/packed/hero_sword/ground_1.json",
+      "sha256": "299b764f596dbb3ae0f57df2d2b3b81fe9bbd3ff5a707b291229fffd1cb9efb3"
+    },
+    {
+      "path": "assets/sprites_v3/packed/hero_sword/ground_2.json",
+      "sha256": "fa93e7024d6cced05f6aecb9c1c62225f1f260a903bc26ed83185cb1d60b5338"
+    },
+    {
+      "path": "assets/sprites_v3/packed/hero_sword/ground_3.json",
+      "sha256": "e374391f4859e4e886c98ac7b83ff424436cd821530ff772a2ec513fb9316764"
+    },
+    {
+      "path": "assets/sprites_v3/packed/hero_sword/ground_4.json",
+      "sha256": "38ce168b3884e16d958f0cfbe32aabcd2857073545598e644111a4b74e7befd4"
+    },
+    {
+      "path": "assets/sprites_v3/packed/hero_sword/ground_5.json",
+      "sha256": "b120d71eaf1c37f01b513e60b170d2a85ae8c558c0fc244984b431f2ef3fab9b"
+    },
+    {
+      "path": "assets/sprites_v3/packed/hero_sword/ground_6.json",
+      "sha256": "920f4e25273d1d2c170b6572123ce63c5fe8a8d790f23d65ccb586f2831980f3"
+    },
+    {
+      "path": "assets/sprites_v3/packed/hero_sword/hurt_high.json",
+      "sha256": "40db71f242b5cd9232640c45665ed8a7e547d16116b91c52e20a3cf189f01e53"
+    },
+    {
+      "path": "assets/sprites_v3/packed/hero_sword/hurt_low.json",
+      "sha256": "66452740eb794dbb19b3a809d17289b6b365adad1373158ba961f46d8b04df60"
+    },
+    {
+      "path": "assets/sprites_v3/packed/hero_sword/knockdown.json",
+      "sha256": "9c3336b78ad0e5302be44532c245565a40b9aab94d16d170397eb1ddd0550c3c"
+    },
+    {
+      "path": "assets/sprites_v3/packed/hero_sword/sword_charge.json",
+      "sha256": "2b08c4bb694f73c25b80e71eea3f132222b76ac2db77140eb8ba68ec67e47ca8"
+    },
+    {
+      "path": "assets/sprites_v3/packed/hero_sword/sword_heavy.json",
+      "sha256": "19dbdadbb03746aa12405e453230eb22da34b9f7ec4b07e565ea245a3a085b1d"
+    },
+    {
+      "path": "assets/sprites_v3/packed/hero_sword/sword_lunge.json",
+      "sha256": "b635c1d98c2995c894f996644f58ee9b2d648aaf3679364946e7d88a7006443c"
+    },
+    {
+      "path": "assets/sprites_v3/packed/rootwarden/armor_charge.json",
+      "sha256": "d6bc95aea3b24b2b04d57f0b21489e1847ddf03389ba21c57aaf1af6902376b7"
+    },
+    {
+      "path": "assets/sprites_v3/packed/rootwarden/break.json",
+      "sha256": "0adbb1e996a7b1d3869f8161b2f515ee210d4672db32719c847153ec2f0887ad"
+    },
+    {
+      "path": "assets/sprites_v3/packed/rootwarden/chop_triple.json",
+      "sha256": "ccce353084fc2e3ecc6338b4db997cebb47f25ca2a0a083a9cc1c0dab3ff5cfb"
+    },
+    {
+      "path": "assets/sprites_v3/packed/rootwarden/grab.json",
+      "sha256": "60bf735e34da5782b3fa474467846ee6e0313df57031c3f2a3c9d76bb2a1c84d"
+    },
+    {
+      "path": "assets/sprites_v3/packed/rootwarden/hungry_roots.json",
+      "sha256": "804e58567c9390378dedb015a8744b6a991c21056ed3a8c36978eb24223f3c5c"
+    },
+    {
+      "path": "assets/sprites_v3/packed/rootwarden/hurt.json",
+      "sha256": "a3f75d3fac58bfbfb96b927135fe08f3b3970d5036a0152e7e02167a491740c6"
+    },
+    {
+      "path": "assets/sprites_v3/packed/rootwarden/root_flail.json",
+      "sha256": "00d7a82dd239b8c2adff963a397e91c4a3f6f6545cf066dcd3ccfd9836702871"
+    },
+    {
+      "path": "assets/sprites_v3/packed/rootwarden/root_lunge.json",
+      "sha256": "d233b353e2f7e0aa5b84094d1df04ab9491e403fa6abfc2545d3bf304aad56b3"
+    },
+    {
+      "path": "assets/sprites_v3/packed/rootwarden/spike_eruption.json",
+      "sha256": "a0dd4df0b842d75bfe435d0969d8c5ff782fcfa9973418ff0a59e1aa30ee4fb8"
+    },
+    {
+      "path": "assets/sprites_v3/packed/rootwarden/thorn_crown.json",
+      "sha256": "670782f225d2a5ff73c52eccc19d076ced60c7f29e14c96556322888fb19a9a0"
     }
   ],
   "files": [
@@ -1582,6 +1682,381 @@
       "action": "walk"
     },
     {
+      "key": "actor:v3_hero_sword:air_1",
+      "path": "assets/sprites_v3/packed/hero_sword/air_1.webp",
+      "consumer": "phaser",
+      "kind": "spritesheet",
+      "bytes": 467186,
+      "sha256": "0dcc7e3732d50f4e2547cdcc97dea6f918337a5d972108e53062bd725c6c8c90",
+      "width": 1648,
+      "height": 708,
+      "frameWidth": 412,
+      "frameHeight": 354,
+      "frames": 8,
+      "character": "hero_sword",
+      "action": "air_1"
+    },
+    {
+      "key": "actor:v3_hero_sword:air_2",
+      "path": "assets/sprites_v3/packed/hero_sword/air_2.webp",
+      "consumer": "phaser",
+      "kind": "spritesheet",
+      "bytes": 602176,
+      "sha256": "814b92e30fb646d0500807d0827572bc41e08e27e4157304f925ab3600281536",
+      "width": 1808,
+      "height": 752,
+      "frameWidth": 452,
+      "frameHeight": 376,
+      "frames": 8,
+      "character": "hero_sword",
+      "action": "air_2"
+    },
+    {
+      "key": "actor:v3_hero_sword:air_3",
+      "path": "assets/sprites_v3/packed/hero_sword/air_3.webp",
+      "consumer": "phaser",
+      "kind": "spritesheet",
+      "bytes": 359632,
+      "sha256": "6bf402086c818b6af68c933d1a1c06ae52c1c1af719d79681cb34698f94ee80a",
+      "width": 2060,
+      "height": 742,
+      "frameWidth": 515,
+      "frameHeight": 371,
+      "frames": 6,
+      "character": "hero_sword",
+      "action": "air_3"
+    },
+    {
+      "key": "actor:v3_hero_sword:ground_1",
+      "path": "assets/sprites_v3/packed/hero_sword/ground_1.webp",
+      "consumer": "phaser",
+      "kind": "spritesheet",
+      "bytes": 587496,
+      "sha256": "449c6b3d3bfb9bb10dcfc3bd1553bbfc4927d3838f45d70d3fe7756f8dc61844",
+      "width": 1720,
+      "height": 786,
+      "frameWidth": 430,
+      "frameHeight": 393,
+      "frames": 8,
+      "character": "hero_sword",
+      "action": "ground_1"
+    },
+    {
+      "key": "actor:v3_hero_sword:ground_2",
+      "path": "assets/sprites_v3/packed/hero_sword/ground_2.webp",
+      "consumer": "phaser",
+      "kind": "spritesheet",
+      "bytes": 1075590,
+      "sha256": "bffe00f5478693e06bfe56621801d11b46ce2b89f13477f5fee2e6b164f3f9bc",
+      "width": 1976,
+      "height": 902,
+      "frameWidth": 494,
+      "frameHeight": 451,
+      "frames": 8,
+      "character": "hero_sword",
+      "action": "ground_2"
+    },
+    {
+      "key": "actor:v3_hero_sword:ground_3",
+      "path": "assets/sprites_v3/packed/hero_sword/ground_3.webp",
+      "consumer": "phaser",
+      "kind": "spritesheet",
+      "bytes": 840870,
+      "sha256": "582c5496bc6bc54439227923a732e160ba76dde6b8ff54cdb76bbc1a7d5b9997",
+      "width": 2312,
+      "height": 902,
+      "frameWidth": 578,
+      "frameHeight": 451,
+      "frames": 8,
+      "character": "hero_sword",
+      "action": "ground_3"
+    },
+    {
+      "key": "actor:v3_hero_sword:ground_4",
+      "path": "assets/sprites_v3/packed/hero_sword/ground_4.webp",
+      "consumer": "phaser",
+      "kind": "spritesheet",
+      "bytes": 727458,
+      "sha256": "771611cb31560ef45271c03524c4109f153c77186765c8b2cc3fb25d8516e786",
+      "width": 1968,
+      "height": 900,
+      "frameWidth": 492,
+      "frameHeight": 450,
+      "frames": 8,
+      "character": "hero_sword",
+      "action": "ground_4"
+    },
+    {
+      "key": "actor:v3_hero_sword:ground_5",
+      "path": "assets/sprites_v3/packed/hero_sword/ground_5.webp",
+      "consumer": "phaser",
+      "kind": "spritesheet",
+      "bytes": 655000,
+      "sha256": "e5029b6d636bd7368037c21a6fb403b3a00b1ecaa841c7cdcac30bc59978344a",
+      "width": 1864,
+      "height": 798,
+      "frameWidth": 466,
+      "frameHeight": 399,
+      "frames": 8,
+      "character": "hero_sword",
+      "action": "ground_5"
+    },
+    {
+      "key": "actor:v3_hero_sword:ground_6",
+      "path": "assets/sprites_v3/packed/hero_sword/ground_6.webp",
+      "consumer": "phaser",
+      "kind": "spritesheet",
+      "bytes": 682510,
+      "sha256": "e438921604b8b0e743a24620961055785caf1fb1261498b7e69043fa9627d09b",
+      "width": 2520,
+      "height": 826,
+      "frameWidth": 630,
+      "frameHeight": 413,
+      "frames": 8,
+      "character": "hero_sword",
+      "action": "ground_6"
+    },
+    {
+      "key": "actor:v3_hero_sword:hurt_high",
+      "path": "assets/sprites_v3/packed/hero_sword/hurt_high.webp",
+      "consumer": "phaser",
+      "kind": "spritesheet",
+      "bytes": 342334,
+      "sha256": "aa0e89b350118b75836f28de4c685219f83bf118a7903bff94ff4c283eddeda4",
+      "width": 1336,
+      "height": 425,
+      "frameWidth": 334,
+      "frameHeight": 425,
+      "frames": 4,
+      "character": "hero_sword",
+      "action": "hurt_high"
+    },
+    {
+      "key": "actor:v3_hero_sword:hurt_low",
+      "path": "assets/sprites_v3/packed/hero_sword/hurt_low.webp",
+      "consumer": "phaser",
+      "kind": "spritesheet",
+      "bytes": 326408,
+      "sha256": "fcbf5c4ca86beab177ae7b6fe3c818ce550e184657da9b5bed3e76bd82108991",
+      "width": 1096,
+      "height": 399,
+      "frameWidth": 274,
+      "frameHeight": 399,
+      "frames": 4,
+      "character": "hero_sword",
+      "action": "hurt_low"
+    },
+    {
+      "key": "actor:v3_hero_sword:knockdown",
+      "path": "assets/sprites_v3/packed/hero_sword/knockdown.webp",
+      "consumer": "phaser",
+      "kind": "spritesheet",
+      "bytes": 66898,
+      "sha256": "ccb65fdf7890a501df580c60ae9535e9e781f5c319f4443fcb9f04a07951c785",
+      "width": 780,
+      "height": 80,
+      "frameWidth": 390,
+      "frameHeight": 80,
+      "frames": 2,
+      "character": "hero_sword",
+      "action": "knockdown"
+    },
+    {
+      "key": "actor:v3_hero_sword:sword_charge",
+      "path": "assets/sprites_v3/packed/hero_sword/sword_charge.webp",
+      "consumer": "phaser",
+      "kind": "spritesheet",
+      "bytes": 651156,
+      "sha256": "fe9ef01f7359d4c652da880419a89ea794e8918cdb753376865cfe05bf1721fb",
+      "width": 2084,
+      "height": 586,
+      "frameWidth": 521,
+      "frameHeight": 586,
+      "frames": 4,
+      "character": "hero_sword",
+      "action": "sword_charge"
+    },
+    {
+      "key": "actor:v3_hero_sword:sword_heavy",
+      "path": "assets/sprites_v3/packed/hero_sword/sword_heavy.webp",
+      "consumer": "phaser",
+      "kind": "spritesheet",
+      "bytes": 434350,
+      "sha256": "ab1d3c27cf08b00055f6225621c632bc46ce946a11b5f667259dfaf8dcadb5b5",
+      "width": 2400,
+      "height": 726,
+      "frameWidth": 600,
+      "frameHeight": 363,
+      "frames": 6,
+      "character": "hero_sword",
+      "action": "sword_heavy"
+    },
+    {
+      "key": "actor:v3_hero_sword:sword_lunge",
+      "path": "assets/sprites_v3/packed/hero_sword/sword_lunge.webp",
+      "consumer": "phaser",
+      "kind": "spritesheet",
+      "bytes": 354216,
+      "sha256": "4d68edbfac39df2f66e810695e6e395eb6c717dbb5785784e517841e8fcfd6d6",
+      "width": 2296,
+      "height": 720,
+      "frameWidth": 574,
+      "frameHeight": 360,
+      "frames": 6,
+      "character": "hero_sword",
+      "action": "sword_lunge"
+    },
+    {
+      "key": "actor:v3_rootwarden:armor_charge",
+      "path": "assets/sprites_v3/packed/rootwarden/armor_charge.webp",
+      "consumer": "phaser",
+      "kind": "spritesheet",
+      "bytes": 778504,
+      "sha256": "f6246af70ea49adb9cc35efcc6c6dac7018573b31d2aebfb077995be18e3aff1",
+      "width": 2408,
+      "height": 768,
+      "frameWidth": 602,
+      "frameHeight": 384,
+      "frames": 5,
+      "character": "rootwarden",
+      "action": "armor_charge"
+    },
+    {
+      "key": "actor:v3_rootwarden:break",
+      "path": "assets/sprites_v3/packed/rootwarden/break.webp",
+      "consumer": "phaser",
+      "kind": "spritesheet",
+      "bytes": 1278934,
+      "sha256": "62e7888c681e57806d00d21213e1c96c73e60c6f678ddbb6e17bc071a602720c",
+      "width": 2632,
+      "height": 834,
+      "frameWidth": 658,
+      "frameHeight": 417,
+      "frames": 8,
+      "character": "rootwarden",
+      "action": "break"
+    },
+    {
+      "key": "actor:v3_rootwarden:chop_triple",
+      "path": "assets/sprites_v3/packed/rootwarden/chop_triple.webp",
+      "consumer": "phaser",
+      "kind": "spritesheet",
+      "bytes": 1512922,
+      "sha256": "b80b3de978563577339f770cde6ccea64282a3a9274761080d0be22176080b13",
+      "width": 3076,
+      "height": 908,
+      "frameWidth": 769,
+      "frameHeight": 454,
+      "frames": 8,
+      "character": "rootwarden",
+      "action": "chop_triple"
+    },
+    {
+      "key": "actor:v3_rootwarden:grab",
+      "path": "assets/sprites_v3/packed/rootwarden/grab.webp",
+      "consumer": "phaser",
+      "kind": "spritesheet",
+      "bytes": 1503274,
+      "sha256": "aeebf51c2471d44ea0d76cd4c333d436643d9361f8efc4373b28bdf663f8dc59",
+      "width": 1928,
+      "height": 904,
+      "frameWidth": 482,
+      "frameHeight": 452,
+      "frames": 8,
+      "character": "rootwarden",
+      "action": "grab"
+    },
+    {
+      "key": "actor:v3_rootwarden:hungry_roots",
+      "path": "assets/sprites_v3/packed/rootwarden/hungry_roots.webp",
+      "consumer": "phaser",
+      "kind": "spritesheet",
+      "bytes": 1404998,
+      "sha256": "157ade3f4eba015b53e3f89d2f61acbdfb26e64c13713176cec6f083cdb152ee",
+      "width": 1548,
+      "height": 846,
+      "frameWidth": 387,
+      "frameHeight": 423,
+      "frames": 8,
+      "character": "rootwarden",
+      "action": "hungry_roots"
+    },
+    {
+      "key": "actor:v3_rootwarden:hurt",
+      "path": "assets/sprites_v3/packed/rootwarden/hurt.webp",
+      "consumer": "phaser",
+      "kind": "spritesheet",
+      "bytes": 1711220,
+      "sha256": "1182aa9995756987aeec0defda8e879203af22e7695e09e67ece3f3c06eb3c70",
+      "width": 1696,
+      "height": 820,
+      "frameWidth": 424,
+      "frameHeight": 410,
+      "frames": 8,
+      "character": "rootwarden",
+      "action": "hurt"
+    },
+    {
+      "key": "actor:v3_rootwarden:root_flail",
+      "path": "assets/sprites_v3/packed/rootwarden/root_flail.webp",
+      "consumer": "phaser",
+      "kind": "spritesheet",
+      "bytes": 805394,
+      "sha256": "cd1c8a9170d1f9fcf145286e7921be6dd602406eed8ae16773476f7048cba2a4",
+      "width": 2604,
+      "height": 824,
+      "frameWidth": 651,
+      "frameHeight": 412,
+      "frames": 6,
+      "character": "rootwarden",
+      "action": "root_flail"
+    },
+    {
+      "key": "actor:v3_rootwarden:root_lunge",
+      "path": "assets/sprites_v3/packed/rootwarden/root_lunge.webp",
+      "consumer": "phaser",
+      "kind": "spritesheet",
+      "bytes": 1770256,
+      "sha256": "992c91045b8a5e93444f07da08d72e9455264722e8113d457b7e4b9fe0149902",
+      "width": 2168,
+      "height": 902,
+      "frameWidth": 542,
+      "frameHeight": 451,
+      "frames": 8,
+      "character": "rootwarden",
+      "action": "root_lunge"
+    },
+    {
+      "key": "actor:v3_rootwarden:spike_eruption",
+      "path": "assets/sprites_v3/packed/rootwarden/spike_eruption.webp",
+      "consumer": "phaser",
+      "kind": "spritesheet",
+      "bytes": 1531594,
+      "sha256": "465faf180d2afcafc5888ddd386d3793939f604d7ecefba2f025296b49da4f1f",
+      "width": 2372,
+      "height": 904,
+      "frameWidth": 593,
+      "frameHeight": 452,
+      "frames": 8,
+      "character": "rootwarden",
+      "action": "spike_eruption"
+    },
+    {
+      "key": "actor:v3_rootwarden:thorn_crown",
+      "path": "assets/sprites_v3/packed/rootwarden/thorn_crown.webp",
+      "consumer": "phaser",
+      "kind": "spritesheet",
+      "bytes": 1628272,
+      "sha256": "2e32739ede01e747380b578bfe208143caea72711351887b4ca4a0b2fab5ce9c",
+      "width": 1812,
+      "height": 902,
+      "frameWidth": 453,
+      "frameHeight": 451,
+      "frames": 8,
+      "character": "rootwarden",
+      "action": "thorn_crown"
+    },
+    {
       "key": "bg:ashwood",
       "path": "assets/bg-ashwood-hd.webp",
       "consumer": "phaser",
@@ -2174,6 +2649,198 @@
       "sha256": "7b8b0abbb40d3894df6a231d7acf6ebd1096f9961828359db519c6e0c8d6ab22",
       "width": 527,
       "height": 796
+    },
+    {
+      "key": "sfx:body:0",
+      "path": "assets/audio/sfx/impactPunch_medium_000.ogg",
+      "consumer": "webaudio",
+      "kind": "audio",
+      "bytes": 8800,
+      "sha256": "486988aa2d6440ffc4c62a0e8ccf3c23673ba84424bd4723378d451b7255eb5c"
+    },
+    {
+      "key": "sfx:body:1",
+      "path": "assets/audio/sfx/impactPunch_medium_001.ogg",
+      "consumer": "webaudio",
+      "kind": "audio",
+      "bytes": 8701,
+      "sha256": "e71d23abcc3f10d9d6bc9615b2a431fff70b12333a5fcdd9964457564ace4349"
+    },
+    {
+      "key": "sfx:body:2",
+      "path": "assets/audio/sfx/impactPunch_medium_002.ogg",
+      "consumer": "webaudio",
+      "kind": "audio",
+      "bytes": 10399,
+      "sha256": "6492f9ccbc8d24dcef607bb1b48790b7870961474561f7fe5601e1c73a3018ef"
+    },
+    {
+      "key": "sfx:bone:0",
+      "path": "assets/audio/sfx/impactPlate_light_000.ogg",
+      "consumer": "webaudio",
+      "kind": "audio",
+      "bytes": 10474,
+      "sha256": "6e797cf8a5bfc52d7ed5eb47c227974c1cf2a674954fec5b539cea7d62c7282c"
+    },
+    {
+      "key": "sfx:bone:1",
+      "path": "assets/audio/sfx/impactPlate_light_001.ogg",
+      "consumer": "webaudio",
+      "kind": "audio",
+      "bytes": 11730,
+      "sha256": "947915c2eb6ac57ee08fd3a48b297fd108d69abc72076e79882c21cad0eef56e"
+    },
+    {
+      "key": "sfx:bone:2",
+      "path": "assets/audio/sfx/impactPlate_light_002.ogg",
+      "consumer": "webaudio",
+      "kind": "audio",
+      "bytes": 9932,
+      "sha256": "8ac5869ea434cf0d364872774efe70b2d666a4f02ba35ddfc1e051d336721be8"
+    },
+    {
+      "key": "sfx:flesh:0",
+      "path": "assets/audio/sfx/impactSoft_medium_000.ogg",
+      "consumer": "webaudio",
+      "kind": "audio",
+      "bytes": 5351,
+      "sha256": "7d3ba0bb5e60a11b5d3e558c141303dcf494256675fbf753c0d252d2cf0481e3"
+    },
+    {
+      "key": "sfx:flesh:1",
+      "path": "assets/audio/sfx/impactSoft_medium_001.ogg",
+      "consumer": "webaudio",
+      "kind": "audio",
+      "bytes": 5506,
+      "sha256": "7642a4fd43e547afe4f7adfadb3dabb681c0ff512f52c1674bae30a726841faf"
+    },
+    {
+      "key": "sfx:flesh:2",
+      "path": "assets/audio/sfx/impactSoft_medium_002.ogg",
+      "consumer": "webaudio",
+      "kind": "audio",
+      "bytes": 5358,
+      "sha256": "5069e3571a77d7f7aae9ef71d0364aa245fb7d64a7c8cc9956f221d03088c089"
+    },
+    {
+      "key": "sfx:metal:0",
+      "path": "assets/audio/sfx/impactMetal_medium_000.ogg",
+      "consumer": "webaudio",
+      "kind": "audio",
+      "bytes": 7117,
+      "sha256": "a96f879fec0864a8938e0c745b6996a6c5679c16a234ce31a01cc995e8401003"
+    },
+    {
+      "key": "sfx:metal:1",
+      "path": "assets/audio/sfx/impactMetal_medium_001.ogg",
+      "consumer": "webaudio",
+      "kind": "audio",
+      "bytes": 6151,
+      "sha256": "e8a9eaba7c4d27422e4eeb3e6c7100d5d7dc0f83e005efc98c960adcc5265337"
+    },
+    {
+      "key": "sfx:metal:2",
+      "path": "assets/audio/sfx/impactMetal_medium_002.ogg",
+      "consumer": "webaudio",
+      "kind": "audio",
+      "bytes": 5857,
+      "sha256": "7e89ce2ca0dbda95ea2b78d4b50791cab35c10d20e9f5ccd45dd0b00e99ff548"
+    },
+    {
+      "key": "sfx:spirit:0",
+      "path": "assets/audio/sfx/impactBell_heavy_000.ogg",
+      "consumer": "webaudio",
+      "kind": "audio",
+      "bytes": 13915,
+      "sha256": "94b8bb5f2d43ab65e4bcc32b28562416e9bc2c51d9fd4be1e333660ee52f977f"
+    },
+    {
+      "key": "sfx:spirit:1",
+      "path": "assets/audio/sfx/impactBell_heavy_001.ogg",
+      "consumer": "webaudio",
+      "kind": "audio",
+      "bytes": 15577,
+      "sha256": "9df61e3ae9a83dc65e5a1fd3ed19d480876f3b22b963a1b9ef6fa293592dcec4"
+    },
+    {
+      "key": "sfx:spirit:2",
+      "path": "assets/audio/sfx/impactBell_heavy_002.ogg",
+      "consumer": "webaudio",
+      "kind": "audio",
+      "bytes": 9252,
+      "sha256": "a4171ed1a4a17fb858a38de1c59b5b42e50d8f046c525706c0e3ac8671f189f5"
+    },
+    {
+      "key": "sfx:swing:0",
+      "path": "assets/audio/sfx/knifeSlice.ogg",
+      "consumer": "webaudio",
+      "kind": "audio",
+      "bytes": 15532,
+      "sha256": "4cd96dc630bed9840c15f1dd2306da2cc56a4da26a5d3f1a03c5a7265ac5e54f"
+    },
+    {
+      "key": "sfx:swing:1",
+      "path": "assets/audio/sfx/knifeSlice2.ogg",
+      "consumer": "webaudio",
+      "kind": "audio",
+      "bytes": 15099,
+      "sha256": "6c2064d0ef988d1ec3d56868e823ea8823a5cac00f2742560052633529407def"
+    },
+    {
+      "key": "sfx:swing:2",
+      "path": "assets/audio/sfx/drawKnife1.ogg",
+      "consumer": "webaudio",
+      "kind": "audio",
+      "bytes": 11134,
+      "sha256": "276403e72c3b71c47bc24db3083970c23f8e5551ffa78f436f83483c56f3f0bb"
+    },
+    {
+      "key": "sfx:weight:0",
+      "path": "assets/audio/sfx/impactPunch_heavy_000.ogg",
+      "consumer": "webaudio",
+      "kind": "audio",
+      "bytes": 11617,
+      "sha256": "b33a8f14068aec24ec69ba85e5e87fdc41228975f6a1a3e44a6e7d6fc3d9f8d8"
+    },
+    {
+      "key": "sfx:weight:1",
+      "path": "assets/audio/sfx/impactPunch_heavy_001.ogg",
+      "consumer": "webaudio",
+      "kind": "audio",
+      "bytes": 10861,
+      "sha256": "f92f5cb6ba4ff2766497292ffd90865654317eeca976f5652e0708dbdcdc0dd9"
+    },
+    {
+      "key": "sfx:weight:2",
+      "path": "assets/audio/sfx/impactPunch_heavy_002.ogg",
+      "consumer": "webaudio",
+      "kind": "audio",
+      "bytes": 9025,
+      "sha256": "7993dd4c156b9979ad69f17be5ebe31850b16039a3857f8477141be54dfee1b3"
+    },
+    {
+      "key": "sfx:wood:0",
+      "path": "assets/audio/sfx/impactWood_medium_000.ogg",
+      "consumer": "webaudio",
+      "kind": "audio",
+      "bytes": 6575,
+      "sha256": "1723a9fd25103ed41af06054814e84e65f4a772bac86ab2dc927da93d9592ff5"
+    },
+    {
+      "key": "sfx:wood:1",
+      "path": "assets/audio/sfx/impactWood_medium_001.ogg",
+      "consumer": "webaudio",
+      "kind": "audio",
+      "bytes": 6555,
+      "sha256": "15271dbe8e2872dbb0ff1aeb7b12b2d2b92b7c1951c88532b9ab9158c36dfc73"
+    },
+    {
+      "key": "sfx:wood:2",
+      "path": "assets/audio/sfx/impactWood_medium_002.ogg",
+      "consumer": "webaudio",
+      "kind": "audio",
+      "bytes": 6607,
+      "sha256": "3f3f1917428b828f733a963167833c707bf88296ff158e1559c57c5cb813d799"
     },
     {
       "key": "skill:arc_gate",

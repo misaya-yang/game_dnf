@@ -15,9 +15,9 @@ describe('贯步保住首访赫尔贴身正面的命中确认',()=>{
   const c=new Campaign(state,null),sim=new CombatSystem({player:c.getLoadout(),enemies:c.spawns(),width:c.currentRoom()!.width||1280,spawn:{x:176,y:445},difficulty:state.difficulty,seed:state.runCounter+17});
   sim.restore(state.run!.checkpoint!);
   const keys=new InputController(new EventTarget() as Window);
-  let next=161;const starts:string[]=[],hits:unknown[]=[],taken:number[]=[],foe=sim.enemies[0],p=sim.player;
+  let next=161,finishAt:number|undefined;const starts:string[]=[],hits:unknown[]=[],taken:number[]=[],foe=sim.enemies[0],p=sim.player;
   try{
-   for(let tick=0;tick<=238;tick++){
+   for(let tick=0;tick<=280;tick++){
     if(tick===0){keys.setKey('KeyD',true);keys.setKey('KeyW',true);}
     if(tick===9||tick===16)keys.setKey('KeyW',false);
     if(tick===15)keys.setKey('KeyW',true);
@@ -34,8 +34,10 @@ describe('贯步保住首访赫尔贴身正面的命中确认',()=>{
      if(e.type==='hit'&&e.targetId===foe.uid){
       hits.push([e.moveId,e.amount]);
       if(e.moveId!=='ground_6')next=tick+1;
+      else finishAt=sim.snapshot.time;
      }
     }
+    if(finishAt!==undefined&&sim.snapshot.time>=finishAt+4/60-1e-6)break;
    }
    expect(starts).toEqual(Array.from({length:6},(_,i)=>'ground_'+(i+1)));
    expect(hits).toEqual([30,30,34,31,34,44].map((n,i)=>['ground_'+(i+1),n]));

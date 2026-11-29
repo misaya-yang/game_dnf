@@ -19,6 +19,7 @@ export function releaseRoomPaintings(scene:Phaser.Scene,keep:ReadonlySet<string>
   for(const key of roomTextures)if(!keep.has(key)&&scene.textures.exists(key))scene.textures.remove(key);
 }
 const isActor=(key:string)=>/^(actor|motion|hero|hand):/.test(key);
+const addCurated=(keys:Set<string>,id:string)=>{for(const sheet of Object.values(rigSheets['v3_'+id]??{}))keys.add(sheet.key);};
 function queueOriginal(scene:Phaser.Scene,data:AssetList,keep:(key:string)=>boolean):void{
   for(const e of data.files){
     if(e.consumer!=='phaser'||!keep(e.key)||scene.textures.exists(e.key))continue;
@@ -110,11 +111,12 @@ export function preloadCombatActors(scene:Phaser.Scene,job:ClassId,enemies:reado
   releaseRoomPaintings(scene,roomKeep);
   const keep=new Set<string>(),visited=new Set<string>();
   addRig(scene,keep,job==='swordsman'?'hero_sword':'mage');
+  if(job==='swordsman')addCurated(keep,'hero_sword');
   const visit=(d:EnemyDefinition)=>{
     if(visited.has(d.id))return;
     visited.add(d.id);
     const native=firstExpedition[d.id];
-    if(native&&rigSheets[native])addRig(scene,keep,native);
+    if(native&&rigSheets[native]){addRig(scene,keep,native);addCurated(keep,native);}
     else keep.add('motion:'+d.visualId.replace(/^(enemy|boss)[:-]/,''));
     for(const move of d.moves){
       if(move.summon&&content.enemies[move.summon])visit(content.enemies[move.summon]);

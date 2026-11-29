@@ -20,25 +20,30 @@ function usable(w:PaintedEnemyWeapon|undefined,view?:EnemyTellViewport):w is Pai
   const inside=(x:number,y:number)=>x>=view.left&&x<=view.right&&y>=view.top&&y<=view.bottom;
   return inside(w.x,w.y)&&inside(w.tipX,w.tipY);
 }
+const remoteGround=(kind:string)=>kind==='tell-slam'||kind==='tell-ring';
+export function enemyGroundCue(z:ZoneViewState,owner:ActorViewState|undefined,assist=false):'none'|'outline'|'world' {
+  if(z.team!=='enemy'||!z.kind.startsWith('tell-'))return 'world';
+  if(z.kind==='tell-summon')return 'none'; // Actors spawn, no strike lands here.
+  if(assist)return 'outline';
+  if(!owner||owner.uid!==z.owner||!remoteGround(z.kind)||z.radius<=96)return 'none';
+  return Math.hypot(z.x-owner.x,(z.y-owner.y)*1.45)>96?'world':'none';
+}
 export function showEnemyFloorTell(z:ZoneViewState,owner:ActorViewState|undefined,
-                                   painted?:PaintedEnemyWeapon,view?:EnemyTellViewport):boolean{
-  if(z.team!=='enemy'||!owner||owner.uid!==z.owner||!z.kind.startsWith('tell-'))return true;
-  // This ritual creates two actors, not damage at the Widow's feet. Their
-  // own later lanes/rings are still shown from their actual locations.
-  if(owner.definitionId==='tidalwidow'&&z.kind==='tell-summon')return false;
-  return !routine(owner,z.kind.slice(5))||!usable(painted,view);
+                                   _painted?:PaintedEnemyWeapon,_view?:EnemyTellViewport,assist=false):boolean{
+  return enemyGroundCue(z,owner,assist)!=='none';
 }
-export function showEnemyAimReticle(a:ActorViewState):boolean {
-  return !a.dead&&a.team==='enemy'&&!!a.target&&a.action?.phase==='startup'&&
-    !(a.definitionId==='tidalwidow'&&a.action.id==='tidalwidow-5'&&a.action.kind==='summon')&&!routine(a,a.action.kind);
-}
+export function showEnemyAimReticle(_a:ActorViewState):boolean {return false;}
 export interface EnemyBodyTell {points:Point[];color:number;alpha:number;width:number}
 /** A restrained contact-edge accent for a readable ordinary action, not a
  * projected damage strip. Only existing painted sockets seed the mark. */
 export function enemyBodyTell(a:ActorViewState,painted:PaintedEnemyWeapon|undefined,reducedFlash=false,
                               view?:EnemyTellViewport):EnemyBodyTell|undefined{
   const act=a.action;
-  if(a.team!=='enemy'||a.dead||!act||!routine(a,act.kind)||!usable(painted,view))return;
+  if(a.team!=='enemy'||a.dead||!act||!usable(painted,view))return;
+  const due=act.startup-act.elapsed;
+  const close=!routine(a,act.kind)||(act.kind==='melee'||act.kind==='combo'||act.kind==='charge');
+  const burst=act.phase==='startup'&&due<=.15+1e-6&&due>.15-2/60+1e-6;
+  if(close&&!burst)return;
   const active=act.phase==='active';
   if(act.phase!=='startup'&&(!active||act.kind==='bolt'))return;
   const {x,y,tipX,tipY}=painted,dx=tipX-x,dy=tipY-y,d=Math.hypot(dx,dy);
@@ -53,8 +58,8 @@ export function enemyBodyTell(a:ActorViewState,painted:PaintedEnemyWeapon|undefi
   const from=Math.max(.23,reach-l/d);
   return {
     points:[{x:x+dx*from,y:y+dy*from},{x:x+dx*reach,y:y+dy*reach}],
-    color:drag?0xe4ba85:act.kind==='bolt'?0xdcb981:feather?0xd2ba91:0xe3c397,
-    alpha:(active?.78-.24*follow:.36+.40*charge)*(reducedFlash?.84:1),
+    color:burst?(act.unparryable?0xff624f:0xffe3ad):drag?0xe4ba85:act.kind==='bolt'?0xdcb981:feather?0xd2ba91:0xe3c397,
+    alpha:burst?(reducedFlash?.72:1):(active?.78-.24*follow:.36+.40*charge)*(reducedFlash?.84:1),
     width:drag?1.95:act.kind==='bolt'?1.35:1.65,
   };
 }

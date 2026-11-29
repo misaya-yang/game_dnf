@@ -15,9 +15,9 @@ const fixtures={
 } as const;
 type E=CombatEvent&{tick:number};
 type Options={room?:keyof typeof fixtures;walk?:number;depth?:number;cast?:number;light?:number;release?:boolean;
-  retap?:number;wrong?:boolean;art?:'KeyC'|'KeyL'|null};
+  retap?:number;holdUntil?:number;wrong?:boolean;art?:'KeyC'|'KeyL'|null};
 function replay({room='chief',walk=115,depth=0,cast=235,light=219,release=false,retap,
-  wrong=false,art='KeyC'}:Options={}){
+  wrong=false,holdUntil,art='KeyC'}:Options={}){
   const [file,sig,level]=fixtures[room],raw=readFileSync(new URL('./fixtures/'+file+'.raw.json',import.meta.url),'utf8');
   expect(createHash('sha256').update(raw).digest('hex')).toBe(sig);
   const disk=new Map([[SAVE_KEY,raw]]),c=Campaign.load({getItem:k=>disk.get(k)??null,setItem:(k,v)=>{disk.set(k,v);}})!;
@@ -50,7 +50,7 @@ function replay({room='chief',walk=115,depth=0,cast=235,light=219,release=false,
         if(wrong)k.setKey('KeyA',false);
       }
       if(t===retap){k.setKey('KeyJ',false);tap('KeyJ');}
-      if(t===cast+78)k.setKey('KeyJ',false);
+      if(t===(holdUntil??cast+78))k.setKey('KeyJ',false);
       const previous=p.stamina;
       s.update(1/60,k.sample());
       for(const e of s.drainEvents()){
@@ -73,22 +73,22 @@ const beat=(r:Run)=>r.events.find(e=>e.type==='action'&&e.moveId===stance&&e.pha
 
 it('二章真钟圣：原长按 J 不会提前收掉已付费的守势，挡击和自动反斩与松 J 相同',()=>{
   const hold=replay(),released=replay({release:true});
-  expect([beat(hold),hold.pay,hold.cd]).toEqual([240,17,8.5]);
-  expect([beat(released),released.pay,released.cd]).toEqual([240,17,8.5]);
-  expect(hold.events.filter(e=>e.tick<=257)).toEqual(released.events.filter(e=>e.tick<=257));
-  expect(hold.frames.slice(0,258)).toEqual(released.frames.slice(0,258));
-  expect(hold.frames[256]).toMatchObject({guard:expect.any(Number),pose:'guard',move:stance,hp:320});
-  expect(hold.frames[256].guard).toBeGreaterThan(.8);
-  expect(catches(hold)).toEqual([[257,'bellsaint-0',chief]]);
-  expect(replies(hold)).toEqual([[257,chief,186]]);
-  expect(exits(hold)).toEqual([[257,'parry',undefined]]);
-  expect([hold.frames[257].guard,hold.end,released.end]).toEqual([0,320,320]);
-  expect(hold.events.find(e=>e.tick>257&&e.type==='hit'&&e.actorId==='player')?.moveId).toBe('ground_1');
+  expect([beat(hold),hold.pay,hold.cd]).toEqual([244,17,8.5]);
+  expect([beat(released),released.pay,released.cd]).toEqual([244,17,8.5]);
+  expect(hold.events.filter(e=>e.tick<=261)).toEqual(released.events.filter(e=>e.tick<=261));
+  expect(hold.frames.slice(0,262)).toEqual(released.frames.slice(0,262));
+  expect(hold.frames[260]).toMatchObject({guard:expect.any(Number),pose:'guard',move:stance,hp:320});
+  expect(hold.frames[260].guard).toBeGreaterThan(.8);
+  expect(catches(hold)).toEqual([[261,'bellsaint-0',chief]]);
+  expect(replies(hold)).toEqual([[261,chief,186]]);
+  expect(exits(hold)).toEqual([[261,'parry',undefined]]);
+  expect([hold.frames[261].guard,hold.end,released.end]).toEqual([0,320,320]);
+  expect(hold.events.find(e=>e.tick>261&&e.type==='hit'&&e.actorId==='player')?.moveId).toBe('ground_1');
 });
 
 it.each([
-  [{room:'script',walk:55,cast:65,light:49},73,114,'bellpilgrim-0','script/mob1',157,316],
-  [{room:'choir',walk:55,depth:10,cast:99,light:83},107,132,'moth-0','choir/mob0',64,219],
+  [{room:'script',walk:55,cast:65,light:49},74,115,'bellpilgrim-0','script/mob1',157,316],
+  [{room:'choir',walk:55,depth:10,cast:99,light:83},109,134,'moth-0','choir/mob0',64,219],
 ] as const)('非 Boss 原档也能用守势接住真实刀或扑击 (%j)',(o,start,at,move,id,damage,hp)=>{
   const a=replay(o),letGo=replay({...o,release:true});
   expect([beat(a),a.pay,a.cd]).toEqual([start,17,8.5]);
@@ -100,37 +100,37 @@ it.each([
 
 it('二章真钟圣：明确重新点 J 照旧收势，不能边反斩边抢轻击',()=>{
   const a=replay({retap:253}),b=replay({art:null});
-  expect([beat(a),a.pay,a.cd]).toEqual([240,17,8.5]);
-  expect(exits(a)).toEqual([[253,'cancel','ground_1']]);
-  expect(contacts(a,chief).some(e=>e.tick===256&&e.moveId==='ground_1')).toBe(true);
+  expect([beat(a),a.pay,a.cd]).toEqual([244,17,8.5]);
+  expect(exits(a)).toEqual([[257,'cancel','ground_1']]);
+  expect(contacts(a,chief).some(e=>e.tick===260&&e.moveId==='ground_1')).toBe(true);
   expect(catches(a)).toEqual([]);
   expect(replies(a)).toEqual([]);
-  expect(losses(a).map(e=>[e.tick,e.moveId,e.amount])).toEqual([[259,'bellsaint-0',31]]);
-  expect(losses(b).map(e=>[e.tick,e.moveId,e.amount])).toEqual([[259,'bellsaint-0',31]]);
+  expect(losses(a).map(e=>[e.tick,e.moveId,e.amount])).toEqual([[265,'bellsaint-0',31]]);
+  expect(losses(b).map(e=>[e.tick,e.moveId,e.amount])).toEqual([[266,'bellsaint-0',31]]);
 });
 
 it('二章真钟圣：错向或红印仍会中招，架势不能当无敌',()=>{
   const wrong=replay({wrong:true}),red=replay({walk:155,cast:420,light:404});
-  expect([beat(wrong),wrong.pay,wrong.frames[256].guard>.8]).toEqual([240,17,true]);
+  expect([beat(wrong),wrong.pay,wrong.frames[260].guard>.8]).toEqual([244,17,true]);
   expect(replies(wrong)).toEqual([]);
-  expect(exits(wrong)).toEqual([[257,'interrupted',undefined]]);
-  expect(losses(wrong).map(e=>[e.tick,e.moveId,e.amount])).toEqual([[257,'bellsaint-0',31]]);
-  expect([beat(red),red.pay,red.frames[476].guard>.2]).toEqual([425,17,true]);
+  expect(exits(wrong)).toEqual([[261,'interrupted',undefined]]);
+  expect(losses(wrong).map(e=>[e.tick,e.moveId,e.amount])).toEqual([[261,'bellsaint-0',31]]);
+  expect([beat(red),red.pay,red.frames[482].guard>.2]).toEqual([429,17,true]);
   expect(replies(red)).toEqual([]);
-  expect(exits(red)).toEqual([[477,'interrupted',undefined]]);
-  expect(losses(red,425).map(e=>[e.tick,e.moveId,e.amount])).toEqual([[477,'bellsaint-rite',29]]);
+  expect(exits(red)).toEqual([[483,'interrupted',undefined]]);
+  expect(losses(red,429).map(e=>[e.tick,e.moveId,e.amount])).toEqual([[483,'bellsaint-rite',29]]);
 });
 
 it('二章真钟圣：没接到时只等到原守势归零；松开再点 L 仍是普通架锋',()=>{
-  const a=replay({walk:135,cast:145,light:129}),b=replay({cast:251,release:true,art:'KeyL'});
-  expect([beat(a),a.pay,a.cd]).toEqual([150,17,8.5]);
-  expect(a.frames[218].guard).toBeGreaterThan(0);
-  expect(a.frames[219].guard).toBe(0);
-  expect(exits(a)).toEqual([[219,'cancel','ground_1']]);
+  const a=replay({walk:135,cast:145,light:129,holdUntil:229}),b=replay({cast:251,release:true,art:'KeyL'});
+  expect([beat(a),a.pay,a.cd]).toEqual([154,17,8.5]);
+  expect(a.frames[222].guard).toBeGreaterThan(0);
+  expect(a.frames[223].guard).toBe(0);
+  expect(exits(a)).toEqual([[223,'cancel','ground_1']]);
   expect(replies(a)).toEqual([]);
   expect(a.end).toBe(a.hp);
   expect([beat(b),b.pay]).toEqual([undefined,undefined]);
-  expect(catches(b)).toEqual([[259,'bellsaint-0',chief]]);
+  expect(catches(b)).toEqual([[266,'bellsaint-0',chief]]);
   expect(replies(b)).toEqual([]);
   expect(losses(b)).toEqual([]);
 });

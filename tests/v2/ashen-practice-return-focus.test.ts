@@ -61,7 +61,7 @@ describe('演武的正式条件来自原旅途；明确回城仅预选目标招�
     expect(runtime.practiceFormalSkill(data.older)).toMatchObject({rank:1,slot:1});
     expect(runtime.practiceFormalSkill(data.locked)).toMatchObject({rank:0,learnable:false,missing:expect.arrayContaining(['誓阶 '+data.level])});
     const demo=runtime.campaign!;
-    expect(demo.equipSkill(data.id,4)).toBe(true);expect(demo.saveBuild(0)).toBe(true);
+    expect(demo.equipSkill(data.id,3)).toBe(true);expect(demo.saveBuild(0)).toBe(true);
     runtime.openPanel('pause');runtime.openPanel('skills',data.id);
     const demoHtml=renderBook();
     expect(demoHtml).toMatch(shownSchool(data.id));
@@ -98,7 +98,11 @@ describe('演武的正式条件来自原旅途；明确回城仅预选目标招�
     expect(formal.switchClass(data.classId)).toBe(true);runtime.route();
     expect(runtime.getSnapshot().panels).toEqual([]);
     const before=formal.currentBook().points;expect(formal.learn(data.id)).toBe(true);
-    expect(formal.currentBook().points).toBe(before-1);expect(formal.currentBook().equipped[4]).toBe(data.id);
+    expect(formal.currentBook().points).toBe(before-1);
+    expect(formal.currentBook().skills[data.id]).toBe(1);
+    expect(formal.currentBook().equipped[4]).toBeNull();
+    expect(formal.equipSkill(data.id,3)).toBe(true);
+    expect(formal.currentBook().equipped[3]).toBe(data.id);
   });
 
   it('普通退出与直接标题演武没有预选，错误职业或场景不消化旧请求',()=>{

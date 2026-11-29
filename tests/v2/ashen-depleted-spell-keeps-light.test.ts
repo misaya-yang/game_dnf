@@ -42,13 +42,14 @@ it.each(['KeyQ','KeyE'])('空星辉真小径 %s+J，提示仍在但真轻击反�
  expect(chord.messages.map(e=>e.tick)).toEqual([18]);expect(chord.messages).toEqual(failed.messages);
  expect(chord.start.map(e=>[e.moveId,e.tick])).toEqual([['mage_spark',18]]);
  expect(chord.hit).toEqual(j.hit);
- expect(chord.hit).toEqual([['mage_spark','path/mob1',19,23]]);
+ // Paid/failed input must match J-only even after the same real hound retaliation.
+ expect(chord.hit).toEqual([['mage_spark','path/mob1',19,23],['thornhound-0','player',18,95]]);
  expect(chord.trace.filter(e=>e.type!=='message').map(({id,...e})=>e)).toEqual(j.trace.filter(e=>e.type!=='message').map(({id,...e})=>e));
 });
 it('空星辉真炭窑，不改已经要扣的14；现在被打断前真实送出的轻击能中并恢复自己的基本循环',()=>{
  const j=run(kiln,['KeyJ']),chord=run(kiln,['KeyE','KeyJ']);
  expect(chord.before).toEqual(j.before);expect(chord.hit).toEqual(j.hit);
- expect(chord.hit).toEqual([['ashbone-0','player',14,73],['mage_spark','kiln/mob0',19,77]]);
+ expect(chord.hit).toEqual([['ashbone-0','player',14,73],['mage_spark','kiln/mob0',19,79]]);
 });
 it('确实付得起时先出的技能继续拥有该拍，不优先普通攻击；不凭空给没按过的J',()=>{
  const q=run(ready,['KeyQ','KeyJ']),j=run(ready,['KeyQ']),failed=run(path,['KeyQ']);

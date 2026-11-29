@@ -53,7 +53,7 @@ it('新档拾炭小径同跳同脚：空中出火铳收膝、实掌放弹、接�
   expect(q.frames[41].foot).toEqual([q.frames[41].x,q.frames[41].y-q.frames[41].z]);
   expect(q.frames[46]).toMatchObject({tag:'jump/2',phase:'recovery',anchor:[254,448],physicalZ:true,inv:0});
   expect(q.frames[50]).toMatchObject({z:0,phase:'recovery',tag:'ward/2'});
-  expect(q.hits).toEqual([[52,'path/mob0',38],[86,'path/mob0',3],[117,'path/mob0',3]]);
+  expect(q.hits).toEqual([[52,'path/mob0',38],[88,'path/mob0',3],[119,'path/mob0',3]]);
   expect(j.hits).toEqual([[51,'path/mob0',19]]);expect(q.harm).toEqual([]);expect(j.harm).toEqual([]);
 });
 it('落地才出手复用旧落地掌；反向真出空弹，受击真截断不造弹或假落地',()=>{

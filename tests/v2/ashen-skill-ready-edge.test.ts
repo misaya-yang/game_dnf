@@ -17,9 +17,9 @@ function drive(again:number,more:Tap[]=[],face=0){
   const i=new InputController(new EventTarget() as Window),events:{t:number;v:CombatEvent}[]=[],frames=[];
   const tap=(k:string)=>{i.setKey(k,true);i.setKey(k,false);};
   try{
-    for(let t=0;t<246;t++){
+    for(let t=0;t<255;t++){
       if(t===0){i.setKey('KeyD',true);i.setKey('KeyW',true);tap('KeyE');}
-      if(t===19)i.setKey('KeyW',false);if(t===91)i.setKey('KeyD',false);
+      if(t===15)i.setKey('KeyW',false);if(t===91)i.setKey('KeyD',false);
       if(t===again){if(face<0)i.setKey('KeyA',true);tap('KeyE');if(face<0)i.setKey('KeyA',false);}
       for(const [tick,key]of more)if(t===tick)tap(key);
       const p=s.player,q={t,cd:p.cooldowns.rime_bolt||0,x:p.x,y:p.y,hp:p.hp,action:p.action?.id,mp:p.mana};
@@ -33,15 +33,15 @@ function drive(again:number,more:Tap[]=[],face=0){
 }
 
 it('首访小径：空闲时提前六拍点一次凝霜针，和真正就绪拍施放完全一致；过早、晚按或反向都不保命',()=>{
-  const early=drive(199),onTime=drive(205),tooEarly=drive(194),none=drive(-1),late=drive(221),away=drive(199,[],-1);
+  const early=drive(199),onTime=drive(205),tooEarly=drive(194),none=drive(-1),late=drive(238),away=drive(199,[],-1);
   expect(early.frames[199].cd).toBeCloseTo(.10,8);expect(early.frames[199].action).toBeUndefined();
-  expect(early.frames[199].hp).toBe(220);expect(early.frames[199].x).toBeCloseTo(502.233397,5);
+  expect(early.frames[199].hp).toBe(220);expect(early.frames[199].x).toBeCloseTo(504.698387,5);
   expect(early.events).toEqual(onTime.events);expect(early.frames).toEqual(onTime.frames);
   expect(early.starts('rime_bolt')).toEqual([0,205]);expect(early.frames[204].afterMP).toBe(100);expect(early.frames[205].afterMP).toBe(89);
-  expect(early.hits).toEqual([[211,'rime_bolt','path/mob1',36]]);
-  expect(tooEarly.events).toEqual(none.events);expect(tooEarly.hits).toEqual([[221,'thornhound-0','player',18]]);
-  expect(late.starts('rime_bolt')).toEqual([0,221]);expect(late.hits).toEqual([[221,'thornhound-0','player',18]]);
-  expect(away.hits).toEqual([[210,'rime_bolt','path/mob0',36],[225,'thornhound-0','player',18]]);
+  expect(early.hits).toEqual([[218,'rime_bolt','path/mob1',36]]);
+  expect(tooEarly.events).toEqual(none.events);expect(tooEarly.hits).toEqual([[238,'thornhound-0','player',18]]);
+  expect(late.starts('rime_bolt')).toEqual([0,238]);expect(late.hits).toEqual([[238,'thornhound-0','player',18]]);
+  expect(away.hits).toEqual([[210,'rime_bolt','path/mob0',36],[250,'thornhound-0','player',18]]);
 });
 it('到期边界不会扣两次，过期边不能压住同拍的雷；后按闪避可以撤销待发的冰针',()=>{
   const expire=drive(195,[[195,'KeyR']]),lightning=drive(-1,[[195,'KeyR']]),last=drive(196),clear=drive(205);

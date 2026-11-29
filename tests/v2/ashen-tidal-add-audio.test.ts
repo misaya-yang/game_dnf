@@ -74,7 +74,8 @@ function route(end:number, fork?:{at:number;edges:readonly Edge[]},settings=low,
     }else{
      if(Math.abs(dx)>66||p.dir!==face&&Math.abs(dx)>9)next.add(dx<0?'KeyA':'KeyD');
      if(Math.abs(dy)>11)next.add(dy<0?'KeyW':'KeyS');
-     if(Math.abs(dx)<100&&Math.abs(dy)<29&&p.dir===face)next.add('KeyJ');
+     // Match the dive fixture: deliberately allow the live boss to reach its summon.
+     if(enemy.hp>750&&Math.abs(dx)<100&&Math.abs(dy)<29&&p.dir===face)next.add('KeyJ');
     }
     aim(t,next);
     if(p.hp<p.maxHp*.64&&p.flasks>0&&!p.action&&t-lastSkill>14){tap(t,'KeyH');lastSkill=t;}
@@ -96,9 +97,9 @@ function route(end:number, fork?:{at:number;edges:readonly Edge[]},settings=low,
 }
 
 
-const forkOut={at:1102,edges:[[1102,'KeyD',true],[1160,'KeyD',false]]as const};
-const forkCut={at:1102,edges:[[1102,'KeyD',true],[1103,'KeyD',false],[1120,'KeyQ',true],[1123,'KeyQ',false]]as const};
-const end=1250;
+const forkOut={at:1236,edges:[[1236,'KeyA',true],[1294,'KeyA',false]]as const};
+const forkCut={at:1236,edges:[[1236,'KeyA',true],[1237,'KeyA',false],[1246,'KeyQ',true],[1248,'KeyQ',false]]as const};
+const end=1370;
 type Track=ReturnType<typeof route>;
 const signs=(r:Track)=>r.voices.filter(v=>v.freq===wing||v.freq===release);
 const pitch=(r:Track,t:number)=>r.voices.filter(v=>v.t===t).map(v=>v.freq);
@@ -106,42 +107,44 @@ const rings=(r:Track)=>r.journal.filter(e=>add(e.actorId)&&e.moveId===move);
 
 it('真到第三誓二相：左右哀潮浮灵各有起势，亮圈先于真实释放；只在各自实际动环起点呼一次，不把受伤提前',()=>{
  const a=route(end);
- expect(a.journal.find(e=>e.type==='phase')).toMatchObject({t:685,actorId:owner,phase:'2'});
- expect(a.spawnAt).toBe(1068);
- expect(a.frames[1067].en.map(e=>e[0])).toEqual([owner]);
- expect(a.frames[1068].en.map(e=>[e[0],e[4]])).toEqual([[owner,37],[left,140],[right,140]]);
+ expect(a.journal.find(e=>e.type==='phase')).toMatchObject({t:560,actorId:owner,phase:'2'});
+ expect(a.spawnAt).toBe(1209);
+ expect(a.frames[1208].en.map(e=>e[0])).toEqual([owner]);
+ expect(a.frames[1209].en.map(e=>[e[0],e[4]])).toEqual([[owner,702],[left,140],[right,140]]);
  const ledger=rings(a);
- expect(ledger.filter(e=>e.phase==='windup').map(e=>[e.t,e.actorId])).toEqual([[1101,right],[1139,left]]);
+ expect(ledger.filter(e=>e.phase==='windup').map(e=>[e.t,e.actorId])).toEqual([[1235,left],[1273,right]]);
  expect(ledger.filter(e=>e.phase==='pulse').map(e=>[e.t,e.actorId,e.kind])).toEqual([
-   [1158,right,'tell-ring'],[1159,right,'ring'],[1199,left,'tell-ring'],[1200,left,'ring']]);
- expect(signs(a).map(v=>[v.t,v.freq])).toEqual([[1101,wing],[1139,wing],[1159,release],[1200,release]]);
+   [1292,left,'tell-ring'],[1293,left,'ring'],[1335,right,'tell-ring'],[1336,right,'ring']]);
+ expect(signs(a).map(v=>[v.t,v.freq])).toEqual([[1235,wing],[1273,wing],[1293,release],[1336,release]]);
  for(const v of signs(a)){
   const live=ledger.find(e=>e.t===v.t&&(e.phase==='windup'||e.type==='zone'&&e.kind==='ring'&&e.phase==='pulse'))!;
   expect(v.pan).toBeCloseTo((live.x!-Number(a.frames[v.t].p[0]))/190,9);
   expect(v.chain).toEqual(['noise','filter','gain','panner','bus','output']);
   expect(v.span).toBeCloseTo(v.freq===wing?.116:.157,9);
  }
- expect(signs(a).map(v=>Math.sign(v.pan!))).toEqual([1,-1,1,-1]);
- expect(pitch(a,1158)).toEqual([]);expect(pitch(a,1199)).toEqual([]);
- expect(pitch(a,1159)).toEqual([release]);expect(pitch(a,1200)).toEqual([release]);
- expect(ledger.filter(e=>e.type==='hit').map(e=>[e.t,e.actorId,e.amount])).toEqual([[1167,right,18],[1225,left,18]]);
- for(const t of [1167,1225])expect(pitch(a,t)).toEqual([984,1623,1730,156]);
+ expect(signs(a).map(v=>Math.sign(v.pan!))).toEqual([-1,1,-1,1]);
+ expect(pitch(a,1292)).toEqual([]);expect(pitch(a,1335)).toEqual([]);
+ expect(pitch(a,1293)).toEqual([release]);expect(pitch(a,1336)).toEqual([release]);
+ expect(ledger.filter(e=>e.type==='hit').map(e=>[e.t,e.actorId,e.amount])).toEqual([[1302,left,18],[1358,right,18]]);
+ for(const t of [1302,1358])expect(pitch(a,t)).toEqual([984,1623,1730,156]);
 });
 
-it('同一真右侧起势可走出外圈或打断：空放仍听见一次，真断没有释放声，友效与静音不改玩法',()=>{
+it('同一真左侧起势可走出外圈或打断：空放仍听见一次，真断没有释放声，友效与静音不改玩法',()=>{
  const remain=route(end),out=route(end,forkOut),cut=route(end,forkCut);
- for(const r of [out,cut])expect(r.frames.slice(0,1102)).toEqual(remain.frames.slice(0,1102));
- const waves=(r:Track)=>rings(r).filter(e=>e.type==='zone'&&e.phase==='pulse'&&e.actorId===right)
+ for(const r of [out,cut])expect(r.frames.slice(0,1236)).toEqual(remain.frames.slice(0,1236));
+ const waves=(r:Track)=>rings(r).filter(e=>e.type==='zone'&&e.phase==='pulse'&&e.actorId===left)
   .map(({id,...e})=>e);
  expect(waves(out)).toEqual(waves(remain));
- expect(signs(out).filter(v=>v.t<1200).map(v=>[v.t,v.freq,v.pan])).toEqual([[1101,wing,signs(remain)[0].pan],[1159,release,-.82]]);
- expect(rings(out).some(e=>e.type==='hit')).toBe(false);expect(out.frames[1167].p[3]).toBe(remain.frames[1101].p[3]);
- expect(cut.journal.find(e=>e.t===1128&&e.type==='hit'&&e.targetId===right))
+ expect(signs(out).filter(v=>v.t<1294).map(v=>[v.t,v.freq,v.pan])).toEqual([[1235,wing,signs(remain)[0].pan],[1293,release,.82]]);
+ expect(rings(out).some(e=>e.type==='hit')).toBe(false);expect(out.frames[1302].p[3]).toBe(remain.frames[1235].p[3]);
+ expect(cut.journal.find(e=>e.t===1254&&e.type==='hit'&&e.targetId===left))
   .toMatchObject({actorId:'player',moveId:'cinder_slash',amount:104});
- expect(cut.frames[1127].en.find(e=>e[0]===right)?.slice(6)).toEqual([move,'startup']);
- expect(cut.frames[1128].en.find(e=>e[0]===right)?.slice(6)).toEqual([undefined,undefined]);
- expect(rings(cut).filter(e=>e.actorId===right&&e.t<1200).map(e=>[e.t,e.phase])).toEqual([[1101,'windup'],[1101,'mark']]);
- expect(signs(cut).filter(v=>v.t<1160)).toEqual([signs(remain)[0]]);
+ expect(cut.frames[1253].en.find(e=>e[0]===left)?.slice(6)).toEqual([move,'startup']);
+ expect(cut.frames[1254].en.find(e=>e[0]===left)?.slice(6)).toEqual([undefined,undefined]);
+ expect(rings(cut).filter(e=>e.actorId===left&&e.t<1294).map(e=>[e.t,e.phase])).toEqual([[1235,'windup'],[1235,'mark']]);
+ expect(signs(cut)[0]).toEqual(signs(remain)[0]);
+ expect(signs(cut).filter(v=>v.t<1294).map(v=>[v.t,v.freq])).toEqual([[1235,wing],[1285,wing]]);
+ expect(rings(cut).find(e=>e.t===1285&&e.phase==='windup')?.actorId).toBe(right);
  const full=route(end,undefined,{...low,effects:true,reducedFlash:false,reducedShake:false});
  const mute=route(end,undefined,{...low,muted:true});
  expect(full.journal).toEqual(remain.journal);expect(full.voices).toEqual(remain.voices);

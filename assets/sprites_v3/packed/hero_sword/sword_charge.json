@@ -1,0 +1,98 @@
+{
+  "image": "sword_charge.webp",
+  "role": "hero_sword",
+  "action": "sword_charge",
+  "frameWidth": 521,
+  "frameHeight": 586,
+  "frames": [
+    {
+      "hand": [
+        184,
+        295
+      ],
+      "tip": [
+        445,
+        481
+      ],
+      "phase": "startup",
+      "ms": 72,
+      "foot": [
+        198,
+        581
+      ],
+      "emit": [
+        445,
+        481
+      ]
+    },
+    {
+      "hand": [
+        210,
+        289
+      ],
+      "tip": [
+        57,
+        479
+      ],
+      "phase": "startup",
+      "ms": 90,
+      "foot": [
+        198,
+        581
+      ],
+      "emit": [
+        57,
+        479
+      ]
+    },
+    {
+      "hand": [
+        186,
+        339
+      ],
+      "tip": [
+        17,
+        512
+      ],
+      "phase": "active",
+      "ms": 125,
+      "foot": [
+        198,
+        581
+      ],
+      "emit": [
+        17,
+        512
+      ]
+    },
+    {
+      "hand": [
+        168,
+        347
+      ],
+      "tip": [
+        5,
+        518
+      ],
+      "phase": "recovery",
+      "ms": 280,
+      "foot": [
+        198,
+        581
+      ],
+      "emit": [
+        5,
+        518
+      ]
+    }
+  ],
+  "grid": [
+    4,
+    1
+  ],
+  "pivot": [
+    198,
+    581
+  ],
+  "bodyHeight": 578
+}

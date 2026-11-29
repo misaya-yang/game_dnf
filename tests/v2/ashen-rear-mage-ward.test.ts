@@ -12,7 +12,7 @@ const play=(cfg:{dir?:-1|0|1;side?:number;lane?:number;high?:number;held?:boolea
  const e=sim.enemies[0],p=sim.player;
  if(cfg.mirror){p.dir=-1;e.x=p.x+23;}
  if(cfg.broken){
-   sim.hit(e,{attacker:p,move:'fixture-break',amount:1,poise:200,dir:1,element:'fire'});
+   sim.hit(e,{attacker:p,move:'fixture-break',amount:1,poise:200,dir:cfg.mirror?1:-1,element:'fire'});
  }else{
    sim.update(1/60,{...EMPTY_INPUT,parry:true});
    sim.hit(p,{attacker:e,move:'fixture-parry',amount:30,poise:18,dir:1,element:'physical'});

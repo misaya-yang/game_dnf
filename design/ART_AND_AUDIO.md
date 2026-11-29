@@ -97,3 +97,38 @@ Canvas 粒子覆盖剑弧、火星、冲击环、弹反星芒、治疗微光、�
 六个首领地标按同一纵深距离度量绘制：圆形在地面投影为纵向压缩的椭圆，环、线与通道的边界对应逻辑伤害范围。安全用青色虚线，危险用红色边缘，机关用金色。危险边缘在玩家大招之后再次绘制。
 
 新增音色按剑波、冰裂、雷击、法阵与落星区分。OfflineAudioContext 验证六个代表性事件具有非零且不同的输出；此为信号验证，不代表主观听感评分。
+
+
+## v3 M1 战斗采样
+
+下列原始 Ogg 来自 Kenney（CC0 1.0），不改采样数据。骨响以瓷片的干裂声模拟，灵体用钟体共鸣，挥刀层取切削/抽刀作 Foley；均不声称为真实武器或人体录音。原包授权另见 `LICENSES/Kenney-Impact-Sounds-CC0.txt` 与 `LICENSES/Kenney-RPG-Audio-CC0.txt`。
+
+| 文件（`assets/audio/sfx/`） | 用途 | 作者、来源、许可证 |
+|---|---|---|
+| `knifeSlice.ogg` | swing | Kenney，[原包](https://kenney.nl/assets/rpg-audio)，[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `knifeSlice2.ogg` | swing | Kenney，[原包](https://kenney.nl/assets/rpg-audio)，[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `drawKnife1.ogg` | swing | Kenney，[原包](https://kenney.nl/assets/rpg-audio)，[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `impactPunch_medium_000.ogg` | body | Kenney，[原包](https://kenney.nl/assets/impact-sounds)，[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `impactPunch_medium_001.ogg` | body | Kenney，[原包](https://kenney.nl/assets/impact-sounds)，[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `impactPunch_medium_002.ogg` | body | Kenney，[原包](https://kenney.nl/assets/impact-sounds)，[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `impactSoft_medium_000.ogg` | flesh | Kenney，[原包](https://kenney.nl/assets/impact-sounds)，[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `impactSoft_medium_001.ogg` | flesh | Kenney，[原包](https://kenney.nl/assets/impact-sounds)，[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `impactSoft_medium_002.ogg` | flesh | Kenney，[原包](https://kenney.nl/assets/impact-sounds)，[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `impactPlate_light_000.ogg` | bone | Kenney，[原包](https://kenney.nl/assets/impact-sounds)，[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `impactPlate_light_001.ogg` | bone | Kenney，[原包](https://kenney.nl/assets/impact-sounds)，[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `impactPlate_light_002.ogg` | bone | Kenney，[原包](https://kenney.nl/assets/impact-sounds)，[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `impactWood_medium_000.ogg` | wood | Kenney，[原包](https://kenney.nl/assets/impact-sounds)，[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `impactWood_medium_001.ogg` | wood | Kenney，[原包](https://kenney.nl/assets/impact-sounds)，[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `impactWood_medium_002.ogg` | wood | Kenney，[原包](https://kenney.nl/assets/impact-sounds)，[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `impactMetal_medium_000.ogg` | metal | Kenney，[原包](https://kenney.nl/assets/impact-sounds)，[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `impactMetal_medium_001.ogg` | metal | Kenney，[原包](https://kenney.nl/assets/impact-sounds)，[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `impactMetal_medium_002.ogg` | metal | Kenney，[原包](https://kenney.nl/assets/impact-sounds)，[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `impactBell_heavy_000.ogg` | spirit | Kenney，[原包](https://kenney.nl/assets/impact-sounds)，[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `impactBell_heavy_001.ogg` | spirit | Kenney，[原包](https://kenney.nl/assets/impact-sounds)，[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `impactBell_heavy_002.ogg` | spirit | Kenney，[原包](https://kenney.nl/assets/impact-sounds)，[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `impactPunch_heavy_000.ogg` | weight | Kenney，[原包](https://kenney.nl/assets/impact-sounds)，[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `impactPunch_heavy_001.ogg` | weight | Kenney，[原包](https://kenney.nl/assets/impact-sounds)，[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `impactPunch_heavy_002.ogg` | weight | Kenney，[原包](https://kenney.nl/assets/impact-sounds)，[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+
+## v3 原创动作图
+使用本项目已有女剑士与赫尔侧身待机第一帧作为两张固定参考，以 OpenAI 图像生成分别制作动作姿势表；未使用外部游戏角色或资源。透明底、轮廓/武器跨格、坐标及脚底对齐均逐动作检查。仅合格姿势进入 `assets/sprites_v3/raw`，另见 `LICENSES/Ashen-Oath-V3-art-provenance.txt`。重烘资源：`python3 tools/pack-v3-sprites.py`（仅开发需 Pillow），再按 README 刷新清单与浏览器遮挡表。两份不透明的赫尔换相原稿未采用，现有换相姿势保留。

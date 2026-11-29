@@ -77,25 +77,27 @@ describe('余烬斩的确认奖励不是每次钢刃接触都会发放',()=>{
   expect(r.states[73].live[0]).toMatchObject({hp:236,stagger:0,opening:0,phase:'startup'});
   expect(r.states[73].live[0].poise).toBeCloseTo(86.29);
   expect(r.states[73].qi).toBe(1);
-  expect(r.q).toMatchObject({t:81,dir:1});
-  expect(r.reads.find(e=>e.moveId==='ground_1'&&e.phase==='cancel')).toMatchObject({t:81,kind:'cinder_slash'});
+  expect(r.q).toMatchObject({t:82,dir:1});
+  expect(r.reads.find(e=>e.moveId==='ground_1'&&e.phase==='cancel')).toMatchObject({t:82,kind:'cinder_slash'});
   expect(r.cost).toBe(14);expect(r.confirm).toHaveLength(0);
-  expect(r.hits('cinder_slash')[0]).toMatchObject({t:88,targetId:'hollow/mob0',amount:21,heavy:false,data:{blocked:true,impact:'guard'}});
-  expect(r.receipts).toEqual([{t:88,target:'hollow/mob0',knock:58,heavy:false,beforeVX:0,afterVX:0,hit:true}]);
-  expect(r.states[88].qi).toBe(2);
+  expect(r.hits('cinder_slash')[0]).toMatchObject({t:89,targetId:'hollow/mob0',amount:21,heavy:false,data:{blocked:true,impact:'guard'}});
+  expect(r.receipts).toEqual([{t:89,target:'hollow/mob0',knock:58,heavy:false,beforeVX:expect.any(Number),afterVX:expect.any(Number),hit:true}]);
+  expect(r.receipts[0].beforeVX).toBeCloseTo(6.35218,4);
+  expect(r.receipts[0].afterVX).toBeCloseTo(35.95008,4);
+  expect(r.states[89].qi).toBe(2);
  });
  it('同一真实木盾J1-5全挡，仍照原按键连到J6；真正断势才奖励余烬斩',()=>{
-  const tape=[...dualPre,...[82,86,97,109,124,138].flatMap(t=>tap(t,'KeyJ')),...tap(155,'KeyQ')];
+  const tape=[...dualPre,...[82,86,97,109,124,138].flatMap(t=>tap(t,'KeyJ')),...tap(167,'KeyQ')];
   const r=play(archive('hollow'),tape,203);
   for(let n=1;n<=5;n++){
    expect(r.hits('ground_'+n)).toHaveLength(1);
    expect(r.hits('ground_'+n)[0].data?.blocked).toBe(true);
   }
-  expect(r.hits('ground_6')[0]).toMatchObject({t:154,amount:15,data:{blocked:false,impact:'break'}});
-  expect(r.reads.find(e=>e.text==='架势崩解')).toMatchObject({t:154,targetId:'hollow/mob0'});
-  expect(r.q).toMatchObject({t:164,dir:1});
+  expect(r.hits('ground_6')[0]).toMatchObject({t:159,amount:15,data:{blocked:false,impact:'break'}});
+  expect(r.reads.find(e=>e.text==='架势崩解')).toMatchObject({t:159,targetId:'hollow/mob0'});
+  expect(r.q).toMatchObject({t:177,dir:1});
   expect(r.confirm).toHaveLength(1);expect(r.cost).toBe(11);
-  expect(r.hits('cinder_slash')[0]).toMatchObject({t:172,amount:60,heavy:true});
+  expect(r.hits('cinder_slash')[0]).toMatchObject({t:185,amount:60,heavy:true});
   expect(r.receipts[0]).toMatchObject({knock:146,heavy:true,hit:true});
  });
  it('树洞真挡J3也可打崩架势：受力、伤害和余烬斩价格不变，但命中要带已破势证据',()=>{
@@ -103,19 +105,19 @@ describe('余烬斩的确认奖励不是每次钢刃接触都会发放',()=>{
     <Edge>[190,'KeyJ',true],<Edge>[217,'KeyJ',false],...tap(217,'KeyQ')];
   const r=play(archive('hollow'),tape,249);
   const guarded=r.hits('ground_1')[0];expect(guarded.data?.earnedBreak).toBeUndefined();
-  const after= r.hits('ground_3').find(e=>e.t===216);
+  const after= r.hits('ground_3').find(e=>e.t===219);
   expect(after).toMatchObject({targetId:'hollow/mob0',amount:12,data:{blocked:true,impact:'guard',earnedBreak:true}});
-  expect(r.reads.find(e=>e.text==='架势崩解')).toMatchObject({t:216,targetId:'hollow/mob0',time:after?.time});
-  expect(r.reads.filter(e=>e.type==='hit'&&e.targetId==='player').map(e=>[e.t,e.amount])).toEqual([[154,23]]);
-  expect(r.q).toMatchObject({t:223});expect(r.cost).toBe(11);expect(r.confirm).toHaveLength(1);
-  expect(r.hits('cinder_slash')[0]).toMatchObject({t:230,amount:60,heavy:true});
+  expect(r.reads.find(e=>e.text==='架势崩解')).toMatchObject({t:219,targetId:'hollow/mob0',time:after?.time});
+  expect(r.reads.filter(e=>e.type==='hit'&&e.targetId==='player').map(e=>[e.t,e.amount])).toEqual([[159,23]]);
+  expect(r.q).toMatchObject({t:236});expect(r.cost).toBe(11);expect(r.confirm).toHaveLength(1);
+  expect(r.hits('cinder_slash')[0]).toMatchObject({t:243,amount:60,heavy:true});
  });
  it('首访小径亡卒真实命中，以及同一实刀造成普击击杀，保留确认',()=>{
   const r=play(archive('path'),[...pathClean,...tap(41,'KeyQ')],85);
   expect(r.hits('ground_1')[0]).toMatchObject({t:40,amount:23,data:{blocked:false,impact:'tap'}});
-  expect(r.q).toMatchObject({t:48,dir:1});
+  expect(r.q).toMatchObject({t:50,dir:1});
   expect(r.confirm).toHaveLength(1);expect(r.cost).toBe(11);
-  expect(r.hits('cinder_slash')[0]).toMatchObject({t:56,amount:53,heavy:true});
+  expect(r.hits('cinder_slash')[0]).toMatchObject({t:58,amount:53,heavy:true});
   expect(r.receipts[0].knock).toBe(146);
   const finisher=fixture('fatal');
   expect(finisher.reads.some(e=>e.type==='kill'&&e.moveId==='ground_1'&&e.targetId==='bone')).toBe(true);
@@ -142,7 +144,7 @@ describe('余烬斩的确认奖励不是每次钢刃接触都会发放',()=>{
    expect(set.art.find(a=>a.phase==='recovery')).toMatchObject({frame:3,sheet:'attack_02'});
    expect(set.art.every(a=>!a.variant)).toBe(true);
   }
-  expect(cue.art.find(a=>a.t===56)).toMatchObject({frame:2,sheet:'attack_02',phase:'active',geometry:true});
+  expect(cue.art.find(a=>a.t===58)).toMatchObject({frame:2,sheet:'attack_02',phase:'active',geometry:true});
   expect(whiff.q).toMatchObject({dir:-1});expect(whiff.hits('cinder_slash')).toHaveLength(0);
  });
  it('混中时仍确认；一刀擦盾一刀实中，实中先后都不受影响（合成几何）',()=>{

@@ -1,3 +1,4 @@
+import {acceptsSkill,migrateSkillSlots} from './skillSlots';
 import {content,type DungeonDefinition,type QuestDefinition} from '../data/content';
 import type {ClassId,Difficulty,CombatCheckpoint,EnemySpawn,VisualSettings} from '../shared/types';
 import type {CampaignState,Expedition,ForgeKind,MissionStatus,ResultReason,RootImprintId,RootImprintOption,RunResult} from './types';
@@ -28,7 +29,11 @@ export class Campaign {
       try{const broken=storage.getItem(SAVE_KEY);if(broken){let h=0;for(const ch of broken)h=(Math.imul(h,31)+ch.charCodeAt(0))>>>0;storage.setItem(SAVE_KEY+'_recovery_'+h.toString(16),broken);}}
       catch{return new Campaign(state,null);}
     }
-    const g=new Campaign(state,storage);g.save();return g;
+    const g=new Campaign(state,storage);
+    // Reading valid v2 data is not a save action. Migrate its view in memory;
+    // only the next real checkpoint writes the new 4+1 layout.
+    if(!current)g.save();
+    return g;
   }
   static hasSave(storage:SaveStorage|null=browserStorage()):boolean{return !!restoreCampaign(readRaw(storage,SAVE_KEY),readRaw(storage,LEGACY_KEY));}
   snapshot=():CampaignState=>this.state;
@@ -72,19 +77,19 @@ export class Campaign {
     if(!r)return null;
     if(d?.id===lampDungeon&&r.key==='path'&&this.rootImprint()){
       // Same enemies and payouts, a paired formation where either imprint has a use.
-      return {...r,name:'拾炭小径 · 回响试印',feature:'荆犬与亡卒一同拦路',
+      return {...r,waves:false,rewardScale:undefined,name:'拾炭小径 · 回响试印',feature:'荆犬与亡卒一同拦路',
         foes:[{type:'ashbone',x:704,y:435,pack:0},{type:'thornhound',x:773,y:473,pack:0}]};
     }
     if(d?.id===lampDungeon&&r.key===lampRoom&&this.seventhLampHome()){
       // This is a return trip to an evacuated room, not a respawned hostage.
-      return {...r,name:'藏灯树洞 · 余响',feature:'留下的白布与伏兵',objects:undefined,escort:undefined,
+      return {...r,waves:false,rewardScale:undefined,name:'藏灯树洞 · 余响',feature:'留下的白布与伏兵',objects:undefined,escort:undefined,
         foes:[{type:'rootguard',x:755,y:472,pack:0},{type:'cinderbow',x:953,y:397,pack:1}]};
     }
     if(d?.id===bellDungeon&&r.key===bellRoom&&this.bellRollRecovered()&&!this.state.run?.events[bellObject]){
       // Once retrieved, retain the same encounter and room ID without resetting the evidence.
       return {...r,objects:undefined,feature:'已经开启的铅匣'};
     }
-    return r;
+    return r.legacyFoes&&!this.state.run?.chapterOneWaves?{...r,foes:r.legacyFoes,waves:false,rewardScale:undefined}:r;
   }
   currentBook(){return this.state.books[this.state.classId];}
   missionStatus(id:string):MissionStatus{
@@ -208,7 +213,7 @@ export class Campaign {
   private startExpedition(d:DungeonDefinition,difficulty:Difficulty):boolean{
     const st=this.state,room=d.rooms[0].key;
     st.difficulty=difficulty;st.runCounter++;st.result=null;st.route='dungeon';st.run={id:'run-'+st.runCounter,dungeon:d.id,room,origin:d.town,difficulty,
-      entryLevel:st.level,path:[room],visited:[room],slain:{},roomEnemies:{},events:{},escortX:null,checkpoint:null,earned:{xp:0,runes:0,sp:0,drops:{}},maxCombo:0,damageTaken:0,seconds:0};
+      ...(['rootcourt','sevenbridge'].includes(d.id)?{chapterOneWaves:true as const}:{}),entryLevel:st.level,path:[room],visited:[room],slain:{},roomEnemies:{},events:{},escortX:null,checkpoint:null,earned:{xp:0,runes:0,sp:0,drops:{}},maxCombo:0,damageTaken:0,seconds:0};
     this.mark('map');this.commit();return true;
   }
   private allSpawns():EnemySpawn[]{
@@ -224,11 +229,24 @@ export class Campaign {
   recordKill(uid:string,definitionId?:string):boolean{
     const st=this.state,run=st.run,d=this.currentDungeon(),r=this.currentRoom();
     if(!run||!d||!r||st.route!=='dungeon')return false;
-    const spawn=this.allSpawns().find(s=>s.id===uid);if(!spawn||definitionId&&spawn.definition.id!==definitionId)return false;
+    const spawns=this.allSpawns(),spawn=spawns.find(s=>s.id===uid);if(!spawn||definitionId&&spawn.definition.id!==definitionId)return false;
     const slain=run.slain[r.key]||(run.slain[r.key]=[]);if(slain.includes(uid))return false;
+    if(r.waves&&spawns.some(s=>s.pack<spawn.pack&&!slain.includes(s.id)))return false;
     slain.push(uid);st.kills++;const e=spawn.definition,bounty=e.boss?d.bossXP:e.xp;
-    creditXP(st,Math.max(1,Math.floor(bounty*(run.difficulty==='challenge'?1.12:1))),run.earned);creditRunes(st,e.reward,run.earned);
+    const difficulty=run.difficulty==='challenge'?1.12:1;
+    // Allocate integer rewards by cumulative boundaries so rounding each
+    // small payout cannot alter the room's total or depend on kill order.
+    const cumulative=(kind:'xp'|'reward',factor:number)=>{
+      let prior=0;for(const member of spawns){if(member===spawn)break;prior+=member.definition[kind];}
+      return Math.round((prior+e[kind])*factor)-Math.round(prior*factor);
+    };
+    creditXP(st,r.rewardScale?cumulative('xp',r.rewardScale.xp*difficulty):Math.max(1,Math.floor(bounty*difficulty)),run.earned);
+    creditRunes(st,r.rewardScale?cumulative('reward',r.rewardScale.runes):e.reward,run.earned);
     const eliteDrop=e.elite||spawn.chief,secondDrop=slain.length===2;
+    if(r.rewardScale){
+      if(slain.length===Math.min(2,spawns.length))creditItem(st,d.salvage,1,run.earned);
+      this.commit();return true;
+    }
     if(eliteDrop||secondDrop){
       // The vestment room and rescued Echo have a distinct elite and room
       // drop. Keep both if that elite happens to be the second kill.
@@ -376,21 +394,21 @@ export class Campaign {
     // An explicitly requested slot is part of the deal. If it was filled
     // elsewhere, don't spend a point, replace the occupant or choose another key.
     if(requestedOpenSlot!==undefined&&(!Number.isInteger(requestedOpenSlot)||requestedOpenSlot<0||
-      requestedOpenSlot>=b.equipped.length||b.equipped[requestedOpenSlot]!==null||rank>0||s.kind!=='active'))return false;
+      requestedOpenSlot>=b.equipped.length||b.equipped[requestedOpenSlot]!==null||rank>0||!acceptsSkill(requestedOpenSlot,id)))return false;
     b.points-=s.cost;b.skills[id]=rank+1;
     // Normal first learning still fills the first open slot. Rank-ups never move a skill.
-    const slot=requestedOpenSlot??b.equipped.indexOf(null);
+    const slot=requestedOpenSlot??b.equipped.findIndex((equipped,i)=>equipped===null&&acceptsSkill(i,id));
     if(rank===0&&s.kind==='active'&&slot>=0&&!b.equipped.includes(id))b.equipped[slot]=id;this.commit();return true;
   }
   equipSkill(id:string|null,slot:number):boolean{
-    const b=this.currentBook();if(!Number.isInteger(slot)||slot<0||slot>=6||id!==null&&(!b.skills[id]||content.skills[id]?.kind!=='active'))return false;
+    const b=this.currentBook();if(!acceptsSkill(slot,id)||id!==null&&!b.skills[id])return false;
     const from=id?b.equipped.indexOf(id):-1;if(from>=0&&from!==slot)b.equipped[from]=b.equipped[slot];b.equipped[slot]=id;this.commit();return true;
   }
   saveBuild(slot:number):boolean{return this.build(slot,true);}
   loadBuild(slot:number):boolean{return this.build(slot,false);}
   private build(slot:number,save:boolean):boolean{
     if(!Number.isInteger(slot)||slot<0||slot>2)return false;const b=this.currentBook();
-    if(save)b.builds[slot]=[...b.equipped];else{const saved=b.builds[slot];if(!saved)return false;b.equipped=saved.map(id=>id&&b.skills[id]&&content.skills[id]?.kind==='active'?id:null);}
+    if(save)b.builds[slot]=[...b.equipped];else{const saved=b.builds[slot];if(!saved)return false;b.equipped=migrateSkillSlots(saved,b.skills);}
     this.commit();return true;
   }
   bookResetRefund():number{

@@ -20,7 +20,7 @@ function replay(kiln:boolean,arm:'clean'|'double'|'h-only'|'late'){
  let before:typeof p|undefined,edges:ReturnType<typeof i.sample>['events'];
  const journal:CombatEvent[]=[];
  try{
-  for(let t=0;t<=at+36;t++){
+  for(let t=0;t<=at+(kiln?60:36);t++){
    if(t===0)i.setKey('KeyD',true);
    if(t===(kiln?48:44))i.setKey('KeyD',false);
    if(!kiln&&t===56)tap('KeyF');

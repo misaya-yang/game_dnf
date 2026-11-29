@@ -158,6 +158,11 @@ export class Effects {
       const flight=Math.max(0,Math.min(dt,b.life));b.x+=b.vx*flight;b.y+=b.vy*flight;b.z+=shot.vz*flight;b.life-=dt;
       if(!target&&!shot.back&&s.cruiseZ!==undefined&&(s.cruiseZ-from.z)*(s.cruiseZ-b.z)<=0){b.z=s.cruiseZ;shot.vz=0;}
       b.rotation=Math.atan2(b.vy-(flight>0?(b.z-from.z)/flight:0),b.vx);
+      if(b.starterReedWave&&!shot.back)for(const e of this.arena.enemies){
+        if(e.dead||e.boss||e.tier==='elite'||e.elite||e.z>86)continue;
+        const rel=(e.x-b.x)*b.dir,dy=b.y-e.y;
+        if(rel>=-34&&rel<=142&&Math.abs(dy)<=108)e.vy=clamp(e.vy*.62+dy*8,-430,430);
+      }
       const candidates=s.hit.attacker.team==='player'?this.arena.enemies:[this.arena.player,...(s.cover?.targets()??[])];
       // A deliberate recall has no outbound hit; ordinary Swallow has no return hit.
       if(shot.back?!s.recallOnly:!s.returnOnly){

@@ -93,13 +93,13 @@ it('普通敌的真实盾挡和第六刀破盾各异；打开读数不改双方�
  const a=play(),plain=play(0,105,false);
  expect([a.events,a.frames]).toEqual([plain.events,plain.frames]);
  expect(contacts(a).map(e=>[e.tick,e.moveId,e.amount,e.data?.impact])).toEqual([
-   [29,'ground_1',8,'guard'],[41,'ground_2',9,'guard'],[52,'ground_3',10,'guard'],
-   [67,'ground_4',10,'guard'],[81,'ground_5',11,'guard'],[98,'ground_6',13,'break'],
+   [29,'ground_1',8,'guard'],[42,'ground_2',9,'guard'],[54,'ground_3',10,'guard'],
+   [70,'ground_4',10,'guard'],[85,'ground_5',11,'guard'],[103,'ground_6',13,'break'],
  ]);
  expect(hitsTaken(a)).toEqual([]);
  expect(a.w.beats).toEqual(['guard','guard','guard','guard','guard','break']);
  expect(a.w.text()).toContain('探锋 挡　回刃 挡　贯步 挡　挑烬 挡　回环 挡　断誓 破　实伤 61');
- const later=play(0,136);expect(later.w.text()).toContain('上轮　探锋 挡');
+ const later=play(0,152);expect(later.w.text()).toContain('上轮　探锋 挡');
  expect(later.w.previous).toContain('断誓 破　实伤 61'); // later riposte is not counted as a seventh beat
 });
 

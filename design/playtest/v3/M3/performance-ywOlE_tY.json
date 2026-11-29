@@ -1,0 +1,26 @@
+{
+  "perf": {
+    "frameP50": 16.7,
+    "frameP95": 16.8,
+    "updateP50": 1,
+    "updateP95": 2,
+    "objects": 114,
+    "peakObjects": 114,
+    "transitions": 1,
+    "samples": 180
+  },
+  "renderer": {
+    "phaser": "4.2.1",
+    "type": 2,
+    "webgl": true,
+    "maxTextureSize": 16384,
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)"
+  },
+  "frameMean": 16.78439716312057,
+  "frameP95": 16.799999999999727,
+  "frames": 141,
+  "living": 12,
+  "actorCount": 12,
+  "vfx": true,
+  "errors": []
+}

@@ -94,7 +94,7 @@ describe('拾炭小径第一骨卒：站劈刀朝前，完整过肩再回身才�
       expect(r.damage).toContainEqual([91,14]);
       expect(r.open).toBeUndefined();
     }
-    expect(shoulder.riposte).toMatchObject({tick:110,amount:34,data:{opening:false}});
+    expect(shoulder.riposte).toMatchObject({tick:112,amount:34,data:{opening:false}});
   });
 
   it('同一个首房物理边界也适用于原生法师，过一整步不靠闪现，少一步正常吃刀',()=>{

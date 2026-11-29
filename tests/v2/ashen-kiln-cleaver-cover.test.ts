@@ -55,7 +55,7 @@ function play(hero:'sword'|'mage',arm:'bait'|'closer'|'bypass',settings=low,inpu
 }
 
 describe('炭窑原弓箭打到正在挥的柴刀才会被截，不把闲站敌人当万能掩体',()=>{
- it.each([['sword',40,102,160,151,163],['mage',31,93,150,142,154]]as const)('实进炭窑 %s：同锁线选身位，真刀挡住或正常吃15', (hero,lock,release,parry,other,lose)=>{
+ it.each([['sword',40,102,162,151,169],['mage',31,93,152,142,160]]as const)('实进炭窑 %s：同锁线选身位，真刀挡住或正常吃15', (hero,lock,release,parry,other,lose)=>{
   const bait=play(hero,'bait'),closer=play(hero,'closer'),around=play(hero,'bypass');
   for(const r of [bait,closer,around]){
    expect(r.lock).toBe(lock);
@@ -81,7 +81,7 @@ function sourceGain(r:ReturnType<typeof play>,at:number,e:CombatEvent){
  const dx=e.x!-r.feet[at][0],dy=(e.y!-r.feet[at][1])*1.6;
  return {pan:Math.max(-.82,Math.min(.82,dx/190)),level:Math.max(.42,1/(1+Math.max(0,Math.hypot(dx,dy)-38)/220))};
 }
-it.each([['sword',102,160,163],['mage',93,150,154]] as const)
+it.each([['sword',102,162,169],['mage',93,152,160]] as const)
 ('真炭窑 %s：旧线先亮但不先响，箭离弦只一次；刀挡、躲空、挨箭三种结局有各自的真声',
  (hero,fire,coverAt,hurtAt)=>{
  const cover=play(hero,'bait'),open=play(hero,'closer'),empty=play(hero,'bypass');

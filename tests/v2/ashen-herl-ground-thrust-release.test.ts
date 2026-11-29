@@ -22,7 +22,7 @@ function replay(side=0,guard=false) {
   sim.restore(c.checkpoint()!);
   const p=sim.player,b=sim.enemies.find(e=>e.uid===boss)!;
   expect([p.hp,b.hp]).toEqual([215,1450]);
-  const input=new InputController(new EventTarget() as Window),before=sim.snapshot.time,sample=side?954:988;
+  const input=new InputController(new EventTarget() as Window),before=sim.snapshot.time,sample=side?975:1009;
   type Observed=CombatEvent&{tick:number};
   const frames=[],events:Observed[]=[];
   let keys:readonly string[]=[],i=0;
@@ -62,38 +62,38 @@ function replay(side=0,guard=false) {
   return {frames,events,lock:actions.find(e=>e.phase==='windup'),actual:actions.find(e=>e.phase==='strike'),pulse,hit};
 }
 function checkImpact(a:ReturnType<typeof replay>){
-  const [wind,contact]=[a.frames[991],a.frames[992]];
-  expect(a.lock).toMatchObject({tick:910,targetX:expect.any(Number),targetY:445});
+  const [wind,contact]=[a.frames[1012],a.frames[1013]];
+  expect(a.lock).toMatchObject({tick:924,targetX:expect.any(Number),targetY:445});
   expect(wind).toMatchObject({phase:'startup',body:['actor:rootwarden:slam',1]});
   expect(wind.field).toMatchObject({active:false,radius:135,y:445,x:a.lock!.targetX});
   expect(wind.field!.delay).toBeCloseTo(.01266667,6);
   expect(contact).toMatchObject({phase:'active',body:['actor:rootwarden:slam',2]});
   expect(contact.field).toMatchObject({active:true,radius:135,y:445,x:a.lock!.targetX});
-  expect(a.pulse.map(e=>e.tick)).toEqual([992]);
-  expect(a.actual).toMatchObject({tick:992,targetY:445,targetX:a.lock!.targetX});
+  expect(a.pulse.map(e=>e.tick)).toEqual([1013]);
+  expect(a.actual).toMatchObject({tick:1013,targetY:445,targetX:a.lock!.targetX});
   expect(a.pulse[0].id).toBeGreaterThan(a.actual!.id);
 }
 describe('赫尔深根突刺 · 只在真正下砸的一帧激活脚下印',()=>{
   it('中心吃实砸28，抡杖仍在起势时不偷亮，再与真实砸格同时',()=>{
     const a=replay();
-    expect(a.hit.map(e=>[e.tick,e.amount])).toEqual([[992,28]]);
-    expect(a.frames[991].hp).toBe(189);
-    expect(a.frames[992].hp).toBe(161);
+    expect(a.hit.map(e=>[e.tick,e.amount])).toEqual([[1013,28]]);
+    expect(a.frames[1012].hp).toBe(189);
+    expect(a.frames[1013].hp).toBe(161);
     checkImpact(a);
   });
 
   it('同一个锁地圈，再走一步出真边；走空不阻止真实下砸',()=>{
-    const inside=replay(28),outside=replay(29);
+    const inside=replay(29),outside=replay(30);
     const lock={x:inside.lock!.targetX!,y:inside.lock!.targetY!};
     expect(inside.lock).toEqual(outside.lock);
-    expect(inside.frames[981]).toEqual(outside.frames[981]);
+    expect(inside.frames[1003]).toEqual(outside.frames[1003]);
     const pixels=slamWarningAxes(135);
     expect(pixels.x).toBe(143);
-    expect(laneDistance(inside.frames[992].foot,lock)).toBeLessThan(pixels.x);
-    expect(laneDistance(outside.frames[992].foot,lock)).toBeGreaterThan(pixels.x);
-    expect(inside.frames[991].inv).toBe(0);
-    expect(outside.frames[991].inv).toBe(0);
-    expect(inside.hit.map(e=>[e.tick,e.amount])).toEqual([[992,28]]);
+    expect(laneDistance(inside.frames[1013].foot,lock)).toBeLessThan(pixels.x);
+    expect(laneDistance(outside.frames[1013].foot,lock)).toBeGreaterThan(pixels.x);
+    expect(inside.frames[1012].inv).toBe(0);
+    expect(outside.frames[1012].inv).toBe(0);
+    expect(inside.hit.map(e=>[e.tick,e.amount])).toEqual([[1013,28]]);
     expect(outside.hit).toEqual([]);
     for(const r of [inside,outside])checkImpact(r);
   });
@@ -101,8 +101,8 @@ describe('赫尔深根突刺 · 只在真正下砸的一帧激活脚下印',()=>
   it('有效空间和非本招保持原样：宽走不伤，正L不可挡，远根与借寿仍实际发生',()=>{
     const edge=replay(34),guard=replay(0,true);
     expect(edge.hit).toEqual([]);
-    expect(edge.frames[992].foot.y).toBeCloseTo(549.4373,4);
-    expect(guard.hit.map(e=>[e.tick,e.amount])).toEqual([[992,28]]);
+    expect(edge.frames[1013].foot.y).toBeCloseTo(547.6717,4);
+    expect(guard.hit.map(e=>[e.tick,e.amount])).toEqual([[1013,28]]);
     expect(guard.events.some(e=>e.type==='parry'&&e.moveId===move)).toBe(false);
     for(const a of [edge,guard]){
       const moves=a.events.filter(e=>e.type==='action'&&e.phase==='strike'&&e.actorId===boss);

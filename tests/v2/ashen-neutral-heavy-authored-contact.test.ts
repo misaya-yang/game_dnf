@@ -54,11 +54,12 @@ it('标准初访亡卒的轻点I仍真打47，起落足时钟不动，第二帧�
  expect(a.strikes).toEqual([[59,'sword_heavy']]);
  expect(a.hits).toEqual([[59,'sword_heavy','path/mob0',47]]);
  const hit=a.heavy.find(e=>e.type==='hit')!,f=a.frames[59];
- expect(f).toMatchObject({p:[366.59307,442.64439,0,220,101],frame:2,phase:'active',stop:.062,
+ expect(f).toMatchObject({p:[366.59307,442.64439,0,220,101],frame:2,phase:'active',stop:.2,
   hand:[407.02356,442.64439,63.24716],tip:[449.06652,442.64439,19.58259]});
  expect([hit.x!,hit.y!,hit.z!].map(r)).toEqual([403.66345,442.64439,63.24716]);
- expect(a.heavy.find(e=>e.phase==='end')?.tick).toBe(81);
- expect(a.frames.slice(59,63).map(v=>v.frame)).toEqual([2,2,2,2]);
+ expect(a.heavy.find(e=>e.phase==='end')?.tick).toBe(89);
+ expect(a.frames.slice(59,72).map(v=>v.frame)).toEqual(Array(13).fill(2));
+ expect(a.frames[71].stop).toBe(0);
 });
 
 it('真赫尔近身：早撼仍利用实际恢复61，晚一固定拍不再用举刀偷到恢复倍率',()=>{
@@ -67,7 +68,7 @@ it('真赫尔近身：早撼仍利用实际恢复61，晚一固定拍不再用�
  expect(a.hits).toEqual([[171,'sword_heavy','chief/chief',61]]);expect(b.hits).toEqual([[172,'sword_heavy','chief/chief',53]]);
  for(const [s,k] of [[a,171],[b,172]] as const){
   expect(s.frames[k-1]).toMatchObject({frame:1,phase:'startup',stop:0});
-  expect(s.frames[k]).toMatchObject({frame:2,phase:'active',stop:.049});
+  expect(s.frames[k]).toMatchObject({frame:2,phase:'active',stop:.13333});
   const hit=s.heavy.find(e=>e.type==='hit')!;
   expect([hit.x!,hit.y!,hit.z!].map(r)).toEqual(s.frames[k].hand);
  }
@@ -85,7 +86,7 @@ it('真实新档方向I、抱锋快拔与蓄波绝不借用中立重刀延时，
  const wave=play('path',[...afar,[16,'KeyI',true],[45,'KeyI',false]],160);
  expect(wave.starts).toEqual([[16,'sword_charge'],[45,'sword_crescent']]);
  expect(wave.strikes).toEqual([[52,'sword_crescent']]);
- expect(wave.hits).toEqual([[56,'sword_crescent','path/mob0',48],[83,'sword_crescent','path/mob1',48]]);
+ expect(wave.hits).toEqual([[56,'sword_crescent','path/mob0',48],[91,'sword_crescent','path/mob1',48]]);
  expect(play('path',[...afar,...tap(16)],142).hits).toEqual([]);
 });
 

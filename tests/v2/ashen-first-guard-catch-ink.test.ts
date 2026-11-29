@@ -80,7 +80,9 @@ it.each(runs)('%s 真L只在挡中那拍给原画剑/杖窄边，低/全见，�
   const [s,e]=win.ink,dx=win.hand.tip.x-win.hand.hand.x,dy=win.hand.tip.y-win.hand.hand.y;
   expect(Math.abs((e[0]-s[0])*dy-(e[1]-s[1])*dx)).toBeLessThan(1e-6);
   expect(r.slice(0,fire).every(v=>!v.ink.length)).toBe(true);
-  expect(r[fire+10].ink).toEqual([]);
+  // Keep the same six simulation frames of ink, after the ten-tick stop.
+  expect(r[fire+15].ink.length).toBeGreaterThan(0);
+  expect(r[fire+16].ink).toEqual([]);
  }
  for(const when of ['early','late'] as const){
   const bad=play(run,false,when);
@@ -89,6 +91,6 @@ it.each(runs)('%s 真L只在挡中那拍给原画剑/杖窄边，低/全见，�
   expect(bad.flatMap(v=>v.events).some(e=>e.type==='hit'&&e.targetId==='player'&&e.amount===damage)).toBe(true);
  }
  const j=play(run,false,'riposte'),start=j.find(x=>x.events.some(e=>e.phase==='start'&&e.moveId===riposte))!;
- expect(start.t).toBeGreaterThan(fire);expect(start.ink).toEqual([]);
+ expect(start.t).toBe(fire+11);expect(start.ink).toEqual([]);
  expect(j[fire].ink.length).toBeGreaterThan(0);
 });

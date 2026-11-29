@@ -15,7 +15,7 @@ function audition(mode:Case){
     definition:{...original,speed:0,hp:240,moves:[mode==='range'?{...arrow,range:660}:arrow]}};
   const near:EnemySpawn={id:'near',x:495,y:445,pack:0,
     definition:{...content.enemies.ashbone,speed:0,moves:[],block:0,hp:950,poise:999}};
-  const wing:EnemySpawn={id:'wing',x:837,y:523,pack:1,definition:{...original,speed:0,hp:140,moves:[{...arrow,range:560,speed:185}]}};
+  const wing:EnemySpawn={id:'wing',x:837,y:526,pack:1,definition:{...original,speed:0,hp:140,moves:[{...arrow,range:560,speed:185}]}};
   const sim=new CombatSystem({player:currentLoadout(freshState('mage')),width:1400,spawn:{x:400,y:445},difficulty:'standard',enemies:mode==='double'?[near,bow,wing]:[near,bow],seed:12});
   const input=new InputController(new EventTarget() as Window),log:CombatEvent[]=[];
   let offered=false,leftTell=false,walking=false,visibleFrame:number|undefined,markGap:number|undefined;

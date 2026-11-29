@@ -4,6 +4,7 @@ import type {ForgeKind} from '../domain/types';
 import {earnedRootImprint} from '../domain/progression';
 import {runtime,type Panel,type UiState} from '../game/Runtime';
 import {Modal,num} from './components';
+import {KeyboardSettings} from './KeyboardSettings';
 import {Skills} from './Skills';
 import {SkillEffectsSettings} from './SkillEffectsSettings';
 import {RootImprintChoice} from './RootImprintChoice';
@@ -28,7 +29,7 @@ function Pause({view}:{view:UiState}){
  const pauseNote=run?'保存回标题：续当前房间；结束远征：经验、烬魂、物品照留，重试从入口开始。'+consequence:'时间停在此刻。关闭界面后，旅途继续。';
  const rootTrial=runtime.canFinishRootImprintTrial();
  const lightChain=c.state.classId==='swordsman'&&(view.training||c.state.route==='town');
- return <div className="pause-content"><p className="muted" style={run?{fontSize:16,lineHeight:1.5}:undefined}>{pauseNote}</p><button className="primary" onClick={()=>runtime.closePanel()}>继续旅途 <kbd>Esc</kbd></button>{rootTrial&&<button type="button" className="root-trial-exit" data-root-trial="pause" onClick={()=>runtime.retreat('root-imprint-trial')}>结束试印 · 保留收获</button>}<div className="menu-grid"><button onClick={()=>runtime.openPanel('journal')}>委托手记</button><button onClick={()=>runtime.openPanel('lore')}>世界与人物</button><button onClick={()=>runtime.openPanel('help')}>操作与连招</button><button onClick={()=>runtime.openPanel('skills')}>技能传承</button></div><fieldset className="settings"><legend>视听</legend><SkillEffectsSettings campaign={c} preview={view.training}/>{([['reducedShake','减轻镜头震动'],['reducedFlash','减轻闪光'],['muted','静音']] as const).map(([id,label])=><label key={id}><input type="checkbox" checked={view.campaign!.settings[id]} onChange={e=>c.setSettings({[id]:e.target.checked})}/>{label}</label>)}</fieldset>{view.training?<div className="menu-grid"><button onClick={()=>runtime.equipPracticeDrill()}>装配连段练习</button><button onClick={()=>runtime.leaveTraining()}>离开演武场</button></div>:view.campaign?.route==='dungeon'?<button onClick={()=>runtime.retreat()}>结束远征 · 保留已获物品</button>:<button onClick={()=>runtime.startTraining(c.state.classId)}>前往独立演武场</button>}{lightChain&&<button type="button" data-light-chain-practice="" onClick={()=>runtime.startLightChainPractice()}>检验六段轻击</button>}<button className="text-button" onClick={()=>runtime.quit()}>保存并返回标题</button><small className="muted" data-pause-build={runningBuild}>当前构建 {runningBuild}</small></div>;
+ return <div className="pause-content"><p className="muted" style={run?{fontSize:16,lineHeight:1.5}:undefined}>{pauseNote}</p><button className="primary" onClick={()=>runtime.closePanel()}>继续旅途 <kbd>Esc</kbd></button>{rootTrial&&<button type="button" className="root-trial-exit" data-root-trial="pause" onClick={()=>runtime.retreat('root-imprint-trial')}>结束试印 · 保留收获</button>}<div className="menu-grid"><button onClick={()=>runtime.openPanel('journal')}>委托手记</button><button onClick={()=>runtime.openPanel('lore')}>世界与人物</button><button onClick={()=>runtime.openPanel('help')}>操作与连招</button><button onClick={()=>runtime.openPanel('skills')}>技能传承</button></div><fieldset className="settings"><legend>视听</legend><SkillEffectsSettings campaign={c} preview={view.training}/>{([['reducedShake','减轻镜头震动'],['reducedFlash','减轻闪光'],['muted','静音']] as const).map(([id,label])=><label key={id}><input type="checkbox" checked={view.campaign!.settings[id]} onChange={e=>c.setSettings({[id]:e.target.checked})}/>{label}</label>)}<label><input type="checkbox" checked={view.campaign!.settings.damageNumbers!==false} onChange={e=>c.setSettings({damageNumbers:e.target.checked})}/>显示伤害数字</label><label><input type="checkbox" checked={view.campaign!.settings.dangerAssist===true} onChange={e=>c.setSettings({dangerAssist:e.target.checked})}/>危险提示辅助</label></fieldset><KeyboardSettings/>{view.training?<div className="menu-grid"><button onClick={()=>runtime.equipPracticeDrill()}>装配连段练习</button><button onClick={()=>runtime.leaveTraining()}>离开演武场</button></div>:view.campaign?.route==='dungeon'?<button onClick={()=>runtime.retreat()}>结束远征 · 保留已获物品</button>:<button onClick={()=>runtime.startTraining(c.state.classId)}>前往独立演武场</button>}{lightChain&&<button type="button" data-light-chain-practice="" onClick={()=>runtime.startLightChainPractice()}>检验六段轻击</button>}<button className="text-button" onClick={()=>runtime.quit()}>保存并返回标题</button><small className="muted" data-pause-build={runningBuild}>当前构建 {runningBuild}</small></div>;
 }
 function Inventory({view}:{view:UiState}){
  const c=runtime.campaign!,s=view.campaign!,b=c.currentBook(),load=c.getLoadout(view.training);
@@ -107,7 +108,7 @@ function Ending({view}:{view:UiState}){
 function Classes({view}:{view:UiState}){return <div className="class-service">{Object.values(content.classes).map(c=><article key={c.id}><h3>{c.name}</h3><p>{c.description}</p><button disabled={view.campaign!.classId===c.id||view.campaign!.route!=='town'} onClick={()=>{if(runtime.campaign?.switchClass(c.id))runtime.route();}}>{view.campaign!.classId===c.id?'当前传承':'接过这份传承'}</button></article>)}<p className="muted">两个职业的技能、悟点、武器与三套装配分别保存。</p></div>;}
 function Route({view}:{view:UiState}){
  const c=runtime.campaign!,d=c.currentDungeon(),run=view.campaign?.run;if(!d||!run)return <p>城镇中可按 Tab 选择远征。</p>;
- return <div className="route-content"><h2>{d.name}</h2><p>{d.hook}</p><div className="room-route">{d.rooms.map(r=><article key={r.key} className={r.key===run.room?'selected':run.visited.includes(r.key)?'visited':''}><span>{r.key===run.room?'当前位置':run.visited.includes(r.key)?'已到访':r.optional?'可选支路':'未到访'}</span><h3>{r.name}</h3><p>{r.chief?'执誓者据守':r.feature}</p><small>{r.exits.length?'通往 '+r.exits.map(k=>d.rooms.find(v=>v.key===k)?.name).join(' / '):'远征终点'}</small></article>)}</div><p className="muted">清理敌人并完成房间目标后，走进亮起的门自动前进。岔路由你选择，靠近出口也可按 G。</p></div>;
+ return <div className="route-content"><h2>{d.name}</h2><p>{d.hook}</p><div className="room-route">{d.rooms.map(r=><article key={r.key} className={r.key===run.room?'selected':run.visited.includes(r.key)?'visited':''}><span>{r.key===run.room?'当前位置':run.visited.includes(r.key)?'已到访':r.optional?'可选支路':'未到访'}</span><h3>{r.name}</h3><p>{r.chief?'执誓者据守':r.feature}</p><small>{r.exits.length?'通往 '+r.exits.map(k=>d.rooms.find(v=>v.key===k)?.name).join(' / '):'远征终点'}</small></article>)}</div><p className="muted">清理敌人并完成房间目标后，走进亮起的门自动前进。岔路由你选择，靠近出口也可按 E。</p></div>;
 }
 function IceChargeHelp({view}:{view:UiState}){
  const s=view.campaign;
@@ -116,10 +117,8 @@ function IceChargeHelp({view}:{view:UiState}){
  const facingBoar=view.scene==='Dungeon'&&s.route==='dungeon'&&view.combat?.enemies.some(e=>e.definitionId==='icecharger'&&!e.dead);
  if(!preparing&&!facingBoar)return null;
  return <section className="journey-lessons" data-encounter-help="ice-charge-riposte" aria-label="裂冰奔兽：剑士反击">
-  <h3>裂冰奔兽 · 横踏反刃 <small>剑士应对</small></h3>
-  <p>面对裂冰奔兽，用 L 架住它的冲锋。架住这一击、双方仍在地面时，趁反击窗口选一种回刀。</p>
-  <article><b><kbd>W / S + J</kbd>　横踏反刃</b><p>它还在近处、但偏上或偏下时，松开 A / D，按住朝它的 W 或 S，重新点 J。先换纵深，前冲更短。</p></article>
-  <article><b><kbd>J</kbd>　直进反击</b><p>纵深已对准、目标离得稍远时，松方向点 J，保留原本的前冲。按住 J 不会触发横踏。</p></article>
+  <h3>裂冰奔兽 · 招架反击 <small>剑士应对</small></h3>
+  <p>面对裂冰奔兽，用左 Shift 架住冲锋。先站到能碰到它的位置，招架成功后及时按 J 反击。</p>
  </section>;
 }
 
@@ -128,31 +127,23 @@ function Help({view}:{view:UiState}){
  const book=state?.books.mage,needle=hero==='mage'&&book?boundSkillKey(book,'rime_bolt'):null;
  const spark=hero==='mage'&&book?boundSkillKey(book,'spark_chain'):null;
  const swordKeys=[
-  ['J','轻击六连 · 对齐纵深打中，才更快接下一刀'],
-  ['I','不按方向，地面按住抱锋；点 J 快拔，或蓄满松手出剑潮'],
-  ['W + I','地面上挑 · 实际挑飞后再接空格追击'],
-  ['地面 S + I','踏盾踢 · 松开左右，削正面盾卫架势'],
-  ['A / D + I','突进重刺'],
-  ['空中 J / S + I','空中追打 / 落地追击'],
+  ['J','点按立即出刀；续按蓄力，松开出重斩或剑潮。第四刀可挑空'],
+  ['双击 A / D，再按 J','奔跑中的踏云穿'],
+  ['空中按住 J','坠星下劈'],
  ];
  const mageKeys=[
-  ['J','火、冰、雷三连法弹 · 命中可补星辉'],
-  ['I','近处点按放棱光；拉开再蓄，蓄够再松手贯日'],
-  ...(needle?[
-   [needle,'凝霜针 · 对准同一纵深直射，命中留霜标'],
-   ['W / S + '+needle,'地面松开左右、没有霜镜衣护壳时布冰栏；等敌人踩过才碎，不会同时发针'],
-  ]:[]),
+  ['J','点按火、冰、雷三连法弹；继续按住蓄光束，松手发射'],
+  ...(needle?[[needle,'凝霜针 · 按实际纵深发射，命中留霜标']]:[]),
  ];
  const keys=[
-  ['W A S D','走位 · 地面纵深影响命中'],
+  ['W A S D','走位 · W/S 只用于纵深'],
   ...(hero==='swordsman'?swordKeys:hero==='mage'?mageKeys:[]),
-  ['Space','跳跃 · 躲开地面威胁'],
-  ['K / Shift','闪避 · 精准避开攻击可早一点接轻击'],
-  ['L','架势格挡 · 抓准时机后按 J 反击'],
-  ['Q E R F C V','六槽技能 · 在 N 传承面板调整'],
-  ['H','饮用圣露 · 动作完成才消耗'],
-  ['G / Tab','交互 / 世界地图或房间路线'],
-  ['B / N / Esc','行囊 / 传承 / 暂停'],
+  ['鼠标右键','直接蓄力，不先出轻击'],
+  ['K / L','跳跃 / 闪避'],
+  ['左 Shift','剑士招架 / 法师折镜'],
+  ['U I O P / 空格','普通技能 / 觉醒'],
+  ['Q / E','饮用圣露 / 交互'],
+  ['Tab / B / N / Esc','地图 / 行囊 / 传承 / 暂停'],
  ];
  return <div className="help-content">
   <IceChargeHelp view={view}/>
@@ -161,7 +152,7 @@ function Help({view}:{view:UiState}){
   </div>
   <div className="combat-advice">
    <h3>先打赢一拍</h3>
-   {hero==='swordsman'&&<p>先走到够得着的距离并对齐脚下纵深，J 命中再接招。W + I 确实挑飞后，松方向按空格跟上，接空中 J；想结束空连，再按 S + I 落地。</p>}
+   {hero==='swordsman'&&<p>先走到够得着的距离并对齐脚下纵深，J 命中再接招。第四刀实际挑起后按 K 追跳，点按 J 空连；按住 J 结束空连并下劈。</p>}
    {hero==='mage'&&needle&&spark&&<p>{needle} 凝霜针先留霜标，再接 {spark} 叩星电可跨更远一跳。普攻冰弹只减速，不能替代这个霜标。</p>}
    <p>弓手已经放箭，就向上或向下换道，再上前。不要用同一套招式硬顶敌人的起手；首领仪式另有具体提示。</p>
   </div>

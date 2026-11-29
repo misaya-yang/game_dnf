@@ -1,0 +1,198 @@
+{
+  "image": "root_flail.webp",
+  "role": "rootwarden",
+  "action": "root_flail",
+  "frameWidth": 651,
+  "frameHeight": 412,
+  "frames": [
+    {
+      "hand": [
+        175,
+        347
+      ],
+      "tip": [
+        398,
+        375
+      ],
+      "phase": "startup",
+      "ms": 44,
+      "foot": [
+        378,
+        407
+      ],
+      "emit": [
+        398,
+        375
+      ]
+    },
+    {
+      "hand": [
+        516,
+        84
+      ],
+      "tip": [
+        343,
+        12
+      ],
+      "phase": "active",
+      "ms": 29,
+      "foot": [
+        378,
+        407
+      ],
+      "emit": [
+        343,
+        12
+      ]
+    },
+    {
+      "hand": [
+        277,
+        297
+      ],
+      "tip": [
+        401,
+        389
+      ],
+      "phase": "recovery",
+      "ms": 37,
+      "foot": [
+        378,
+        407
+      ],
+      "emit": [
+        401,
+        389
+      ]
+    },
+    {
+      "hand": [
+        546,
+        189
+      ],
+      "tip": [
+        645,
+        60
+      ],
+      "phase": "recovery",
+      "ms": 46,
+      "foot": [
+        378,
+        407
+      ],
+      "emit": [
+        645,
+        60
+      ]
+    },
+    {
+      "hand": [
+        274,
+        320
+      ],
+      "tip": [
+        404,
+        404
+      ],
+      "phase": "recovery",
+      "ms": 58,
+      "foot": [
+        378,
+        407
+      ],
+      "emit": [
+        404,
+        404
+      ]
+    },
+    {
+      "hand": [
+        405,
+        274
+      ],
+      "tip": [
+        594,
+        353
+      ],
+      "phase": "recovery",
+      "ms": 65,
+      "foot": [
+        378,
+        407
+      ],
+      "emit": [
+        594,
+        353
+      ]
+    }
+  ],
+  "grid": [
+    4,
+    2
+  ],
+  "pivot": [
+    378,
+    407
+  ],
+  "bodyHeight": 404,
+  "tracks": {
+    "third": {
+      "startup": [
+        0,
+        1
+      ],
+      "active": [
+        2
+      ],
+      "recovery": [
+        5
+      ]
+    },
+    "third_late": {
+      "startup": [
+        0,
+        1
+      ],
+      "active": [
+        2
+      ],
+      "recovery": [
+        5
+      ]
+    },
+    "lift": {
+      "startup": [
+        0
+      ],
+      "active": [
+        3
+      ],
+      "recovery": [
+        5
+      ]
+    },
+    "end": {
+      "startup": [
+        1
+      ],
+      "active": [
+        4
+      ],
+      "recovery": [
+        5
+      ]
+    },
+    "end_late": {
+      "startup": [
+        0,
+        1
+      ],
+      "active": [
+        4
+      ],
+      "recovery": [
+        5
+      ]
+    }
+  }
+}

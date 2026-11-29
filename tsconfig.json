@@ -6,5 +6,5 @@
     "resolveJsonModule": true, "isolatedModules": true, "allowImportingTsExtensions": true,
     "types": ["vite/client", "node"], "forceConsistentCasingInFileNames": true
   },
-  "include": ["src", "vite.config.ts", "vitest.config.ts", "tests/v2"]
+  "include": ["src", "vite.config.ts", "vitest.config.ts", "tests/v2", "tests/v3"]
 }

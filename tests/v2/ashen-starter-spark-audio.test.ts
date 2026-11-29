@@ -79,7 +79,7 @@ function route(arm:Arm,settings=low){
 
 it('同真首访：对着柴刀直 R 一跳，背朝空路 R 真付费，只闻拨杖，不会冒充跳雷',()=>{
  const hit=route('hit'),miss=route('miss');
- for(const [r,dir,ticks] of [[hit,1,[9,19,27]],[miss,-1,[9,17,25]]] as const){
+ for(const [r,dir,ticks] of [[hit,1,[9,21,29]],[miss,-1,[9,17,25]]] as const){
   expect(r.start.map(e=>e.t)).toEqual([0]);expect(r.frames[0].paid).toBe(12);
   expect(r.cast).toMatchObject([{t:9,actorId:'player',kind:'chain',dir}]);
   expect(r.ticks.map(e=>e.t)).toEqual(ticks);

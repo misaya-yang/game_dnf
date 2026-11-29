@@ -22,8 +22,8 @@ function run(classId:'swordsman'|'mage',arm:Arm='wait',settings=low){
   const journal:Array<CombatEvent&{tick:number}>=[],samples=new Map<number,{tone:number[];noise:number[]}>();
   const poses:Array<{tick:number;id:string;phase:string;frame:number;clip:string;dy:number}>=[];
   try{
-    for(let tick=0;tick<=334;tick++){
-      const press=arm==='cut-cleaver'&&tick===155?'KeyE':arm==='cut-pounce'&&tick===252?'KeyR':null;
+    for(let tick=0;tick<=344;tick++){
+      const press=arm==='cut-cleaver'&&tick===155?'KeyE':arm==='cut-pounce'&&tick===262?'KeyR':null;
       if(press){input.setKey(press,true);input.setKey(press,false);}
       sim.update(1/60,input.sample());const batch=sim.drainEvents();journal.push(...batch.map(e=>({...e,tick})));
       for(const e of batch){
@@ -46,30 +46,30 @@ function run(classId:'swordsman'|'mage',arm:Arm='wait',settings=low){
 describe('首房两个敌人的动作不用听成同一声地面警告',()=>{
   it('已有攻击动画的真实起势与击发各响自己的材质；受击还是原时刻和原声',()=>{
     const a=run('swordsman');
-    expect(a.beats).toEqual([[146,'ashbone-0','windup'],[202,'ashbone-0','strike'],[246,'thornhound-0','windup'],[306,'thornhound-0','strike']]);
+    expect(a.beats).toEqual([[146,'ashbone-0','windup'],[202,'ashbone-0','strike'],[256,'thornhound-0','windup'],[316,'thornhound-0','strike']]);
     expect(a.poses.map(p=>[p.tick,p.frame,p.clip,p.phase])).toEqual([
-      [146,0,'attack','startup'],[202,1,'attack','active'],[246,0,'attack','startup'],[306,1,'attack','active']]);
+      [146,0,'attack','startup'],[202,1,'attack','active'],[256,0,'attack','startup'],[316,1,'attack','active']]);
     expect(a.poses[0].dy).toBeLessThan(-80);expect(a.poses[1].dy).toBeGreaterThan(20);
     expect(a.at(146)).toEqual({tone:[],noise:[2120]});
-    expect(a.at(246)).toEqual({tone:[],noise:[655]});
-    expect(a.tells).toEqual([[146,2120],[202,2920],[246,655],[306,1285]]);
+    expect(a.at(256)).toEqual({tone:[],noise:[655]});
+    expect(a.tells).toEqual([[146,2120],[202,2920],[256,655],[316,1285]]);
     expect(a.journal.filter(e=>e.type==='zone'&&e.phase==='pulse'&&moves.includes(e.moveId??'')).map(e=>[e.tick,e.kind]))
-      .toEqual([[202,'tell-melee'],[306,'tell-charge']]);
+      .toEqual([[202,'tell-melee'],[316,'tell-charge']]);
     expect(a.at(202).tone).toContain(156);expect(a.at(202).noise).not.toContain(4300);
-    expect(a.at(306)).toEqual({tone:[],noise:[1285]});
-    expect(a.damage).toEqual([[202,'ashbone-0',14],[326,'thornhound-0',18]]);
-    expect(a.at(326).tone).toContain(156);
+    expect(a.at(316)).toEqual({tone:[],noise:[1285]});
+    expect(a.damage).toEqual([[202,'ashbone-0',14],[337,'thornhound-0',18]]);
+    expect(a.at(337).tone).toContain(156);
   });
   it('新档实际挑月截停柴刀和叩星截停扑击：起势仍真，未出刃/扑不响；友效关开相同，静音不调度',()=>{
     const plain=run('swordsman'),cleaver=run('swordsman','cut-cleaver'),mage=run('mage'),dog=run('mage','cut-pounce');
     expect(cleaver.journal.filter(e=>e.tick<155)).toEqual(plain.journal.filter(e=>e.tick<155));
-    expect(dog.journal.filter(e=>e.tick<252)).toEqual(mage.journal.filter(e=>e.tick<252));
+    expect(dog.journal.filter(e=>e.tick<262)).toEqual(mage.journal.filter(e=>e.tick<262));
     expect(cleaver.journal.find(e=>e.type==='hit'&&e.targetId==='path/mob0')).toMatchObject({tick:162,moveId:'sky_break',amount:40});
-    expect(dog.journal.find(e=>e.type==='hit'&&e.targetId==='path/mob1')).toMatchObject({tick:271,moveId:'spark_chain',amount:11});
+    expect(dog.journal.find(e=>e.type==='hit'&&e.targetId==='path/mob1')).toMatchObject({tick:283,moveId:'spark_chain',amount:11});
     expect(cleaver.beats.filter(r=>r[1]==='ashbone-0')).toEqual([[146,'ashbone-0','windup']]);
-    expect(dog.beats.filter(r=>r[1]==='thornhound-0')).toEqual([[246,'thornhound-0','windup']]);
+    expect(dog.beats.filter(r=>r[1]==='thornhound-0')).toEqual([[256,'thornhound-0','windup']]);
     expect(cleaver.tells.filter(r=>r[1]===2120||r[1]===2920)).toEqual([[146,2120]]);
-    expect(dog.tells.filter(r=>r[1]===655||r[1]===1285)).toEqual([[246,655]]);
+    expect(dog.tells.filter(r=>r[1]===655||r[1]===1285)).toEqual([[256,655]]);
     expect(run('swordsman','wait',{...low,effects:true}).samples).toEqual(plain.samples);
     const muted=run('swordsman','wait',{...low,muted:true});
     expect(muted.journal).toEqual(plain.journal);expect(muted.poses).toEqual(plain.poses);

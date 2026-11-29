@@ -62,7 +62,7 @@ it('炭窑真E已追起，明确向反方向飞切不再被旧目标拽回箭线
  expect(carry.hits).toEqual([['kiln/mob0',26]]);expect(inward.hits).toEqual(carry.hits);expect(carry.ready?.chase).toBeGreaterThan(0);
 });
 it('抄钟回廊镜向复现：确定了同只左蛾，继续空连40但挨20，明确回右舍攻击保零承伤',()=>{
- const route={room:'script',drive:135,slide:-36,at:150,delay:20,left:true} as const,away=play(route,'away'),neutral=play(route,'neutral');
+ const route={room:'script',drive:136,slide:-31,at:150,delay:18,left:true,hold:28} as const,away=play(route,'away'),neutral=play(route,'neutral');
  expect(away.at).toEqual(neutral.at);expect(away.ready?.event.dir).toBe(1);expect(away.after!.x-away.at!.x).toBeGreaterThan(30);
  expect(away.hits).toEqual([]);expect(away.hurts).toEqual([]);expect(neutral.hits).toEqual([['script/mob0',40]]);
  expect(neutral.hurts).toEqual([['moth-0',20]]);
@@ -77,7 +77,7 @@ it('前方还有安全空连，方向指错不白给命中；返向背刃折翼�
 });
 
 it('缓冲前的轻点只保原攻击朝向，实际可吃招时已放开，不误脱追',()=>{
- const q={room:'kiln',drive:56,slide:14,at:61,delay:6,hold:1} as const,oldTurn=play(q,'away');
- expect(oldTurn.ready?.i).toBe(77);expect(oldTurn.ready?.event.dir).toBe(-1);
- expect(oldTurn.ready?.chase).toBeCloseTo(.37,9);expect(oldTurn.ready?.x).toBeCloseTo(407.32822,4);
+ const q={room:'kiln',drive:56,slide:14,at:61,delay:8,hold:1} as const,oldTurn=play(q,'away');
+ expect(oldTurn.ready?.i).toBe(80);expect(oldTurn.ready?.event.dir).toBe(-1);
+ expect(oldTurn.ready?.chase).toBeCloseTo(.37,9);expect(oldTurn.ready?.x).toBeCloseTo(408.42592,4);
 });

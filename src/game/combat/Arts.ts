@@ -16,6 +16,7 @@ export function passive(book:PlayerLoadout,effect:string):number{
 // The opening dash locks one real lane on its paid edge, not a target lock.
 export const ashStepLane=(id:string,z:number,x:number,y:number)=>id==='ashen_step'&&z===0&&!x?Math.sign(y):0;
 export function skillMotion(s:SkillDefinition,book:PlayerLoadout,air:boolean,cutLane=0):Motion{
+  if(s.ultimate)return castMotion(s.id,s.name,.10,1.1,.20);
   const effect=s.effect,id=s.id,haste=1-clamp(passive(book,'castHaste'),0,.40);
   const heavy=['meteor','beam','ultimate','plunge'].includes(effect)||s.style==='meteor';
   const m=castMotion(id,s.name,effect==='blink'?.046:effect==='ward'?.07:heavy?.20:.102,.086,heavy?.25:.17);
@@ -46,7 +47,7 @@ export function skillHit(arena:Arena,a:Action,book:PlayerLoadout):Hit{
   const element=s?.element??(book.classId==='mage'?'arcane':'sword');
   const wave=s?.effect==='wave'||id==='sword_crescent';
   const p=arena.player,bonus=element==='fire'?passive(book,'elementPower'):0;
-  return {attacker:p,move:id,element,amount:book.stats.attack*power*(1+bonus)*(wave?1+passive(book,'wavePower'):1)*a.power,
+  return {attacker:p,sourceAction:a,move:id,element,amount:book.stats.attack*power*(1+bonus)*(wave?1+passive(book,'wavePower'):1)*a.power,
     dir:a.direction,poise:(s?.poiseDamage??a.motion.poise??28)*(1+.12*rank)*book.stats.poise,
     knock:a.motion.knock||36,launch:s?.launch??a.motion.launch,slam:a.motion.slam,
     heavy:a.motion.family==='heavy'||a.motion.heavyContact||s?.effect==='ultimate'||s?.effect==='meteor'||s?.style==='rupture'||s?.style==='meteor',burn:s?.burn,slow:s?.slow,
@@ -348,7 +349,7 @@ export function releaseArt(arena:Arena,fx:Effects,a:Action,book:PlayerLoadout):v
     }return;
   }
   if(effect==='blades'){
-    const source=emitter(),interval=s.interval??.15,recallRoute=s.id==='swallow_blades'&&a.chargeY<0&&!a.chargeX;
+    const source=emitter(),interval=s.interval??.15;
     fx.zone({...stamp,kind:'blades',x:pos.x,y:pos.y,radius:74,depth:40,delay:.04,duration:.08+interval*(n-1),count:n,interval,
       pulse:beat=>{
         const valid=arena.enemies.filter(e=>!e.dead&&Math.abs(e.x-pos.x)<range&&Math.abs(e.y-pos.y)<140&&((e.x-pos.x)*dir> -55));
@@ -356,8 +357,8 @@ export function releaseArt(arena:Arena,fx:Effects,a:Action,book:PlayerLoadout):v
         let face=dir;
         if(target&&s.id==='needle_rain')from={x:target.x+(beat%3-1)*48,y:target.y+14,z:target.z+209};
         if(target&&s.id==='sword_recall'){from={x:target.x+dir*102,y:target.y+15,z:target.z+86};face=direction(-dir);}
-        fx.shoot({kind:'blades',origin:from,face,speed:s.speed??690,range:recallRoute?306:range+100,radius:10,target:recallRoute?undefined:target,homing:!recallRoute,
-          returning:s.id!=='needle_rain',recallOnly:s.id==='swallow_blades'&&!recallRoute,...(recallRoute?{returnOnly:true}:{}),hit:{...hit,amount:hit.amount/n*(s.id==='sword_recall'?.64:1),
+        fx.shoot({kind:'blades',origin:from,face,speed:s.speed??690,range:range+100,radius:10,target,homing:true,
+          returning:s.id!=='needle_rain',recallOnly:s.id==='swallow_blades',hit:{...hit,amount:hit.amount/n*(s.id==='sword_recall'?.64:1),
             poise:hit.poise/n,onHit:e=>{a.hit=true;if(!e.boss&&s.pull)e.vx=clamp((p.x+dir*58-e.x)*3,-240,240);}}});
       }});return;
   }
@@ -444,19 +445,6 @@ export function releaseArt(arena:Arena,fx:Effects,a:Action,book:PlayerLoadout):v
         spendWire();
       }
     }});return;
-  }
-  if(effect==='ultimate'){
-    const times=[.14,.28,.43,.58,.75,.99,1.22],offsets=[-52,48,-30,32,0,0,0];
-    arena.emit('action',{...pos,actorId:p.uid,moveId:s.id,phase:'formation',targetX:x,targetY:y,element});
-    p.invulnerable=Math.max(p.invulnerable,.17);
-    for(let i=0;i<times.length;i++){
-      const final=i===5,wave=i===6,rad=wave?245:final?163:120,stage=wave?'shockwave':final?'finisher':'volley',cx=x+offsets[i]*dir;
-      const struck=new Set<string>(),part={...hit,amount:hit.amount*(wave?.17:final?.305:.105),poise:hit.poise*(final?.40:.10),knock:wave?188:final?75:12};
-      fx.zone({...stamp,kind:'awakening-'+stage,x:cx,y,radius:rad,depth:rad*.60,delay:times[i],duration:times[i]+(wave?.26:.14),
-        pulse:()=>{arena.emit('action',{actorId:p.uid,moveId:s.id,phase:stage,x:cx,y,z:0,radius:rad,element});if(!wave)fx.radial(cx,y,rad,final?300:209,part);},
-        every:wave?((_dt,t)=>{const reach=rad*t;for(const e of arena.enemies)if(!e.dead&&!struck.has(e.uid)&&e.z<135&&Math.abs(laneDistance(e,{x:cx,y})-reach)<40){struck.add(e.uid);arena.hit(e,part);}}):undefined});
-    }
-    fx.zone({...stamp,kind:'afterglow',x,y,radius:176,depth:93,delay:1.49,duration:1.68,pulse:()=>arena.emit('action',{actorId:p.uid,moveId:s.id,phase:'afterglow',x,y})});return;
   }
   if(effect==='beam'){
     const start=emitter(),count=Math.max(n,1),interval=.07;

@@ -18,7 +18,7 @@ function bookResetControls({campaign:c,training,retryRunId,armed,setArmed,ordina
    panel?.kind==='skills'&&panel.subject==='retry-prep'&&panel.id===retryPanelId;
  };
  if(!armed||!allowed())return <footer className="book-footer">
-  <span>被动传承常驻；六槽随时更换。已装备技能移入另一槽时会交换位置。</span>
+  <span>被动传承常驻；四个普通槽和觉醒槽随时更换。已装备技能移入另一槽时会交换位置。</span>
   <button type="button" key="review" data-book-reset="review" ref={ordinaryRef} disabled={!allowed()} onClick={()=>{if(allowed())setArmed(true);}}>重修传承</button>
  </footer>;
  const slots=c.currentBook().builds.flatMap((v,i)=>v?[i+1]:[]),refund=c.bookResetRefund(),revision=c.state.revision;

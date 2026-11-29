@@ -484,7 +484,12 @@
           "exits": [
             "kiln"
           ],
-          "foes": [
+          "waves": true,
+          "rewardScale": {
+            "xp": 0.33653846153846156,
+            "runes": 0.33653846153846156
+          },
+          "legacyFoes": [
             {
               "type": "ashbone",
               "x": 465,
@@ -498,6 +503,44 @@
               "pack": 1
             }
           ],
+          "foes": [
+            {
+              "type": "ashbone",
+              "x": 465,
+              "y": 440,
+              "pack": 0
+            },
+            {
+              "type": "ashbone",
+              "x": 531,
+              "y": 474,
+              "pack": 0
+            },
+            {
+              "type": "thornhound",
+              "x": 592,
+              "y": 432,
+              "pack": 0
+            },
+            {
+              "type": "thornhound",
+              "x": 835,
+              "y": 478,
+              "pack": 1
+            },
+            {
+              "type": "ashbone",
+              "x": 903,
+              "y": 467,
+              "pack": 1
+            },
+            {
+              "type": "ashbone",
+              "x": 974,
+              "y": 497,
+              "pack": 1
+            }
+          ],
           "feature": "白布系过的营火",
           "sceneId": "d_rootcourt_path"
         },
@@ -508,7 +551,12 @@
             "chief",
             "hollow"
           ],
-          "foes": [
+          "waves": true,
+          "rewardScale": {
+            "xp": 0.3333333333333333,
+            "runes": 0.3333333333333333
+          },
+          "legacyFoes": [
             {
               "type": "ashbone",
               "x": 520,
@@ -528,6 +576,62 @@
               "pack": 1
             }
           ],
+          "foes": [
+            {
+              "type": "ashbone",
+              "x": 520,
+              "y": 468,
+              "pack": 0
+            },
+            {
+              "type": "cinderbow",
+              "x": 725,
+              "y": 393,
+              "pack": 0
+            },
+            {
+              "type": "thornhound",
+              "x": 577,
+              "y": 434,
+              "pack": 0
+            },
+            {
+              "type": "ashbone",
+              "x": 672,
+              "y": 468,
+              "pack": 1
+            },
+            {
+              "type": "thornhound",
+              "x": 731,
+              "y": 490,
+              "pack": 1
+            },
+            {
+              "type": "ashbone",
+              "x": 790,
+              "y": 440,
+              "pack": 1
+            },
+            {
+              "type": "ashbone",
+              "x": 983,
+              "y": 462,
+              "pack": 2
+            },
+            {
+              "type": "thornhound",
+              "x": 1041,
+              "y": 495,
+              "pack": 2
+            },
+            {
+              "type": "cinderbow",
+              "x": 1120,
+              "y": 408,
+              "pack": 2
+            }
+          ],
           "feature": "炭窑的两条路，上通誓庭，下寻白布",
           "sceneId": "d_rootcourt_kiln"
         },
@@ -537,12 +641,49 @@
           "exits": [
             "chief"
           ],
-          "foes": [
+          "waves": true,
+          "rewardScale": {
+            "xp": 0.45454545454545453,
+            "runes": 0.45454545454545453
+          },
+          "legacyFoes": [
             {
               "type": "rootguard",
               "x": 645,
               "y": 439,
               "pack": 0
+            }
+          ],
+          "foes": [
+            {
+              "type": "ashbone",
+              "x": 548,
+              "y": 420,
+              "pack": 0
+            },
+            {
+              "type": "thornhound",
+              "x": 608,
+              "y": 472,
+              "pack": 0
+            },
+            {
+              "type": "rootguard",
+              "x": 645,
+              "y": 439,
+              "pack": 1
+            },
+            {
+              "type": "ashbone",
+              "x": 752,
+              "y": 492,
+              "pack": 1
+            },
+            {
+              "type": "ashbone",
+              "x": 703,
+              "y": 458,
+              "pack": 1
             }
           ],
           "feature": "白布后的小禾",
@@ -599,7 +740,12 @@
           "exits": [
             "cages"
           ],
-          "foes": [
+          "waves": true,
+          "rewardScale": {
+            "xp": 0.2345679012345679,
+            "runes": 0.2345679012345679
+          },
+          "legacyFoes": [
             {
               "type": "thornhound",
               "x": 530,
@@ -613,6 +759,62 @@
               "pack": 0
             }
           ],
+          "foes": [
+            {
+              "type": "thornhound",
+              "x": 530,
+              "y": 505,
+              "pack": 0
+            },
+            {
+              "type": "cinderbow",
+              "x": 770,
+              "y": 384,
+              "pack": 0
+            },
+            {
+              "type": "ashbone",
+              "x": 581,
+              "y": 455,
+              "pack": 0
+            },
+            {
+              "type": "ashbone",
+              "x": 646,
+              "y": 454,
+              "pack": 1
+            },
+            {
+              "type": "thornhound",
+              "x": 701,
+              "y": 475,
+              "pack": 1
+            },
+            {
+              "type": "ashbone",
+              "x": 764,
+              "y": 432,
+              "pack": 1
+            },
+            {
+              "type": "cinderbow",
+              "x": 1100,
+              "y": 393,
+              "pack": 2
+            },
+            {
+              "type": "ashbone",
+              "x": 920,
+              "y": 460,
+              "pack": 2
+            },
+            {
+              "type": "thornhound",
+              "x": 976,
+              "y": 505,
+              "pack": 2
+            }
+          ],
           "feature": "倾覆的渡船",
           "sceneId": "d_sevenbridge_ford"
         },
@@ -622,12 +824,49 @@
           "exits": [
             "chief"
           ],
+          "waves": true,
+          "rewardScale": {
+            "xp": 0.19540229885057472,
+            "runes": 0.19540229885057472
+          },
+          "legacyFoes": [
+            {
+              "type": "ashbone",
+              "x": 605,
+              "y": 425,
+              "pack": 0
+            }
+          ],
           "foes": [
             {
               "type": "ashbone",
               "x": 605,
               "y": 425,
               "pack": 0
+            },
+            {
+              "type": "thornhound",
+              "x": 650,
+              "y": 455,
+              "pack": 0
+            },
+            {
+              "type": "ashbone",
+              "x": 730,
+              "y": 483,
+              "pack": 1
+            },
+            {
+              "type": "ashbone",
+              "x": 789,
+              "y": 459,
+              "pack": 1
+            },
+            {
+              "type": "thornhound",
+              "x": 860,
+              "y": 493,
+              "pack": 1
             }
           ],
           "objects": [

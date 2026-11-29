@@ -61,8 +61,8 @@ describe('真实新挑空限定追跳对象',()=>{
    if(whiff){
     expect(log.flat().filter(e=>e.moveId==='jump'&&e.phase==='chase')).toHaveLength(0);
    }else{
-    expect(find(log[187],'jump','chase')).toMatchObject({dir:1,z:1});
-    expect(log[211].find(e=>e.actorId==='player'&&e.type==='hit'&&e.moveId==='air_2')).toMatchObject({targetId:next.uid,amount:29});
+    expect(find(log[195],'jump','chase')).toMatchObject({dir:1,z:1});
+    expect(log[217].find(e=>e.actorId==='player'&&e.type==='hit'&&e.moveId==='air_2')).toMatchObject({targetId:next.uid,amount:29});
    }
   });
  });
@@ -91,18 +91,18 @@ describe('真实新挑空限定追跳对象',()=>{
   });
  });
  it('空中动作首次真命中新敌仍保留既有空连选择，不当作又一次地面挑空',()=>{
-  const s=tiny(hull('old',57,0),hull('new',64,73));
+  const s=tiny(hull('old',57,0),hull('new',68,73));
   control(s,(edge,tap,tick)=>{
    const log:CombatEvent[][]=[];
    for(let t=0;t<67;t++){
     if(t===0)tap('KeyW','KeyI');
     if(t===7)tap('Space');
     if(t===10)edge('KeyS',true);
-    if(t===48)tap('KeyJ');
-    if(t===55)edge('KeyS',false);
+    if(t===51)tap('KeyJ');
+    if(t===58)edge('KeyS',false);
     log.push(tick());
-    if(t===48)expect(find(log[t],'air_1','start')?.z).toBeGreaterThan(50);
-    if(t===56){
+    if(t===51)expect(find(log[t],'air_1','start')?.z).toBeGreaterThan(50);
+    if(t===59){
      expect(contacts(log[t],'air_1').map(e=>e.targetId)).toEqual(['new']);
      expect(s.enemies[1].statuses.juggles).toBe(1);
      expect(chaseTarget(s)).toBe('old');
