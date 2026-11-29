@@ -225,6 +225,11 @@ export class EnemyDirector {
     }
 
     if(d.id==='rootguard'&&t.turning)return {x:0,y:0,face:t.direction,state:'转盾'};
+    // After passing a close target on the opening path, plant the paws
+    // before turning to bite instead of drifting out of the lane. Only the
+    // existing turn lock holds the stance; it adds no new attack timer.
+    if(self.uid==='path/mob1'&&d.id==='thornhound'&&t.turning&&t.recent.at(-1)==='thornhound-0'&&ax<108&&ay<40)
+      return {x:0,y:0,face:t.direction,state:'观察'};
     this.flankSlot(o,d,t);
     const crossing=t.flank&&sign(self.x-t.watched.x)!==t.side;
     const retreat=time<t.retreatUntil&&!self.boss;

@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import type { CombatEvent, Vec3, VisualSettings } from '../../shared/types';
+import type { ActorViewState, CombatEvent, Vec3, VisualSettings } from '../../shared/types';
 
 const themes:Record<string,[number,number,number[]]>={
  sanctuary:[146.83,.74,[0,7,10,12,7,3]],greyharbor:[130.81,.58,[0,3,7,10,14,7]],moonquay:[164.81,.69,[0,2,7,11,9,7]],
@@ -35,7 +35,7 @@ const routineTell=(e:CombatEvent)=>!!e.actorId&&e.actorId!=='player'&&
   (e.moveId==='ashbone-0'&&(e.kind==='melee'||e.kind==='tell-melee')
    ||e.moveId==='thornhound-0'&&(e.kind==='charge'||e.kind==='tell-charge'));
 const routineBeat=(e:CombatEvent)=>e.type==='action'&&routineTell(e)&&(e.phase==='windup'||e.phase==='strike');
-type ListenerFoot=Readonly<Pick<Vec3,'x'|'y'>>;
+type ListenerFoot=Readonly<Pick<Vec3,'x'|'y'>&Partial<Pick<ActorViewState,'z'|'action'>>>;
 function fromListener(e:CombatEvent,listener?:ListenerFoot):readonly [pan:number,level:number]{
   if(!listener||e.x===undefined||e.y===undefined)return [0,1];
   const dx=e.x-listener.x,dy=e.y-listener.y;
@@ -49,6 +49,7 @@ export class Soundscape{
   private last=new Map<string,number>();
   private voices=new Set<AudioScheduledSourceNode>();
   private skyAirborne=false;
+  private ashFoot?:{x:number;y:number;lastX:number;lastY:number;driven:boolean};
   constructor(private readonly scene:Phaser.Scene){}
   setRegion(id:string,boss=false):void{if(this.region!==id){this.region=id;this.step=0;this.remaining=.15;}this.boss=boss;}
   private ready():boolean{
@@ -84,15 +85,35 @@ export class Soundscape{
       this.voices.delete(src);src.disconnect();filter.disconnect();amp.disconnect();stereo?.disconnect();
     };
   }
+  private ashSettle(events:readonly CombatEvent[],listener?:ListenerFoot):void{
+    const a=listener?.action;
+    if(listener?.z!==0||a?.id!=='ashen_step'){this.ashFoot=undefined;return;}
+    const {x,y}=listener;
+    if(a.phase==='startup'){
+      const start=events.find(e=>e.type==='action'&&e.actorId==='player'&&e.moveId==='ashen_step'&&e.phase==='start'&&e.z===0);
+      if(start)this.ashFoot={x:start.x??x,y:start.y??y,lastX:x,lastY:y,driven:false};
+      return;
+    }
+    const track=this.ashFoot;
+    if(!track)return;
+    if(a.phase==='active'){track.driven=true;track.lastX=x;track.lastY=y;return;}
+    // The authored dash has actually slowed into recovery while grounded.
+    // A brake at a stationary wall, continuous walk, or missed phase has no sole.
+    this.ashFoot=undefined;
+    if(a.phase==='recovery'&&track.driven&&Math.hypot(x-track.x,(y-track.y)*1.6)>=48
+      &&Math.hypot(x-track.lastX,(y-track.lastY)*1.6)<=1.1){
+      this.rustle(1145,332,.110,.103,1.1);
+    }
+  }
   configure(settings:VisualSettings):void{
     if(this.muted===settings.muted)return;
     this.muted=settings.muted;
-    if(this.muted)this.skyAirborne=false;
+    if(this.muted){this.skyAirborne=false;this.ashFoot=undefined;}
     this.fade();
   }
   private fade():void{if(this.ctx&&this.bus)this.bus.gain.setTargetAtTime(this.muted||this.paused?0:.34,this.ctx.currentTime,.025);}
   consume(events:readonly CombatEvent[],settings:VisualSettings,listener?:ListenerFoot):void{
-    this.configure(settings);if(this.muted||!this.ready()){this.skyAirborne=false;return;}
+    this.configure(settings);if(this.muted||!this.ready()){this.skyAirborne=false;this.ashFoot=undefined;return;}
     // One mixed-contact sound per player/element is intentional, but the
     // order of enemy simulation must not hide a genuine guard break.
     const sameHit=(e:CombatEvent)=>e.time+':'+(e.phase||'')+':'+(e.element||'');
@@ -222,8 +243,21 @@ export class Soundscape{
       else if(e.type==='action'&&e.phase==='stance-draw'){
         this.rustle(930,2300,.063,.065);
       }
-      else if(e.type==='action'&&e.phase==='blink'&&e.kind==='frost-step'){
-        this.rustle(2700,670,.10,.12);this.note(740,1020,.094,.04,'sine',.014);
+      else if(e.type==='action'&&e.actorId==='player'&&e.moveId==='rime_step'){
+        // Ignore the generic strike on this same step. Only the blink receipt
+        // tells us where the player emerged, and whether a sole is on the floor.
+        if(e.phase==='blink'&&e.kind==='frost-step'&&e.x!==undefined&&e.y!==undefined
+          &&e.targetX!==undefined&&e.targetY!==undefined){
+          const travel=Math.hypot(e.targetX-e.x,(e.targetY-e.y)*1.6);
+          if(Number.isFinite(travel)&&travel>6){
+            const [pan]=fromListener(e,listener);
+            this.rustle(2415,3690,.062,.064,1.4,pan*.78);
+            if(e.data?.targetZ===0)this.rustle(1685,432,.093,.124,1.42);
+          }else if(Number.isFinite(travel)){
+            // Wall-clamped, local frost without the fiction of a full footfall.
+            this.rustle(2235,1040,.048,.047,1.28);
+          }
+        }
       }
       else if(e.moveId==='ember_hook'&&e.type==='projectile'&&e.kind==='hook'&&e.phase==='release'){
         // Short metal slips, not the continuous air sound of a sword wave.
@@ -336,6 +370,7 @@ export class Soundscape{
         }else this.rustle(670,170,.10,.12);
       }
     }
+    this.ashSettle(events,listener);
   }
   update(dt:number,paused=false):void{
     if(paused!==this.paused){this.paused=paused;this.fade();}
@@ -350,6 +385,6 @@ export class Soundscape{
   get activeVoices():number{return this.voices.size;}
   destroy():void{
     for(const voice of this.voices){try{voice.stop();}catch{/* It may have ended in the same audio quantum. */}voice.disconnect();}
-    this.voices.clear();this.bus?.disconnect();this.bus=undefined;this.noise=undefined;this.ctx=undefined;this.last.clear();this.skyAirborne=false;
+    this.voices.clear();this.bus?.disconnect();this.bus=undefined;this.noise=undefined;this.ctx=undefined;this.last.clear();this.skyAirborne=false;this.ashFoot=undefined;
   }
 }

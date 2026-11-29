@@ -7,6 +7,7 @@ import {StarterMageSignatures} from './starterMageSignatures';
 import {showEnemyFloorTell,enemyBodyTell} from './enemyTellPresentation';
 import {cleanNormalContact,contactRays,normalBladeStrip,type SteelContact} from './normalBladeStyle';
 import {mirrorCrossEdges,mirrorCrossInk,quietFrostEdges,quietFrostReceipt,type MirrorCrossInk,type QuietFrostStep} from './quietFrostStep';
+import {footworkStrokes,frostSolePrint,SwordBrakePrint,type GroundPrint} from './skillFootwork';
 import { actorHand } from '../animation/ActorView';
 import { bladeForMove } from '../animation/blades';
 import {currentBellDanger,isBellDanger} from './bellWarning';
@@ -75,6 +76,9 @@ export class CombatEffects{
   private depthDash=new DepthDashTail();
   private quietStep?:QuietFrostStep;
   private crossInk?:MirrorCrossInk;
+  private swordBrake=new SwordBrakePrint();
+  private swordSole?:GroundPrint;
+  private frostSole?:GroundPrint;
   private starterSword=new StarterSwordPass();
   private starterMage=new StarterMageSignatures();
   private ground:Phaser.GameObjects.Graphics;
@@ -189,6 +193,7 @@ export class CombatEffects{
         continue;
       }
       const cross=mirrorCrossInk(e);if(cross)this.crossInk=cross;
+      const sole=frostSolePrint(e);if(sole)this.frostSole=sole;
       // The matching primary hit owns the narrow interruption glyph, not a
       // second generic ice bloom on top of it.
       if(e.type==='hit'&&e.actorId==='player'&&e.moveId==='rime_step'&&
@@ -252,13 +257,12 @@ export class CombatEffects{
         }
         else if(e.phase==='blink'&&e.kind==='frost-step'){
           const alpha=this.settings.reducedFlash?.42:.68,landZ=Number(e.data?.targetZ??0),life=e.duration??.26;
-          this.stamp(13,x,py-2,34,12,life*.68,1090,{growth:.42,alpha:alpha*.58});
-          this.stamp(13,cx,cy-landZ-2,49,15,life,1090,{growth:.36,alpha});
-          // Three short ice chips between foot points. They mark travel but don't compete with danger outlines.
-          for(let i=1;i<=3;i++){
-            const u=i/4,tx=x+(cx-x)*u,ty=py+(cy-landZ-py)*u;
-            this.stamp(9,tx,ty,14+i*3,6+i,life*(.85+u*.12),1085,{angle:Math.atan2(cy-y,cx-x),alpha:alpha*(.35+u*.45)});
-          }
+          // Blink is discontinuous. The landing has its own physical heel;
+          // only airborne casts keep a suspended endpoint glyph. Never paint
+          // three fictional intermediate steps or a duplicated wall heel.
+          if(Math.hypot(cx-x,cy-y)>6)
+            this.stamp(13,x,py-2,32,10,life*.65,1090,{growth:.36,alpha:alpha*.55});
+          if(!sole)this.stamp(13,cx,cy-landZ-2,38,13,life*.72,1090,{growth:.24,alpha});
         }
         else if(e.phase==='blink'){
           this.stamp(14,x,y-61,58,104,.27,1150,{growth:-.26});
@@ -719,6 +723,13 @@ export class CombatEffects{
       light(this.ground,path,i===0?4.4:3.6,0x392d51,.62);
       light(this.ground,path,i===0?1.65:1.15,0xcfbdf8,(this.settings.reducedFlash||!this.settings.effects)?.65:.88);
     }
+    const shoe=this.swordBrake?.sample(runner,frame.time);if(shoe)this.swordSole=shoe;
+    for(const key of ['swordSole','frostSole'] as const){
+      const sole=this[key];if(!sole)continue;
+      const traces=footworkStrokes(sole,frame.time,this.settings.reducedFlash||!this.settings.effects);
+      if(!traces.length&&frame.time>=sole.time)this[key]=undefined;
+      else for(const mark of traces)light(this.ground,mark.points,mark.width,mark.color,mark.alpha);
+    }
     this.starterSword?.draw(this.ink,this.ground,frame.time,this.settings);
     this.starterMage?.draw(this.ink,frame,this.settings);
     const starter=this.starterContacts;
@@ -820,7 +831,7 @@ export class CombatEffects{
     if(dt>0)this.emit.preUpdate(frame.time*1000,dt*1000);
   }
   destroy():void{
-    this.starterSword?.clear();this.starterMage?.clear();this.depthDash?.clear();this.steelContacts=undefined;this.starterContacts=undefined;this.quietStep=undefined;this.crossInk=undefined;
+    this.starterSword?.clear();this.starterMage?.clear();this.depthDash?.clear();this.swordBrake?.clear();this.swordSole=undefined;this.frostSole=undefined;this.steelContacts=undefined;this.starterContacts=undefined;this.quietStep=undefined;this.crossInk=undefined;
     for(const item of this.shots.values())item.im.destroy();for(const items of this.fields.values())for(const im of items)im.destroy();
     for(const s of this.stamps)s.image.destroy();for(const im of this.free)im.destroy();
     this.shots.clear();this.fields.clear();this.trapBursts.length=0;this.iceBreaks=undefined;this.cleanEvade=undefined;this.arrowClash=undefined;this.bladeHistory=undefined;this.free=[];this.stamps=[];this.arcs=[];this.latest=undefined;

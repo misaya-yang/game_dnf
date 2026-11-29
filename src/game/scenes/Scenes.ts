@@ -12,7 +12,7 @@ import {Soundscape} from '../audio/Soundscape';
 import {CollisionDebug} from '../debug/CollisionDebug';
 import {content,type RoomDefinition} from '../../data/content';
 import type {Campaign} from '../../domain/Campaign';
-import type {CombatSnapshot,EnemySpawn} from '../../shared/types';
+import type {CombatEvent,CombatSnapshot,EnemySpawn} from '../../shared/types';
 
 const textStyle={fontFamily:'"Noto Sans SC", "Microsoft YaHei", sans-serif',fontSize:'15px',color:'#f0dfb9',stroke:'#111820',strokeThickness:4};
 const practiceSpawns=():EnemySpawn[]=>runtime.practiceLightChain?lightChainSpawns():runtime.practiceDrill?[
@@ -151,7 +151,7 @@ abstract class ExpeditionScene extends Phaser.Scene{
    // The combat step is complete. Rendering, debug and event bookkeeping read
    // the same arrays; avoid allocating snapshot arrays for each consumer/actor.
    const visual=this.sim.snapshot;
-   this.syncActors(1/60,this.settlementAge,visual);this.effects.consume(events);this.debug.consume(events);this.audio.consume(events,this.campaign.state.settings,visual.player);runtime.handleCombat(events,1/60,intendedTravel,visual);
+   this.syncActors(1/60,this.settlementAge,visual,events);this.effects.consume(events);this.debug.consume(events);this.audio.consume(events,this.campaign.state.settings,visual.player);runtime.handleCombat(events,1/60,intendedTravel,visual);
    for(const event of events)if(event.type==='message'&&event.text)runtime.toast(event.text);
    if(this.mode==='dungeon'&&!runtime.transitioning){const p=visual.player;this.campaign.advanceEscort(1/60,p.x,p.y,visual.enemies.some(e=>!e.dead&&Math.abs(e.x-p.x)<380));}
    this.effects.sync(visual,1/60);this.debug.sync(visual);this.audio.update(1/60,false);
@@ -166,7 +166,7 @@ abstract class ExpeditionScene extends Phaser.Scene{
   const settings=JSON.stringify(this.campaign.state.settings);if(settings!==this.musicSettings){this.effects.configure(this.campaign.state.settings);this.audio.configure(this.campaign.state.settings);this.musicSettings=settings;}
   runtime.publishFrame(performance.now());runtime.metric(this.game.loop.rawDelta,performance.now()-begun,this.children.length);
  }
- protected syncActors(dt:number,presentationAge=0,visual:CombatSnapshot=this.sim.snapshot){const {player,enemies,zones}=visual,states=[player,...enemies],pull=hookPullProgress(player,zones);const ids=new Set(states.map(a=>a.uid));for(const a of states){if(a.dead&&a.poseTime+presentationAge>1.8){this.actors.get(a.uid)?.destroy();this.actors.delete(a.uid);continue;}let view=this.actors.get(a.uid);if(!view){view=new ActorView(this,a);this.actors.set(a.uid,view);}view.sync(a,dt,player,presentationAge,a===player?pull:undefined);}for(const [id,view] of this.actors)if(!ids.has(id)){view.destroy();this.actors.delete(id);}}
+ protected syncActors(dt:number,presentationAge=0,visual:CombatSnapshot=this.sim.snapshot,events?:readonly CombatEvent[]){const {player,enemies,zones}=visual,states=[player,...enemies],pull=hookPullProgress(player,zones);const ids=new Set(states.map(a=>a.uid));for(const a of states){if(a.dead&&a.poseTime+presentationAge>1.8){this.actors.get(a.uid)?.destroy();this.actors.delete(a.uid);continue;}let view=this.actors.get(a.uid);if(!view){view=new ActorView(this,a);this.actors.set(a.uid,view);}view.sync(a,dt,player,presentationAge,a===player?pull:undefined,a===player?events:undefined);}for(const [id,view] of this.actors)if(!ids.has(id)){view.destroy();this.actors.delete(id);}}
  private revealBehind(image:Phaser.GameObjects.Image,goal:number,dt:number,threatDesk=false){
   const covered=foregroundImageCoversPlayer(this,image,this.sim.player)||
    (threatDesk&&this.sim.enemies.some(e=>isLiveMothAttack(e)&&this.actors.get(e.uid)?.obscuredByDesk(image)));

@@ -58,10 +58,12 @@ function cinder(air:G,floor:G,e:CombatEvent,u:number,a:number,h?:StarterSwordHan
   const spin=(v:number)=>-1.44+2.39*v+yaw+.28*ease(u);
   const scale=.91+.23*ease(u),span=Math.sin(pi*unit(u+.17));
   const edge=(v:number,j:number)=>{const t=spin(v),s= Math.sin(pi*v)**.72,k=(116+22*s+j*s)*scale;return pt(hx0+d*Math.cos(t)*k,hy0+Math.sin(t)*k*.73);};
-  // Dark leading edge against bright backgrounds; no white-out overlays.
-  strip(air,samples(20,v=>edge(v,17)),samples(20,v=>edge(v,-31)),0x451831,a*.64);
-  strip(air,samples(20,v=>edge(v,7)),samples(20,v=>edge(v,-24)),0xdb4920,a*.85);
-  strip(air,samples(20,v=>edge(v,2)),samples(20,v=>edge(v,-12)),0xefa638,a*.95);
+  // The broad, layered backwash is still part of the crescent, but sits
+  // under the actors. Keep the narrow hot cutting edge and the actual
+  // blade-tip connection in front rather than painting over a foe's prep.
+  strip(floor,samples(20,v=>edge(v,17)),samples(20,v=>edge(v,-31)),0x451831,a*.64);
+  strip(floor,samples(20,v=>edge(v,7)),samples(20,v=>edge(v,-24)),0xdb4920,a*.85);
+  strip(floor,samples(20,v=>edge(v,2)),samples(20,v=>edge(v,-12)),0xefa638,a*.95);
   ink(air,samples(17,v=>edge(.06+v*.88,4)),2.8,0xffeed0,a);
   ink(air,samples(14,v=>edge(.12+v*.64,-15)),1.55,0xff6232,a*.96);
   ink(air,samples(14,v=>edge(.22+v*.55,23)),1.75,0xdc6e42,a*.80);

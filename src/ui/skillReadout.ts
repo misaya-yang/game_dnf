@@ -28,11 +28,12 @@ export function skillLaneHint(skill:Pick<SkillDefinition,'id'|'name'>,key:string
  const hint=skill.id==='reed_wave'?{short:'斜切邻线',effect:'斜切邻线，距离较短，只打首敌'}
   :skill.id==='cinder_bolt'?{short:'手动斜射',effect:'手动斜射，不借近敌瞄准'}
   :skill.id==='sky_break'?{short:'跨步挑月',effect:'跨一步再挑，真挑起敌人才追身升空'}
+  :skill.id==='ashen_step'&&!touch?{short:'斜掠换线',effect:'缩短前冲换纵向位移，三刀只扫身体实际走过的线路'}
   :skill.id==='swallow_blades'?{short:'只打回程',effect:'去程不伤，回程能切盾背'}
   :skill.id==='moon_thrust'?{short:'驻月刺',effect:'短进并在实体前收脚，保留同侧普攻；远处够不到'}
   :skill.id==='spark_chain'?{short:'优先截弓',effect:'站在拉弓预警线上时优先尝试截弓，不先借霜标传导'}:null;
  if(!hint)return null;
- const down=skill.id==='moon_thrust',grounded=skill.id==='sky_break'||down?'在地面':'',toward=skill.id==='spark_chain',up=skill.id==='swallow_blades',axis=toward?'toward':up?'up':down?'down':'depth';
+ const down=skill.id==='moon_thrust',grounded=skill.id==='sky_break'||skill.id==='ashen_step'||down?'在地面':'',toward=skill.id==='spark_chain',up=skill.id==='swallow_blades',axis=toward?'toward':up?'up':down?'down':'depth';
  const arrows=toward?'朝弓手的 ← 或 →':up?'↑':down?'↓':'↑ 或 ↓';
  const keys=toward?'朝弓手的 A 或 D（也可用 ← 或 →）':up?'W（也可用 ↑）':down?'S（也可用 ↓）':'W 或 S（也可用 ↑ 或 ↓）';
  const hold=grounded+'只按住'+(toward?'':' ');

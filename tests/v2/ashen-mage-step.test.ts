@@ -1,7 +1,7 @@
 import {describe,expect,it} from 'vitest';
 import {content} from '../../src/data/content';
 import {currentLoadout,freshState} from '../../src/domain/progression';
-import {mageClip,samplePaintedMage} from '../../src/game/animation/mageRig';
+import {frostStepLanding,mageClip,samplePaintedMage} from '../../src/game/animation/mageRig';
 import {CombatSystem} from '../../src/game/combat/CombatSystem';
 import {InputController} from '../../src/game/combat/bindings';
 import type {CombatEvent,EnemySpawn} from '../../src/shared/types';
@@ -23,13 +23,15 @@ describe('折镜步 F：动作与定向换道是同一步',()=>{
     const sim=new CombatSystem({player:currentLoadout(freshState('mage')),width:1420,difficulty:'standard',seed:23,
       enemies:[practice('landing',480,346),practice('path',400,419),practice('departure',455,490)],spawn:{x:400,y:490}});
     const k=keyboard(sim),log:CombatEvent[]=[],draws:Array<{phase:string;sheet:string;frame:number}>=[];
+    let landing:ReturnType<typeof frostStepLanding>;
     try{
       k.tap('KeyW','KeyF');
       for(let i=0;i<30;i++){
         if(i===2)k.tap('KeyA'); // Movement before release must not override the chord.
         const events=k.step();log.push(...events);const p=sim.player;
         if(p.action?.id==='rime_step'){
-          const pose=samplePaintedMage(p,mageClip(p),0);
+          landing=frostStepLanding(events,p.uid)??landing;
+          const pose=samplePaintedMage(p,mageClip(p),0,landing);
           draws.push({phase:p.action.phase,sheet:pose.sheet.id,frame:pose.index});
           if(events.some(e=>e.moveId==='rime_step'&&e.phase==='blink'))expect(p.invulnerable).toBeCloseTo(pSkill.invulnerable!,8);
         }
@@ -39,8 +41,8 @@ describe('折镜步 F：动作与定向换道是同一步',()=>{
       expect(flight.targetX).toBe(flight.x);
       expect(flight.targetY!-flight.y!).toBeCloseTo(-pSkill.distance!*.72,7);
       expect(log.filter(e=>e.moveId==='rime_step'&&e.type==='hit').map(e=>e.targetId)).toEqual(['landing']);
-      expect(draws).toEqual(expect.arrayContaining([{phase:'startup',sheet:'field',frame:0},{phase:'startup',sheet:'field',frame:1},
-        {phase:'active',sheet:'land',frame:1},{phase:'recovery',sheet:'land',frame:2},{phase:'recovery',sheet:'land',frame:3}]));
+      expect(draws).toEqual(expect.arrayContaining([{phase:'startup',sheet:'charge',frame:0},{phase:'startup',sheet:'charge',frame:1},
+        {phase:'active',sheet:'land',frame:1},{phase:'recovery',sheet:'field',frame:2},{phase:'recovery',sheet:'land',frame:3}]));
       expect(sim.player.mana).toBeCloseTo(sim.player.maxMana-pSkill.mana!,4);
       expect(sim.player.cooldowns.rime_step).toBeGreaterThan(5.4);
     }finally{k.dispose();}
@@ -49,14 +51,15 @@ describe('折镜步 F：动作与定向换道是同一步',()=>{
     const run=(key:string)=>{
       const sim=new CombatSystem({player:currentLoadout(freshState('mage')),width:1420,difficulty:'standard',seed:23,
         enemies:[practice('still',510,438)],spawn:{x:410,y:362}});
-      const input=keyboard(sim),log:CombatEvent[]=[];let active:{clip:string;sheet:string;z:number}|undefined;
+      const input=keyboard(sim),log:CombatEvent[]=[];let landing:ReturnType<typeof frostStepLanding>;let active:{clip:string;sheet:string;z:number}|undefined;
       try{
         input.tap('KeyW',key);
         for(let i=0;i<16;i++){
-          log.push(...input.step());
+          const events=input.step();log.push(...events);
+          landing=frostStepLanding(events,'player')??landing;
           const a=sim.player;
           if(a.action?.phase==='active'&&['rime_step','mage_blink'].includes(a.action.id)){
-            const clip=mageClip(a);active={clip,sheet:samplePaintedMage(a,clip,0).sheet.id,z:a.z};
+            const clip=mageClip(a);active={clip,sheet:samplePaintedMage(a,clip,0,landing).sheet.id,z:a.z};
           }
         }
         return {flight:log.find(e=>e.phase==='blink'),active,mana:sim.player.mana,maximum:sim.player.maxMana};
@@ -66,7 +69,7 @@ describe('折镜步 F：动作与定向换道是同一步',()=>{
     expect(f.flight).toMatchObject({targetY:332,kind:'frost-step'});
     expect(k.flight).toMatchObject({targetY:332,moveId:'mage_blink'});
     expect(k.flight?.kind).not.toBe('frost-step');
-    expect(f.active).toMatchObject({clip:'frost-step',sheet:'land'});expect(k.active).toMatchObject({clip:'dodge',sheet:'dodge'});
+    expect(f.active).toMatchObject({clip:'frost-step',sheet:'field'});expect(k.active).toMatchObject({clip:'dodge',sheet:'dodge'});
     expect(f.mana).toBeCloseTo(f.maximum-pSkill.mana!,4);expect(k.mana).toBe(k.maximum);
   });
   it('空中折镜按真实离地高度画，不能假装踩到冰地面或把玩家拉回地面',()=>{

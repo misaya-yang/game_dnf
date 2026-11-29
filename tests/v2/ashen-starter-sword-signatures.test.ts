@@ -9,13 +9,13 @@ import type {CombatEvent,ProjectileViewState} from '../../src/shared/types';
 const real=readFileSync(new URL('./fixtures/first-rootcourt-path-entry.raw.json',import.meta.url),'utf8');
 type Ink=Parameters<typeof drawStarterSwordSignature>[0];
 class Pen{
-  points:number[][]=[]; strokes=0; alpha:number[]=[];
+  points:number[][]=[]; strokes=0; alpha:number[]=[]; fills:number[]=[]; color=0;
   beginPath(){return this;} closePath(){return this;}
   moveTo(x:number,y:number){this.points.push([x,y]);return this;}
   lineTo(x:number,y:number){this.points.push([x,y]);return this;}
   lineStyle(_w:number,_c:number,a:number){this.alpha.push(a);return this;}
-  fillStyle(_c:number,a:number){this.alpha.push(a);return this;}
-  fillPath(){this.strokes++;return this;} strokePath(){this.strokes++;return this;}
+  fillStyle(c:number,a:number){this.color=c;this.alpha.push(a);return this;}
+  fillPath(){this.strokes++;this.fills.push(this.color);return this;} strokePath(){this.strokes++;return this;}
   ink(){return this as unknown as Ink;}
 }
 function fromTown(key:string,lane=false,facing:'KeyA'|'KeyD'='KeyD'){
@@ -77,4 +77,40 @@ it('F can use its actual manually aimed live wave without reanimating a disappea
  };
  const a=half('KeyA'),b=half('KeyD');
  expect([a[1],b[1]]).toEqual([-1,1]);expect(a[0]+b[0]).toBeCloseTo(0,7);
+});
+
+
+it('a real first-path Cinder cut puts its broad backwash behind the still-winding hound, retaining the cutting edge and later hits',()=>{
+ const c=new Campaign(JSON.parse(real),null);
+ const sim=new CombatSystem({player:c.getLoadout(),enemies:c.spawns(),width:c.currentRoom()?.width||1280,
+    spawn:{x:176,y:445},difficulty:c.state.difficulty,seed:c.state.runCounter+17});
+ const k=new InputController(new EventTarget() as Window),events:CombatEvent[]=[];
+ const tap=(code:string)=>{k.setKey(code,true);k.setKey(code,false);};
+ expect(c.checkpoint()).toBeTruthy();sim.restore(c.checkpoint()!);
+ try{
+  k.setKey('KeyD',true);k.setKey('KeyS',true);
+  for(let t=0;t<=280;t++){
+   if(t===30)k.setKey('KeyD',false);
+   if(t===32)k.setKey('KeyS',false);
+   if(t===92)tap('KeyE');
+   if(t===235)tap('KeyQ');
+   sim.update(1/60,k.sample());const e=sim.drainEvents();events.push(...e);
+   if(t!==242)continue;
+   const release=e.find(v=>v.moveId==='cinder_slash'&&v.type==='action'&&v.phase==='strike');
+   expect(release).toBeTruthy();
+   expect(sim.snapshot.enemies.find(v=>v.uid==='path/mob1')?.action?.phase).toBe('startup');
+   for(const reduced of [false,true]){
+    const above=new Pen(),behind=new Pen();drawStarterSwordSignature(above.ink(),behind.ink(),release!,0,reduced);
+    expect(behind.fills).toEqual([0x451831,0xdb4920,0xefa638]);
+    expect(above.fills.some(color=>behind.fills.includes(color))).toBe(false);
+    expect(above.strokes-above.fills.length).toBeGreaterThanOrEqual(3);
+    expect(range(above,0)).toBeGreaterThan(120);
+   }
+  }
+  const q=events.find(v=>v.moveId==='cinder_slash'&&v.phase==='strike')!;
+  const hit=events.find(v=>v.moveId==='cinder_slash'&&v.type==='hit')!;
+  expect([hit.targetId,hit.amount]).toEqual(['path/mob0',60]);
+  expect(hit.time-q.time).toBeCloseTo(1/60,6);
+  expect(events.some(v=>v.type==='hit'&&v.actorId==='path/mob1'&&v.targetId==='player'&&v.amount===18)).toBe(true);
+ }finally{k.dispose();sim.dispose();}
 });

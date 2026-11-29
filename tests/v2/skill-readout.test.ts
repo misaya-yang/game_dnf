@@ -43,3 +43,13 @@ it('keeps the ground condition, arrow-facing chord and a single touch summary fo
  expect(touchLaneSummary([r,null,skillLaneHint(bolt,'C',true)])).toBe('只按住一个方向，再点：↕ 灯芯火 · ↔ 叩星电（朝弓手）');
  expect(touchLaneSummary([null])).toBeNull();
 });
+
+it('the real diagonal three-cut advertises its currently equipped key, only on grounded depth input',()=>{
+ const dash=content.skills.ashen_step;
+ expect(skillLaneHint(dash,'C',false)).toMatchObject({axis:'depth',mark:'↕',compact:'掠火步（地面）',
+  description:'在地面只按住 W 或 S（也可用 ↑ 或 ↓），再按 C：缩短前冲换纵向位移，三刀只扫身体实际走过的线路'});
+ // Do not add a third touch-group label to the compact layout. Its
+ // slot retains the full authored descriptive help for touch/AT.
+ expect(skillLaneHint(dash,'R',true)).toBeNull();
+ expect(dash.description).toContain('不按左右时，按住上或下出招');
+});

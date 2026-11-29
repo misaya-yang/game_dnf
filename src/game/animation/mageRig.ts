@@ -1,6 +1,6 @@
 import { localSocket, rigSheets, type RigPose } from './rigSheets';
 import { CHARGED_RATIO } from '../combat/motions';
-import type { ActionView, ActorViewState } from '../../shared/types';
+import type { ActionView, ActorViewState, CombatEvent } from '../../shared/types';
 
 export const MAGE_HEIGHT = 143;
 export const mageMoveClips: Readonly<Record<string,string>> = {
@@ -77,16 +77,51 @@ function compactSparkPose(phase:ActionView['phase'],t:number):RigPose{
   const settle=phase==='recovery'&&t<.48,sheet=mageSheet(settle?'charge':'firebolt');
   return {sheet,index:settle?0:phasedIndex(sheet,phase,t),physicalZ:false};
 }
-function frostStepPose(phase:ActionView['phase'],t:number,airborne:boolean):RigPose{
-  // The normal K displays a lateral dodge. F plants the staff first and
-  // braces at the measured destination, rather than repeating its silhouette.
-  const id=airborne?'jump':phase==='startup'?'field':'land';
-  const sheet=mageSheet(id);
-  const index=airborne?(phase==='startup'?0:phase==='active'?1:2):
-    phase==='startup'?(t<.38?0:1):phase==='active'?1:t<.62?2:3;
-  return {sheet,index:Math.min(index,sheet.frames.length-1),physicalZ:id!=='field'};
+// The ordinary movement step and the blink have independent collision bounds.
+// This cue is only the accepted warp receipt, not an intention or a visual path.
+export interface FrostStepLanding {style:'stride'|'depth'|'short'|'air'}
+export function frostStepLanding(events:readonly CombatEvent[],actorId:string):FrostStepLanding|undefined{
+  const blink=events.find(e=>e.type==='action'&&e.actorId===actorId&&e.moveId==='rime_step'&&e.phase==='blink'&&e.kind==='frost-step');
+  if(!blink||![blink.x,blink.y,blink.z,blink.targetX,blink.targetY,blink.data?.targetZ].every(Number.isFinite))return;
+  if(Number(blink.data?.targetZ)>0)return {style:'air'};
+  const dx=Math.abs(blink.targetX!-blink.x!),dy=Math.abs(blink.targetY!-blink.y!)*1.4;
+  return {style:Math.hypot(dx,dy)<68?'short':dx>=dy?'stride':'depth'};
 }
-export function samplePaintedMage(a:ActorViewState,clip:string,stride:number):RigPose{
+// Hand-read lead boot contact on these existing painted cells. The pack's
+// generic lowest point can be a trailing hem or the tip of the staff.
+// Align that *boot*, not the moving hem, with the real simulation point.
+function soleSheet(id:string,soles:Readonly<Record<number,readonly [number,number]>>):RigPose['sheet']{
+  const sheet=mageSheet(id);
+  return {...sheet,frames:sheet.frames.map((f,i)=>{
+    const sole=soles[i];
+    return sole?{...f,motionX:sole[0]-sheet.layout[2],motionY:sole[1]-sheet.layout[3]}:f;
+  })};
+}
+const frostLand=soleSheet('land',{1:[259,445],2:[337,444]});
+const frostBrace=soleSheet('field',{1:[286,442],2:[292,444]});
+function frostStepPose(a:ActorViewState,landing?:FrostStepLanding):RigPose{
+  const act=a.action!,phase=act.phase,t=phaseUnit(act);
+  if(a.z>0){
+    const sheet=mageSheet('jump');
+    return {sheet,index:phase==='startup'?0:phase==='active'?1:2,physicalZ:true};
+  }
+  // Wind a visible horizontal staff at departure. Only the real active
+  // tick swaps to the landing pose; never leave a body mid-warp.
+  if(phase==='startup')return {sheet:mageSheet('charge'),index:t<.24?0:1,physicalZ:false};
+  const style=landing?.style;
+  if(style==='air'){
+    // A blink in the air isn't a footfall; once physics lands, keep its
+    // ordinary animation rather than retroactively bracing at the warp.
+    return {sheet:mageSheet('land'),index:3,physicalZ:true};
+  }
+  if(phase==='active')return {sheet:style==='stride'||style==='depth'?frostLand:frostBrace,index:1,physicalZ:false};
+  // Sideways the cape sweeps behind the braced heel; into the depth lane
+  // the staff does the catching. A wall-clipped cast only compresses in
+  // place, with no exaggerated stride it never actually made.
+  if(t<.60)return {sheet:style==='stride'?frostLand:frostBrace,index:2,physicalZ:false};
+  return {sheet:frostLand,index:3,physicalZ:false};
+}
+export function samplePaintedMage(a:ActorViewState,clip:string,stride:number,landing?:FrostStepLanding):RigPose{
   if(a.action?.id==='mage_spark'&&a.action.variant==='compact'&&clip==='firebolt')
     return compactSparkPose(a.action.phase,phaseUnit(a.action));
   if(a.action?.id==='mage_riposte'&&a.action.variant==='compact'&&a.action.phase==='active'&&phaseUnit(a.action)<.5)
@@ -96,7 +131,7 @@ export function samplePaintedMage(a:ActorViewState,clip:string,stride:number):Ri
     return {sheet,index:phasedIndex(sheet,a.action.phase,phaseUnit(a.action)),physicalZ:false};
   }
   if(clip==='frost-step'&&a.action)
-    return frostStepPose(a.action.phase,phaseUnit(a.action),a.z>16);
+    return frostStepPose(a,landing);
   const s=mageSheet(clip);
   let i:number;
   if(clip==='guard'&&!a.action&&a.statuses.guardCatch>0)i=phasedIndex(s,'active',0);

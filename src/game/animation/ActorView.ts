@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import type { ActionView, ActorViewState, Direction } from '../../shared/types';
+import type { ActionView, ActorViewState, CombatEvent, Direction } from '../../shared/types';
 import { coversPlayer, type BodySample } from './occlusion';
 import { rigSheets, type Point } from './rigSheets';
 import { painted, type FrameModel } from './frameModel';
@@ -7,7 +7,8 @@ import {isSwordTrimPage,resolveDisplayFrame} from './swordTrim';
 import {bindSwordTrimRaster} from './swordTrimRaster';
 import { foeClip, foePresentationModel, monsterId, nativeFoe } from './foeRig';
 import { flowsIntoSwordLead, sampleSword, swordClip, SWORD_HEIGHT } from './weaponGeometry';
-import { mageClip, MAGE_HEIGHT, samplePaintedMage } from './mageRig';
+import {SwordAshStepSettlement} from './ashStepSettlement';
+import { frostStepLanding, mageClip, MAGE_HEIGHT, samplePaintedMage, type FrostStepLanding } from './mageRig';
 import { sampleTownSword } from './townSword';
 
 const clamp = (v:number, min=0, max=1) => Math.max(min,Math.min(max,v));
@@ -62,8 +63,10 @@ export class ActorView{
   private previousY:number;
   private foregroundAlpha=1;
   private clip='';
+  private mageLanding?:FrostStepLanding;
   private swordAction:ActionView|null=null;
   private linkedSwordLead=false;
+  private readonly swordSettlement=new SwordAshStepSettlement();
 
   constructor(private readonly scene:Phaser.Scene,state:ActorViewState){
     this.uid=state.uid;this.previousX=state.x;this.previousY=state.y;
@@ -76,7 +79,7 @@ export class ActorView{
     if(!poses.has(scene))poses.set(scene,new Map());
     this.sync(state,0);
   }
-  sync(source:ActorViewState,dt:number,player?:ActorViewState,presentationAge=0,hookProgress?:number):void {
+  sync(source:ActorViewState,dt:number,player?:ActorViewState,presentationAge=0,hookProgress?:number,events?:readonly CombatEvent[]):void {
     const a=terminalPose(source,presentationAge);
     const x=a.x,y=a.y-a.z,depth=1000+a.y;
     const step=Math.hypot(x-this.previousX,(a.y-this.previousY)*1.5);
@@ -92,8 +95,11 @@ export class ActorView{
       if(!sword||before?.id!==sword.id||sword.elapsed<before.elapsed-1e-6)
         this.linkedSwordLead=a.z<=.5&&flowsIntoSwordLead(before,sword);
       this.swordAction=sword;
-      m=a.classId==='mage'?painted(samplePaintedMage(a,this.clip,this.stride),MAGE_HEIGHT):
-        painted(town?.pose??sampleSword(a,this.stride,hookProgress,this.linkedSwordLead),SWORD_HEIGHT);
+      if(a.classId==='mage'){
+        if(this.clip!=='frost-step'||a.action?.phase==='startup')this.mageLanding=undefined;
+        else if(events?.length)this.mageLanding=frostStepLanding(events,this.uid)??this.mageLanding;
+        m=painted(samplePaintedMage(a,this.clip,this.stride,this.mageLanding),MAGE_HEIGHT);
+      }else m=(presentationAge<=0?this.swordSettlement.sample(source):undefined)??painted(town?.pose??sampleSword(a,this.stride,hookProgress,this.linkedSwordLead),SWORD_HEIGHT);
     }else{
       this.clip=foeClip(a,nativeFoe(a)??monsterId(a));
       m=foePresentationModel(a,this.clip,this.stride);
