@@ -45,7 +45,7 @@ export interface EnemyDefinition {
 }
 export interface EnemySpawn { id: string; definition: EnemyDefinition; x: number; y: number; pack: number; chief?: boolean }
 export interface ActionView {
- id: string; name: string; kind: string; phase: ActionPhase; landsFromAir?: true; variant?:'compact'|'ember-trap'|'cinder-confirm'|'ash-step-depth'|'rime-fence'; elapsed: number; duration: number;
+ id: string; name: string; kind: string; phase: ActionPhase; landsFromAir?: true; variant?:'compact'|'ember-trap'|'cinder-confirm'|'ash-step-depth'|'rime-fence'|'lamp-pursuit'|'lamp-pursuit-turn'; elapsed: number; duration: number;
  startup: number; active: number; recovery: number; dir: Direction; hit: boolean; progress: number;
 }
 export interface ActorViewState extends Vec3 {

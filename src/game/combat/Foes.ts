@@ -322,9 +322,11 @@ export class Foes {
         // Keep the legacy travelling body, but don't hit beyond the announced cap.
         const cap=m.laneEnd??(s.id==='bellpilgrim-1'?m.target:undefined);
         const visible=!cap||insideMarkedGroundLane(m.start,cap,p,s.depth);
-        // The path hound stays low when it snaps around as well as when
-        // it pounces. Read the same dog body, not a standing humanoid's reach.
-        const lowHound=s.id==='thornhound-0'||s.id==='thornhound-1'&&a.uid==='path/mob1'&&!this.config.training;
+        // Herl summons the same low hound silhouette as the path. Its
+        // planted bite must not reach through a foot above the dog body.
+        const lowHound=s.id==='thornhound-0'||s.id==='thornhound-1'&&!this.config.training&&(
+          a.uid==='path/mob1'||a.statuses.temporary&&a.uid.startsWith('chief/chief-shade-')&&
+          this.defs.get('chief/chief')?.id==='rootwarden');
         const top=lowHound?a.z+body(a).height:115;
         // The first cleaver in each opening room has no back swing. Keep
         // shoulder overlap and crossing, not the old wholly trailing box.

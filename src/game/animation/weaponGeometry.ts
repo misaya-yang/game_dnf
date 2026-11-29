@@ -183,6 +183,12 @@ export function sampleSword(a:ActorViewState,stride:number,hookProgress?:number,
     const track=act.id==='cinder_slash'&&act.variant==='cinder-confirm'?cinderConfirm:moveTimeline(act.id),phase=act.phase;
     const t=phase==='startup'?act.elapsed/Math.max(.001,act.startup):phase==='active'?(act.elapsed-act.startup)/Math.max(.001,act.active):
       (act.elapsed-act.startup-act.active)/Math.max(.001,act.recovery);
+    // A real paid imprint step carries the rolling shoulder through the
+    // preparation. The draw returns to the exact shared live blade track.
+    if(act.id==='sword_draw'&&phase==='startup'&&a.z===0&&t<.54){
+      if(act.variant==='lamp-pursuit')return pose('dash',3);
+      if(act.variant==='lamp-pursuit-turn')return pose('turn',1);
+    }
     const lead=linked&&phase==='startup'&&a.z<=.5?linkedPreps[act.id]:undefined;
     if(lead)return section(lead.track,unit(t));
     if(act.id==='sky_break'&&phase==='recovery'&&a.z>8&&act.hit){

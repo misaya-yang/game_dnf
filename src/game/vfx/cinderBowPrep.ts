@@ -63,3 +63,33 @@ export function cinderArrowInView(b:ProjectileViewState,blockers:readonly ActorV
   if(x<view.left+4||x>view.right-4||y<view.top+4||y>view.bottom-4)return false;
   return !blockers.some(a=>!a.dead&&a.y>=b.y+.3&&behindBlocker({x,y},a,geometry(a.uid)));
 }
+
+const bashLimbs:readonly (readonly (readonly Point[])[])[]=[
+  [held[0],[[383,290],[381,303],[378,316],[371,331]]],
+  [[[384,201],[393,216],[399,236]],[[403,291],[401,309],[394,328],[386,340]]],
+  [[[394,205],[401,221],[405,240],[405,253]],[[405,291],[403,311],[398,328],[388,342]]],
+  [[[362,188],[369,203],[374,219],[376,237]],[[368,290],[367,304],[362,318],[354,329]]],
+];
+export const needsCinderBowBash=(a:ActorViewState|undefined)=>!!a&&a.team==='enemy'&&!a.dead&&!a.boss&&!a.elite&&
+  a.uid==='kiln/mob1'&&a.definitionId==='cinderbow'&&a.action?.id==='cinderbow-1'&&a.action.kind==='melee'&&
+  (a.action.phase==='startup'||a.action.phase==='active');
+
+/** The short melee attack strikes with the painted wood, not the arrow.
+ * Either independently visible limb can carry it; never draw behind a body,
+ * and keep the spatial fallback if both pieces actually leave the view. */
+export function cinderBowBash(a:ActorViewState,g:Readonly<ActorGeometry>|undefined,
+  blockers:readonly ActorViewState[],geometry:(id:string)=>Readonly<ActorGeometry>|undefined,viewport:EnemyTellViewport|undefined,
+  reduced:boolean):PreparedCinderBow|undefined {
+  if(!needsCinderBowBash(a)||!g||g.texture!==sheet||!viewport||g.scale<=0)return;
+  const local=bashLimbs[g.frame];if(!local)return;
+  const front=blockers.filter(b=>b.uid!==a.uid&&!b.dead&&b.y>=a.y);
+  const clear=(p:XY)=>p.x>=viewport.left+2&&p.x<=viewport.right-2&&p.y>=viewport.top+2&&p.y<=viewport.bottom-2&&
+    !front.some(b=>behindBlocker(p,b,geometry(b.uid)));
+  const paths=local.map(path=>path.map(([x,y])=>({x:g.footX+(x-g.originX)*g.scale*g.dir,y:g.footY+(y-g.originY)*g.scale})))
+    .filter(path=>path.every((to,i)=>clear(to)&&(!i||clear({x:(path[i-1].x+to.x)/2,y:(path[i-1].y+to.y)/2}))));
+  if(!paths.length)return;
+  const act=a.action!,active=act.phase==='active';
+  const t=Math.max(0,Math.min(1,active?(act.elapsed-act.startup)/Math.max(.001,act.active):act.elapsed/Math.max(.001,act.startup)));
+  return {paths,ink:0xe8bf8f,width:active?1.85:1.42,
+    alpha:(active?.85-.29*t:.49+.28*t)*(reduced?.84:1)};
+}

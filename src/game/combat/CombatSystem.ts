@@ -35,6 +35,7 @@ export class CombatSystem implements CombatPort,Arena {
   private freeze=0;private impactGate=0;private complete=false;private chaseTarget?:ActorViewState;private riposteTarget?:ActorViewState;private riposteFromMageWard=false;private riposteFromHoundGuard=false;private evadeTarget?:ActorViewState;
   private readonly groundedChaseActions=new WeakSet<Action>();
   private readonly finisherLoad=new WeakMap<Action,number>();
+  private readonly lampSteps=new WeakMap<Action,{dx:number;dy:number;target:string}>();
   private readonly groundedConfirmActions=new WeakSet<Action>();
   private readonly caughtMirrorCasts=new WeakSet<Action>();
   private parryImprintSource?:{target:ActorViewState;action?:Action};
@@ -387,6 +388,8 @@ export class CombatSystem implements CombatPort,Arena {
         return;
       }
       const evade=this.evadeTarget;
+      let lamp:{dx:number;dy:number;target:string}|undefined;
+      const beforePursuit=p.dir;
       if(p.z<2&&p.statuses.cleanStep>0&&this.book.passives.rootImprintPursuit&&evade&&!evade.dead){
         const dx=evade.x-p.x,dy=evade.y-p.y;
         // Pursuit assists a neutral or agreed horizontal input. Never turn
@@ -394,10 +397,15 @@ export class CombatSystem implements CombatPort,Arena {
         if(Math.hypot(dx,dy*1.65)<=260&&(!c.x||dx*c.x>=0)){
           const from=foot(p);face=direction(dx,face);
           // Do not cross the attacker or steer a second follow-up on a held key.
-          p.x=clamp(p.x+face*clamp(Math.abs(dx)-(mage?145:64),0,66),38,this.width-38);
-          p.y=clamp(p.y+clamp(dy,-34,34),332,566);
-          if(Math.hypot(p.x-from.x,p.y-from.y)>.5)
-            this.emit('action',{...from,actorId:p.uid,targetId:evade.uid,targetX:p.x,targetY:p.y,phase:'imprint-pursuit',moveId:'pursuit',dir:face});
+          const x=clamp(p.x+face*clamp(Math.abs(dx)-(mage?145:64),0,66),38,this.width-38),
+            y=clamp(p.y+clamp(dy,-34,34),332,566);
+          if(!mage&&p.z===0&&p.statuses.dodgeDraw>0&&!p.statuses.riposte&&Math.hypot(x-from.x,y-from.y)>.5)
+            lamp={dx:x-from.x,dy:y-from.y,target:evade.uid};
+          else{
+            p.x=x;p.y=y;
+            if(Math.hypot(x-from.x,y-from.y)>.5)
+              this.emit('action',{...from,actorId:p.uid,targetId:evade.uid,targetX:x,targetY:y,phase:'imprint-pursuit',moveId:'pursuit',dir:face});
+          }
         }
         this.evadeTarget=undefined;
       }
@@ -460,6 +468,10 @@ export class CombatSystem implements CombatPort,Arena {
         this.finisherLoad.set(a,Math.max(0,Math.min(22,backSpace-3)));
       }
       if(stepAcross)a.chargeY=Math.sign(c.y);
+      if(m===forms.draw&&lamp){
+        this.lampSteps.set(a,lamp);
+        a.variant=beforePursuit===face?'lamp-pursuit':'lamp-pursuit-turn';
+      }
       if(m===forms.draw&&p.statuses.cleanStep>0){a.power=1.24;p.statuses.cleanStep=0;}
       if(m.landing)this.dive();return;
     }
@@ -667,6 +679,19 @@ export class CombatSystem implements CombatPort,Arena {
       p.x=clamp(p.x+(committedDive?0:mx/norm)*speed*dt,38,this.width-38);
       // This paid angled route is locked; the steering key is not a second step.
       p.y=clamp(p.y+(cutLane?0:my/norm)*speed*.76*dt,332,566);speed=0;
+      const lamp=this.lampSteps.get(a);
+      if(lamp){
+        // Pay the existing advance through the prep and settle before the
+        // first blade sample. Do not teleport, track, or extend the strike.
+        const settle=Math.max(STEP,m.startup-STEP),amount=clamp(a.age/settle,0,1),prev=clamp(before/settle,0,1);
+        p.x=clamp(p.x+lamp.dx*(amount-prev),38,this.width-38);
+        p.y=clamp(p.y+lamp.dy*(amount-prev),332,566);
+        if(amount===1){
+          this.lampSteps.delete(a);
+          this.emit('action',{...a.start,actorId:p.uid,targetId:lamp.target,targetX:p.x,targetY:p.y,
+            phase:'imprint-pursuit',moveId:'pursuit',dir:a.direction});
+        }
+      }
       const due=a.age+.000001>=m.startup&&(!m.landing||p.z<=0);
       if(due&&!a.released&&m.family!=='charge'){
         a.released=true;this.emit('action',{...foot(p),actorId:p.uid,moveId:m.id,phase:'strike',kind:a.spell?.effect??m.blade??m.family,

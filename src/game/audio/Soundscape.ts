@@ -35,11 +35,15 @@ const paidRime=(e:CombatEvent)=>e.actorId==='player'&&e.moveId==='rime_bolt'&&(e
 const skyTakeoff=(e:CombatEvent)=>e.type==='action'&&e.actorId==='player'&&e.moveId==='sky_break'
   &&e.phase==='chase'&&!!e.targetId&&(e.z??0)>0;
 const routineTell=(e:CombatEvent)=>!!e.actorId&&e.actorId!=='player'&&
-  (e.moveId==='ashbone-0'&&(e.kind==='melee'||e.kind==='tell-melee')
+  ((e.moveId==='ashbone-0'||(e.actorId==='kiln/mob1'&&e.moveId==='cinderbow-1'))&&(e.kind==='melee'||e.kind==='tell-melee')
    ||(e.moveId==='thornhound-0'||e.moveId==='ashbone-1')&&(e.kind==='charge'||e.kind==='tell-charge'));
 const routineBeat=(e:CombatEvent)=>e.type==='action'&&routineTell(e)&&(e.phase==='windup'||e.phase==='strike');
 const kilnBow=(e:CombatEvent)=>e.actorId==='kiln/mob1'&&e.moveId==='cinderbow-0';
 const kilnArrow=(e:CombatEvent)=>kilnBow(e)&&e.type==='projectile'&&e.kind==='enemy-bolt'&&e.phase==='release';
+const wireArrowContact=(e:CombatEvent)=>e.type==='action'&&e.phase==='intercept'&&e.kind==='frost-relay-arrow'
+  &&e.actorId==='player'&&e.moveId==='spark_chain'&&e.element==='lightning'&&!!e.targetId&&e.targetId!=='player'
+  &&typeof e.data?.arrow==='number'&&Number.isSafeInteger(e.data.arrow)&&e.data.arrow>0
+  &&Number.isFinite(e.x)&&Number.isFinite(e.y)&&Number.isFinite(e.z);
 type ListenerFoot=Readonly<Pick<Vec3,'x'|'y'>&Partial<Pick<ActorViewState,'z'|'action'>>>;
 function fromListener(e:CombatEvent,listener?:ListenerFoot):readonly [pan:number,level:number]{
   if(!listener||e.x===undefined||e.y===undefined)return [0,1];
@@ -162,7 +166,9 @@ export class Soundscape{
       if(swallowOutbound?.has(event.time)&&event.type==='zone'&&event.phase==='pulse'
         &&event.actorId==='player'&&event.moveId==='swallow_blades'&&event.kind==='blades')continue;
       const e=event.type==='hit'&&event.actorId==='player'?(playerBreaks?.get(sameHit(event))??event):event;
-      const key=e.type+':'+(e.phase||'')+':'+(e.element||'')+':'+(e.actorId||'');if(e.time-(this.last.get(key)??-9)<.033)continue;
+      const wireArrow=wireArrowContact(e);
+      const key=e.type+':'+(e.phase||'')+':'+(e.element||'')+':'+(e.actorId||'')+(wireArrow?':arrow-wire':'');
+      if(e.time-(this.last.get(key)??-9)<.033)continue;
       this.last.set(key,e.time);
       if(e.type==='hit'){
         const visual=String(e.data?.targetVisual??'').replace(/^(enemy|boss)[:-]/,'');
@@ -209,6 +215,12 @@ export class Soundscape{
       else if(e.type==='action'&&e.phase==='intercept'&&e.kind==='lance-clash'){
         this.rustle(4400,2100,.061,.128);this.note(985,677,.12,.071,'triangle');
       }
+      else if(wireArrow){
+        // A pinched, local crack at the caught arrow, not another arc
+        // or a prediction from the lit wire or the archer at its far end.
+        const [pan,level]=fromListener(e,listener);
+        this.rustle(5685,2760,.049,.077*level,1.90,pan);
+      }
       else if(e.type==='action'&&e.phase==='intercept'&&e.kind==='bow-cut'){
         // An interrupted bow makes a dry, local string crack, not another thunder burst.
         this.rustle(3150,850,.066,.105);this.note(530,158,.08,.046,'triangle');
@@ -231,6 +243,11 @@ export class Soundscape{
             // The painted lane pulse is not impact; real damage is mixed above.
             if(e.phase==='windup')this.rustle(1070,3060,.214,.098*gain,1.18,pan);
             else this.rustle(505,1315,.110,.121*gain,.81,pan);
+          }else if(e.moveId==='cinderbow-1'){
+            // Leather sliding over a braced bow, then the stock cutting air.
+            // Only the actual sweep has weight; a canceled draw does not.
+            if(e.phase==='windup')this.rustle(835,355,.083,.054*gain,.79,pan);
+            else this.rustle(1935,455,.107,.116*gain,.95,pan);
           }else if(e.phase==='windup'){
             // Lifted steel versus claws raking grit; no oscillator warning.
             if(cleaver)this.rustle(2120,685,.106,.072*gain,1.5,pan);

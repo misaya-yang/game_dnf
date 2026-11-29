@@ -1,4 +1,4 @@
-import type {ActorViewState,PlayerLoadout,SkillDefinition,ZoneViewState} from '../../shared/types';
+import type {ActorViewState,PlayerLoadout,SkillDefinition,Vec3,ZoneViewState} from '../../shared/types';
 import {shotVelocity,type Effects} from './Effects';
 import {mageReleaseSocket} from '../animation/mageRig';
 import {bladeSample,releaseSocket} from '../animation/weaponGeometry';
@@ -354,9 +354,26 @@ export function releaseArt(arena:Arena,fx:Effects,a:Action,book:PlayerLoadout):v
       });
     };
     let previous:ActorViewState|undefined,chargedRelay=false,finished=false,rayFacing=dir;
+    const groundWire=isSpark&&a.start.z===0&&pos.z===0;
+    let wire:{from:Vec3;to:Vec3}|undefined;
+    const spendWire=()=>{
+      if(!wire||!previous)return;
+      const radius=r*(chargedRelay?1.30:1);
+      // No free shield if the last relay has no live reachable recipient to spend.
+      if(!arena.enemies.some(e=>!e.dead&&e!==previous&&laneDistance(previous!,e)<=radius))return;
+      const arrow=fx.takeFrostWireArrow(wire.from,wire.to);
+      if(!arrow)return;
+      // A real arrow crossing a conducting arc drains the charge. Keep the
+      // two real hits already made and give up the unused final relay.
+      wire=undefined;finished=true;
+      arena.emit('action',{...foot(arrow),actorId:p.uid,targetId:arrow.owner,moveId:s.id,
+        phase:'intercept',kind:'frost-relay-arrow',element,color,dir,data:{arrow:arrow.id}});
+    };
     const visited=new Set<string>(),interval=s.interval??.14;
-    fx.zone({...stamp,kind:'chain',x,y,radius:r,depth:r*.55,delay:.016,duration:interval*n+.04,count:n,interval,pulse:beat=>{
+    fx.zone({...stamp,kind:'chain',x,y,radius:r,depth:r*.55,delay:.016,duration:interval*n+.04,count:n,interval,
+      every:groundWire?spendWire:undefined,pulse:beat=>{
       if(finished)return;
+      wire=undefined; // No hidden field after the next real beat.
       const origin=previous?{x:previous.x,y:previous.y,z:previous.z+54}:source;
       const relay=!!previous&&chargedRelay,limit=previous?r*(relay?1.30:1):range;
       // When a valid drawn arrow and a conductor compete for the same opening
@@ -392,6 +409,10 @@ export function releaseArt(arena:Arena,fx:Effects,a:Action,book:PlayerLoadout):v
       chargedRelay=landed&&primed&&!isPrimed(e);
       if(isSpark&&!landed){finished=true;return;}
       previous=e;visited.add(e.uid);
+      if(groundWire&&beat===2&&relay&&landed&&beat<n){
+        wire={from:origin,to:point};
+        spendWire();
+      }
     }});return;
   }
   if(effect==='ultimate'){

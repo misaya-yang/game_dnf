@@ -13,7 +13,7 @@ export interface Arena {
 }
 export interface Action {
   motion:Motion; age:number; startedAt:number; direction:Direction; start:Vec3; target:Vec3; hit:boolean; released:boolean;
-  targetUid?:string; variant?:'compact'|'ember-trap'|'ash-step-depth'|'rime-fence';
+  targetUid?:string; variant?:'compact'|'ember-trap'|'ash-step-depth'|'rime-fence'|'lamp-pursuit'|'lamp-pursuit-turn';
   beat:number; hitIds:Set<string>; previousSweep:number; charge:number; releaseRequested:boolean;
   spell?:SkillDefinition; rank:number; power:number; poise:number; chargeY:number; chargeX:number;
 }

@@ -12,7 +12,7 @@ import {cleanNormalContact,contactRays,normalBladeStrip,type SteelContact} from 
 import {mirrorCrossEdges,mirrorCrossInk,quietFrostEdges,quietFrostReceipt,type MirrorCrossInk,type QuietFrostStep} from './quietFrostStep';
 import {footworkStrokes,frostSolePrint,SwordBrakePrint,type GroundPrint} from './skillFootwork';
 import { actorGeometry,actorHand } from '../animation/ActorView';
-import {cinderArrowInView,cinderBowPrep,needsCinderBowPrep} from './cinderBowPrep';
+import {cinderArrowInView,cinderBowBash,cinderBowPrep,needsCinderBowBash,needsCinderBowPrep} from './cinderBowPrep';
 import { bladeForMove } from '../animation/blades';
 import {currentBellDanger,isBellDanger} from './bellWarning';
 import {expandingNovaWarningAxes,GROUND_DEPTH_SCALE,slamWarningAxes} from '../combat/groundGeometry';
@@ -433,12 +433,13 @@ export class CombatEffects{
     // No art/scene lookup in fixtures without a drawn actor.
     if(!actorHand(this.scene,a.uid)||!this.latest)return;
     const get=(id:string)=>actorGeometry(this.scene,id);
-    return cinderBowPrep(a,get(a.uid),[this.latest.player,...this.latest.enemies],get,
+    const cue=needsCinderBowBash(a)?cinderBowBash:cinderBowPrep;
+    return cue(a,get(a.uid),[this.latest.player,...this.latest.enemies],get,
       this.scene?.cameras?.main?.worldView,this.settings.reducedFlash);
   }
   private warningZone(z:ZoneViewState):void{
     const kind=z.kind,owner=this.latest?.enemies?.find(e=>e.uid===z.owner);
-    const bow=owner&&kind==='tell-bolt'&&needsCinderBowPrep(owner);
+    const bow=owner&&(kind==='tell-bolt'&&needsCinderBowPrep(owner)||kind==='tell-melee'&&needsCinderBowBash(owner));
     const frame=this.latest,view=this.scene?.cameras?.main?.worldView;
     if(bow?this.cinderBowCue(owner):!showEnemyFloorTell(z,owner,actorHand(this.scene,z.owner),view))return;
     if(frame&&kind==='tell-bolt'&&owner?.action?.id==='cinderbow-0'&&owner.action.phase==='active'&&
@@ -680,11 +681,16 @@ export class CombatEffects{
     }
     const knot=herlKnot(frame);
     if(knot){
-      const {stem,bud,grain}=knot,g=this.ink;
+      const {stem,bud,terminal}=knot,g=this.ink;
       const soft=this.settings.reducedFlash;
       light(g,stem,4.1,0x302418,.85);
       light(g,stem,1.7,0xd4a762,soft?.69:.90);
-      g.fillStyle(0xfee6a6,soft?.75:.97).fillCircle(grain.x,grain.y,soft?2:2.7);
+      if(terminal){
+        const {x,y}=terminal.point,r=soft?3.5:4.3;
+        g.fillStyle(0x452814,.94).fillCircle(x,y,r+1.65);
+        g.fillStyle(0xf9c477,.96).fillCircle(x,y,r);
+        g.fillStyle(0xfff0bd,.92).fillCircle(x,y,r*.43);
+      }
       const peel=[{x:bud.x-7,y:bud.y},{x:bud.x,y:bud.y-7},
         {x:bud.x+7,y:bud.y},{x:bud.x,y:bud.y+7}];
       g.lineStyle(2,0xecc381,soft?.77:.96).fillStyle(0x684326,.83);
@@ -785,7 +791,7 @@ export class CombatEffects{
     // Keep attached weapon preparations visible over the friendly ink.
     // This does not revive the removed ordinary red floor warning.
     for(const a of frame.enemies){
-      if(needsCinderBowPrep(a)){
+      if(needsCinderBowPrep(a)||needsCinderBowBash(a)){
         const bow=this.cinderBowCue(a);
         if(bow)for(const path of bow.paths){
           light(this.ink,path,bow.width+1,0x2d2724,bow.alpha*.67);

@@ -123,6 +123,26 @@ export class Effects {
         data:{arrow:arrow.view.id,lance:lance.view.id,remainingPierce:lance.left}});
     }
   }
+  /** A live arrow must physically be on the visible, already established
+   * three-dimensional wire. Called after flight/body checks, never backdated. */
+  takeFrostWireArrow(from:Vec3,to:Vec3):ProjectileViewState|undefined{
+    const lane=1.65,dx=to.x-from.x,dy=(to.y-from.y)*lane,dz=to.z-from.z;
+    const length=dx*dx+dy*dy+dz*dz;
+    if(length<1)return;
+    let first:Shot|undefined,best=Infinity;
+    for(const shot of this.shots){
+      const b=shot.view;
+      if(b.life<=0||b.team!=='enemy'||b.kind!=='enemy-bolt'||shot.spec.hit.move!=='cinderbow-0')continue;
+      const x=b.x-from.x,y=(b.y-from.y)*lane,z=b.z-from.z;
+      const t=(x*dx+y*dy+z*dz)/length;
+      // Leave bodies at either end to the existing target/hit logic.
+      if(t<.12||t>.88||t>=best||Math.hypot(x-dx*t,y-dy*t,z-dz*t)>b.radius)continue;
+      first=shot;best=t;
+    }
+    if(!first)return;
+    this.shots=this.shots.filter(shot=>shot!==first);
+    return first.view;
+  }
   update(dt:number){
     this.terminalRings=undefined;
     this.clashLance(dt);

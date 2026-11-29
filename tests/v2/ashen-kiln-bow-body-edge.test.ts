@@ -1,12 +1,13 @@
-import {expect,it} from 'vitest';
+import {expect,it,vi} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {Campaign} from '../../src/domain/Campaign';
 import {CombatSystem} from '../../src/game/combat/CombatSystem';
 import {InputController} from '../../src/game/combat/bindings';
+import {Soundscape} from '../../src/game/audio/Soundscape';
 import {foeClip,foePresentationModel,nativeFoe} from '../../src/game/animation/foeRig';
 import {showEnemyFloorTell} from '../../src/game/vfx/enemyTellPresentation';
 import {body} from '../../src/game/combat/collision';
-import type {CombatEvent} from '../../src/shared/types';
+import type {CombatEvent,VisualSettings} from '../../src/shared/types';
 
 type Edge=readonly [tick:number,key:string,down:boolean];
 const raw=readFileSync(new URL('./fixtures/first-sword-kiln-rise-retreat.raw.json',import.meta.url),'utf8');
@@ -17,7 +18,11 @@ const backing:Edge[]=[[181,'KeyA',true],[189,'KeyA',false],[215,'KeyD',true],[22
 const after=(at:number):Edge[]=>[[at,'KeyA',true],[at+3,'KeyA',false]];
 const f=(n:number)=>+n.toFixed(4);
 
-function walk(extra:Edge[],limit=380){
+const low:VisualSettings={effects:false,reducedFlash:true,reducedShake:true,muted:false};
+type Noise=readonly [from:number,to:number,time:number,gain:number,q?:number,pan?:number];
+type Note=readonly [from:number,to:number,time:number,gain:number,w?:OscillatorType,delay?:number];
+const tap=(t:number,k:string):Edge[]=>[[t,k,true],[t,k,false]];
+function walk(extra:Edge[],limit=380,settings=low){
  const c=new Campaign(JSON.parse(raw),null);
  expect([c.state.level,c.state.classId,c.state.difficulty,c.currentRoom()?.key]).toEqual([1,'swordsman','standard','kiln']);
  const s=new CombatSystem({player:c.getLoadout(),enemies:c.spawns(),width:c.currentRoom()!.width||1280,
@@ -25,10 +30,17 @@ function walk(extra:Edge[],limit=380){
  s.restore(c.checkpoint()!);
  const p=s.player,b=s.enemies.find(a=>a.uid===bow)!,keys=new InputController(new EventTarget() as Window);
  const log:Array<CombatEvent&{tick:number}>=[],frames=[],tape=base.concat(extra);
+ const sound=new Soundscape({} as never),m=sound as unknown as {ready():boolean;rustle(...a:Noise):void;note(...a:Note):void};
+ const ready=vi.spyOn(m,'ready').mockReturnValue(true),noise=vi.spyOn(m,'rustle').mockImplementation(()=>{}),tone=vi.spyOn(m,'note').mockImplementation(()=>{});
+ const audio=new Map<number,{f:Noise[];n:Note[]}>(),feet:Array<readonly [number,number]>=[];
+
  try{
   for(let t=0;t<limit;t++){
    for(const [n,key,on] of tape)if(n===t)keys.setKey(key,on);
-   s.update(1/60,keys.sample());log.push(...s.drainEvents().map(e=>({...e,tick:t})));
+   s.update(1/60,keys.sample());const batch=s.drainEvents();
+   log.push(...batch.map(e=>({...e,tick:t})));feet.push([p.x,p.y]);
+   noise.mockClear();tone.mockClear();sound.consume(batch,settings,s.snapshot.player);
+   if(noise.mock.calls.length||tone.mock.calls.length)audio.set(t,{f:noise.mock.calls.slice(),n:tone.mock.calls.slice()});
    const z=s.snapshot.zones.find(z=>z.owner===bow&&z.kind==='tell-melee');
    const a=b.action,dir=a?.dir??b.dir,m=foePresentationModel(b,foeClip(b,nativeFoe(b)!),0);
    const local=(x:number)=>(x-m.origin[0])*m.scale*m.facing;
@@ -40,8 +52,8 @@ function walk(extra:Edge[],limit=380){
     front:z&&z.width+17,cropped:z&&showEnemyFloorTell(z,b,w,{left:0,right:20,top:0,bottom:720}),
     startup:a?.startup,age:a?.elapsed,inv:p.invulnerable});
   }
- }finally{keys.dispose();s.dispose();}
- return {frames,log,cues:(move:string,phase:string)=>log.filter(e=>e.actorId===bow&&e.moveId===move&&e.phase===phase),
+ }finally{keys.dispose();s.dispose();sound.destroy();}
+ return {frames,log,feet,audio,ready:ready.mock.calls.length,at:(t:number)=>audio.get(t)??{f:[],n:[]},cues:(move:string,phase:string)=>log.filter(e=>e.actorId===bow&&e.moveId===move&&e.phase===phase),
   hits:log.filter(e=>e.actorId===bow&&e.type==='hit'&&e.targetId==='player').map(e=>[e.tick,e.moveId,e.amount])};
 }
 
@@ -90,4 +102,45 @@ it('留下真实近身和远程压力：贴在弓端实扣11，两边先前仍�
  // Earlier hitstop can move the later arrival, not remove the real arrow.
  expect(next).toMatchObject({actorId:bow,type:'projectile'});
  expect(liveArrows[1]).toEqual([next.tick,arrow,15]);
+});
+
+const bowWood=[835,1935];
+const own=(a:ReturnType<typeof walk>)=>[...a.audio].flatMap(([t,v])=>v.f.filter(p=>bowWood.includes(p[0])).map(p=>[t,p[0]]));
+function distance(a:ReturnType<typeof walk>,e:CombatEvent,t:number){
+ const dx=e.x!-a.feet[t][0],dy=(e.y!-a.feet[t][1])*1.6;
+ return {pan:Math.max(-.82,Math.min(.82,dx/190)),level:Math.max(.42,1/(1+Math.max(0,Math.hypot(dx,dy)-38)/220))};
+}
+it('横弓声音贴真实持弓与木扫：打空仍扫，挨11才有旧伤声，真箭不借这配方',()=>{
+ const a=walk([],240),miss=walk(backing,240);
+ expect(a.cues(sweep,'windup')[0]).toMatchObject({type:'action',kind:'melee',tick:163});
+ expect(a.cues(sweep,'strike')[0]).toMatchObject({type:'action',kind:'melee',tick:206});
+ expect(a.cues(sweep,'pulse')[0]).toMatchObject({type:'zone',kind:'tell-melee',tick:206});
+ for(const r of [a,miss]){
+  expect(own(r)).toEqual([[163,835],[206,1935]]);
+  const start=distance(r,r.cues(sweep,'windup')[0],163),cut=distance(r,r.cues(sweep,'strike')[0],206);
+  expect(r.at(163)).toEqual({f:[[835,355,.083,.054*start.level,.79,start.pan]],n:[]});
+  const v=r.at(206).f[0];
+  expect([...v.slice(0,3),...v.slice(4)]).toEqual([1935,455,.107,.95,cut.pan]);
+  expect(v[3]).toBeCloseTo(.116*cut.level*(r===a?.30:1),8);
+  expect(cut.pan).toBeGreaterThan(0);
+  expect(r.at(206).f.map(v=>v[0]).filter(n=>[3400,4300].includes(n))).toEqual([]);
+  expect(r.at(206).n.map(v=>v[0])).not.toContain(790);
+  expect(r.at(92).f.some(v=>v[0]===4115)).toBe(true);
+ }
+ expect(a.hits).toEqual([[97,arrow,15],[206,sweep,11]]);
+ expect(a.at(206).n.map(n=>n[0])).toEqual([984,1623,156]);
+ expect(miss.hits).toEqual([[97,arrow,15]]);
+ expect(miss.at(206).n).toEqual([]);
+});
+it('已经横持的弓真被挑开：装备擦声在前，确实没有本会在206挥出的木扫',()=>{
+ const idle=walk([],225),stop=walk(tap(170,'KeyE'),225);
+ expect(stop.log.filter(e=>e.tick<170)).toEqual(idle.log.filter(e=>e.tick<170));
+ expect(stop.cues(sweep,'windup')).toHaveLength(1);
+ expect(stop.log.find(e=>e.type==='hit'&&e.actorId==='player'&&e.targetId===bow)).toMatchObject({moveId:'sky_break'});
+ expect(stop.cues(sweep,'strike')).toEqual([]);
+ expect(own(stop)).toEqual([[163,835]]);expect(stop.at(206).f.map(n=>n[0])).not.toContain(1935);
+ const full=walk([],225,{...low,effects:true,reducedFlash:false,reducedShake:false}),
+  muted=walk([],225,{...low,muted:true});
+ expect(full.log).toEqual(idle.log);expect(full.audio).toEqual(idle.audio);
+ expect(muted.log).toEqual(idle.log);expect(muted.audio.size).toBe(0);expect(muted.ready).toBe(0);
 });

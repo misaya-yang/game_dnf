@@ -4,9 +4,9 @@ import {releaseSocket} from '../animation/weaponGeometry';
 
 type Ink=Phaser.GameObjects.Graphics;
 type Point={x:number;y:number};
-type Sign='fire'|'fire-hit'|'needle'|'frost-hit'|'fence-break'|'thunder'|'arc';
+type Sign='fire'|'fire-hit'|'needle'|'frost-hit'|'fence-break'|'thunder'|'arc'|'wire-cut';
 type Mark={sign:Sign;from:Point;to?:Point;contact?:Point;time:number;dir:number;seed:number;slope?:number};
-const life:Record<Sign,number>={fire:.50,'fire-hit':.32,needle:.18,'frost-hit':.30,'fence-break':.34,thunder:.30,arc:.31};
+const life:Record<Sign,number>={fire:.50,'fire-hit':.32,needle:.18,'frost-hit':.30,'fence-break':.34,thunder:.30,arc:.31,'wire-cut':.17};
 const TAU=Math.PI*2,cap=(v:number)=>Math.max(0,Math.min(1,v));
 const warp=(p:Point,dx:number,dy:number):Point=>({x:p.x+dx,y:p.y+dy});
 const mix=(a:Point,b:Point,u:number):Point=>({x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u});
@@ -123,6 +123,16 @@ function arc(g:Ink,m:Mark,u:number,a:number,rich:boolean){
   }
 }
 
+// The small contact stays at the removed arrow's actual world point.
+// No lightning swipe, outgoing projectile or duplicate enemy impact.
+function cutWire(g:Ink,m:Mark,u:number,a:number){
+  const p=m.from,r=5+u*7,f=a*(1-u);
+  for(const d of [-1,1]){
+    line(g,[p,warp(p,5*d,-3*d),warp(p,(4+r)*d,(-4-r*.62)*d)],1.65,0xf1d2ff,f);
+    line(g,[p,warp(p,-3*d,-2*d),warp(p,(-4-r*.63)*d,(-3-r*.89)*d)],1.30,0xffb16f,f*.89);
+  }
+  facet(g,[warp(p,-2,0),warp(p,0,-2),warp(p,2,0),warp(p,0,2)],0xffe8bc,f*.72,0xf4d6ff,f*.94,.8);
+}
 export class StarterMageSignatures {
   private marks:Mark[]=[];
   private push(sign:Sign,from:Point,e:CombatEvent,to?:Point,contact?:Point,slope?:number){
@@ -142,6 +152,9 @@ export class StarterMageSignatures {
         this.push(k,warp(point,socket.x*(e.dir??1),-socket.z),e);
       }else if(e.type==='projectile'&&e.phase==='release'&&k==='needle'){
         this.push('needle',point,e);
+      }else if(k==='thunder'&&e.type==='action'&&e.phase==='intercept'&&e.kind==='frost-relay-arrow'&&
+        Number.isFinite(e.z)&&Number.isInteger(e.data?.arrow)&&Number(e.data?.arrow)>0&&e.targetId){
+        this.push('wire-cut',point,e);
       }else if(e.type==='projectile'&&e.phase==='arc'&&k==='thunder'&&e.targetId&&
         Number.isFinite(e.targetX)&&Number.isFinite(e.targetY)&&Number.isFinite(e.data?.targetZ)){
         const hit=events.find(h=>h.type==='hit'&&h.actorId===e.actorId&&h.moveId===e.moveId&&
@@ -168,6 +181,7 @@ export class StarterMageSignatures {
       if(m.sign==='fire'||m.sign==='fire-hit')flame(g,m,u,a,settings.effects);
       else if(m.sign==='thunder')thunder(g,m,u,a,settings.effects);
       else if(m.sign==='arc')arc(g,m,u,a,settings.effects);
+      else if(m.sign==='wire-cut')cutWire(g,m,u,a);
       else ice(g,m,u,a);
     }
   }

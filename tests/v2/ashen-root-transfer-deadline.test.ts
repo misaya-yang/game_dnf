@@ -21,7 +21,7 @@ function play(lastJ:number|null){
   ];
   if(lastJ!==null)keys.push([lastJ,'KeyJ',true],[lastJ+1,'KeyJ',false]);
   const boss=sim.enemies[0],chips:number[][]=[],heals:number[][]=[],openings:number[][]=[],damage:number[]=[];
-  const art:Array<{tick:number;visible:boolean;id?:string;bud?:{x:number;y:number}}> = [];
+  const art:Array<{tick:number;visible:boolean;id?:string;bud?:{x:number;y:number};fraction?:number;remaining?:number;cleanup?:number}> = [];
   let knotOnTransfer:{dead:boolean;expired:boolean}|undefined;
   try{for(let t=0;t<665;t++){
     for(const [frame,key,down]of keys)if(frame===t)input.setKey(key,down);
@@ -34,7 +34,15 @@ function play(lastJ:number|null){
       expect(knot.bud).toEqual({x:living!.x,y:living!.y-living!.z-33});
       expect(knot.bud).toEqual(knot.stem.at(-1));
     }
-    art.push({tick:t,visible:!!knot,id:living?.uid,bud:knot?.bud});
+    const pulse=frame.zones.find(z=>z.owner===boss.uid&&z.kind==='ritual-circle'&&z.delay>0);
+    const cleanup=frame.zones.find(z=>z.owner===boss.uid&&z.kind==='anchor-life');
+    if(knot&&pulse&&pulse.delay<=.50){
+      expect(knot.terminal?.remaining).toBe(pulse.delay);
+      expect(knot.terminal?.fraction).toBeCloseTo(1-pulse.delay/.50,12);
+      expect(knot.terminal?.remaining).not.toBe(cleanup?.delay);
+    }else expect(knot?.terminal).toBeUndefined();
+    art.push({tick:t,visible:!!knot,id:living?.uid,bud:knot?.bud,
+      fraction:knot?.terminal?.fraction,remaining:knot?.terminal?.remaining,cleanup:cleanup?.delay});
     for(const e of sim.drainEvents()){
       if(e.type==='hit'&&e.targetId==='chief/chief-anchor-1')chips.push([t,e.amount!]);
       if(e.type==='heal'&&e.moveId==='rootwarden-rite'){
@@ -56,6 +64,16 @@ describe('赫尔同根借寿：扣住真正的输血拍',()=>{
     expect(r.art.slice(press+3,664).some(a=>a.visible)).toBe(false);
     expect(r.art[0].visible).toBe(false);
     expect(r.heals).toEqual([]);expect(r.openings).toEqual([[press+3,1.35]]);expect(r.damage).toEqual([]);
+  });
+  it('金珠只走一次，下一拍真输血，不跟全局或清理时钟回绕',()=>{
+    const r=play(null),cue=r.art.filter(a=>a.fraction!==undefined);
+    expect(cue.length).toBeGreaterThan(12);
+    expect(cue.every((a,i)=>i===0||a.fraction!>=cue[i-1].fraction!)).toBe(true);
+    expect(cue[0].fraction).toBeLessThan(.06);
+    expect(cue.at(-1)!.tick).toBe(639);
+    expect(cue.at(-1)!.remaining).toBeLessThan(1/60+.00001);
+    expect(r.art[640].fraction).toBeUndefined();
+    expect(play(637).art[640].fraction).toBeUndefined();
   });
   it.each([638,641,null])('晚一拍、已经回血才挥或根本不挥（%s）：不能再从枯根索取硬直',press=>{
     const r=play(press);expect(r.heals).toEqual([[640,80]]);expect(r.chips).toEqual([[406,27],[418,30]]);
