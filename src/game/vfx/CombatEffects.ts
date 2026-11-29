@@ -266,6 +266,18 @@ export class CombatEffects{
     light(g,core.map(local),1.35,wave?0xe2f0e9:0xffe5af,alpha);
   }
   private drawShot(b:ProjectileViewState,live:Set<number>,dt:number):void{
+    if(b.committedReturn&&b.team==='player'){
+      const a=b.rotation??Math.atan2(b.vy,b.vx),c=Math.cos(a),s=Math.sin(a),g=this.ink;
+      const at=(x:number,y:number)=>({x:b.x+x*c-y*s,y:b.y-b.z+x*s+y*c});
+      // A dim open blade is only leaving. The filled edge is the actual
+      // harmful body now coming back, never a predicted trace.
+      const edge=[at(-8,0),at(-2,-3),at(9,0),at(-2,3)];
+      if(b.returning){
+        g.fillStyle(0xc4eced,this.settings.reducedFlash?.82:.96).lineStyle(1.6,0x2a4750,.94);
+        polygon(g,edge,true);light(g,[at(-2,0),at(8,0)],1.25,0xeafff4,.88);
+      }else light(g,[...edge,edge[0]],1.2,0x83a8ab,.72);
+      return;
+    }
     if(b.manualLane&&b.team==='player'&&!b.returning){
       // Keep just the current physical shot, pointed along its projected
       // flight. No forecast, no turn-back trail, no mark left after a hit.
@@ -376,7 +388,9 @@ export class CombatEffects{
     }else if(kind==='tell-charge'||kind==='tell-bolt'){
       const bolt=kind==='tell-bolt',sx=x,ex=z.targetX??x+z.dir*z.width,ey=z.targetY??y;
       if(bolt&&z.boltFootprint){
-        const start={x:sx,y},end={x:ex,y:ey},bounds=boltGroundClip(this.latest?.width??1280);
+        const leg=z.boltFootprint.floorLeg;
+        if(leg===null)return;
+        const [start,end]=leg??[{x:sx,y},{x:ex,y:ey}],bounds=boltGroundClip(this.latest?.width??1280);
         const points=clipBoltPolygon(boltGroundPolygon(start,end,z.boltFootprint),bounds);
         g.fillStyle(c,.055).lineStyle(z.active?2.3:1.75,c,alpha*.88);
         polygon(g,points,true);

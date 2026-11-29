@@ -255,7 +255,7 @@ export function releaseArt(arena:Arena,fx:Effects,a:Action,book:PlayerLoadout):v
     }return;
   }
   if(effect==='blades'){
-    const source=emitter(),interval=s.interval??.15;
+    const source=emitter(),interval=s.interval??.15,recallRoute=s.id==='swallow_blades'&&a.chargeY<0&&!a.chargeX;
     fx.zone({...stamp,kind:'blades',x:pos.x,y:pos.y,radius:74,depth:40,delay:.04,duration:.08+interval*(n-1),count:n,interval,
       pulse:beat=>{
         const valid=arena.enemies.filter(e=>!e.dead&&Math.abs(e.x-pos.x)<range&&Math.abs(e.y-pos.y)<140&&((e.x-pos.x)*dir> -55));
@@ -263,8 +263,8 @@ export function releaseArt(arena:Arena,fx:Effects,a:Action,book:PlayerLoadout):v
         let face=dir;
         if(target&&s.id==='needle_rain')from={x:target.x+(beat%3-1)*48,y:target.y+14,z:target.z+209};
         if(target&&s.id==='sword_recall'){from={x:target.x+dir*102,y:target.y+15,z:target.z+86};face=direction(-dir);}
-        fx.shoot({kind:'blades',origin:from,face,speed:s.speed??690,range:range+100,radius:10,target,homing:true,
-          returning:s.id!=='needle_rain',recallOnly:s.id==='swallow_blades',hit:{...hit,amount:hit.amount/n*(s.id==='sword_recall'?.64:1),
+        fx.shoot({kind:'blades',origin:from,face,speed:s.speed??690,range:recallRoute?306:range+100,radius:10,target:recallRoute?undefined:target,homing:!recallRoute,
+          returning:s.id!=='needle_rain',recallOnly:s.id==='swallow_blades'&&!recallRoute,...(recallRoute?{returnOnly:true}:{}),hit:{...hit,amount:hit.amount/n*(s.id==='sword_recall'?.64:1),
             poise:hit.poise/n,onHit:e=>{a.hit=true;if(!e.boss&&s.pull)e.vx=clamp((p.x+dir*58-e.x)*3,-240,240);}}});
       }});return;
   }
@@ -376,7 +376,30 @@ export function releaseArt(arena:Arena,fx:Effects,a:Action,book:PlayerLoadout):v
   }
   const spin=effect==='spin',vortex=effect==='vortex'||effect==='storm',meteor=effect==='meteor'||s.style==='meteor';
   const self=spin||effect==='nova'||effect==='plunge'||s.style==='dive'||s.style==='rupture';
-  const center=self?pos:{x,y,z:0},delay=s.delay??(meteor?.55:effect==='pillar'?.20:.018);
+  // A sidestep out of a surrounding pack can leave the same well at
+  // the ground just surrendered, but only if the forward well is empty
+  // and the caster is actually walking into clear depth. Never steal a
+  // valid ranged catch or draw enemies across the caster's escape line.
+  // A loose opponent in the spell's reach can still flank the retreat;
+  // only leave the well when it can collect the whole local pack.
+  let leaveWell=false;
+  if(s.id==='winter_well'&&a.start.z===0&&pos.z===0&&
+    Math.abs(pos.y-a.start.y)>=8&&Math.abs(pos.y-y)-Math.abs(a.start.y-y)>=8){
+    const side=Math.sign(pos.y-a.start.y),edge=r+12; // same live pull boundary
+    let close=0,local=0,empty=true,clear=true;
+    for(const foe of arena.enemies){
+      if(foe.dead||foe.z>155)continue;
+      if(laneDistance(foe,{x,y})<=edge)empty=false;
+      if(foe.boss||foe.statuses.anchor)continue;
+      const distance=laneDistance(foe,a.start);
+      if(distance<=range)local++;
+      if(distance>edge)continue;
+      close++;
+      if((foe.y-a.start.y)*side>8)clear=false;
+    }
+    leaveWell=empty&&clear&&close>=2&&close===local;
+  }
+  const center=self?pos:leaveWell?a.start:{x,y,z:0},delay=s.delay??(meteor?.55:effect==='pillar'?.20:.018);
   const duration=Math.max(delay+.14,s.duration??delay+.20),interval=s.interval??(n>1?(duration-delay-.075)/(n-1):duration);
   const areaKind=s.style==='dive'?'plunge':s.style==='rupture'?'rupture':meteor?'meteor':effect;
   const zone=fx.zone({...stamp,kind:areaKind,x:center.x,y:center.y,radius:r,depth:r*.60,delay,duration,count:n,interval,

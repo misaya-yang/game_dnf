@@ -615,7 +615,7 @@
       "stamina": 16,
       "cooldown": 5.1,
       "power": 2.1,
-      "description": "从匣中放出三柄飞剑，依次寻敌。对手上下换道时，飞剑仍能追上。",
+      "description": "放出三柄飞剑主动寻敌。仅按上出招时，改为直线发剑，去程不伤，回到你身边时才切入敌人；对盾背有效，但来不及阻止眼前攻势。",
       "icon": "swallow_blades",
       "artKey": "swallow_blades",
       "rankPower": 0.22,

@@ -65,6 +65,8 @@ export interface ProjectileViewState extends Vec3 {
  manualLane?: true;
  /** Live outward/return projectile whose return lane can still be steered. */
  steerableReturn?: true;
+ /** Outbound safe; this specific blade can strike only while returning. */
+ committedReturn?: true;
 }
 export interface ZoneViewState {
  id: number; owner: string; team: 'player' | 'enemy'; kind: string; element: Element;
@@ -81,8 +83,9 @@ export interface ZoneViewState {
  bellSounded?: true;
  /** Exact ground axes when the hit uses a padded radial contact, not the authored circle. */
  groundContactAxes?: {x:number;y:number};
- /** Grounded receiver extents used by the actual swept projectile check. */
- boltFootprint?: {x:number;y:number};
+ /** Grounded receiver extents used by the actual swept projectile check. An
+  * explicitly empty floor leg is a flight that never reaches this slab. */
+ boltFootprint?: {x:number;y:number;floorLeg?:[Pick<Vec3,'x'|'y'>,Pick<Vec3,'x'|'y'>]|null};
  /** How far a grounded body can overlap the committed beam source from behind. */
  beamRear?: number;
   /** Fixed world height of a released beam; shared by collision and presentation. */

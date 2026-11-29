@@ -14,7 +14,7 @@ const STEP=1/60,BUFFER=.15,FROST_DURATION=1.65;
 const fullCut=[{start:0,end:1}];
 const dashCuts=[{start:.005/.245-.00001,end:.24},{start:.095/.245-.00001,end:.65},{start:.20/.245-.00001,end:1}];
 interface FrostState {layers:Map<number,number>;skillMark:number}
-interface Command {kind:Intent;x:number;y:number;slot:number|null;left:number;padEpoch?:number;released?:boolean;pressed?:boolean;freeDropRead?:boolean;beforeStanceRelease?:Action;afterMirrorCatch?:Action}
+interface Command {kind:Intent;x:number;y:number;slot:number|null;left:number;padEpoch?:number;released?:boolean;pressed?:boolean;freeDropRead?:boolean;beforeStanceRelease?:Action;afterMirrorCatch?:Action;thrustStep?:boolean}
 const temporaryTimers=['opening','cleanStep','burn','down','stand','guard','guardCatch','riposte','dodgeDraw','launchGuard','wardTime','staminaDelay','manaDelay','chase','turn','land','armor','breakGuard','guardRecoil','heavyRecoil','parryImprint','frontalBreak'];
 function makeArt(id:string,name:string,effect:string,element:string,details:Partial<SkillDefinition>):SkillDefinition{
   return {id,name,effect,element,classId:'mage',kind:'active',description:'',branch:'基础',level:1,cost:0,maxRank:1,...details};
@@ -31,7 +31,7 @@ export class CombatSystem implements CombatPort,Arena {
   private current:Action|null=null;private pending:Command[]=[];private intent:InputFrame={...EMPTY_INPUT};
   private turn:Direction|0=0;private turnAge=0;private lastInputX=0;private facingBefore:Direction=1;
   private chain=0;private aerial=0;private chainTime=0;private combo=0;private comboDamage=0;private comboTime=0;
-  private wheelRecoveryUntil=0;
+  private wheelRecoveryUntil=0;private freshDepthAt=-Infinity;
   private freeze=0;private impactGate=0;private complete=false;private chaseTarget?:ActorViewState;private riposteTarget?:ActorViewState;private riposteFromMageWard=false;private riposteFromHoundGuard=false;private evadeTarget?:ActorViewState;
   private readonly groundedChaseActions=new WeakSet<Action>();
   private readonly groundedConfirmActions=new WeakSet<Action>();
@@ -59,7 +59,7 @@ export class CombatSystem implements CombatPort,Arena {
   emit(type:CombatEvent['type'],data:Omit<CombatEvent,'type'|'id'|'time'>){this.events.push({...data,type,id:++this.serial,time:this.time});}
   drainEvents(){const result=this.events;this.events=[];return result;}
   clearInput(){
-    this.intent={...EMPTY_INPUT};this.pending=[];this.turn=0;this.turnAge=0;this.lastInputX=0;this.facingBefore=this.player.dir;
+    this.intent={...EMPTY_INPUT};this.pending=[];this.turn=0;this.turnAge=0;this.lastInputX=0;this.facingBefore=this.player.dir;this.freshDepthAt=-Infinity;
     if(this.current?.motion.family==='charge')this.end('interrupted');
   }
   useConsumable(effect:string,power:number):boolean{
@@ -100,6 +100,10 @@ export class CombatSystem implements CombatPort,Arena {
     return s?.kind==='active'&&s.classId===this.book.classId&&this.book.skills[s.id]>0?s:undefined;
   }
   private capture(f:InputFrame){
+    if(f.y!==this.intent.y)this.freshDepthAt=f.y&&!f.x?this.time:-Infinity;
+    // Ordinary held strafing keeps the normal third thrust. Only a new depth
+    // edge can mark a deliberate diagonal thrust (allow natural key order).
+    const depthTap=!!f.y&&!f.x&&this.time-this.freshDepthAt<=.06;
     this.intent=f;const p=this.player;
     if(f.padLost)for(const loss of f.padLost){
       this.pending=this.pending.filter(c=>{
@@ -152,6 +156,7 @@ export class CombatSystem implements CombatPort,Arena {
         if(this.pending.length<12){
           const c:Command={kind:e.kind==='heal'?'drink':e.kind,x:e.x,y:e.y,slot:e.slot,left:BUFFER,pressed:true};
           if(e.padEpoch!==undefined)c.padEpoch=e.padEpoch;
+          if(c.kind==='light'&&depthTap&&!c.x&&c.y===f.y)c.thrustStep=true;
           if(freeDropRead&&e.kind==='heavy'&&e.y>0&&!e.x)c.freeDropRead=true;
           const a=this.current;
           // Recall the catch at the key edge, not an enemy hit we have not
@@ -184,6 +189,7 @@ export class CombatSystem implements CombatPort,Arena {
       const a=this.current,catchRead=f.x&&!f.y&&a&&this.caughtMirrorCasts.has(a)?a:undefined;
       const next=edges.map(kind=>({kind,x:f.x,y:f.y,slot:f.skill,left:BUFFER,released:f.heavyReleased,pressed:true,
         freeDropRead:freeDropRead&&kind==='heavy'&&f.y>0&&!f.x,
+        ...(kind==='light'&&depthTap?{thrustStep:true}:{}),
         ...(kind==='skill'&&catchRead?{afterMirrorCatch:catchRead}:{})}));
       // An ordinary light tap cannot erase a buffered skill or escape.
       this.pending=[...heldEscape,...next.filter(c=>c.kind!=='light'),...rest.filter(c=>!heldEscape.includes(c)),...next.filter(c=>c.kind==='light')].slice(0,2);
@@ -326,6 +332,10 @@ export class CombatSystem implements CombatPort,Arena {
     const p=this.player,m=this.current;if(p.stagger>0||p.statuses.down>0||p.statuses.stand>0)return false;
     if((k==='jump'&&p.z>0)||(k==='dodge'&&p.cooldowns.dodge>0)||(k==='parry'&&p.cooldowns.parry>0))return false;
     if(this.time<this.wheelRecoveryUntil&&k!=='dodge'&&k!=='parry')return false;
+    // Carrying a held light chain into a paid guard is not an instruction
+    // to cut the stance. A fresh light edge still exits at its normal gate;
+    // hold-to-chain can resume after the catch or if the guard runs out.
+    if(k==='light'&&!cmd?.pressed&&m?.motion.id==='bell_counter'&&p.statuses.guard>0)return false;
     if(m&&p.statuses.cleanStep>0&&['dodge','mage_blink'].includes(m.motion.id)&&m.age>=.15&&(k==='light'||k==='skill'))return true;
     if(k==='light'&&m&&this.book.classId==='mage'&&m.motion.family==='light'){
       const recover=m.motion.id==='mage_orb'?.215:m.motion.id==='mage_twin'?.165:.133;
@@ -435,7 +445,10 @@ export class CombatSystem implements CombatPort,Arena {
       else if(p.statuses.dodgeDraw>0){m=forms.draw;p.statuses.dodgeDraw=0;}
       else if(c.x&&this.turnAge>0&&c.x!==this.facingBefore){m=forms.pivot;this.turnAge=0;}
       else {m=groundChain[this.chain%groundChain.length];this.chain=(this.chain+1)%groundChain.length;}
-      const a=this.begin(m,face);this.chainTime=.70;
+      const stepAcross=m===groundChain[2]&&c.thrustStep&&
+        this.current?.motion.id==='ground_2'&&this.groundedConfirmActions.has(this.current);
+      const a=this.begin(stepAcross?{...m,name:'斜贯步',travel:23}:m,face);this.chainTime=.70;
+      if(stepAcross)a.chargeY=Math.sign(c.y);
       if(m===forms.draw&&p.statuses.cleanStep>0){a.power=1.24;p.statuses.cleanStep=0;}
       if(m.landing)this.dive();return;
     }
@@ -578,7 +591,7 @@ export class CombatSystem implements CombatPort,Arena {
       let advance=rootAt(m,a.age)-rootAt(m,before);
       // Neutral third light step should not pass a solid target's center.
       // Real horizontal input still commits to a drive-through, as do all other thrusts.
-      const checkedStep=m.id==='ground_3'&&!mx;
+      const checkedStep=m.id==='ground_3'&&(!mx||a.chargeY!==0);
       if(advance>0&&p.z<1&&m.blade&&(m.blade!=='thrust'||checkedStep)&&m.id!=='sword_draw'){
         // A planted cut finishes at the near side of a solid body. A lunge,
         // dodge, deliberate walk or lane change can still cross through it.
@@ -589,6 +602,12 @@ export class CombatSystem implements CombatPort,Arena {
         }
       }
       p.x=clamp(p.x+a.direction*advance,38,this.width-38);
+      if(m.id==='ground_3'&&a.chargeY){
+        // Trade forward reach for a chosen lane. The committed foot passes
+        // through the original blade sampler, not an enlarged hit box.
+        const turn=(age:number)=>{const u=clamp(age/m.startup,0,1);return u*u*(3-2*u);};
+        p.y=clamp(p.y+a.chargeY*34*(turn(a.age)-turn(before)),332,566);
+      }
       if(m.id==='sky_break'&&a.start.z<=1&&a.chargeY&&!a.chargeX){
         // The paid launcher can step into a chosen depth before the blade
         // arrives. Move the player's own feet, never add reach or a fake lift.

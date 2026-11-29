@@ -12,6 +12,9 @@ const groundCuts:Record<string,readonly [number,number,number,number,number?]>={
   ground_1:[2940,1400,.064,.108],ground_2:[1920,2860,.082,.104],ground_3:[3120,5460,.048,.108,1.8],
   ground_4:[1640,3900,.093,.102],ground_5:[3880,730,.130,.100],ground_6:[2240,335,.168,.135]
 };
+const tidalRite=(e:CombatEvent)=>e.moveId==='tidalwidow-rite'&&!!e.actorId&&e.actorId!=='player';
+const tideEye=(e:CombatEvent)=>e.type==='zone'&&e.kind==='ritual-safe'&&tidalRite(e);
+const tideBeat=(e:CombatEvent)=>e.time+':'+e.actorId;
 export class Soundscape{
   private ctx:AudioContext|undefined;private bus:GainNode|undefined;private noise:AudioBuffer|undefined;
   private region='sanctuary';private boss=false;private step=0;private remaining=.2;private muted=false;private paused=false;
@@ -58,11 +61,19 @@ export class Soundscape{
     // One mixed-contact sound per player/element is intentional, but the
     // order of enemy simulation must not hide a genuine guard break.
     const sameHit=(e:CombatEvent)=>e.time+':'+(e.phase||'')+':'+(e.element||'');
-    let playerBreaks:Map<string,CombatEvent>|undefined;
-    for(const e of events)if(e.type==='hit'&&e.actorId==='player'&&(e.data?.impact==='break'||e.data?.earnedBreak===true)){
-      const key=sameHit(e);playerBreaks??=new Map();if(!playerBreaks.has(key))playerBreaks.set(key,e);
+    let playerBreaks:Map<string,CombatEvent>|undefined,tideFinals:Set<string>|undefined;
+    for(const e of events){
+      // The eye and room-wide wave pulse in the same simulation batch.
+      // Pair by owner and step, not array order, radius or a precomputed delay.
+      if(tideEye(e)&&e.phase==='pulse'){
+        tideFinals??=new Set();tideFinals.add(tideBeat(e));
+      }else if(e.type==='hit'&&e.actorId==='player'&&(e.data?.impact==='break'||e.data?.earnedBreak===true)){
+        const key=sameHit(e);playerBreaks??=new Map();if(!playerBreaks.has(key))playerBreaks.set(key,e);
+      }
     }
     for(const event of events){
+      // The harmless eye must not consume the owner's same-tick pulse slot.
+      if(tideEye(event))continue;
       const e=event.type==='hit'&&event.actorId==='player'?(playerBreaks?.get(sameHit(event))??event):event;
       const key=e.type+':'+(e.phase||'')+':'+(e.element||'')+':'+(e.actorId||'');if(e.time-(this.last.get(key)??-9)<.033)continue;
       this.last.set(key,e.time);
@@ -148,6 +159,18 @@ export class Soundscape{
           this.rustle(1510,480,.155,.156);this.note(126,52,.153,.102,'triangle');
         }else if(e.phase==='opening'){
           this.rustle(495,115,.07,.112);this.note(267,142,.071,.076,'triangle');
+        }
+      }
+      else if(tidalRite(e)&&((e.type==='action'&&e.kind==='ritual')||(e.type==='zone'&&e.kind==='ritual-circle'))){
+        // Pull, the short local splash, then the wide undertow. The visible
+        // wave is not an audible impact until its damaging field really pulses.
+        if(e.type==='action'&&e.phase==='windup')this.rustle(490,1380,.20,.104);
+        else if(e.type==='zone'&&e.phase==='pulse'){
+          if(tideFinals?.has(tideBeat(e))){
+            this.rustle(970,175,.34,.23);this.note(83,38,.26,.115,'triangle');
+          }else{
+            this.rustle(3060,1290,.102,.145);this.note(343,189,.13,.073,'sine');
+          }
         }
       }
       else if(e.moveId==='bellsaint-rite'&&e.actorId&&e.actorId!=='player'&&(

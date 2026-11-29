@@ -7,7 +7,7 @@ import {flightPoint,lanceArrowContact,type FlightSlice} from './lanceClash';
 
 export interface ShotOptions {
   kind:string; origin:Vec3; face:Direction; speed:number; range:number; radius:number; pierce?:number;
-  target?:ActorViewState; aim?:Vec3; cruiseZ?:number; spread?:number; homing?:boolean; returning?:boolean; recallOnly?:boolean;
+  target?:ActorViewState; aim?:Vec3; cruiseZ?:number; spread?:number; homing?:boolean; returning?:boolean; recallOnly?:boolean; returnOnly?:boolean;
   splash?:number; color?:string; manualLane?:true; hit:Hit; alreadyHit?:string;
   cover?:{targets:()=>ActorViewState[]; entry:(e:ActorViewState,from:Vec3,to:Vec3,r:number)=>number; contact:(e:ActorViewState,point:Vec3)=>void};
 }
@@ -63,6 +63,7 @@ export class Effects {
       kind:s.kind,element:s.hit.element,vx:v.x,vy:v.y,radius:s.radius,life:travel,duration:travel,dir:s.face,
       color:s.color||palettes[s.hit.element]||palettes.arcane,targetId:target?.uid,returning:false,
       ...(s.manualLane?{manualLane:true}:{}),
+      ...(s.returnOnly?{committedReturn:true}:{}),
       ...(s.hit.move==='returning_wave'&&s.returning&&s.kind==='wave'?{steerableReturn:true}:{}),};
     this.shots.push({view,spec:s,vz:v.z,seen:new Set(s.alreadyHit===undefined?undefined:[s.alreadyHit]),left:s.pierce??1,back:false});
     this.arena.emit('projectile',{...point,kind:s.kind,moveId:s.hit.move,actorId:view.owner,dir:s.face,element:s.hit.element,phase:'release',
@@ -129,7 +130,8 @@ export class Effects {
       if(!target&&!shot.back&&s.cruiseZ!==undefined&&(s.cruiseZ-from.z)*(s.cruiseZ-b.z)<=0){b.z=s.cruiseZ;shot.vz=0;}
       b.rotation=Math.atan2(b.vy-(flight>0?(b.z-from.z)/flight:0),b.vx);
       const candidates=s.hit.attacker.team==='player'?this.arena.enemies:[this.arena.player,...(s.cover?.targets()??[])];
-      if(!shot.back||!s.recallOnly){
+      // A deliberate recall has no outbound hit; ordinary Swallow has no return hit.
+      if(shot.back?!s.recallOnly:!s.returnOnly){
         const contacts=candidates.filter(e=>!e.dead&&!shot.seen.has(e.uid)).map(e=>({e,t:s.cover&&e.team===s.hit.attacker.team?s.cover.entry(e,from,b,b.radius):shotEntry(from,b,e,b.radius)}))
           .filter(v=>Number.isFinite(v.t)).sort((a,c)=>a.t-c.t);
         for(const {e,t} of contacts){

@@ -33,6 +33,20 @@ const shotLanePadding=(radius:number)=>radius*.55;
 export function shotGroundExtents(e:ActorViewState,r:number){
   const h=body(e);return {x:h.x+r,y:h.y+shotLanePadding(r)};
 }
+/** The XY section of a straight flight that can overlap a standing
+ * player's z slab (their foot is grounded at z=0). */
+export function shotGroundLeg(origin:Vec3,velocity:Vec3,seconds:number,e:ActorViewState,r:number){
+  const lo=-r,hi=body(e).height+r;
+  let from=0,to=seconds;
+  if(Math.abs(velocity.z)<.00001){if(origin.z<lo||origin.z>hi)return null;}
+  else{
+    const a=(lo-origin.z)/velocity.z,b=(hi-origin.z)/velocity.z;
+    from=Math.max(0,Math.min(a,b));to=Math.min(seconds,Math.max(a,b));
+    if(from>to)return null;
+  }
+  const point=(t:number)=>({x:origin.x+velocity.x*t,y:origin.y+velocity.y*t});
+  return [point(from),point(to)] as [ReturnType<typeof point>,ReturnType<typeof point>];
+}
 export function shotEntry(a:Vec3,b:Vec3,e:ActorViewState,r:number){
   const h=body(e),side=shotLanePadding(r);
   return entry([a.x,a.y,a.z],[b.x,b.y,b.z],[e.x-h.x-r,e.y-h.y-side,e.z-r],

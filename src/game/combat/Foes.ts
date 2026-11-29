@@ -1,12 +1,12 @@
 import {committedReap,isReapingDouble,reapBeat,REAP_SWEEP} from '../ai/reapingBeat';
-import type {ActorPose,ActorViewState,CombatConfig,Direction,EnemyAttackSpec,EnemyDefinition,EnemySpawn,Vec3} from '../../shared/types';
+import type {ActorPose,ActorViewState,CombatConfig,Direction,EnemyAttackSpec,EnemyDefinition,EnemySpawn,Vec3,ZoneViewState} from '../../shared/types';
 import {content,type BossDefinition} from '../../data/content';
 import {EnemyDirector} from '../ai/EnemyDirector';
 import {capsLegacyFirstChapterCharge,clampLegacyWarningToRoomWall,insideMarkedGroundLane,isLaneRush,laneRushContact,planLaneRush,type LaneRush} from '../ai/charges';
 import {aftershockTimeline,ritualTimeline} from '../ai/rituals';
 import {Effects,shotVelocity,type ShotOptions} from './Effects';
 import {foeClip,foeModel,foeReleaseSocket,monsterId,nativeFoe} from '../animation/foeRig';
-import {body,laneDistance,shotGroundExtents} from './collision';
+import {body,laneDistance,shotGroundExtents,shotGroundLeg} from './collision';
 import {ENEMY_NOVA_HALF_BAND,slamWarningAxes} from './groundGeometry';
 import {actorBase,direction,foot,pose,type Arena,type Hit} from './model';
 import {clamp} from './motions';
@@ -130,8 +130,11 @@ export class Foes {
           aim.y=clamp(a.y+dy/d*travel,332,566);
         }
         a.target={x:aim.x,y:aim.y};
-        const start=foot(a),laneEnd=spec.kind==='charge'&&capsLegacyFirstChapterCharge(spec.id)?
-          clampLegacyWarningToRoomWall(start,aim,this.arena.width):undefined;
+        const start=foot(a),bounded=spec.kind==='charge'&&
+          (capsLegacyFirstChapterCharge(spec.id)||spec.id==='brineknight-1');
+        // Salt-step uses the forewarned lane too. Its travelling body is still
+        // the old strike; an early reach or late shove cannot hit past the cap.
+        const laneEnd=bounded?clampLegacyWarningToRoomWall(start,aim,this.arena.width):undefined;
         const m:Attack={spec:rush?{...spec,active:rush.duration}:spec,age:0,start,target:aim,dir:a.dir,
           fired:false,contacts:new Set(),active:true,landed:false,opening:false,rush,laneEnd};
         this.attacks.set(a.uid,m);a.vx=0;a.vy=0;a.statuses.armorShown=0;a.statuses.opening=0;a.cooldowns[spec.id]=spec.cooldown;
@@ -216,13 +219,23 @@ export class Foes {
       const harpoon=s.id==='harpooner-0',boltBirth=harpoon?tick:0;
       for(const shot of m.bolts){
         const endX=clamp(origin.x+m.dir*range,18,this.arena.width-18),velocity=shotVelocity(shot);
-        const flight=Math.abs(endX-origin.x)/speed;
+        const flight=Math.abs(endX-origin.x)/speed,widow=s.id==='tidalwidow-1',p=this.arena.player;
+        let boltFootprint:ZoneViewState['boltFootprint'];
+        if(harpoon||s.id==='cinderbow-0'||s.id==='bellsaint-1'||widow)boltFootprint=shotGroundExtents(p,shot.radius);
+        if(widow&&boltFootprint){
+          // The high volley does not threaten grounded feet until the
+          // projectiles descend. Collisions on the last wall-crossing step
+          // are tested before the shot is removed; still respect its lifetime.
+          const wallSeconds=Math.max(0,((m.dir<0?18:this.arena.width-18)-origin.x)/velocity.x);
+          const last=Math.min(range/speed,tick*(Math.floor(wallSeconds/tick)+1));
+          boltFootprint.floorLeg=shotGroundLeg(origin,velocity,last,p,shot.radius);
+        }
         this.fx.zone({kind:'tell-bolt',owner:a,x:origin.x,y:origin.y,originZ:origin.z,radius:12,width:range,depth:12,
           endX,endY:origin.y+velocity.y*flight,dir:m.dir,element:'physical',move:s.id,
           // A field advances on its birth tick; the harpoon animation doesn't.
           // Paint the whole threatened foot slab and brighten on actual release.
           delay:s.windup+boltBirth,duration:s.windup+s.active+boltBirth,
-          ...(harpoon||s.id==='cinderbow-0'||s.id==='bellsaint-1'?{boltFootprint:shotGroundExtents(this.arena.player,shot.radius)}:{}),
+          boltFootprint,
           color:s.color||a.color,cancel:()=>a.dead||!m.active});
       }
     }else this.fx.zone({kind:'tell-'+s.kind,owner:a,x:aimed?m.target.x:a.x,y:aimed?m.target.y:a.y,radius:rad,
