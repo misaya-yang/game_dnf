@@ -78,6 +78,12 @@ class Runtime {
  // The results overlay can render while Phaser still has its scene start queued. Do
  // not consume a real receipt until we can also queue its destination.
  private canLeaveResults(){return !this.transitioning&&this.sceneName==='Results'&&this.view.screen==='results';}
+ prepareRetrySkills(){
+  const c=this.campaign,r=c?.state.result;
+  if(!this.canLeaveResults()||this.view.panels.length||!c||!r||c.state.route!=='results'||
+   c.state.run?.id!==r.runId||c.state.run.dungeon!==r.dungeon||!c.canEnter(r.dungeon))return false;
+  this.openPanel('skills','retry-prep');return true;
+ }
  returnTown(){if(this.canLeaveResults()&&this.campaign?.returnTown()){this.view.screen='play';this.navigate('Town');}}
  retry(){if(this.canLeaveResults()&&this.campaign?.retryRun()){this.view.screen='play';this.navigate('Dungeon');}}
  canFinishRootImprintTrial(){

@@ -5,7 +5,7 @@ import {Icon,Notice} from './components';
 import {BookResetFooter} from './BookResetFooter';
 import {boundSkillKey,liveSkillCooldown,mageRelayBindings,SKILL_KEYS} from './progressionGuide';
 
-export function Skills(){
+export function Skills({retryPrep=false}:{retryPrep?:boolean}={}){
  const c=runtime.campaign!,s=c.state,b=c.currentBook(),mage=s.classId==='mage';
  const all=Object.values(content.skills).filter(v=>v.classId===s.classId);
  const [filter,setFilter]=useState('全部'),[selected,setSelected]=useState(()=>{
@@ -43,7 +43,7 @@ export function Skills(){
   const receipt=(rank?'精进':'习得')+'「'+skill.name+'」'+(targetKey?' · 已装入 '+targetKey:'');
   if(runtime.act(()=>c.learn(skill.id,learnSlot??undefined),receipt)&&targetKey)setSlotIntent(null);
  }
- return <div className="skillbook">
+ return <div className="skillbook" data-retry-prep={retryPrep||undefined}>
   <div className="book-top">
    <div><b>巡烬者的传承</b><span>悟点 {b.points} · 习得 {all.filter(v=>b.skills[v.id]).length} / {all.length}</span></div>
    <div className="book-loadout">{SKILL_KEYS.map((key,i)=>{

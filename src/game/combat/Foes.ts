@@ -31,6 +31,7 @@ export class Foes {
   readonly defs=new Map<string,BossDefinition>();private attacks=new Map<string,Attack>();
   private director:EnemyDirector;private serial=0;private nextFootstep=0;
   private footsteps:Array<{x:number;y:number}>=[];
+  private fallenCensers=new Set<ActorViewState>();
   constructor(private arena:Arena,private fx:Effects,private config:CombatConfig){
     this.director=new EnemyDirector(config.seed??1);
     for(const spawn of config.enemies)this.spawn(spawn);
@@ -48,8 +49,36 @@ export class Foes {
     a.statuses.rootBound=0;a.action=null;
   }
   forget(uid:string){this.defs.delete(uid);this.attacks.delete(uid);this.director.forget(uid);}
-  reset(){for(const a of this.attacks.values())a.active=false;this.attacks.clear();this.director.reset();this.footsteps=[];this.nextFootstep=0;}
+  reset(){for(const a of this.attacks.values())a.active=false;this.attacks.clear();this.director.reset();this.footsteps=[];this.nextFootstep=0;this.fallenCensers.clear();}
+  noteGroundThrustKill(a:ActorViewState){
+    if(!this.config.training&&a.definitionId==='censer'&&a.uid.startsWith('choir/'))
+      this.fallenCensers.add(a);
+  }
+  private resolveFallenCensers(){
+    for(const a of this.fallenCensers){
+      if(!a.dead||!(a.statuses.deathDrift>0)){this.fallenCensers.delete(a);continue;}
+      if(a.x===a.previous.x||a.z>30)continue;
+      const shell=body(a);
+      for(const g of this.arena.enemies){
+        if(g.dead||g.z>6||g.stagger>0||g.definitionId!=='bellpilgrim'||!g.uid.startsWith('choir/')||
+          g.action?.id!=='bellpilgrim-1'||g.action.phase!=='startup')continue;
+        const facing=g.action.dir,hull=body(g),x=(a.x-g.x)*facing,previous=(a.previous.x-g.x)*facing,
+          edge=hull.x+shell.x;
+        // Only the thrust's existing moving corpse may reach the planted
+        // front edge. Mere adjacency, depth misses and late recoveries don't.
+        if(previous<=edge||x>edge||x<0||Math.abs(a.y-g.y)>hull.y+shell.y)continue;
+        this.fallenCensers.delete(a);
+        this.interrupt(g);g.stagger=.52;g.statuses.opening=.52;pose(g,'hurt');
+        const point={x:g.x+facing*hull.x,y:clamp(a.y,g.y-hull.y,g.y+hull.y),z:a.z+36};
+        this.arena.emit('action',{...point,actorId:a.uid,targetId:g.uid,moveId:'ground_3',kind:'fallen-censer',phase:'shield-open',duration:.52,dir:facing});
+        this.arena.emit('message',{...foot(g),actorId:g.uid,moveId:'ground_3',text:'倒炉撞盾 · 进身续斩'});
+        break;
+      }
+    }
+  }
+
   update(dt:number,time:number){
+    this.resolveFallenCensers();
     if(time>=this.nextFootstep){
       const player=this.arena.player;this.footsteps.push({x:player.x,y:player.y});
       if(this.footsteps.length>7)this.footsteps.shift();

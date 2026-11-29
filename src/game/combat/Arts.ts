@@ -222,7 +222,7 @@ export function releaseArt(arena:Arena,fx:Effects,a:Action,book:PlayerLoadout):v
           },cancel:()=>e.dead});
         link.tetherEnd=end;
       };
-      fx.shoot({kind:s.style==='hook'?'hook':effect,origin,face:dir,speed,range:projectileRange,
+      fx.shoot({kind:s.style==='hook'?'hook':s.id==='ember_lance'?'lance':effect,origin,face:dir,speed,range:projectileRange,
         radius,pierce:Number(s.pierce??1),target,
         cruiseZ:target?undefined:pos.z+(effect==='wave'?50:60),spread:Math.tan(col*(s.spread??.15))*speed,
         splash:s.splash,returning:s.returning,color,hit:shotHit,alreadyHit:edgeContact});

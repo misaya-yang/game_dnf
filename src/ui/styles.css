@@ -167,3 +167,21 @@
      below the boss bar, not over the actual feet in the fighting lane. */
   .hotbar-lane-note{bottom:calc(100dvh - 78px - max(7px,env(safe-area-inset-bottom,0px)))}
 }
+
+/* Opening the existing book from a retry must not shrink the main route targets. */
+.result-header-actions{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.result-header-actions #retrySkills{min-height:38px;font-size:12px;white-space:nowrap}
+@media(pointer:coarse) and (orientation:landscape){
+ .result-header-actions #retrySkills,.skillbook[data-retry-prep] .builds button{
+  min-height:max(38px,calc(44px / var(--stage-scale,1)));
+  font-size:max(12px,calc(12.5px / var(--stage-scale,1)));
+  line-height:1.2;
+ }
+ .modal[aria-label="重试前整备"] .modal-heading .icon-button{min-width:calc(44px / var(--stage-scale,1));min-height:calc(44px / var(--stage-scale,1))}
+ .skillbook[data-retry-prep] .book-top{flex-wrap:wrap}
+ .skillbook[data-retry-prep] .builds{
+  flex:1 0 100%;min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-left:0
+ }
+ .skillbook[data-retry-prep] .builds>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .skillbook[data-retry-prep] .builds b{font-size:max(10px,calc(11px / var(--stage-scale,1)))}
+}

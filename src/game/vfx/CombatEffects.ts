@@ -122,7 +122,7 @@ export class CombatEffects{
       }
       if(e.type==='action'&&e.actorId==='player'&&e.phase==='evade'&&(e.moveId==='dodge'||e.moveId==='mage_blink'))
         this.cleanEvade={x,y,age:0,dir};
-      if(e.type==='action'&&e.phase==='intercept'&&e.kind==='bolt-cover')
+      if(e.type==='action'&&e.phase==='intercept'&&(e.kind==='bolt-cover'||e.kind==='lance-clash'))
         this.arrowClash={x,y:py,age:0,dir};
       if(!this.settings.effects){
         // Preserve only the tactical result of this truly triggered trap, not
@@ -250,6 +250,19 @@ export class CombatEffects{
     if(b.kind==='hook'&&b.team==='player'){
       const angle=b.rotation??Math.atan2(b.vy,b.vx);
       this.drawHook(b.owner,{x:b.x,y:b.y-b.z},{x:Math.cos(angle),y:Math.sin(angle)});
+      return;
+    }
+    if(b.kind==='lance'&&b.team==='player'){
+      // Show the live spear itself even with friendly FX disabled. This
+      // is the active collision center and direction, not an aiming guide.
+      const a=b.rotation??Math.atan2(b.vy,b.vx),c=Math.cos(a),s=Math.sin(a),g=this.ink;
+      const pt=(x:number,y:number)=>({x:b.x+x*c-y*s,y:b.y-b.z+x*s+y*c});
+      const shell=this.settings.reducedFlash?.83:1;
+      const shaft=[pt(-27,0),pt(-5,0)];
+      light(g,shaft,3.6,0x29212a,.94);light(g,shaft,1.6,0xc0a57c,shell);
+      g.lineStyle(1.6,0x382b30,.95).fillStyle(0xffde96,shell);
+      polygon(g,[pt(-10,-4),pt(8,0),pt(-10,4),pt(-5,0)],true);
+      light(g,[pt(-6,0),pt(6,0)],1.05,0xfff0c1,shell);
       return;
     }
     // The returning sword is still steerable with decorative effects off.

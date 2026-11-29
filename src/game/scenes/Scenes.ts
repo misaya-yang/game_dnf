@@ -3,13 +3,14 @@ import {runtime,type Interaction} from '../Runtime';
 import {CombatSystem} from '../combat';
 import {ActorView,Backdrop,preloadVisuals,preloadCombatActors,releaseActorTextures,releaseRoomPaintings,registerClips} from '../animation';
 import {foregroundImageCoversPlayer} from '../animation/ActorView';
+import {hookPullProgress} from '../animation/weaponGeometry';
 import {revealCaptive,revealStoryForeground,isVestryThreatDesk,isLiveMothAttack} from '../animation/roomPaintings';
 import {CombatEffects} from '../vfx/CombatEffects';
 import {Soundscape} from '../audio/Soundscape';
 import {CollisionDebug} from '../debug/CollisionDebug';
 import {content,type RoomDefinition} from '../../data/content';
 import type {Campaign} from '../../domain/Campaign';
-import type {EnemySpawn} from '../../shared/types';
+import type {CombatSnapshot,EnemySpawn} from '../../shared/types';
 
 const textStyle={fontFamily:'"Noto Sans SC", "Microsoft YaHei", sans-serif',fontSize:'15px',color:'#f0dfb9',stroke:'#111820',strokeThickness:4};
 const practiceSpawns=():EnemySpawn[]=>runtime.practiceDrill?[
@@ -123,7 +124,7 @@ abstract class ExpeditionScene extends Phaser.Scene{
   if(!this.sim)return;const begun=performance.now();
   if(runtime.paused){runtime.input?.pollGamepad();this.accumulator=0;this.audio.update(0,true);return;}
   if(this.mode==='dungeon'&&this.campaign.state.route==='results'){
-   runtime.input?.clear();const dt=Math.min(delta/1000,.05);this.settlementAge+=dt;this.syncActors(dt,this.settlementAge);this.effects.sync(this.sim.snapshot,0);runtime.interaction(null);
+   runtime.input?.clear();const dt=Math.min(delta/1000,.05);this.settlementAge+=dt;const visual=this.sim.snapshot;this.syncActors(dt,this.settlementAge,visual);this.effects.sync(visual,0);runtime.interaction(null);
    if(this.settlementAge>=.78){runtime.setScreen('results');runtime.navigate('Results');}else runtime.publishFrame(performance.now());return;
   }
   this.accumulator+=Math.min(delta/1000,.1);let steps=0;
@@ -140,7 +141,7 @@ abstract class ExpeditionScene extends Phaser.Scene{
    // The combat step is complete. Rendering, debug and event bookkeeping read
    // the same arrays; avoid allocating snapshot arrays for each consumer/actor.
    const visual=this.sim.snapshot;
-   this.syncActors(1/60,this.settlementAge);this.effects.consume(events);this.debug.consume(events);this.audio.consume(events,this.campaign.state.settings);runtime.handleCombat(events,1/60,intendedTravel,visual);
+   this.syncActors(1/60,this.settlementAge,visual);this.effects.consume(events);this.debug.consume(events);this.audio.consume(events,this.campaign.state.settings);runtime.handleCombat(events,1/60,intendedTravel,visual);
    for(const event of events)if(event.type==='message'&&event.text)runtime.toast(event.text);
    if(this.mode==='dungeon'&&!runtime.transitioning){const p=visual.player;this.campaign.advanceEscort(1/60,p.x,p.y,visual.enemies.some(e=>!e.dead&&Math.abs(e.x-p.x)<380));}
    this.effects.sync(visual,1/60);this.debug.sync(visual);this.audio.update(1/60,false);
@@ -155,7 +156,7 @@ abstract class ExpeditionScene extends Phaser.Scene{
   const settings=JSON.stringify(this.campaign.state.settings);if(settings!==this.musicSettings){this.effects.configure(this.campaign.state.settings);this.audio.configure(this.campaign.state.settings);this.musicSettings=settings;}
   runtime.publishFrame(performance.now());runtime.metric(this.game.loop.rawDelta,performance.now()-begun,this.children.length);
  }
- protected syncActors(dt:number,presentationAge=0){const player=this.sim.player,states=[player,...this.sim.enemies];const ids=new Set(states.map(a=>a.uid));for(const a of states){if(a.dead&&a.poseTime+presentationAge>1.8){this.actors.get(a.uid)?.destroy();this.actors.delete(a.uid);continue;}let view=this.actors.get(a.uid);if(!view){view=new ActorView(this,a);this.actors.set(a.uid,view);}view.sync(a,dt,player,presentationAge);}for(const [id,view] of this.actors)if(!ids.has(id)){view.destroy();this.actors.delete(id);}}
+ protected syncActors(dt:number,presentationAge=0,visual:CombatSnapshot=this.sim.snapshot){const {player,enemies,zones}=visual,states=[player,...enemies],pull=hookPullProgress(player,zones);const ids=new Set(states.map(a=>a.uid));for(const a of states){if(a.dead&&a.poseTime+presentationAge>1.8){this.actors.get(a.uid)?.destroy();this.actors.delete(a.uid);continue;}let view=this.actors.get(a.uid);if(!view){view=new ActorView(this,a);this.actors.set(a.uid,view);}view.sync(a,dt,player,presentationAge,a===player?pull:undefined);}for(const [id,view] of this.actors)if(!ids.has(id)){view.destroy();this.actors.delete(id);}}
  private revealBehind(image:Phaser.GameObjects.Image,goal:number,dt:number,threatDesk=false){
   const covered=foregroundImageCoversPlayer(this,image,this.sim.player)||
    (threatDesk&&this.sim.enemies.some(e=>isLiveMothAttack(e)&&this.actors.get(e.uid)?.obscuredByDesk(image)));

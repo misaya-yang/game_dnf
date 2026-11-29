@@ -3,6 +3,7 @@ import {body,shotEntry} from './collision';
 import {laneDistance,radialContactRadius} from './groundGeometry';
 import {clamp} from './motions';
 import {direction,foot,palettes,type Arena,type Hit} from './model';
+import {flightPoint,lanceArrowContact,type FlightSlice} from './lanceClash';
 
 export interface ShotOptions {
   kind:string; origin:Vec3; face:Direction; speed:number; range:number; radius:number; pierce?:number;
@@ -16,7 +17,7 @@ export function shotVelocity(s:ShotOptions){
   return {x:s.face*s.speed,y:(focus?clamp((focus.y-s.origin.y)/flight,-355,355):0)+(s.spread||0),
     z:focus?clamp((focus.z-s.origin.z)/flight,-425,425):s.cruiseZ!==undefined?(s.cruiseZ-s.origin.z)*s.speed/98:0};
 }
-interface Shot {view:ProjectileViewState; spec:ShotOptions; vz:number; seen:Set<string>; left:number; back:boolean}
+interface Shot {view:ProjectileViewState; spec:ShotOptions; vz:number; seen:Set<string>; left:number; back:boolean; cutArrow?:true}
 interface FieldOptions {
   kind:string; owner:ActorViewState; x:number; y:number; radius:number; depth:number; element:string; dir:Direction;
   delay:number; duration:number; count?:number; interval?:number; color?:string; safe?:boolean;
@@ -76,9 +77,47 @@ export class Effects {
       targetX:s.endX??s.x,targetY:s.endY??s.y,color:view.color,element:s.element,duration:s.duration});
     return view;
   }
+  private slice(shot:Shot,dt:number):FlightSlice{
+    const b=shot.view,full=Math.min(dt,b.life),floor=shot.spec.cruiseZ;
+    let vz=shot.vz;
+    if(floor!==undefined&&(floor-b.z)*(floor-b.z-vz*full)<=0)vz=(floor-b.z)/full;
+    const wall=b.vx>0?(this.arena.width-18-b.x)/b.vx:(18-b.x)/b.vx;
+    return {from:foot(b),velocity:{x:b.vx,y:b.vy,z:vz},seconds:Math.max(0,Math.min(full,wall))};
+  }
+  private clashLance(dt:number){
+    const lances=this.shots.filter(l=>l.view.life>0&&l.left>0&&!l.cutArrow&&l.spec.hit.move==='ember_lance'&&l.view.team==='player');
+    if(!lances.length)return;
+    const arrows=this.shots.filter(a=>a.view.life>0&&a.view.kind==='enemy-bolt'&&a.spec.hit.move==='cinderbow-0');
+    if(!arrows.length)return;
+    const candidates=[];
+    for(const lance of lances)for(const arrow of arrows){
+      const l=this.slice(lance,dt),a=this.slice(arrow,dt);
+      const time=lanceArrowContact(l,a,lance.view.radius+arrow.view.radius);
+      if(!Number.isFinite(time))continue;
+      const lpos=flightPoint(l,time),apos=flightPoint(a,time);
+      candidates.push({time,lance,arrow,l,a,lpos,apos});
+    }
+    // Check both physical routes before consuming anything. A body or an
+    // authored cleaver can be first this beat and keeps that precedence.
+    for(const {lance,arrow,l,a,lpos,apos} of candidates.sort((a,b)=>a.time-b.time||a.arrow.view.id-b.arrow.view.id||a.lance.view.id-b.lance.view.id)){
+      if(lance.cutArrow||lance.view.life<=0||arrow.view.life<=0)continue;
+      if(this.arena.enemies.some(e=>!e.dead&&!lance.seen.has(e.uid)&&Number.isFinite(shotEntry(l.from,lpos,e,lance.view.radius))))continue;
+      const cover=arrow.spec.cover,hero=this.arena.player;
+      if(!hero.dead&&!arrow.seen.has(hero.uid)&&Number.isFinite(shotEntry(a.from,apos,hero,arrow.view.radius))
+        ||cover?.targets().some(e=>!e.dead&&Number.isFinite(cover.entry(e,a.from,apos,arrow.view.radius))))continue;
+      lance.cutArrow=true;arrow.view.life=0;
+      if(--lance.left<=0)lance.view.life=0;
+      const point={x:(lpos.x+apos.x)/2,y:(lpos.y+apos.y)/2,z:(lpos.z+apos.z)/2};
+      this.arena.emit('action',{...point,actorId:lance.view.owner,targetId:arrow.view.owner,moveId:'ember_lance',
+        phase:'intercept',kind:'lance-clash',element:'sword',dir:lance.view.dir,
+        data:{arrow:arrow.view.id,lance:lance.view.id,remainingPierce:lance.left}});
+    }
+  }
   update(dt:number){
     this.terminalRings=undefined;
+    this.clashLance(dt);
     for(const shot of this.shots){
+      if(shot.view.life<=0)continue;
       const s=shot.spec,b=shot.view,from=foot(b);
       const target=shot.back?s.hit.attacker:(s.homing?(s.target&&!s.target.dead?s.target:this.nearest(s.hit.attacker,s.range,160,b,b.dir)):undefined);
       if(target){

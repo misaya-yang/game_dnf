@@ -1,4 +1,4 @@
-import type { ActorViewState } from '../../shared/types';
+import type { ActorViewState, ZoneViewState } from '../../shared/types';
 import { localSocket, rigSheets, type RigPose } from './rigSheets';
 import { mageReleaseSocket, mageMoveClips, reactionUnit } from './mageRig';
 import {CHARGE_BRANCH_SECONDS, CHARGE_SECONDS, CHARGED_RATIO} from '../combat/motions';
@@ -96,10 +96,11 @@ const specials: Partial<Record<string,Timeline>>={
     recovery:[{t:0,art:pose('heel_kick_v22',2)},{t:.46,art:pose('heel_kick_v22',3)}],
   },
   ember_hook:{
-    // Fixed-stance reach and reel; the actual release and all active drawings stay identical.
     startup:[{t:0,art:pose('cast',1)},{t:.44,art:pose('cast',2)}],
     active:motion('skill_wave').active,
-    recovery:[{t:0,art:pose('skill_return',2)},{t:.50,art:pose('recover',1)},{t:.72,art:pose('recover',3)}],
+    // The empty hand settles with no opposing weight. A genuine load uses
+    // its live tether clock rather than this unconditional return.
+    recovery:[{t:0,art:pose('recover',0)},{t:.50,art:pose('recover',1)},{t:.72,art:pose('recover',3)}],
   },
   cinder_slash:{
     startup:[{t:0,art:pose('charge',1)},{t:.57,art:pose('attack_02',1)}],
@@ -146,7 +147,15 @@ export function swordClip(a:ActorViewState):string {
   if(a.z>0.5)return a.vz>230?'jump':'air';
   return ({idle:'idle',run:'run',turn:'turn',jump:'jump',air:'air',land:'land',guard:'guard',dodge:'dash',charge:'charge'} as Record<string,string>)[a.pose]??'idle';
 }
-export function sampleSword(a:ActorViewState,stride:number):RigPose {
+/** Presentation-only: a hit that creates no live tether cannot put weight on the arm. */
+export function hookPullProgress(a:ActorViewState,zones:readonly ZoneViewState[]):number|undefined{
+  // A now-idle arm can keep the load for the last live tether samples.
+  // Running, interruption, and a new action keep their own pose.
+  if(a.dead||a.action?.id!=='ember_hook'&&(a.action||swordClip(a)!=='idle'||a.z>.5))return;
+  return zones.find(z=>z.owner===a.uid&&z.team==='player'&&z.kind==='tether'
+    &&z.active&&z.life>0&&z.tetherEnd)?.progress;
+}
+export function sampleSword(a:ActorViewState,stride:number,hookProgress?:number):RigPose {
   const id=swordClip(a),act=a.action;
   if(id==='down'||id==='getup')return at(id,reactionUnit(a,id));
   if(id==='hurt')return at(id,a.poseTime/.19);
@@ -166,6 +175,13 @@ export function sampleSword(a:ActorViewState,stride:number):RigPose {
       // The confirmed launcher carries the character into an actual airborne pose.
       return pose('air_01',t<.65?0:1,true);
     }
+    if(act.id==='ember_hook'&&hookProgress!==undefined&&
+       (phase==='recovery'||phase==='active'&&act.elapsed-act.startup>1/60+1e-6)){
+      // Leave the first launch sample on its authored emitter, even for a
+      // point-blank latch. Bear against the contact, then draw with the elbow
+      // only while the same live endpoint is still being pulled.
+      return pose(hookProgress<.29?'skill_wave':'skill_return',2);
+    }
     if(act.id==='grave_dive'&&phase==='startup'){
       // A dive pressed in the air stays a dive after physical touchdown.
       // Keep its planted downstroke ready until the original strike tick.
@@ -174,7 +190,7 @@ export function sampleSword(a:ActorViewState,stride:number):RigPose {
     }
     return section(track[phase],unit(t));
   }
-  if(id==='idle')return pose(id,Math.floor(a.poseTime*sheets[id].fps)%sheets[id].frames.length);
+  if(id==='idle')return hookProgress===undefined?pose(id,Math.floor(a.poseTime*sheets[id].fps)%sheets[id].frames.length):pose('skill_return',2);
   if(id==='run')return at(id,stride%1);
   if(id==='jump')return pose('jump',a.z>1?1:0,true);
   if(id==='air')return pose('jump',a.z<24&&a.vz<0?1:2,true);

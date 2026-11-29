@@ -14,7 +14,7 @@ const STEP=1/60,BUFFER=.15,FROST_DURATION=1.65;
 const fullCut=[{start:0,end:1}];
 const dashCuts=[{start:.005/.245-.00001,end:.24},{start:.095/.245-.00001,end:.65},{start:.20/.245-.00001,end:1}];
 interface FrostState {layers:Map<number,number>;skillMark:number}
-interface Command {kind:Intent;x:number;y:number;slot:number|null;left:number;padEpoch?:number;released?:boolean;pressed?:boolean;freeDropRead?:boolean;beforeStanceRelease?:Action}
+interface Command {kind:Intent;x:number;y:number;slot:number|null;left:number;padEpoch?:number;released?:boolean;pressed?:boolean;freeDropRead?:boolean;beforeStanceRelease?:Action;afterMirrorCatch?:Action}
 const temporaryTimers=['opening','cleanStep','burn','down','stand','guard','guardCatch','riposte','dodgeDraw','launchGuard','wardTime','staminaDelay','manaDelay','chase','turn','land','armor','breakGuard','guardRecoil','heavyRecoil','parryImprint','frontalBreak'];
 function makeArt(id:string,name:string,effect:string,element:string,details:Partial<SkillDefinition>):SkillDefinition{
   return {id,name,effect,element,classId:'mage',kind:'active',description:'',branch:'基础',level:1,cost:0,maxRank:1,...details};
@@ -34,6 +34,7 @@ export class CombatSystem implements CombatPort,Arena {
   private freeze=0;private impactGate=0;private complete=false;private chaseTarget?:ActorViewState;private riposteTarget?:ActorViewState;private riposteFromMageWard=false;private riposteFromHoundGuard=false;private evadeTarget?:ActorViewState;
   private readonly groundedChaseActions=new WeakSet<Action>();
   private readonly groundedConfirmActions=new WeakSet<Action>();
+  private readonly caughtMirrorCasts=new WeakSet<Action>();
   private parryImprintSource?:{target:ActorViewState;action?:Action};
   private marks=new Set<string>();private reservedMarks=new WeakMap<Action,string[]>();
   private frost=new WeakMap<ActorViewState,FrostState>();
@@ -151,6 +152,9 @@ export class CombatSystem implements CombatPort,Arena {
           if(e.padEpoch!==undefined)c.padEpoch=e.padEpoch;
           if(freeDropRead&&e.kind==='heavy'&&e.y>0&&!e.x)c.freeDropRead=true;
           const a=this.current;
+          // Recall the catch at the key edge, not an enemy hit we have not
+          // seen yet. A buffered early Needle must never sell the shell.
+          if(c.kind==='skill'&&c.x&&!c.y&&a&&this.caughtMirrorCasts.has(a))c.afterMirrorCatch=a;
           // A fresh J in a ready, unreleased stance keeps its ordering if
           // I-up reaches this same action before the next fixed step.
           if(e.kind==='light'&&heldHeavy&&a?.motion.id==='sword_charge'&&!a.releaseRequested&&a.age>=CHARGE_BRANCH_SECONDS)
@@ -175,8 +179,10 @@ export class CombatSystem implements CombatPort,Arena {
     if(edges.length){
       const rest=this.pending.filter(c=>!edges.includes(c.kind));
       const heldEscape=rest.filter(c=>c.kind==='dodge'||c.kind==='parry');
+      const a=this.current,catchRead=f.x&&!f.y&&a&&this.caughtMirrorCasts.has(a)?a:undefined;
       const next=edges.map(kind=>({kind,x:f.x,y:f.y,slot:f.skill,left:BUFFER,released:f.heavyReleased,pressed:true,
-        freeDropRead:freeDropRead&&kind==='heavy'&&f.y>0&&!f.x}));
+        freeDropRead:freeDropRead&&kind==='heavy'&&f.y>0&&!f.x,
+        ...(kind==='skill'&&catchRead?{afterMirrorCatch:catchRead}:{})}));
       // An ordinary light tap cannot erase a buffered skill or escape.
       this.pending=[...heldEscape,...next.filter(c=>c.kind!=='light'),...rest.filter(c=>!heldEscape.includes(c)),...next.filter(c=>c.kind==='light')].slice(0,2);
     }
@@ -213,6 +219,11 @@ export class CombatSystem implements CombatPort,Arena {
       const queued=this.pending[0];
       const skill=queued.kind==='skill'?this.slottedSkill(queued.slot):undefined;
       if(queued.kind==='skill'&&!skill){this.pending.shift();continue;}
+      // If the drink is ready to be interpreted but cannot start, don't make
+      // a nonexistent animation consume the next independently legal edge.
+      if(queued.kind==='drink'&&this.allowed('drink')&&!this.canDrink()){
+        this.pending.shift();continue;
+      }
       const cooldown=queued.kind==='dodge'?p.cooldowns.dodge:
         queued.kind==='parry'?p.cooldowns.parry:skill?p.cooldowns[skill.id]:0;
       if(!cooldown)break;
@@ -229,7 +240,7 @@ export class CombatSystem implements CombatPort,Arena {
     }
     const cmd=this.pending[0];
     if(cmd){
-      if(!waitingForCooldown&&this.allowed(cmd.kind)){this.pending.shift();this.command(cmd);}
+      if(!waitingForCooldown&&this.allowed(cmd.kind,cmd)){this.pending.shift();this.command(cmd);}
       for(const queued of this.pending)queued.left-=dt;
       this.pending=this.pending.filter(queued=>queued.left>=-.00001);
     }else if(this.intent.light&&this.allowed('light'))this.command({kind:'light',x:this.intent.x,y:this.intent.y,slot:null,left:0});
@@ -269,7 +280,16 @@ export class CombatSystem implements CombatPort,Arena {
       }
     }
   }
-  private allowed(k:Intent){
+  private mirrorColdBranch(c:Command):boolean{
+    const a=this.current,p=this.player;
+    // Recoil may be cut only by a deliberate horizontal Frost Needle
+    // command off this exact shell cast's live, fully absorbed contact.
+    // After the usual cancel gate, the same command keeps the shell.
+    return !!(a&&c.afterMirrorCatch===a&&p.statuses.ward>0&&p.statuses.wardTime>0&&
+      c.kind==='skill'&&c.x&&!c.y&&this.slottedSkill(c.slot)?.id==='rime_bolt'&&
+      !canCancel(a.motion,a.age,a.hit,'skill',false));
+  }
+  private allowed(k:Intent,cmd?:Command){
     const p=this.player,m=this.current;if(p.stagger>0||p.statuses.down>0||p.statuses.stand>0)return false;
     if((k==='jump'&&p.z>0)||(k==='dodge'&&p.cooldowns.dodge>0)||(k==='parry'&&p.cooldowns.parry>0))return false;
     if(m&&p.statuses.cleanStep>0&&['dodge','mage_blink'].includes(m.motion.id)&&m.age>=.15&&(k==='light'||k==='skill'))return true;
@@ -277,7 +297,7 @@ export class CombatSystem implements CombatPort,Arena {
       const recover=m.motion.id==='mage_orb'?.215:m.motion.id==='mage_twin'?.165:.133;
       if(m.age<m.motion.startup+recover)return false;
     }
-    return !m||canCancel(m.motion,m.age,m.hit,k,!!this.chaseTarget&&!this.chaseTarget.dead&&p.statuses.chase>0);
+    return (cmd&&this.mirrorColdBranch(cmd))||!m||canCancel(m.motion,m.age,m.hit,k,!!this.chaseTarget&&!this.chaseTarget.dead&&p.statuses.chase>0);
   }
   private begin(m:Motion,dir:Direction,spell?:SkillDefinition,aimSide=false):Action{
     if(this.current){
@@ -402,6 +422,11 @@ export class CombatSystem implements CombatPort,Arena {
       const confirm=s.id==='cinder_slash'&&!!this.current&&this.groundedConfirmActions.has(this.current);
       const cost=skillCost(s,confirm);
       if(!this.pay(cost.kind,cost.amount))return;
+      if(this.mirrorColdBranch(c)){
+        // Only spend the remainder once the normal Needle cost was paid.
+        const remainder=p.statuses.ward;p.statuses.ward=0;p.statuses.wardTime=0;
+        this.emit('action',{...foot(p),actorId:p.uid,moveId:s.id,phase:'mirror-counter',kind:'ward-spent',amount:remainder,dir:face});
+      }
       const m=skillMotion(s,this.book,p.z>1),a=this.begin(m,face,s,!!c.x),rank=this.book.skills[s.id];
       a.chargeX=c.x;a.chargeY=c.y;
       if(confirm){
@@ -441,8 +466,9 @@ export class CombatSystem implements CombatPort,Arena {
       const m=castMotion(mage?'mage_ward':'parry',mage?'折镜':'架锋',.018,.175,.16);m.family='defense';
       this.begin(m,face);p.statuses.guard=.193;p.cooldowns.parry=.62;return;
     }
-    if(p.flasks>0&&p.hp<p.maxHp-.5&&!p.cooldowns.heal){const m=castMotion('drink','饮下圣露',.235,.035,.23);m.family='drink';this.begin(m,p.dir);}
+    if(this.canDrink()){const m=castMotion('drink','饮下圣露',.235,.035,.23);m.family='drink';this.begin(m,p.dir);}
   }
+  private canDrink(){const p=this.player;return p.flasks>0&&p.hp<p.maxHp-.5&&!p.cooldowns.heal;}
   private resourceTip(kind:'mana'|'stamina'){
     this.emit('message',{text:kind==='mana'?'星辉不足 · 轻击命中可回星辉':'气力不足'});
   }
@@ -705,6 +731,8 @@ export class CombatSystem implements CombatPort,Arena {
       if(ward){
         const n=Math.min(ward,damage);target.statuses.ward-=n;damage-=n;
         if(damage<=0){
+          const a=this.current;
+          if(a?.motion.id==='ice_mirror'&&a.released&&p.statuses.ward>0)this.caughtMirrorCasts.add(a);
           p.invulnerable=.10;
           // The paid shell has protected the current cast. It didn't open an L
           // riposte or perform the evade tutorial, even when the attack itself
@@ -737,6 +765,7 @@ export class CombatSystem implements CombatPort,Arena {
           if(h.slam){target.z=0;target.vz=0;}
           else if(h.launch||h.heavy)target.vz=Math.max(target.vz,h.launch?178:110);
         }
+        if(h.attacker===p&&!h.secondary&&h.move==='ground_3')this.foes.noteGroundThrustKill(target);
         if(!target.statuses.temporary)this.emit('kill',{...point,actorId:p.uid,targetId:target.uid,moveId:h.move,
           data:{definitionId:target.definitionId,xp:def?.xp??0,runes:def?.reward??0,boss:target.boss,elite:target.elite}});
       }else{

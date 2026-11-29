@@ -73,7 +73,7 @@ export class ActorView{
     if(!poses.has(scene))poses.set(scene,new Map());
     this.sync(state,0);
   }
-  sync(source:ActorViewState,dt:number,player?:ActorViewState,presentationAge=0):void {
+  sync(source:ActorViewState,dt:number,player?:ActorViewState,presentationAge=0,hookProgress?:number):void {
     const a=terminalPose(source,presentationAge);
     const x=a.x,y=a.y-a.z,depth=1000+a.y;
     const step=Math.hypot(x-this.previousX,(a.y-this.previousY)*1.5);
@@ -82,7 +82,7 @@ export class ActorView{
     let m:FrameModel;
     if(a.team==='player'){
       this.clip=heroClip(a);
-      m=a.classId==='mage'?painted(samplePaintedMage(a,this.clip,this.stride),MAGE_HEIGHT):painted(sampleSword(a,this.stride),SWORD_HEIGHT);
+      m=a.classId==='mage'?painted(samplePaintedMage(a,this.clip,this.stride),MAGE_HEIGHT):painted(sampleSword(a,this.stride,hookProgress),SWORD_HEIGHT);
     }else{
       this.clip=foeClip(a,nativeFoe(a)??monsterId(a));
       m=foeModel(a,this.clip,this.stride);

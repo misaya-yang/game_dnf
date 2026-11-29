@@ -34,7 +34,10 @@ export function Results({view}:{view:UiState}){
    <p className="result-message">{rootReplay?replayMessage:won?(c.questText(q.id)||q.report):trial?<>这趟只打了拾炭小径，收获照留，不计再次通关。<br/><span data-root-trial-record={used?'used':'unused'}>{trialOutcome}</span></>:'已获得的经验、烬魂与物品全部保留。回城整备或重开远征，由你决定。'}</p>
   </div>
   <div className="result-detail" style={column}>
-   <header style={{flexShrink:0}}><h2>{won?'此行所获':trial?'此行已获':'带回的行囊'}</h2><span>{r.first?'首次通关':won?'再次通关':trial?'试印记录':'远征记录'}</span></header>
+   <header style={{flexShrink:0}}><h2>{won?'此行所获':trial?'此行已获':'带回的行囊'}</h2><div className="result-header-actions">
+    <span>{r.first?'首次通关':won?'再次通关':trial?'试印记录':'远征记录'}</span>
+    {paths.retryAllowed&&<button type="button" id="retrySkills" aria-haspopup="dialog" onClick={()=>runtime.prepareRetrySkills()}>整备招式</button>}
+   </div></header>
    <div className="result-body" style={details}>
     <div className="reward-grid">
      <div><small>经验</small><strong>+{num(r.xp)}</strong><span>含结算奖励 {r.bonusXP}</span></div>

@@ -88,6 +88,9 @@ export class Soundscape{
         // The arrow has actually hit a cleaver: short wooden snap followed by steel.
         this.rustle(2870,1160,.078,.125);this.note(752,502,.10,.062,'triangle');
       }
+      else if(e.type==='action'&&e.phase==='intercept'&&e.kind==='lance-clash'){
+        this.rustle(4400,2100,.061,.128);this.note(985,677,.12,.071,'triangle');
+      }
       else if(e.type==='action'&&e.phase==='intercept'&&e.kind==='bow-cut'){
         // An interrupted bow makes a dry, local string crack, not another thunder burst.
         this.rustle(3150,850,.066,.105);this.note(530,158,.08,.046,'triangle');
@@ -118,6 +121,24 @@ export class Soundscape{
         // A second, lower catch cue only follows a real pull.
         this.rustle(2170,930,.070,.085);
         this.note(550,280,.077,.046,'triangle');
+      }
+      else if(e.moveId==='bellsaint-rite'&&e.actorId&&e.actorId!=='player'&&(
+        (e.type==='action'&&e.kind==='ritual')||
+        (e.type==='zone'&&(e.kind==='ritual-ring'||e.kind==='ritual-circle')))){
+        // The score is not a timer. Pull the rope on commitment; ring the actual
+        // bronze only when the damage field pulses. A cast strike or map mark is silent.
+        if(e.type==='action'&&e.phase==='windup')this.rustle(710,1490,.15,.135);
+        else if(e.type==='zone'&&e.phase==='pulse'){
+          if(e.kind==='ritual-ring'){
+            this.note(186,183,.39,.13,'sine');this.note(478,463,.23,.056,'sine');
+          }else{
+            this.note(421,413,.21,.11,'triangle');this.note(1136,1106,.115,.046,'sine');
+          }
+        }else if(e.type==='action'&&e.phase==='opening'){
+          // A short, dead clack after the last bell: the clapper has caught.
+          // Simply surviving its pulse is not the counter window.
+          this.rustle(1270,310,.079,.13);this.note(249,129,.10,.069,'triangle',.065);
+        }
       }
       else if(e.type==='heal'&&e.moveId==='rootwarden-rite'&&e.actorId!=='player'){
         // The enemy succeeds in draining the root. Audible even with friend FX
