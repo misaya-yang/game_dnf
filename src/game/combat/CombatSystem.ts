@@ -4,7 +4,7 @@ import type {ActorViewState,ActorPose,BladeContactSweep,CombatCheckpoint,CombatC
 import {EMPTY_INPUT} from '../../shared/types';
 import {activeEnd,airChain,canCancel,castMotion,CHARGE_BRANCH_SECONDS,CHARGE_SECONDS,CHARGED_RATIO,clamp,forms,groundChain,lengthOf,rootAt,type Intent,type Motion} from './motions';
 import {actorBase,direction,foot,pose,type Action,type Arena,type Hit} from './model';
-import {between,body,meleeContact} from './collision';
+import {between,body,meleeContact,finisherCut} from './collision';
 import {Effects} from './Effects';
 import {Foes} from './Foes';
 import {skillCost} from './skillCost';
@@ -740,7 +740,10 @@ export class CombatSystem implements CombatPort,Arena {
             phase:'imprint-pursuit',moveId:'pursuit',dir:a.direction});
         }
       }
-      const due=a.age+.000001>=m.startup&&(!m.landing||p.z<=0);
+      // J6's visible overhead load is not a strike. Commit at its authored
+      // first descending key, without changing root or recovery clocks.
+      const strikeAge=m.id==='ground_6'?m.startup+m.active*finisherCut:m.startup;
+      const due=a.age+.000001>=strikeAge&&(!m.landing||p.z<=0);
       if(due&&!a.released&&m.family!=='charge'){
         a.released=true;this.emit('action',{...foot(p),actorId:p.uid,moveId:m.id,phase:'strike',kind:a.spell?.effect??m.blade??m.family,
           dir:a.direction,targetX:a.target.x,targetY:a.target.y,element:a.spell?.element??'sword',heavy:m.family==='heavy'||m.heavyContact});
@@ -800,7 +803,7 @@ export class CombatSystem implements CombatPort,Arena {
         }
         a.previousSweep=progress;
       }
-      const phase=a.age<m.startup?'startup':a.age<end?'active':'recovery',duration=lengthOf(m);
+      const phase=a.age<strikeAge?'startup':a.age<end?'active':'recovery',duration=lengthOf(m);
       // Only the already-paid grounded confirmation upgrades this Q to heavy contact.
       // Expose that choice to the pose sampler; it doesn't add any contact or action.
       const variant=m.id==='cinder_slash'&&m.heavyContact?'cinder-confirm':
@@ -896,6 +899,11 @@ export class CombatSystem implements CombatPort,Arena {
       p.statuses.parryImprint=this.book.passives.rootImprintCounter?1.35:0;
       this.parryImprintSource=undefined;
       this.end('parry');this.foes.interrupt(h.attacker);h.attacker.stagger=h.attacker.boss?.76:1.0;h.attacker.statuses.opening=h.attacker.stagger;
+      if(h.move==='rootwarden-0'&&h.attacker.uid==='chief/chief'&&!this.config.training){
+        // Author the body on the contact sample, before fixed-step hitstop.
+        // Start with the visible recoil, not the hurt sheet's idle-like lead.
+        pose(h.attacker,'hurt');h.attacker.poseTime=.05;
+      }
       p.stamina=clamp(p.stamina+12,0,p.maxStamina);this.emit('parry',{...foot(p),actorId:p.uid,targetId:h.attacker.uid,moveId:h.move,dir:p.dir});
       this.freeze=Math.max(this.freeze,.055);
       if(counter)this.hit(h.attacker,{attacker:p,move:'bell_counter',amount:counter,poise:72,knock:142,dir:p.dir,element:'sword',piercesGuard:true});

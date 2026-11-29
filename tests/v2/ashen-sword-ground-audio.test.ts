@@ -76,7 +76,8 @@ describe('巡烬剑士六段普通攻击：先听到实际钢刃，碰到才有�
     expect(s.at(181)).toEqual({tone:[],noise:[[1060,1530,.044,.043]]});
     expect(s.at(187).tone).toContain(705);expect(s.at(187).tone).not.toContain(156);
     expect(s.at(222)).toEqual({tone:[],noise:[[575,1130,.120,.058]]});
-    expect(s.at(232).tone).toEqual([223,87,117]);expect(s.at(232).tone).not.toContain(114);
+    expect(s.at(232)).toEqual({tone:[],noise:[]});
+    expect(s.at(233).tone).toEqual([223,87,117]);expect(s.at(233).tone).not.toContain(114);
     expect(s.ground.find(e=>e.moveId==='ground_6'&&e.phase==='end')?.t).toBe(258);
     expect(s.at(258)).toEqual({tone:[],noise:[[1025,500,.060,.044]]});
   });
@@ -87,8 +88,9 @@ describe('巡烬剑士六段普通攻击：先听到实际钢刃，碰到才有�
     expect(miss3.ground.filter(e=>e.moveId==='ground_3').map(e=>[e.t,e.phase,e.dir])).toEqual([[181,'start',-1],[187,'strike',-1],[203,'end',undefined]]);
     expect(miss3.at(181)).toEqual(s.at(181));expect(miss3.at(187)).toEqual({tone:[],noise:[[3120,5460,.048,.108,1.8]]});
     expect(miss6.events.filter(e=>e.t<=215)).toEqual(broken.events.filter(e=>e.t<=215));
-    expect(miss6.ground.filter(e=>e.moveId==='ground_6').map(e=>[e.t,e.phase])).toEqual([[252,'start'],[262,'strike'],[284,'end']]);
-    expect(miss6.at(262)).toEqual({tone:[],noise:[[2240,335,.168,.135]]});
+    expect(miss6.ground.filter(e=>e.moveId==='ground_6').map(e=>[e.t,e.phase])).toEqual([[252,'start'],[263,'strike'],[284,'end']]);
+    expect(miss6.at(262)).toEqual({tone:[],noise:[]});
+    expect(miss6.at(263)).toEqual({tone:[],noise:[[2240,335,.168,.135]]});
     expect(miss6.at(284)).toEqual(s.at(258));
     expect(broken.ground.filter(e=>e.moveId==='ground_6').map(e=>[e.t,e.phase])).toEqual([[252,'start'],[260,'interrupted']]);
     expect(broken.events.find(e=>e.type==='hit'&&e.targetId==='player'&&e.t===260)).toMatchObject({moveId:'rootwarden-2',amount:26});
@@ -122,7 +124,7 @@ describe('巡烬剑士六段普通攻击：先听到实际钢刃，碰到才有�
     expect(exit.ground.filter(e=>e.t>215&&e.t<234).map(e=>[e.t,e.moveId,e.phase])).toEqual([[226,'ground_5','withdraw']]);
     expect(exit.at(226)).toEqual({tone:[],noise:[[845,296,.072,.080,1.23]]});
     expect(stop.ground.find(e=>e.moveId==='ground_5'&&e.phase==='end')?.t).toBe(233);
-    expect(finish.ground.find(e=>e.moveId==='ground_6'&&e.type==='hit')?.t).toBe(232);
+    expect(finish.ground.find(e=>e.moveId==='ground_6'&&e.type==='hit')?.t).toBe(233);
     for(const route of [stop,finish])expect([...route.frames.values()].flatMap(v=>v.noise.map(p=>p[0]))).not.toContain(845);
     expect(exit.ground.find(e=>e.t>226&&e.phase==='start')).toMatchObject({t:234,moveId:'ground_1'});
   });

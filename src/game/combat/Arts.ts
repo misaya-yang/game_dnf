@@ -117,9 +117,12 @@ export function releaseArt(arena:Arena,fx:Effects,a:Action,book:PlayerLoadout):v
         const point=between(from,to,t),rush=e.action!;
         const stillOwed=Math.max(0,rush.duration-rush.elapsed);
         if(!arena.hit(e,{...hit,point,dir:direction(e.x-pos.x,dir)}))continue;
-        // A stopped charge is not a shortcut around its own recovery.
-        // Reuse only the time it owed, not an additive stun or damage.
-        if(!e.dead&&e.action!==rush)e.stagger=Math.max(e.stagger,stillOwed);
+        // A real contact spends the crossing even when the shield holds.
+        // Keep its guarded hit instead of also bursting at the landing. Only
+        // an interrupted charge can earn the separate frost-cut receipt.
+        if(!e.dead&&e.action===rush)return;
+        // A stopped charge still owes its own recovery, not another stun.
+        if(!e.dead)e.stagger=Math.max(e.stagger,stillOwed);
         arena.emit('action',{...point,actorId:p.uid,targetId:e.uid,moveId:s.id,phase:'mirror-cross',kind:'frost-step',dir,element});
         return;
       }

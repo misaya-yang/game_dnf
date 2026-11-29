@@ -4,6 +4,8 @@ import {bladeKeys,bladeSample} from '../animation/weaponGeometry';
 import type {BladeShape,Motion} from './motions';
 
 type Blade=ReturnType<typeof bladeSample>;
+// The first active sample holds J6's last overhead prep; the next key cuts.
+export const finisherCut=bladeKeys('ground_6')[1];
 const legacyMoves:Record<BladeShape,string>={cut:'ground_1',back:'ground_2',thrust:'ground_3',rise:'ground_4',wheel:'ground_5',heavy:'sword_heavy',fall:'air_3'};
 /** Legacy preview entry point. Live combat asks for the move's painted pose by id. */
 export function bladeTrace(shape:BladeShape,_reach:number,t:number){return bladeSample(legacyMoves[shape],t);}
@@ -55,7 +57,7 @@ export function shotEntry(a:Vec3,b:Vec3,e:ActorViewState,r:number){
 export function between(a:Vec3,b:Vec3,t:number):Vec3{
   return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,z:a.z+(b.z-a.z)*t};
 }
-function sweptBlade(a:Blade,b:Blade,rootA:Vec3,rootB:Vec3,face:Direction,e:ActorViewState,lane:number,witness?:(s:BladeContactSweep)=>void):Vec3|null{
+function sweptBlade(a:Blade,b:Blade,rootA:Vec3,rootB:Vec3,face:Direction,e:ActorViewState,lane:number,witness?:(s:BladeContactSweep)=>void,preferLatestMoving=false):Vec3|null{
   const h=body(e),world=(v:Blade,r:Vec3)=>[r.x+face*v.handX,r.z+v.handZ,r.x+face*v.tipX,r.z+v.tipZ];
   const p=world(a,rootA),q=world(b,rootB);
   const radius=3,lo=[e.x-h.x-radius,e.z-radius],hi=[e.x+h.x+radius,e.z+h.height+radius];
@@ -64,8 +66,8 @@ function sweptBlade(a:Blade,b:Blade,rootA:Vec3,rootB:Vec3,face:Direction,e:Actor
   // between two drawn poses even if neither end segment intersects its body.
   const travel=Math.max(Math.hypot(q[0]-p[0],q[1]-p[1]),Math.hypot(q[2]-p[2],q[3]-p[3]),Math.abs(rootB.y-rootA.y));
   const steps=Math.max(1,Math.ceil(travel/4));
-  for(let i=0;i<=steps;i++){
-    const f=i/steps,y=rootA.y+(rootB.y-rootA.y)*f;
+  for(let i=0;i<=steps-(preferLatestMoving?1:0);i++){
+    const f=(preferLatestMoving?steps-i:i)/steps,y=rootA.y+(rootB.y-rootA.y)*f;
     if(Math.abs(e.y-y)>lane)continue;
     const point=(k:number)=>p[k]+(q[k]-p[k])*f,hx=point(0),hz=point(1),tx=point(2),tz=point(3);
     const t=entry([hx,hz],[tx,tz],lo,hi);
@@ -90,7 +92,11 @@ export function meleeContact(m:Motion,face:Direction,e:ActorViewState,from:Vec3,
     const at=rootAt(key),next=bladeSample(m.id,key);
     // Hold the current painted blade up to the next key. Then sweep across the
     // discrete pose change exactly once, without advancing the contact clock.
-    const contact=sweptBlade(previous,previous,root,at,face,e,lane,witness)??sweptBlade(previous,next,at,at,face,e,lane,witness);
+    const crossingFinisher=m.id==='ground_6'&&key===finisherCut;
+    // Preserve the genuine moving arc, but don't hit on a parked hilt.
+    // Where the downward painted segment itself hits, report that point.
+    const contact=crossingFinisher?sweptBlade(previous,next,at,at,face,e,lane,witness,true)
+      :sweptBlade(previous,previous,root,at,face,e,lane,witness)??sweptBlade(previous,next,at,at,face,e,lane,witness);
     if(contact)return contact;
     previous=next;root=at;t=key;
   }

@@ -110,7 +110,7 @@ it('首访赫尔：六段可见卸重但仍真打44；前推和留重分别适�
  const back=q(154,29,-18,16),front=q(138,42,-2,16);
  const a=play(back,'neutral'),b=play(back,'forward'),c=play(front,'neutral'),d=play(front,'forward');
  expect(a.fork).toEqual(b.fork);expect(c.fork).toEqual(d.fork);
- expect([a.outgoing('ground_6'),b.outgoing('ground_6')]).toEqual([[],[['chief/chief',44,4.38333]]]);
+ expect([a.outgoing('ground_6'),b.outgoing('ground_6')]).toEqual([[],[['chief/chief',44,4.4]]]);
  expect([a.harm,b.harm]).toEqual([[['rootwarden-2',26,4.33333]],[]]);
  expect([c.outgoing('ground_6'),d.outgoing('ground_6')]).toEqual([[['chief/chief',44,4.35]],[]]);
  expect([c.harm,d.harm]).toEqual([[['rootwarden-2',26,4.35]],[['rootwarden-2',26,4.33333]]]);
