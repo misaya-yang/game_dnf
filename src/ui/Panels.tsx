@@ -8,7 +8,8 @@ import {Skills} from './Skills';
 import {SkillEffectsSettings} from './SkillEffectsSettings';
 import {RootImprintChoice} from './RootImprintChoice';
 import {EndingChoice} from './EndingChoice';
-import {equipmentImpact,equippedImprintTip} from './progressionGuide';
+import {runningBuild} from './buildBadge';
+import {boundSkillKey,equipmentImpact,equippedImprintTip} from './progressionGuide';
 
 const statusName={locked:'尚无消息',available:'可接取',active:'进行中',ready:'可交付',complete:'已完成'};
 export function Panels({view}:{view:UiState}){return <>{view.panels.map((p,i)=><div key={p.id} className="panel-layer" data-combat-pause={p.kind==='pause'&&!view.training&&view.campaign?.route==='dungeon'&&!!view.campaign.run || undefined} style={{zIndex:50+i*2,visibility:i===view.panels.length-1?'visible':'hidden'}}><PanelBody panel={p} view={view}/></div>)}</>;}
@@ -27,7 +28,7 @@ function Pause({view}:{view:UiState}){
  const pauseNote=run?'保存回标题：续当前房间；结束远征：经验、烬魂、物品照留，重试从入口开始。'+consequence:'时间停在此刻。关闭界面后，旅途继续。';
  const rootTrial=runtime.canFinishRootImprintTrial();
  const lightChain=c.state.classId==='swordsman'&&(view.training||c.state.route==='town');
- return <div className="pause-content"><p className="muted" style={run?{fontSize:16,lineHeight:1.5}:undefined}>{pauseNote}</p><button className="primary" onClick={()=>runtime.closePanel()}>继续旅途 <kbd>Esc</kbd></button>{rootTrial&&<button type="button" className="root-trial-exit" data-root-trial="pause" onClick={()=>runtime.retreat('root-imprint-trial')}>结束试印 · 保留收获</button>}<div className="menu-grid"><button onClick={()=>runtime.openPanel('journal')}>委托手记</button><button onClick={()=>runtime.openPanel('lore')}>世界与人物</button><button onClick={()=>runtime.openPanel('help')}>操作与连招</button><button onClick={()=>runtime.openPanel('skills')}>技能传承</button></div><fieldset className="settings"><legend>视听</legend><SkillEffectsSettings campaign={c} preview={view.training}/>{([['reducedShake','减轻镜头震动'],['reducedFlash','减轻闪光'],['muted','静音']] as const).map(([id,label])=><label key={id}><input type="checkbox" checked={view.campaign!.settings[id]} onChange={e=>c.setSettings({[id]:e.target.checked})}/>{label}</label>)}</fieldset>{view.training?<div className="menu-grid"><button onClick={()=>runtime.equipPracticeDrill()}>装配连段练习</button><button onClick={()=>runtime.leaveTraining()}>离开演武场</button></div>:view.campaign?.route==='dungeon'?<button onClick={()=>runtime.retreat()}>结束远征 · 保留已获物品</button>:<button onClick={()=>runtime.startTraining(c.state.classId)}>前往独立演武场</button>}{lightChain&&<button type="button" data-light-chain-practice="" onClick={()=>runtime.startLightChainPractice()}>检验六段轻击</button>}<button className="text-button" onClick={()=>runtime.quit()}>保存并返回标题</button></div>;
+ return <div className="pause-content"><p className="muted" style={run?{fontSize:16,lineHeight:1.5}:undefined}>{pauseNote}</p><button className="primary" onClick={()=>runtime.closePanel()}>继续旅途 <kbd>Esc</kbd></button>{rootTrial&&<button type="button" className="root-trial-exit" data-root-trial="pause" onClick={()=>runtime.retreat('root-imprint-trial')}>结束试印 · 保留收获</button>}<div className="menu-grid"><button onClick={()=>runtime.openPanel('journal')}>委托手记</button><button onClick={()=>runtime.openPanel('lore')}>世界与人物</button><button onClick={()=>runtime.openPanel('help')}>操作与连招</button><button onClick={()=>runtime.openPanel('skills')}>技能传承</button></div><fieldset className="settings"><legend>视听</legend><SkillEffectsSettings campaign={c} preview={view.training}/>{([['reducedShake','减轻镜头震动'],['reducedFlash','减轻闪光'],['muted','静音']] as const).map(([id,label])=><label key={id}><input type="checkbox" checked={view.campaign!.settings[id]} onChange={e=>c.setSettings({[id]:e.target.checked})}/>{label}</label>)}</fieldset>{view.training?<div className="menu-grid"><button onClick={()=>runtime.equipPracticeDrill()}>装配连段练习</button><button onClick={()=>runtime.leaveTraining()}>离开演武场</button></div>:view.campaign?.route==='dungeon'?<button onClick={()=>runtime.retreat()}>结束远征 · 保留已获物品</button>:<button onClick={()=>runtime.startTraining(c.state.classId)}>前往独立演武场</button>}{lightChain&&<button type="button" data-light-chain-practice="" onClick={()=>runtime.startLightChainPractice()}>检验六段轻击</button>}<button className="text-button" onClick={()=>runtime.quit()}>保存并返回标题</button><small className="muted" data-pause-build={runningBuild}>当前构建 {runningBuild}</small></div>;
 }
 function Inventory({view}:{view:UiState}){
  const c=runtime.campaign!,s=view.campaign!,b=c.currentBook(),load=c.getLoadout(view.training);
@@ -121,4 +122,53 @@ function IceChargeHelp({view}:{view:UiState}){
   <article><b><kbd>J</kbd>　直进反击</b><p>纵深已对准、目标离得稍远时，松方向点 J，保留原本的前冲。按住 J 不会触发横踏。</p></article>
  </section>;
 }
-function Help({view}:{view:UiState}){const done=runtime.campaign?.state.tutorial||[];return <div className="help-content"><IceChargeHelp view={view}/><section className="journey-lessons"><h3>行路记录 <small>{content.tutorial.filter(t=>done.includes(t.id)).length} / {content.tutorial.length}</small></h3><p>记录正式旅途中已经完成的操作；所有说明随时可以回看。</p>{content.tutorial.map(t=><article key={t.id} className={done.includes(t.id)?'done':''}><b>{done.includes(t.id)?'✓':'○'} {t.title}</b><p>{t.text}</p></article>)}</section><div className="key-guide">{[['W A S D','走位 · 地面纵深影响命中'],['J','轻攻击 · 剑士六连段 / 法师三连法弹'],['I','重攻击 · 按住蓄力、松手释放'],['W + I','挑空 · 剑士上挑'],['抱锋时按 J','剑士地面按住 I 入架势，点 J 快拔；命中可快接，打空要收招'],['地面 S + I','踏盾踢 · 用鞋跟击削正面盾卫的架势'],['A / D + I','突进重刺'],['Space','跳跃 · 挑空命中后追击'],['空中 J / S + I','空中追打 / 落地追击'],['K / Shift','闪避 · 命中后可取消部分收招'],['L','架势格挡 · 抓准时机后按 J 反击'],['Q E R F C V','六槽技能 · 在 N 传承面板调整'],['H','饮用圣露 · 动作完成才消耗'],['G / Tab','交互 / 世界地图或房间路线'],['B / N / Esc','行囊 / 传承 / 暂停']].map(([key,text])=><div key={key}><kbd>{key}</kbd><span>{text}</span></div>)}</div><div className="combat-advice"><h3>给一套连招留出呼吸</h3><p>J 接近并确认命中 → W + I 挑空 → Space 跟进 → 空中 J → S + I 砸回地面。远近敌人排到同一纵深时可用剑气贯穿；弓手已经放箭，就先向上或向下换道，再上前。</p><p>法师普攻依次放出火、冰、雷法弹。凝霜针先打出霜标，叩星电消耗霜标后可跨更远一跳；普攻冰弹的减速不能替代霜标。敌人逼近时，点 I 用短棱光抢先出手；站稳安全纵深再蓄 I，等多名敌人排到同线才松手贯日。蓄势和释放前都可能被打断。</p><p>敌人的准备动作和地面预警先于伤害出现。闪避时脚边亮出青色短线，表示精准躲过了攻击；此时对准敌人可更早接轻击。绕到盾兵背面，先处理远程支援；首领的仪式会给出具体破解提示。</p></div></div>;}
+
+function Help({view}:{view:UiState}){
+ const state=view.campaign,done=state?.tutorial||[],hero=state?.classId;
+ const book=state?.books.mage,needle=hero==='mage'&&book?boundSkillKey(book,'rime_bolt'):null;
+ const spark=hero==='mage'&&book?boundSkillKey(book,'spark_chain'):null;
+ const swordKeys=[
+  ['J','轻击六连 · 对齐纵深打中，才更快接下一刀'],
+  ['I','不按方向，地面按住抱锋；点 J 快拔，或蓄满松手出剑潮'],
+  ['W + I','地面上挑 · 实际挑飞后再接空格追击'],
+  ['地面 S + I','踏盾踢 · 松开左右，削正面盾卫架势'],
+  ['A / D + I','突进重刺'],
+  ['空中 J / S + I','空中追打 / 落地追击'],
+ ];
+ const mageKeys=[
+  ['J','火、冰、雷三连法弹 · 命中可补星辉'],
+  ['I','近处点按放棱光；拉开再蓄，蓄够再松手贯日'],
+  ...(needle?[
+   [needle,'凝霜针 · 对准同一纵深直射，命中留霜标'],
+   ['W / S + '+needle,'地面松开左右、没有霜镜衣护壳时布冰栏；等敌人踩过才碎，不会同时发针'],
+  ]:[]),
+ ];
+ const keys=[
+  ['W A S D','走位 · 地面纵深影响命中'],
+  ...(hero==='swordsman'?swordKeys:hero==='mage'?mageKeys:[]),
+  ['Space','跳跃 · 躲开地面威胁'],
+  ['K / Shift','闪避 · 精准避开攻击可早一点接轻击'],
+  ['L','架势格挡 · 抓准时机后按 J 反击'],
+  ['Q E R F C V','六槽技能 · 在 N 传承面板调整'],
+  ['H','饮用圣露 · 动作完成才消耗'],
+  ['G / Tab','交互 / 世界地图或房间路线'],
+  ['B / N / Esc','行囊 / 传承 / 暂停'],
+ ];
+ return <div className="help-content">
+  <IceChargeHelp view={view}/>
+  <div className="key-guide" data-class-controls={hero}>
+   {keys.map(([key,text])=><div key={key}><kbd>{key}</kbd><span>{text}</span></div>)}
+  </div>
+  <div className="combat-advice">
+   <h3>先打赢一拍</h3>
+   {hero==='swordsman'&&<p>先走到够得着的距离并对齐脚下纵深，J 命中再接招。W + I 确实挑飞后，松方向按空格跟上，接空中 J；想结束空连，再按 S + I 落地。</p>}
+   {hero==='mage'&&needle&&spark&&<p>{needle} 凝霜针先留霜标，再接 {spark} 叩星电可跨更远一跳。普攻冰弹只减速，不能替代这个霜标。</p>}
+   <p>弓手已经放箭，就向上或向下换道，再上前。不要用同一套招式硬顶敌人的起手；首领仪式另有具体提示。</p>
+  </div>
+  <section className="journey-lessons">
+   <h3>行路记录 <small>{content.tutorial.filter(t=>done.includes(t.id)).length} / {content.tutorial.length}</small></h3>
+   <p>记录正式旅途中已经完成的操作；所有说明随时可以回看。</p>
+   {content.tutorial.map(t=><article key={t.id} className={done.includes(t.id)?'done':''}><b>{done.includes(t.id)?'✓':'○'} {t.title}</b><p>{t.text}</p></article>)}
+  </section>
+ </div>;
+}

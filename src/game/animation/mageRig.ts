@@ -178,6 +178,15 @@ function cinderPose(a:ActionView):RigPose{
   if(phase==='active')return cinderContact;
   return t<.56?{sheet:cinderWard,index:2,physicalZ:false}:{sheet:cinderGather,index:2,physicalZ:false};
 }
+const cinderAir=soleSheet('jump',{1:[256,448],2:[254,448]});
+function airborneCinderPose(a:ActionView):RigPose{
+  // Draw the knees up on the jump cell, unfold for the same paid palm
+  // socket, then gather the body for the actual landing. The baked lift
+  // on the tucked cell is removed against physical Z, not added to it.
+  if(a.phase==='startup'&&a.elapsed+.000001<a.startup)return {sheet:cinderAir,index:1,physicalZ:true};
+  if(a.phase!=='recovery')return cinderContact;
+  return {sheet:cinderAir,index:2,physicalZ:true};
+}
 // Two applications of E share a low, ready staff. At release the real
 // needle is a forward level thrust, while the existing fence rides a
 // two-handed vertical brace. Similar heel placement on these cells lets
@@ -300,7 +309,7 @@ export function samplePaintedMage(a:ActorViewState,clip:string,stride:number,lan
   if(clip==='pillar'&&ordinary?.id==='mage_orb'&&ordinary.phase==='startup'&&ordinary.elapsed+.000001>=ordinary.startup)
     return normalOrbContact;
   if(a.action?.id==='rime_bolt'&&(clip==='beam'||clip==='rime-fence')&&a.z===0)return rimeBoltPose(a.action);
-  if(clip==='cinder-cast'&&a.action&&a.z===0)return cinderPose(a.action);
+  if(clip==='cinder-cast'&&a.action)return a.z>0?airborneCinderPose(a.action):cinderPose(a.action);
   if(clip==='chain'&&a.action?.id==='spark_chain'&&a.z===0)return sparkedPose(a.action,sparkLinked);
   if(a.action?.id==='mage_spark'&&a.action.variant==='compact'&&clip==='firebolt')
     return compactSparkPose(a.action.phase,phaseUnit(a.action));

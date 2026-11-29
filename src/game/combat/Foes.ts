@@ -339,9 +339,11 @@ export class Foes {
           a.uid==='path/mob1'||a.statuses.temporary&&a.uid.startsWith('chief/chief-shade-')&&
           this.defs.get('chief/chief')?.id==='rootwarden');
         const top=lowHound?a.z+body(a).height:115;
-        // The first cleaver in each opening room has no back swing. Keep
-        // shoulder overlap and crossing, not the old wholly trailing box.
-        const behindCleaver=s.id==='ashbone-1'&&(a.uid==='path/mob0'||a.uid==='kiln/mob0')&&!this.config.training&&
+        // The path's planted chop and these dragged cuts only swing forward.
+        // Keep shoulder overlap and crossings, not the wholly trailing box.
+        const forwardCleaver=a.uid==='path/mob0'&&(s.id==='ashbone-0'||s.id==='ashbone-1')||
+          a.uid==='kiln/mob0'&&s.id==='ashbone-1';
+        const behindCleaver=forwardCleaver&&!this.config.training&&
           Math.max(dx,(p.previous.x-a.previous.x)*m.dir)<-body(p).x;
         if(!m.contacts.has(beat)&&contact&&visible&&!behindCleaver&&p.z<top){
           m.contacts.add(beat);m.landed=this.arena.hit(p,hit)||m.landed;

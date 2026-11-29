@@ -76,3 +76,19 @@ export function footworkStrokes(m:GroundPrint,clock:number,quiet:boolean):Ink[]{
   ...(quiet?[]:[mark(0x877168,1.15,.60,[[-26,-5],[-34-5*air,-9]]),mark(0xb39178,1.28,.62,[[4,7],[11,11+2*air]])]),
  ];
 }
+
+/** Small ground skid for the real Q recovery step, never an attack shape.
+ * Travel is read from the two physical feet, not from a buffered input. */
+export function cinderSettleDust(p:Pick<ActorViewState,'action'|'dead'|'z'|'x'|'y'|'previous'>,quiet:boolean):Ink[]{
+ const a=p.action,prev=p.previous;
+ if(p.dead||p.z>.5||!a||a.id!=='cinder_slash'||a.phase!=='recovery'||a.variant!=='cinder-side-settle'||
+    !prev||!Number.isFinite(p.x)||!Number.isFinite(p.y)||!Number.isFinite(prev.y))return [];
+ const step=p.y-prev.y;
+ if(Math.abs(step)<.5)return [];
+ const dy=Math.sign(step),tail=Math.min(9,Math.abs(step)*1.85);
+ return [-1,1].map((n,i)=>({points:[
+   {x:p.x+n*(i?8:7),y:prev.y+3-dy*tail},
+   {x:p.x+n*5,y:prev.y+3-dy*tail*.4},
+   {x:p.x+n*4,y:prev.y+3}
+ ],width:i?1.35:1.85,color:i?0xa9988a:0xe1be9b,alpha:quiet?.68:.79}));
+}

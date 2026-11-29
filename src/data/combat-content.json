@@ -68,7 +68,7 @@
       "stamina": 14,
       "cooldown": 3.8,
       "power": 2.1,
-      "description": "可单独出斩；地面普攻命中后接招，少耗 3 气力、踏得更远并推开敌人。",
+      "description": "可单独出斩；地面普攻命中后接招，少耗 3 气力、踏得更远并推开敌人。单独出斩命中后，轻点上或下可收刀换纵深；留在原线才可抢接轻击。",
       "icon": "cinder_slash",
       "artKey": "cinder_slash",
       "rankPower": 0.22,

@@ -49,6 +49,10 @@ const frozenStarBeat=(e:CombatEvent)=>frozenStar(e)&&e.type==='action'&&e.kind==
   &&(e.phase==='windup'||e.phase==='strike');
 const kilnBow=(e:CombatEvent)=>e.actorId==='kiln/mob1'&&e.moveId==='cinderbow-0';
 const kilnArrow=(e:CombatEvent)=>kilnBow(e)&&e.type==='projectile'&&e.kind==='enemy-bolt'&&e.phase==='release';
+const playerSparkChain=(e:CombatEvent)=>e.actorId==='player'&&e.moveId==='spark_chain';
+const realSparkArc=(e:CombatEvent)=>playerSparkChain(e)&&e.type==='projectile'&&e.kind==='chain'
+  &&e.phase==='arc'&&e.element==='lightning'&&!!e.targetId&&e.targetId!==e.actorId
+  &&[e.x,e.y,e.z,e.targetX,e.targetY,e.data?.targetZ].every(Number.isFinite);
 const wireArrowContact=(e:CombatEvent)=>e.type==='action'&&e.phase==='intercept'&&e.kind==='frost-relay-arrow'
   &&e.actorId==='player'&&e.moveId==='spark_chain'&&e.element==='lightning'&&!!e.targetId&&e.targetId!=='player'
   &&typeof e.data?.arrow==='number'&&Number.isSafeInteger(e.data.arrow)&&e.data.arrow>0
@@ -165,6 +169,10 @@ export class Soundscape{
       // These held poses already have a real strike edge: the floor outline
       // must not add a second, indistinguishable swing.
       if(event.type==='zone'&&routineTell(event))continue;
+      // Spark's field ticks ask for a target; they can also tick after an
+      // empty cast or after the last jump was spent. Only an actual arc speaks.
+      if(playerSparkChain(event)&&event.kind==='chain'&&(event.type==='zone'&&event.phase==='pulse'
+        ||event.type==='projectile'&&!realSparkArc(event)))continue;
       // A painted star may pulse one tick before the real frozen floor. The
       // caster's committed strike, not the warning zone, owns the crack.
       if(event.type==='zone'&&event.kind==='tell-slam'&&frozenStar(event))continue;
@@ -453,6 +461,11 @@ export class Soundscape{
           if(e.data?.manualLane===true)this.rustle(2535,865,.126,.106,1.15);
           else this.rustle(1840,420,.193,.123,.82);
         }
+      }
+      else if(playerSparkChain(e)&&e.type==='action'&&e.phase==='strike'&&e.kind==='chain'){
+        // An empty but paid cast still moves the staff, without indicating
+        // lightning touched anything. A real first arc needs no extra swish.
+        if(!events.some(a=>a.time===e.time&&a.id>e.id&&realSparkArc(a)))this.rustle(940,355,.057,.067,1.19);
       }
       else if(e.type==='projectile'||e.type==='zone'&&e.phase==='pulse'){
         if(e.kind==='chain'||e.element==='lightning'){this.rustle(5200,1600,.095,.22);this.note(640,149,.14,.05,'sawtooth');}

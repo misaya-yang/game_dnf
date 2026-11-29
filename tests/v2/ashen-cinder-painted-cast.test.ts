@@ -113,10 +113,13 @@ it('真实受击打断已付费 Q 时只看到预备；没有实际放弹或主�
   expect(a.draw.every(f=>f.phase==='startup'||f.atlas==='hurt')).toBe(true);
   expect(a.tape.some(({e})=>e.type==='hit'&&e.moveId==='thornhound-0'&&e.targetId==='player'&&e.amount===18)).toBe(true);
 });
-it('真实空中 Q 与普通J保留旧身体，空中弹口仍在实际高度',()=>{
+it('真实空中 Q 收腿→张掌→收腿，普通J仍保留旧身体，空中弹口仍在实际高度',()=>{
   const air=play('air'),j=play('j');
   const f=air.draw.find(f=>f.t===air.cast!.t)!;
-  expect(f.z).toBeGreaterThan(55);expect(air.draw.every(f=>f.atlas==='firebolt')).toBe(true);
+  expect(f.z).toBeGreaterThan(55);
+  expect(f).toMatchObject({phase:'active',clip:'cinder-cast',atlas:'ward',frame:1,origin:[229.95,448]});
+  expect(labels(air.draw)).toEqual(['startup:jump/1','active:ward/1','recovery:jump/2']);
+  expect(air.draw.every(frame=>frame.origin[1]===(frame.phase==='startup'?379.35:448))).toBe(true);
   expect(f.emit.x).toBeCloseTo(air.release!.e.x!,11);expect(f.emit.y).toBeCloseTo(air.release!.e.y!-air.release!.e.z!,11);
   const first=j.draw.find(f=>f.t===j.cast!.t)!;
   expect(first).toMatchObject({atlas:'firebolt',frame:1,clip:'firebolt'});

@@ -37,6 +37,8 @@ export class CombatSystem implements CombatPort,Arena {
   private readonly finisherLoad=new WeakMap<Action,number>();
   private readonly lampSteps=new WeakMap<Action,{dx:number;dy:number;target:string}>();
   private readonly groundedConfirmActions=new WeakSet<Action>();
+  private readonly cinderContacts=new WeakSet<Action>();
+  private readonly cinderWithdraws=new WeakMap<Action,{from:number;depth:number}>();
   private readonly caughtMirrorCasts=new WeakSet<Action>();
   private parryImprintSource?:{target:ActorViewState;action?:Action};
   private marks=new Set<string>();private reservedMarks=new WeakMap<Action,string[]>();
@@ -106,7 +108,18 @@ export class CombatSystem implements CombatPort,Arena {
     // Ordinary held strafing keeps the normal third thrust. Only a new depth
     // edge can mark a deliberate diagonal thrust (allow natural key order).
     const depthTap=!!f.y&&!f.x&&this.time-this.freshDepthAt<=.06;
-    this.intent=f;const p=this.player;
+    const cinder=this.current,p=this.player;
+    // Only a fresh depth input on a standing plain Q that already cut
+    // something chooses the sidestep. A pre-held axis, a whiff, or an
+    // offensive/defensive chord is still the original cast.
+    if(cinder&&this.cinderContacts.has(cinder)&&!this.cinderWithdraws.has(cinder)&&p.z===0&&
+      !f.x&&f.y&&f.y!==this.intent.y&&!f.light&&!f.lightPressed&&!f.heavyPressed&&f.skill===null&&
+      !f.dodge&&!f.parry&&!f.jump&&!f.heal&&!this.pending.length){
+      const end=activeEnd(cinder.motion),depth=clamp(p.y+Math.sign(f.y)*40,332,566)-p.y;
+      if(cinder.age<=end+.055&&Math.abs(depth)>=24)
+        this.cinderWithdraws.set(cinder,{from:Math.max(end,cinder.age),depth});
+    }
+    this.intent=f;
     const rearGuard=this.riposteRearCatch&&this.riposteTarget?.definitionId==='ringless'&&p.statuses.riposte>0?this.riposteTarget:undefined;
     if(f.padLost)for(const loss of f.padLost){
       this.pending=this.pending.filter(c=>{
@@ -341,6 +354,7 @@ export class CombatSystem implements CombatPort,Arena {
     const p=this.player,m=this.current;if(p.stagger>0||p.statuses.down>0||p.statuses.stand>0)return false;
     if((k==='jump'&&p.z>0)||(k==='dodge'&&p.cooldowns.dodge>0)||(k==='parry'&&p.cooldowns.parry>0))return false;
     if(this.time<this.wheelRecoveryUntil&&k!=='dodge'&&k!=='parry')return false;
+    if(m&&this.cinderWithdraws.has(m)&&(k==='light'||k==='heavy'||k==='skill'))return false;
     // Carrying a held light chain into a paid guard is not an instruction
     // to cut the stance. A fresh light edge still exits at its normal gate;
     // hold-to-chain can resume after the catch or if the guard runs out.
@@ -654,6 +668,15 @@ export class CombatSystem implements CombatPort,Arena {
         }
       }
       p.x=clamp(p.x+a.direction*advance,38,this.width-38);
+      const cinderStep=this.cinderWithdraws.get(a);
+      if(cinderStep&&a.age>cinderStep.from&&p.z===0){
+        const {from,depth}=cinderStep,duration=Math.min(.115,lengthOf(m)-from);
+        const planted=(age:number)=>{const u=clamp((age-from)/duration,0,1);return u*u*(3-2*u);};
+        const y=p.y;
+        p.y=clamp(p.y+depth*(planted(a.age)-planted(before)),332,566);
+        if(before<=from&&Math.abs(p.y-y)>.001)
+          this.emit('action',{...foot(p),actorId:p.uid,moveId:m.id,phase:'cinder-return',dir:a.direction,data:{depth:Math.sign(depth)}});
+      }
       const cutLane=a.variant==='ash-step-depth'?Math.sign(a.chargeY):0;
       if(cutLane&&m.travel>0){
         // Share the original dash clock. The player is actually in this lane
@@ -703,7 +726,7 @@ export class CombatSystem implements CombatPort,Arena {
       // The actor displayed during hitstop is now at the same foot point as the hit.
       p.x=clamp(p.x+(committedDive?0:mx/norm)*speed*dt,38,this.width-38);
       // This paid angled route is locked; the steering key is not a second step.
-      p.y=clamp(p.y+(cutLane?0:my/norm)*speed*.76*dt,332,566);speed=0;
+      p.y=clamp(p.y+(cutLane||cinderStep&&a.age>cinderStep.from&&a.age<cinderStep.from+.115?0:my/norm)*speed*.76*dt,332,566);speed=0;
       const lamp=this.lampSteps.get(a);
       if(lamp){
         // Pay the existing advance through the prep and settle before the
@@ -780,7 +803,8 @@ export class CombatSystem implements CombatPort,Arena {
       const phase=a.age<m.startup?'startup':a.age<end?'active':'recovery',duration=lengthOf(m);
       // Only the already-paid grounded confirmation upgrades this Q to heavy contact.
       // Expose that choice to the pose sampler; it doesn't add any contact or action.
-      const variant=m.id==='cinder_slash'&&m.heavyContact?'cinder-confirm':a.variant;
+      const variant=m.id==='cinder_slash'&&m.heavyContact?'cinder-confirm':
+        cinderStep&&a.age>cinderStep.from?'cinder-side-settle':a.variant;
       p.action={id:m.id,name:m.name,kind:a.spell?.effect??m.family,phase,...(m.landing?{landsFromAir:true as const}:{}),...(variant?{variant}:{}),elapsed:a.age,duration,startup:m.startup,active:m.active,recovery:m.recovery,dir:a.direction,hit:a.hit,progress:clamp(a.age/duration,0,1)};
       const actionPose:ActorPose=m.family==='charge'?'charge':m.family==='heavy'?'heavy':m.id==='dodge'||m.id==='mage_blink'?'dodge':
         m.family==='defense'||a.spell?.effect==='ward'||a.spell?.effect==='counter'?'guard':
@@ -1006,6 +1030,9 @@ export class CombatSystem implements CombatPort,Arena {
         // or a newly broken guard earns this action's special Q follow-up.
         if(action&&h.attacker===p&&action.motion.id===h.move&&h.move.startsWith('ground_')&&(!blocked||brokePoise))
           this.groundedConfirmActions.add(action);
+        if(action?.motion.id==='cinder_slash'&&h.attacker===p&&h.move==='cinder_slash'&&
+            !action.motion.heavyContact&&!action.chargeX&&!action.chargeY&&action.start.z===0&&p.z===0&&(!blocked||brokePoise))
+          this.cinderContacts.add(action);
         if(action&&action.motion.id===h.move&&action.motion.blade&&this.book.classId==='swordsman'&&action.hitIds.size===0)p.statuses.swordQi=Math.min(3,(p.statuses.swordQi||0)+1);
       }
     }else{

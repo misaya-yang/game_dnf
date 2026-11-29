@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import type { ActorViewState, BladeContactSweep, CombatEvent, CombatSnapshot, ProjectileViewState, VisualSettings, ZoneViewState } from '../../shared/types';
 import {herlKnot} from './herlKnot';
 import {drawIceMirrorShell,iceMirrorAbsorbTime,isIceMirrorShell} from './iceMirrorShell';
+import {firstGuardCatchEdge,firstGuardReceipt,type FirstGuardReceipt} from './firstGuardCatch';
 import {drawLiveStarterWave} from './starterSwordSignatures';
 import {StarterSwordPass} from './starterSwordPass';
 import {DepthDashTail,starterSwordContact,starterSwordContactStrokes,type StarterSwordContact} from './starterSwordContact';
@@ -12,7 +13,7 @@ import {showEnemyFloorTell,enemyBodyTell} from './enemyTellPresentation';
 import {frostCampGrip} from './frostCampGrip';
 import {cleanNormalContact,contactRays,normalBladeStrip,type SteelContact} from './normalBladeStyle';
 import {mirrorCrossEdges,mirrorCrossInk,quietFrostEdges,quietFrostReceipt,type MirrorCrossInk,type QuietFrostStep} from './quietFrostStep';
-import {footworkStrokes,frostSolePrint,SwordBrakePrint,type GroundPrint} from './skillFootwork';
+import {cinderSettleDust,footworkStrokes,frostSolePrint,SwordBrakePrint,type GroundPrint} from './skillFootwork';
 import { actorGeometry,actorHand } from '../animation/ActorView';
 import {cinderArrowInView,cinderBowBash,cinderBowPrep,needsCinderBowBash,needsCinderBowPrep} from './cinderBowPrep';
 import { bladeForMove } from '../animation/blades';
@@ -90,6 +91,7 @@ export class CombatEffects{
   private starterSword=new StarterSwordPass();
   private starterMage=new StarterMageSignatures();
   private mirrorCaughtAt?:number;
+  private firstGuard?:FirstGuardReceipt;
   private ground:Phaser.GameObjects.Graphics;
   private ink:Phaser.GameObjects.Graphics;
   private warning:Phaser.GameObjects.Graphics;
@@ -168,6 +170,10 @@ export class CombatEffects{
       }
       const mirrorCatch=iceMirrorAbsorbTime(e,this.latest?.player);
       if(mirrorCatch!==undefined){this.mirrorCaughtAt=mirrorCatch;continue;}
+      if(e.type==='parry'&&actorHand(this.scene,e.actorId)){
+        const catchEdge=firstGuardReceipt(e,actorGeometry(this.scene,e.actorId));
+        if(catchEdge){this.firstGuard=catchEdge;continue;}
+      }
       if(e.type==='action'&&e.actorId==='player'&&e.phase==='evade'&&(e.moveId==='dodge'||e.moveId==='mage_blink'))
         this.cleanEvade={x,y,age:0,dir};
       if(e.type==='action'&&e.phase==='intercept'&&(e.kind==='bolt-cover'||e.kind==='lance-clash'))
@@ -814,7 +820,19 @@ export class CombatEffects{
       light(this.ground,path,i===0?4.4:3.6,0x392d51,.62);
       light(this.ground,path,i===0?1.65:1.15,0xcfbdf8,(this.settings.reducedFlash||!this.settings.effects)?.65:.88);
     }
+    for(const mark of cinderSettleDust(runner,this.settings.reducedFlash||!this.settings.effects))
+      light(this.ground,mark.points,mark.width,mark.color,mark.alpha);
     const shoe=this.swordBrake?.sample(runner,frame.time);if(shoe)this.swordSole=shoe;
+    if(this.firstGuard){
+      const brace=runner.statuses.guardCatch>0&&firstGuardCatchEdge(this.firstGuard,actorGeometry(this.scene,runner.uid),
+        frame.time,this.settings.reducedFlash||!this.settings.effects);
+      if(!brace)this.firstGuard=undefined;
+      else{
+        light(this.ink,brace.plate,4.2,0x252822,brace.alpha*.86);
+        light(this.ink,brace.plate,2.2,brace.edge,brace.alpha);
+        for(const v of brace.fine)light(this.ink,v,1.35,brace.edge,brace.alpha*.75);
+      }
+    }
     for(const key of ['swordSole','frostSole'] as const){
       const sole=this[key];if(!sole)continue;
       const traces=footworkStrokes(sole,frame.time,this.settings.reducedFlash||!this.settings.effects);
@@ -936,7 +954,7 @@ export class CombatEffects{
     if(dt>0)this.emit.preUpdate(frame.time*1000,dt*1000);
   }
   destroy():void{
-    this.starterSword?.clear();this.starterMage?.clear();this.depthDash?.clear();this.swordBrake?.clear();this.swordSole=undefined;this.frostSole=undefined;this.steelContacts=undefined;this.starterContacts=undefined;this.mirrorCaughtAt=undefined;this.quietStep=undefined;this.crossInk=undefined;
+    this.starterSword?.clear();this.starterMage?.clear();this.depthDash?.clear();this.swordBrake?.clear();this.swordSole=undefined;this.frostSole=undefined;this.steelContacts=undefined;this.starterContacts=undefined;this.mirrorCaughtAt=undefined;this.firstGuard=undefined;this.quietStep=undefined;this.crossInk=undefined;
     for(const item of this.shots.values())item.im.destroy();for(const items of this.fields.values())for(const im of items)im.destroy();
     for(const s of this.stamps)s.image.destroy();for(const im of this.free)im.destroy();
     this.shots.clear();this.fields.clear();this.trapBursts.length=0;this.iceBreaks=undefined;this.cleanEvade=undefined;this.arrowClash=undefined;this.bladeHistory=undefined;this.free=[];this.stamps=[];this.arcs=[];this.latest=undefined;

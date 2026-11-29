@@ -116,7 +116,15 @@ it('炭窑仅实际截箭点响短脆裂，两种真接触保留原导线/伤，
   const dx=e.x!-a.feet[t][0],dy=(e.y!-a.feet[t][1])*1.6,
     dist=Math.max(.42,1/(1+Math.max(0,Math.hypot(dx,dy)-38)/220)),pan=Math.max(-.82,Math.min(.82,dx/190));
   expect(a.snaps[0][1]).toEqual([5685,2760,.049,.077*dist,1.90,pan]);
-  for(const {t:beat} of a.arcs)expect(a.heard.get(beat)!.noise.some(v=>v[0]===5200)).toBe(true);
+  // The field still ticks all three slots; the arrow spends the last one.
+  // A failed arc search (or spent relay) never plays normal arc thunder.
+  const field=a.events.filter(({e})=>e.type==='zone'&&e.moveId==='spark_chain'&&e.kind==='chain'&&e.phase==='pulse');
+  expect(field).toHaveLength(3);
+  for(const {t:beat} of field){
+   const real=Number(a.arcs.some(v=>v.t===beat));
+   expect(a.heard.get(beat)?.noise.filter(v=>v[0]===5200).length??0).toBe(real);
+   expect(a.heard.get(beat)?.note.filter(v=>v[0]===640).length??0).toBe(real);
+  }
   expect(a.events.some(x=>x.t===t&&x.e.type==='hit'&&x.e.targetId===e.targetId)).toBe(false);
  }
  const a=play(base),full=play(base,{...low,effects:true,reducedFlash:false,reducedShake:false}),muted=play(base,{...low,muted:true});
