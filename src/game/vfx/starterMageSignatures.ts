@@ -5,8 +5,8 @@ import {releaseSocket} from '../animation/weaponGeometry';
 type Ink=Phaser.GameObjects.Graphics;
 type Point={x:number;y:number};
 type Sign='fire'|'fire-hit'|'needle'|'frost-hit'|'fence-mark'|'fence-break'|'thunder'|'arc';
-type Mark={sign:Sign;from:Point;to?:Point;time:number;dir:number;seed:number};
-const life:Record<Sign,number>={fire:.50,'fire-hit':.32,needle:.48,'frost-hit':.30,'fence-mark':.28,'fence-break':.34,thunder:.50,arc:.31};
+type Mark={sign:Sign;from:Point;to?:Point;contact?:Point;time:number;dir:number;seed:number};
+const life:Record<Sign,number>={fire:.50,'fire-hit':.32,needle:.48,'frost-hit':.30,'fence-mark':.28,'fence-break':.34,thunder:.30,arc:.31};
 const TAU=Math.PI*2,cap=(v:number)=>Math.max(0,Math.min(1,v));
 const warp=(p:Point,dx:number,dy:number):Point=>({x:p.x+dx,y:p.y+dy});
 const mix=(a:Point,b:Point,u:number):Point=>({x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u});
@@ -68,19 +68,23 @@ function ice(g:Ink,m:Mark,u:number,a:number){
 }
 
 function thunder(g:Ink,m:Mark,u:number,a:number,rich:boolean){
-  const p=m.from,r=36+16*cap(u/.30),phase=.26+u*.72;
-  // The open cage and its squared fork prongs read as a local storm even
-  // when the real spell found no target. No decorative bolt leaves the cage.
-  const node=(d:number,i:number)=>{const t=phase+i*Math.PI/3;
-    return warp(p,r*d*Math.cos(t),r*d*.74*Math.sin(t));};
-  for(let i=0;i<6;i++){
-    const v=node(1,i),v2=node(1,(i+1)%6),q=mix(v,v2,.48);
-    line(g,[v,q,warp(q,(q.x-p.x)*.16,(q.y-p.y)*.16),v2],2.15,0x9875dd,a*.78);
-    line(g,[node(.64,i),v,node(1.22,i)],1.38,0xd8c5ff,a*.90);
-    if(rich&&i%2===0)line(g,[node(1.21,i),node(1.40,(i+1)%6),node(1.24,(i+2)%6)],1.35,0xb795ee,a*.69);
+  // An asymmetric, open fork springs out of the casting hand. It is a
+  // local release accent even when the spell cannot find a conductor.
+  const stretch=.80+.29*Math.sin(Math.PI*cap(u/.75)),lean=3*Math.sin(u*3.5),d=m.dir;
+  const q=(x:number,y:number)=>warp(m.from,d*(x*stretch+lean*y/24),y*stretch);
+  const trunk=[q(-12,9),q(-4,2),m.from,q(9,-9),q(12,-4),q(21,-14)];
+  const top=[trunk[3],q(5,-18),q(17,-21),q(14,-27),q(24,-38)];
+  const right=[trunk[4],q(26,-6),q(30,-11),q(42,-8)];
+  const down=[trunk[2],q(12,5),q(8,12),q(23,17)];
+  line(g,trunk,4.2,0x695391,a*.54);
+  line(g,trunk,1.75,0xe3d0ff,a*.93);
+  line(g,top,1.70,0xd0b2ff,a*.89);
+  line(g,right,1.45,0xc6a4f8,a*.84);
+  line(g,down,1.25,0xb68beb,a*.78);
+  if(rich){
+    line(g,[top[2],q(25,-19),q(29,-24)],1.20,0xa381d6,a*.65);
+    line(g,[right[2],q(32,-20),q(38,-22)],1.10,0xa381d6,a*.58);
   }
-  const bolt=[warp(p,-9,5),warp(p,4,-12),warp(p,2,-1),warp(p,9,-3),warp(p,-1,13),warp(p,0,3)];
-  facet(g,bolt,0xc5a4f1,a*.57,0xe1ccfa,a*.89,1.55);
 }
 
 function arc(g:Ink,m:Mark,u:number,a:number,rich:boolean){
@@ -99,13 +103,21 @@ function arc(g:Ink,m:Mark,u:number,a:number,rich:boolean){
     const q=points[i],t=i%4===1?1:-1,fork=mix(q,points[i+1],.66);
     line(g,[q,warp(fork,side.x*8*t,side.y*8*t),warp(fork,side.x*17*t,side.y*17*t)],1.28,0xa982e8,a*.69);
   }
+  // Two small asymmetrical teeth bite into the actual landed point. A
+  // selected, blocked or skipped conductor gets the wire, never this bite.
+  if(m.contact&&u<.58){
+    const z=m.contact,k=cap(u/.58),f=a*(1-k)**.75;
+    const at=(along:number,across:number)=>warp(z,along*dx/len+across*side.x,along*dy/len+across*side.y);
+    line(g,[at(-8-2*k,-8-4*k),at(-3,-2),z,at(5,1),at(7,6+4*k)],1.65,0xeed7ff,f*.87);
+    line(g,[at(-8-3*k,8+5*k),at(-4,2),z,at(6,-3),at(9,-7-3*k)],1.40,0xcdb0fa,f*.79);
+  }
 }
 
 export class StarterMageSignatures {
   private marks:Mark[]=[];
-  private push(sign:Sign,from:Point,e:CombatEvent,to?:Point){
+  private push(sign:Sign,from:Point,e:CombatEvent,to?:Point,contact?:Point){
     if(this.marks.length>=24)this.marks.shift();
-    this.marks.push({sign,from,to,dir:e.dir??1,time:e.time,seed:e.id});
+    this.marks.push({sign,from,to,contact,dir:e.dir??1,time:e.time,seed:e.id});
   }
   consume(events:readonly CombatEvent[]):void{
     for(const e of events){
@@ -117,7 +129,11 @@ export class StarterMageSignatures {
         this.push(k,warp(point,socket.x*(e.dir??1),-socket.z),e);
       }else if(e.type==='projectile'&&e.phase==='arc'&&k==='thunder'&&e.targetId&&
         Number.isFinite(e.targetX)&&Number.isFinite(e.targetY)&&Number.isFinite(e.data?.targetZ)){
-        this.push('arc',point,e,{x:e.targetX!,y:e.targetY!-Number(e.data?.targetZ)});
+        const hit=events.find(h=>h.type==='hit'&&h.actorId===e.actorId&&h.moveId===e.moveId&&
+          h.targetId===e.targetId&&h.time===e.time&&(h.amount??0)>0&&!h.data?.secondary&&!h.data?.blocked);
+        const contact=hit&&Number.isFinite(hit.x)&&Number.isFinite(hit.y)&&Number.isFinite(hit.z??0)
+          ?{x:hit.x!,y:hit.y!-(hit.z??0)}:undefined;
+        this.push('arc',point,e,{x:e.targetX!,y:e.targetY!-Number(e.data?.targetZ)},contact);
       }else if(e.type==='zone'&&e.kind==='ice-fence'&&k==='needle'){
         if(e.phase==='mark'){
           // The real wall has its own world renderer. This is its distinct

@@ -8,7 +8,8 @@ import {bindSwordTrimRaster} from './swordTrimRaster';
 import { foeClip, foePresentationModel, monsterId, nativeFoe } from './foeRig';
 import { flowsIntoSwordLead, sampleSword, swordClip, SWORD_HEIGHT } from './weaponGeometry';
 import {SwordAshStepSettlement} from './ashStepSettlement';
-import { frostStepLanding, mageClip, MAGE_HEIGHT, samplePaintedMage, type FrostStepLanding } from './mageRig';
+import {SwordCinderCommitment} from './cinderCommitment';
+import { frostStepLanding, mageClip, MAGE_HEIGHT, samplePaintedMage, sparkChainLinked, type FrostStepLanding } from './mageRig';
 import { sampleTownSword } from './townSword';
 
 const clamp = (v:number, min=0, max=1) => Math.max(min,Math.min(max,v));
@@ -64,9 +65,11 @@ export class ActorView{
   private foregroundAlpha=1;
   private clip='';
   private mageLanding?:FrostStepLanding;
+  private mageSparkLinked=false;
   private swordAction:ActionView|null=null;
   private linkedSwordLead=false;
   private readonly swordSettlement=new SwordAshStepSettlement();
+  private readonly cinderCommitment=new SwordCinderCommitment();
 
   constructor(private readonly scene:Phaser.Scene,state:ActorViewState){
     this.uid=state.uid;this.previousX=state.x;this.previousY=state.y;
@@ -98,8 +101,13 @@ export class ActorView{
       if(a.classId==='mage'){
         if(this.clip!=='frost-step'||a.action?.phase==='startup')this.mageLanding=undefined;
         else if(events?.length)this.mageLanding=frostStepLanding(events,this.uid)??this.mageLanding;
-        m=painted(samplePaintedMage(a,this.clip,this.stride,this.mageLanding),MAGE_HEIGHT);
-      }else m=(presentationAge<=0?this.swordSettlement.sample(source):undefined)??painted(town?.pose??sampleSword(a,this.stride,hookProgress,this.linkedSwordLead),SWORD_HEIGHT);
+        if(this.clip!=='chain'||a.action?.id!=='spark_chain'||a.action.phase==='startup')this.mageSparkLinked=false;
+        else if(events?.length)this.mageSparkLinked=sparkChainLinked(events,this.uid)??this.mageSparkLinked;
+        m=painted(samplePaintedMage(a,this.clip,this.stride,this.mageLanding,this.mageSparkLinked),MAGE_HEIGHT);
+      }else{
+        const handoff=presentationAge<=0?(this.swordSettlement.sample(source)??this.cinderCommitment.sample(source)):undefined;
+        m=handoff??painted(town?.pose??sampleSword(a,this.stride,hookProgress,this.linkedSwordLead),SWORD_HEIGHT);
+      }
     }else{
       this.clip=foeClip(a,nativeFoe(a)??monsterId(a));
       m=foePresentationModel(a,this.clip,this.stride);

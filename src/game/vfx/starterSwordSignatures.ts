@@ -186,12 +186,56 @@ export function drawLiveStarterWave(air:G,shot:ProjectileViewState,reducedFlash:
   ink(air,samples(20,s=>at(s,9*Math.sin(s*pi))),2.1,0xeafff4,a);
 }
 
+/** Only the confirmed relay heats the painted steel before release. No
+ * floor preview, empty-cast feedback or second world-space damage arc. */
+export function drawCinderPrimer(g:G,h:StarterSwordHand,age:number,reduced:boolean):void{
+  if(![h.x,h.y,h.tipX,h.tipY,age].every(Number.isFinite)||age<0||age>.23)return;
+  const length=Math.hypot(h.tipX-h.x,h.tipY-h.y);
+  if(length<7)return;
+  const a=(.57+.35*ease(age/.096))*(reduced?.77:1),limit=Math.min(48,length*.72);
+  const s=pt(h.tipX+(h.x-h.tipX)*limit/length,h.tipY+(h.y-h.tipY)*limit/length);
+  ink(g,[s,pt(h.tipX,h.tipY)],4.2,0x79332a,a*.60);
+  ink(g,[s,pt(h.tipX,h.tipY)],1.75,0xffc77d,a);
+}
+
+/** A follow-through with its bright length lower in front, not a second
+ * upstroke or a bigger version of the unlinked crescent. Its width and
+ * screen FX remain local even when the actual enemy knocked away. */
+function linkedCinder(air:G,floor:G,e:CombatEvent,u:number,a:number,h?:StarterSwordHand):void{
+  const {x,y,d,hx,hy}=base(e,h),v=ease(u),root=pt(hx+d*8,hy-11);
+  const curve=(u0:number,flank:number)=>{
+    const p=unit(u0),b=Math.sin(pi*p);
+    return pt(root.x+d*(17+105*p+13*v),root.y+7+58*p-39*p*p+10*v*p+flank*b);
+  };
+  strip(floor,samples(14,q=>curve(q,13)),samples(14,q=>curve(q,-23)),0x63272f,a*.68);
+  strip(floor,samples(14,q=>curve(q,6)),samples(14,q=>curve(q,-13)),0xd06130,a*.79);
+  ink(air,samples(12,q=>curve(q,0)),2.6,0xffe9ba,a);
+  ink(air,samples(11,q=>curve(q,-10)),1.45,0xff9861,a*.84);
+  ink(air,samples(9,q=>curve(.12+q*.72,8)),1.1,0xf6ab6f,a*.76);
+  if(h&&[h.tipX,h.tipY].every(Number.isFinite)){
+    const end=curve(.22,0),start=pt(h.tipX,h.tipY);
+    if(Math.hypot(start.x-end.x,start.y-end.y)<92)
+      ink(air,samples(8,q=>pt(start.x+(end.x-start.x)*q,
+        start.y+(end.y-start.y)*q+6*Math.sin(q*pi))),1.65,0xffc880,a*.92);
+  }
+  if((e.z??0)<=1)
+    ink(floor,[pt(x-d*13,y+6),pt(x+d*24,y+4),pt(x+d*(52+14*v),y-2)],1.9,0xb25237,a*.72);
+  for(let i=0;i<5;i++){
+    const p=curve(.31+.14*i,i%2?12:-18);
+    diamond(air,p.x,p.y,2.1+i*.42,1.5+i*.15,d*.85,0xf59553,a*.71);
+  }
+}
+
 /** The caller owns clock, scene layer, lifetime, settings and real receipts. */
-export function drawStarterSwordSignature(inkLayer:G,groundLayer:G,e:CombatEvent,ageSeconds:number,reducedFlash:boolean,hand?:StarterSwordHand):void{
+export function drawStarterSwordSignature(inkLayer:G,groundLayer:G,e:CombatEvent,ageSeconds:number,reducedFlash:boolean,hand?:StarterSwordHand,
+  earnedRelay=false):void{
   const life=starterSwordSignatureLife(e);
   if(life===0||!Number.isFinite(ageSeconds)||ageSeconds<-.00001||ageSeconds>=life)return;
   const u=unit(ageSeconds/life),alpha=(1-u)**.69*(reducedFlash?.70:.92);
-  if(e.moveId==='cinder_slash')cinder(inkLayer,groundLayer,e,u,alpha,hand);
+  if(e.moveId==='cinder_slash'){
+    if(earnedRelay)linkedCinder(inkLayer,groundLayer,e,u,alpha,hand);
+    else cinder(inkLayer,groundLayer,e,u,alpha,hand);
+  }
   else if(e.moveId==='sky_break')sky(inkLayer,groundLayer,e,u,alpha,hand);
   else if(e.moveId==='ashen_step')rush(inkLayer,groundLayer,e,u,alpha,hand);
   else if(e.moveId==='reed_wave')wave(inkLayer,groundLayer,e,u,alpha);

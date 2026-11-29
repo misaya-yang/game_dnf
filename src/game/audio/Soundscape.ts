@@ -33,7 +33,7 @@ const skyTakeoff=(e:CombatEvent)=>e.type==='action'&&e.actorId==='player'&&e.mov
   &&e.phase==='chase'&&!!e.targetId&&(e.z??0)>0;
 const routineTell=(e:CombatEvent)=>!!e.actorId&&e.actorId!=='player'&&
   (e.moveId==='ashbone-0'&&(e.kind==='melee'||e.kind==='tell-melee')
-   ||e.moveId==='thornhound-0'&&(e.kind==='charge'||e.kind==='tell-charge'));
+   ||(e.moveId==='thornhound-0'||e.moveId==='ashbone-1')&&(e.kind==='charge'||e.kind==='tell-charge'));
 const routineBeat=(e:CombatEvent)=>e.type==='action'&&routineTell(e)&&(e.phase==='windup'||e.phase==='strike');
 type ListenerFoot=Readonly<Pick<Vec3,'x'|'y'>&Partial<Pick<ActorViewState,'z'|'action'>>>;
 function fromListener(e:CombatEvent,listener?:ListenerFoot):readonly [pan:number,level:number]{
@@ -206,7 +206,12 @@ export class Soundscape{
           // owns the foreground, regardless of event order. Do not pan it.
           const gain=level*(playerContact?.has(e.time)?.30:1)*((routineOwners?.get(e.time)?.size??0)>1?.76:1);
           const cleaver=e.moveId==='ashbone-0';
-          if(e.phase==='windup'){
+          if(e.moveId==='ashbone-1'){
+            // Steel caught in the grit, then the boot actually driving off.
+            // The painted lane pulse is not impact; real damage is mixed above.
+            if(e.phase==='windup')this.rustle(1070,3060,.214,.098*gain,1.18,pan);
+            else this.rustle(505,1315,.110,.121*gain,.81,pan);
+          }else if(e.phase==='windup'){
             // Lifted steel versus claws raking grit; no oscillator warning.
             if(cleaver)this.rustle(2120,685,.106,.072*gain,1.5,pan);
             else this.rustle(655,245,.116,.085*gain,1.02,pan);

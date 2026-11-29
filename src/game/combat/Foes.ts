@@ -308,7 +308,12 @@ export class Foes {
         // The low pounce stays grounded. Reuse the dog's actual vertical
         // collision slab, not the taller legacy contact height of humanoids.
         const top=s.id==='thornhound-0'?a.z+body(a).height:115;
-        if(!m.contacts.has(beat)&&contact&&visible&&p.z<top){
+        // The path cleaver has no back swing. Keep legal shoulder overlap and
+        // crossing within the step; don't catch a body wholly behind the axe
+        // at both endpoints with the old trailing rectangle.
+        const behindCleaver=s.id==='ashbone-1'&&a.uid==='path/mob0'&&!this.config.training&&
+          Math.max(dx,(p.previous.x-a.previous.x)*m.dir)<-body(p).x;
+        if(!m.contacts.has(beat)&&contact&&visible&&!behindCleaver&&p.z<top){
           m.contacts.add(beat);m.landed=this.arena.hit(p,hit)||m.landed;
         }
       }

@@ -1,4 +1,4 @@
-import { localSocket, rigSheets, type RigPose } from './rigSheets';
+import { localSocket, poseOrigin, rigSheets, type RigPose } from './rigSheets';
 import { CHARGED_RATIO } from '../combat/motions';
 import type { ActionView, ActorViewState, CombatEvent } from '../../shared/types';
 
@@ -121,7 +121,40 @@ function frostStepPose(a:ActorViewState,landing?:FrostStepLanding):RigPose{
   if(t<.60)return {sheet:style==='stride'?frostLand:frostBrace,index:2,physicalZ:false};
   return {sheet:frostLand,index:3,physicalZ:false};
 }
-export function samplePaintedMage(a:ActorViewState,clip:string,stride:number,landing?:FrostStepLanding):RigPose{
+// The paid lightning spell alone winds its staff over the shoulder. At
+// discharge use the original free-hand socket in world space: changing the
+// start of the conduit would also change which enemy qualifies for it.
+const sparkWind=mageSheet('iceburst'),sparkStaff=mageSheet('meteor'),sparkOld=mageSheet('chain');
+const sparkOldContact={sheet:sparkOld,index:phasedIndex(sparkOld,'active',0),physicalZ:false};
+const [sx,sy]=poseOrigin(sparkOldContact),sparkOpen=sparkOld.frames[sparkOldContact.index].emit;
+const sparkStaffContact:RigPose={
+  sheet:{...sparkStaff,frames:sparkStaff.frames.map((f,i)=>i!==1?f:{
+    ...f,motionX:(f.emit[0]-(sparkOpen[0]-sx))-sparkStaff.layout[2],
+    motionY:(f.emit[1]-(sparkOpen[1]-sy))-sparkStaff.layout[3],
+  })},index:1,physicalZ:false,
+};
+export function sparkChainLinked(events:readonly CombatEvent[],actorId:string):boolean|undefined{
+  const isPaid=(e:CombatEvent)=>e.actorId===actorId&&e.moveId==='spark_chain';
+  const strike=events.find(e=>isPaid(e)&&e.type==='action'&&e.phase==='strike'&&e.kind==='chain');
+  if(!strike)return;
+  // Only the initial conduit belongs to the held staff pose. Independent
+  // relays, enemy arcs or a failed prepayment never hold the arm open.
+  return events.some(e=>isPaid(e)&&e.type==='projectile'&&e.phase==='arc'&&e.kind==='chain'&&e.time===strike.time&&e.id>strike.id&&
+    !!e.targetId&&e.targetId!==actorId&&[e.x,e.y,e.z,e.targetX,e.targetY,e.data?.targetZ].every(Number.isFinite));
+}
+function sparkedPose(a:ActionView,linked:boolean):RigPose{
+  const phase=a.phase,t=phaseUnit(a);
+  if(phase==='startup')return {sheet:t<.48?sparkWind:sparkStaff,index:0,physicalZ:false};
+  if(phase==='active'){
+    // Empty ground still pays and discharges on schedule, but the hand
+    // closes promptly when the spell does not establish a world conduit.
+    return linked||a.elapsed-a.startup<.030?sparkStaffContact:{sheet:sparkStaff,index:0,physicalZ:false};
+  }
+  if(t<.52)return {sheet:linked?sparkStaff:sparkWind,index:2,physicalZ:false};
+  return {sheet:sparkOld,index:2,physicalZ:false};
+}
+export function samplePaintedMage(a:ActorViewState,clip:string,stride:number,landing?:FrostStepLanding,sparkLinked=false):RigPose{
+  if(clip==='chain'&&a.action?.id==='spark_chain'&&a.z===0)return sparkedPose(a.action,sparkLinked);
   if(a.action?.id==='mage_spark'&&a.action.variant==='compact'&&clip==='firebolt')
     return compactSparkPose(a.action.phase,phaseUnit(a.action));
   if(a.action?.id==='mage_riposte'&&a.action.variant==='compact'&&a.action.phase==='active'&&phaseUnit(a.action)<.5)
@@ -149,6 +182,7 @@ export function samplePaintedMage(a:ActorViewState,clip:string,stride:number,lan
   return {sheet:s,index:i,physicalZ:clip==='jump'||clip==='air'||clip==='land'};
 }
 export function mageReleaseSocket(moveId:string,variant?:ActionView['variant']):{x:number;z:number}{
+  if(moveId==='spark_chain')return localSocket(sparkStaffContact,'emit',MAGE_HEIGHT);
   if((moveId==='mage_spark'||moveId==='mage_riposte')&&variant==='compact')return localSocket(lowPalmContact(),'emit',MAGE_HEIGHT);
   const sheet=mageSheet(mageMoveClips[moveId]);
   return localSocket({sheet,index:phasedIndex(sheet,'active',0),physicalZ:false},'emit',MAGE_HEIGHT);
