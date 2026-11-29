@@ -1,12 +1,12 @@
 import Phaser from 'phaser';
-import type { ActorViewState, Direction } from '../../shared/types';
+import type { ActionView, ActorViewState, Direction } from '../../shared/types';
 import { coversPlayer, type BodySample } from './occlusion';
 import { rigSheets, type Point } from './rigSheets';
 import { painted, type FrameModel } from './frameModel';
 import {isSwordTrimPage,resolveDisplayFrame} from './swordTrim';
 import {bindSwordTrimRaster} from './swordTrimRaster';
 import { foeClip, foePresentationModel, monsterId, nativeFoe } from './foeRig';
-import { sampleSword, swordClip, SWORD_HEIGHT } from './weaponGeometry';
+import { flowsIntoSwordLead, sampleSword, swordClip, SWORD_HEIGHT } from './weaponGeometry';
 import { mageClip, MAGE_HEIGHT, samplePaintedMage } from './mageRig';
 import { sampleTownSword } from './townSword';
 
@@ -62,6 +62,8 @@ export class ActorView{
   private previousY:number;
   private foregroundAlpha=1;
   private clip='';
+  private swordAction:ActionView|null=null;
+  private linkedSwordLead=false;
 
   constructor(private readonly scene:Phaser.Scene,state:ActorViewState){
     this.uid=state.uid;this.previousX=state.x;this.previousY=state.y;
@@ -86,8 +88,12 @@ export class ActorView{
       // preview. No body shift is inferred from pressing into a room edge.
       const town=this.scene.sys?.settings?.key==='Town'?sampleTownSword(a,this.stride,step>.10&&step<=180):undefined;
       this.clip=town?.clip??heroClip(a);
+      const sword=a.classId==='swordsman'&&!a.dead?a.action:null,before=this.swordAction;
+      if(!sword||before?.id!==sword.id||sword.elapsed<before.elapsed-1e-6)
+        this.linkedSwordLead=a.z<=.5&&flowsIntoSwordLead(before,sword);
+      this.swordAction=sword;
       m=a.classId==='mage'?painted(samplePaintedMage(a,this.clip,this.stride),MAGE_HEIGHT):
-        painted(town?.pose??sampleSword(a,this.stride,hookProgress),SWORD_HEIGHT);
+        painted(town?.pose??sampleSword(a,this.stride,hookProgress,this.linkedSwordLead),SWORD_HEIGHT);
     }else{
       this.clip=foeClip(a,nativeFoe(a)??monsterId(a));
       m=foePresentationModel(a,this.clip,this.stride);

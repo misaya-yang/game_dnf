@@ -91,6 +91,24 @@ function motionFrame(id:string,frame:number,height:number):FrameModel {
 // back to high guard across the final .375s. No cover/depth/footstep moves.
 const yieldedTide=[40,44,45,46,47,48] as const;
 export function foePresentationModel(a:ActorViewState,clip:string,stride:number):FrameModel {
+  const role=a.definitionId==='ashbone'?'melee':a.definitionId==='thornhound'?'charger':null;
+  if(role&&!a.dead&&a.pose==='hurt'&&!a.action&&a.z<1&&a.stagger>0&&!a.statuses.guardRecoil){
+    const recoil=a.statuses.heavyRecoil||0,body=rigSheets[role];
+    const age=Math.max(0,.22-recoil);
+    // The same simulation friction damps actual knockback. Only a strong
+    // front hit should lead with the painted backward fold, then sink onto
+    // the existing knee if the simulation really broke the stance.
+    if(recoil>0&&age<.14&&a.vx*a.dir*Math.exp(8*age)<-150){
+      const fold=age<.083;
+      const low=!fold&&clip==='down';
+      return painted({sheet:low?body.down:body.hurt,index:low?0:fold?(role==='charger'?0:1):2,physicalZ:false},foeHeight(a,role));
+    }
+    const slide=Math.abs(a.vx);
+    if(clip==='hurt'&&!recoil&&slide>2&&slide<=36){
+      // Light steel only checks a shoulder or paw, not the whole body.
+      return painted({sheet:body.hurt,index:a.poseTime<.05?(role==='charger'?1:0):2,physicalZ:false},foeHeight(a,role));
+    }
+  }
   // The traveling cut loads the blade behind the planted feet. Its fixed
   // companion uses the overhead frame; never change release/contact sockets.
   if(clip==='attack'&&a.definitionId==='ashbone'&&a.action?.id==='ashbone-1'&&a.action.phase==='startup')

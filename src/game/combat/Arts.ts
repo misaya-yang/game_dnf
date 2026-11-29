@@ -3,7 +3,7 @@ import {shotVelocity,type Effects} from './Effects';
 import {mageReleaseSocket} from '../animation/mageRig';
 import {bladeSample,releaseSocket} from '../animation/weaponGeometry';
 import {between,body,laneDistance,shotEntry,shotGroundExtents} from './collision';
-import {activeEnd,castMotion,clamp,forms,type Motion} from './motions';
+import {activeEnd,castMotion,clamp,forms,rootAt,type Motion} from './motions';
 import {direction,foot,palettes,type Action,type Arena,type Hit} from './model';
 
 const ashFuel=new WeakMap<ZoneViewState,{left:number;spent:boolean}>();
@@ -202,6 +202,19 @@ export function releaseArt(arena:Arena,fx:Effects,a:Action,book:PlayerLoadout):v
         return Number.isFinite(shotEntry(origin,end,e,radius));
       });
       if(sameLane)target=sameLane;
+    }
+    if(s.id==='mage_orb'&&target&&!target.boss&&!target.elite&&target.z<=32&&
+      (target.x-pos.x)*dir>0&&laneDistance(target,pos)<=112&&a.start.z===0&&pos.z===0&&
+      laneDistance(a.start,pos)<4&&!a.motion.travel){
+      // Bracing a point-blank third spark gives it a grounded kick. The
+      // same shot leaves from these exact feet before the recoil starts.
+      // Throwing at range, moving or casting in air keeps the normal root.
+      const distance=Math.min(38,dir>0?pos.x-38:arena.width-38-pos.x);
+      const remaining=1-rootAt({...a.motion,travel:1},a.age);
+      if(distance>0&&remaining>.12){
+        a.motion={...a.motion,travel:-distance/remaining};
+        arena.emit('action',{...pos,actorId:p.uid,moveId:s.id,phase:'orb-recoil',kind:'root-recoil',dir,amount:distance});
+      }
     }
     if(s.id==='mage_spark'){
       const compact=toWorld(mageReleaseSocket(s.id,'compact'));

@@ -34,6 +34,7 @@ export class CombatSystem implements CombatPort,Arena {
   private wheelRecoveryUntil=0;private freshDepthAt=-Infinity;
   private freeze=0;private impactGate=0;private complete=false;private chaseTarget?:ActorViewState;private riposteTarget?:ActorViewState;private riposteFromMageWard=false;private riposteFromHoundGuard=false;private evadeTarget?:ActorViewState;
   private readonly groundedChaseActions=new WeakSet<Action>();
+  private readonly finisherLoad=new WeakMap<Action,number>();
   private readonly groundedConfirmActions=new WeakSet<Action>();
   private readonly caughtMirrorCasts=new WeakSet<Action>();
   private parryImprintSource?:{target:ActorViewState;action?:Action};
@@ -448,6 +449,13 @@ export class CombatSystem implements CombatPort,Arena {
       const stepAcross=m===groundChain[2]&&c.thrustStep&&
         this.current?.motion.id==='ground_2'&&this.groundedConfirmActions.has(this.current);
       const a=this.begin(stepAcross?{...m,name:'斜贯步',travel:23}:m,face);this.chainTime=.70;
+      if(m===groundChain[5]&&c.pressed&&!c.x&&!c.y){
+        // A deliberate neutral sixth tap loads the rear heel. Repeating J
+        // or asking for a direction keeps the original pressure step.
+        // Read available room once, so backing against a wall can't mint reach.
+        const backSpace=face===1?p.x-38:this.width-38-p.x;
+        this.finisherLoad.set(a,Math.max(0,Math.min(22,backSpace-3)));
+      }
       if(stepAcross)a.chargeY=Math.sign(c.y);
       if(m===forms.draw&&p.statuses.cleanStep>0){a.power=1.24;p.statuses.cleanStep=0;}
       if(m.landing)this.dive();return;
@@ -594,7 +602,8 @@ export class CombatSystem implements CombatPort,Arena {
         p.x=clamp(p.x+a.direction*72*descended/a.start.z,38,this.width-38);
       }
       if(m.landing&&p.z>0)a.age=Math.min(a.age,Math.max(0,m.startup-.0001));
-      let advance=rootAt(m,a.age)-rootAt(m,before);
+      const load=this.finisherLoad.get(a);
+      let advance=rootAt(m,a.age,load)-rootAt(m,before,load);
       // Neutral third light step should not pass a solid target's center.
       // Real horizontal input still commits to a drive-through, as do all other thrusts.
       const checkedStep=m.id==='ground_3'&&(!mx||a.chargeY!==0);
@@ -609,6 +618,12 @@ export class CombatSystem implements CombatPort,Arena {
         }
       }
       p.x=clamp(p.x+a.direction*advance,38,this.width-38);
+      if(m===groundChain[1]&&p.z===0&&a.age>end&&!mx&&!my&&!frame.light&&!this.pending.length&&this.groundedConfirmActions.has(a)){
+        // A real, unlinked backcut gathers back into its stance. Holding
+        // J, walking through, or committing another key never borrows its recovery.
+        const settle=(age:number)=>{const u=clamp((age-end)/.105,0,1);return u*(2-u);};
+        p.x=clamp(p.x-a.direction*17*(settle(a.age)-settle(before)),38,this.width-38);
+      }
       if(m.id==='ground_3'&&a.chargeY){
         // Trade forward reach for a chosen lane. The committed foot passes
         // through the original blade sampler, not an enlarged hit box.

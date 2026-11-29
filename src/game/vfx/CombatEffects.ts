@@ -4,6 +4,8 @@ import {drawLiveStarterWave} from './starterSwordSignatures';
 import {StarterSwordPass} from './starterSwordPass';
 import {StarterMageSignatures} from './starterMageSignatures';
 import {showEnemyFloorTell,enemyBodyTell} from './enemyTellPresentation';
+import {cleanNormalContact,contactRays,normalBladeStrip,type SteelContact} from './normalBladeStyle';
+import {quietFrostEdges,quietFrostReceipt,type QuietFrostStep} from './quietFrostStep';
 import { actorHand } from '../animation/ActorView';
 import { bladeForMove } from '../animation/blades';
 import {currentBellDanger,isBellDanger} from './bellWarning';
@@ -67,6 +69,8 @@ void main(){
 /** Damage is produced by the combat model. Effects consume actual hits, live projectiles
  * and world-space areas, with a dedicated top pass for enemy warnings. */
 export class CombatEffects{
+  private steelContacts?:SteelContact[];
+  private quietStep?:QuietFrostStep;
   private starterSword=new StarterSwordPass();
   private starterMage=new StarterMageSignatures();
   private ground:Phaser.GameObjects.Graphics;
@@ -154,7 +158,16 @@ export class CombatEffects{
         if(ice.length>=4)ice.shift();
         ice.push({x,y,time:e.time});
       }
+      const steel=typeof e.moveId==='string'&&e.moveId.startsWith('ground_')?
+        cleanNormalContact(e,actorHand(this.scene,e.actorId)):undefined;
+      if(steel){
+        const list=this.steelContacts??=[];
+        if(list.length>=9)list.shift();
+        list.push(steel);
+        continue; // Don't bury an ordinary steel contact under the same skill bloom.
+      }
       if(!this.settings.effects){
+        const frost=quietFrostReceipt(e);if(frost)this.quietStep=frost;
         // Two different light branches share the same drawn blade frames.
         // Mark the actual steel contact, not the active phase or a blocked tap.
         if(e.type==='hit'&&e.actorId==='player'&&e.data?.blocked===false&&!e.data.secondary&&(e.amount??0)>0
@@ -587,6 +600,15 @@ export class CombatEffects{
       history.points.push({x:hand.tipX,y:hand.tipY,hx:hand.x,hy:hand.y});
       if(history.points.length>5)history.points.shift();history.elapsed=act.elapsed;
     }
+    const regular=normalBladeStrip(act.id,history.points);
+    if(regular){
+      const {style:q,edge,strip,mark}=regular,g=this.ink,soft=this.settings.reducedFlash?.80:1;
+      if(strip.length)g.fillStyle(q.shell,.32*soft);
+      if(strip.length)polygon(g,strip);
+      light(g,edge,q.width,q.edge,.84*soft);
+      light(g,mark,Math.max(1,q.width-.35),q.edge,.68*soft);
+      return;
+    }
     const outer=history.points,inner=outer.map((p,i)=>{
       const k=.12*Math.sin(Math.PI*(i+.5)/(outer.length+.5));
       return {x:p.x+(p.hx-p.x)*k,y:p.y+(p.hy-p.y)*k};
@@ -675,6 +697,22 @@ export class CombatEffects{
     }
     this.starterSword?.draw(this.ink,this.ground,frame.time,this.settings);
     this.starterMage?.draw(this.ink,frame,this.settings);
+    if(this.quietStep){
+      const cue=quietFrostEdges(this.quietStep,frame.time);
+      if(!cue&&frame.time>=this.quietStep.time)this.quietStep=undefined;
+      else if(cue&&!this.settings.effects)
+        for(const edge of cue.edges)light(this.ink,edge,1.75,0xa9dbea,cue.alpha*(this.settings.reducedFlash?.84:1));
+    }
+    const steel=this.steelContacts;
+    if(steel)for(let i=steel.length-1;i>=0;i--){
+      const m=steel[i],cue=contactRays(m,frame.time);
+      if(!cue){if(frame.time>=m.start)steel.splice(i,1);continue;}
+      const alpha=cue.alpha*(this.settings.reducedFlash?.84:1)*(this.settings.effects?1:.76);
+      for(const ray of cue.rays){
+        if(this.settings.effects)light(this.ink,ray,m.style.width+.60,m.style.shell,alpha*.37);
+        light(this.ink,ray,Math.max(1,m.style.width-.35),m.style.edge,alpha);
+      }
+    }
     if(this.settings.effects){
       this.drawBlade(frame.player);
       const project=(p:{x:number;y:number;z:number})=>({x:p.x,y:p.y-p.z});
@@ -733,7 +771,7 @@ export class CombatEffects{
     if(dt>0)this.emit.preUpdate(frame.time*1000,dt*1000);
   }
   destroy():void{
-    this.starterSword?.clear();this.starterMage?.clear();
+    this.starterSword?.clear();this.starterMage?.clear();this.steelContacts=undefined;this.quietStep=undefined;
     for(const item of this.shots.values())item.im.destroy();for(const items of this.fields.values())for(const im of items)im.destroy();
     for(const s of this.stamps)s.image.destroy();for(const im of this.free)im.destroy();
     this.shots.clear();this.fields.clear();this.trapBursts.length=0;this.iceBreaks=undefined;this.cleanEvade=undefined;this.arrowClash=undefined;this.bladeHistory=undefined;this.free=[];this.stamps=[];this.arcs=[];this.latest=undefined;

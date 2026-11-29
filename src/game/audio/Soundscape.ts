@@ -12,6 +12,18 @@ const groundCuts:Record<string,readonly [number,number,number,number,number?]>={
   ground_1:[2940,1400,.064,.108],ground_2:[1920,2860,.082,.104],ground_3:[3120,5460,.048,.108,1.8],
   ground_4:[1640,3900,.093,.102],ground_5:[3880,730,.130,.100],ground_6:[2240,335,.168,.135]
 };
+// Replace the common wound layer on direct body contact, not the dry swing
+// or the target's armor/body response. Shape the transient and the tail
+// instead of increasing loudness along the chain.
+const groundCatch:Record<string,{
+  scrape:readonly [number,number,number,number,number?];
+  body:readonly [number,number,number,number,OscillatorType?,number?];
+}>={
+  ground_1:{scrape:[1805,715,.048,.184,1.45],body:[187,91,.063,.101,'triangle']},
+  ground_2:{scrape:[790,1660,.102,.165,1.1],body:[286,121,.046,.083,'triangle',.019]},
+  ground_4:{scrape:[1045,2580,.076,.157,1.52],body:[236,118,.071,.075,'triangle']},
+  ground_5:{scrape:[1570,344,.136,.184,.67],body:[93,47,.156,.110,'sine',.022]}
+};
 const tidalRite=(e:CombatEvent)=>e.moveId==='tidalwidow-rite'&&!!e.actorId&&e.actorId!=='player';
 const tideEye=(e:CombatEvent)=>e.type==='zone'&&e.kind==='ritual-safe'&&tidalRite(e);
 const tideBeat=(e:CombatEvent)=>e.time+':'+e.actorId;
@@ -109,7 +121,10 @@ export class Soundscape{
         else if(impact==='launch')this.note(322,581,.12,.067,'triangle');
         else if(impact==='slam')this.note(87,33,.24,.145);
         const bodyBlade=e.actorId==='player'&&e.element==='sword'&&!!e.targetId&&!e.data?.secondary&&impact!=='break';
-        if(bodyBlade&&e.moveId==='ground_3'){
+        const catchVoice=bodyBlade&&e.moveId&&Object.hasOwn(groundCatch,e.moveId)?groundCatch[e.moveId]:undefined;
+        if(catchVoice){
+          this.rustle(...catchVoice.scrape);this.note(...catchVoice.body);
+        }else if(bodyBlade&&e.moveId==='ground_3'){
           // Tip pops, close and dry. No such contact on air or a held shield.
           this.rustle(2190,875,.065,.19);this.note(705,312,.074,.092,'triangle');
         }else if(bodyBlade&&e.moveId==='ground_6'){
@@ -271,6 +286,10 @@ export class Soundscape{
         else if(e.phase==='start'&&e.kind==='light'){
           if(move==='ground_3')this.rustle(1060,1530,.044,.043);
           else if(move==='ground_6')this.rustle(575,1130,.120,.058);
+        }else if(move==='ground_5'&&e.phase==='withdraw'){
+          // The player actually steps out of the wheel here, but its
+          // offense still recovers. A short sole scuff, not a ready chime.
+          this.rustle(845,296,.072,.080,1.23);
         }else if(move==='ground_6'&&e.phase==='end'){
           // Let the edge settle only after natural completion, not if staggered
           // or canceled. This quiet return is not an impact or an opening.

@@ -1,4 +1,4 @@
-import type { ActorViewState, ZoneViewState } from '../../shared/types';
+import type { ActionView, ActorViewState, ZoneViewState } from '../../shared/types';
 import { localSocket, rigSheets, type RigPose } from './rigSheets';
 import { mageReleaseSocket, mageMoveClips, reactionUnit } from './mageRig';
 import {CHARGE_BRANCH_SECONDS, CHARGE_SECONDS, CHARGED_RATIO} from '../combat/motions';
@@ -155,7 +155,19 @@ export function hookPullProgress(a:ActorViewState,zones:readonly ZoneViewState[]
   return zones.find(z=>z.owner===a.uid&&z.team==='player'&&z.kind==='tether'
     &&z.active&&z.life>0&&z.tetherEnd)?.progress;
 }
-export function sampleSword(a:ActorViewState,stride:number,hookProgress?:number):RigPose {
+// A contact that truly flowed into the next stroke can lift or retract the
+// previous edge directly. Do not rewind it into the independent wind-up.
+// These tracks are render-only: active blade samples and keys stay authored.
+const linkedPreps:Readonly<Record<string,{from:string;track:Key[]}>>={
+  ground_2:{from:'ground_1',track:[{t:0,art:pose('attack_01',1)},{t:.57,art:pose('attack_04',1)}]},
+  ground_4:{from:'ground_3',track:[{t:0,art:pose('step_thrust_03_v22',1)},{t:.52,art:pose('attack_04',1)}]},
+  ground_5:{from:'ground_4',track:[{t:0,art:pose('attack_04',2)},{t:.57,art:pose('attack_05',1)}]},
+};
+export function flowsIntoSwordLead(before:ActionView|null,after:ActionView|null):boolean {
+  if(!before||!after||!before.hit||before.phase==='startup'||after.phase!=='startup'||before.dir!==after.dir)return false;
+  return linkedPreps[after.id]?.from===before.id;
+}
+export function sampleSword(a:ActorViewState,stride:number,hookProgress?:number,linked=false):RigPose {
   const id=swordClip(a),act=a.action;
   if(id==='down'||id==='getup')return at(id,reactionUnit(a,id));
   if(id==='hurt')return at(id,a.poseTime/.19);
@@ -171,6 +183,8 @@ export function sampleSword(a:ActorViewState,stride:number,hookProgress?:number)
     const track=act.id==='cinder_slash'&&act.variant==='cinder-confirm'?cinderConfirm:moveTimeline(act.id),phase=act.phase;
     const t=phase==='startup'?act.elapsed/Math.max(.001,act.startup):phase==='active'?(act.elapsed-act.startup)/Math.max(.001,act.active):
       (act.elapsed-act.startup-act.active)/Math.max(.001,act.recovery);
+    const lead=linked&&phase==='startup'&&a.z<=.5?linkedPreps[act.id]:undefined;
+    if(lead)return section(lead.track,unit(t));
     if(act.id==='sky_break'&&phase==='recovery'&&a.z>8&&act.hit){
       // Preserve the full sampled blade until its actual sweep ends.
       // From a real self-launch, keep the last upswing high on tucked

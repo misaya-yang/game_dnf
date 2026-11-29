@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import {townNameplate} from './townLabels';
+import {LightChainPractice,lightChainSpawns} from './lightChainPractice';
 import {runtime,type Interaction} from '../Runtime';
 import {CombatSystem} from '../combat';
 import {ActorView,Backdrop,preloadVisuals,preloadCombatActors,releaseActorTextures,releaseRoomPaintings,registerClips} from '../animation';
@@ -14,7 +15,7 @@ import type {Campaign} from '../../domain/Campaign';
 import type {CombatSnapshot,EnemySpawn} from '../../shared/types';
 
 const textStyle={fontFamily:'"Noto Sans SC", "Microsoft YaHei", sans-serif',fontSize:'15px',color:'#f0dfb9',stroke:'#111820',strokeThickness:4};
-const practiceSpawns=():EnemySpawn[]=>runtime.practiceDrill?[
+const practiceSpawns=():EnemySpawn[]=>runtime.practiceLightChain?lightChainSpawns():runtime.practiceDrill?[
  {id:'drill-center',definition:{...content.enemies.ashbone,hp:480,moves:[],speed:0},x:421,y:445,pack:0},
  {id:'drill-near',definition:{...content.enemies.ashbone,hp:480,moves:[],speed:0},x:490,y:472,pack:0},
  {id:'drill-far',definition:{...content.enemies.ashbone,hp:480,moves:[],speed:0},x:575,y:433,pack:0}
@@ -48,6 +49,7 @@ abstract class ExpeditionScene extends Phaser.Scene{
  protected mode:'town'|'dungeon'|'training';protected room:RoomDefinition|null=null;protected roomKey='';protected runId='';protected townId='';
  protected marks:Mark[]=[];protected accumulator=0;protected sinceSave=0;protected age=0;protected changed=false;protected escort?:Phaser.GameObjects.Image;
  private musicSettings='';private settlementAge=0;
+ private lightTrace?:LightChainPractice;private lightTracePlate?:Phaser.GameObjects.Text;
  private debug!:CollisionDebug;
  private actorClass='';
  constructor(key:string,mode:'town'|'dungeon'|'training'){super(key);this.mode=mode;}
@@ -62,6 +64,7 @@ abstract class ExpeditionScene extends Phaser.Scene{
   registerClips(this);
   const c=this.campaign,run=c.state.run;this.townId=c.state.town;this.runId=run?.id||'';this.roomKey=run?.room||'';this.room=this.mode==='dungeon'?c.currentRoom():null;
   this.accumulator=0;this.sinceSave=0;this.age=0;this.changed=false;this.settlementAge=0;this.marks=[];this.actors=new Map();
+  this.lightTrace=undefined;this.lightTracePlate=undefined;
   const town=this.mode==='town',training=this.mode==='training',d=c.currentDungeon(),width=town?c.currentTown().width:training?1520:this.room?.width||1280;
   const enemies:EnemySpawn[]=training?practiceSpawns():town?[]:c.spawns();
   this.sim=new CombatSystem({player:c.getLoadout(training),enemies,width,difficulty:c.state.difficulty,spawn:town?c.state.townPosition:{x:176,y:445},training,seed:c.state.runCounter+17});
@@ -70,7 +73,12 @@ abstract class ExpeditionScene extends Phaser.Scene{
   this.effects=new CombatEffects(this,c.state.settings);this.audio=new Soundscape(this);this.audio.setRegion(town?c.state.town:training?'sanctuary':d?.region||'ashwood',!!this.room?.chief);
   this.debug=new CollisionDebug(this);
   this.cameras.main.setBounds(0,0,width,720);this.cameras.main.scrollX=Math.max(0,Math.min(width-1280,this.sim.player.x-420));
-  if(town)this.townMarks();else if(!training)this.roomMarks();else this.add.text(760,285,'演武场 · Esc 装配连段练习 · T 复位',{...textStyle,fontSize:'18px'}).setOrigin(.5);
+  if(town)this.townMarks();else if(!training)this.roomMarks();
+  else if(runtime.practiceLightChain){
+   this.lightTrace=new LightChainPractice();
+   this.lightTracePlate=this.add.text(760,205,this.lightTrace.text(),{...textStyle,fontSize:'18px',align:'center',lineSpacing:5})
+    .setOrigin(.5,0).setName('training:light-chain');
+  }else this.add.text(760,285,'演武场 · Esc 装配连段练习 · T 复位',{...textStyle,fontSize:'18px'}).setOrigin(.5);
   runtime.bindCombat(this.sim);runtime.attachScene(this.sys.settings.key,key=>this.scene.start(key),{interact:()=>this.interact(),checkpoint:()=>this.checkpoint(),reset:()=>this.reset(),refresh:()=>this.refresh()});runtime.setScreen('play');
   this.syncActors(0);this.updateMarks();
   if(this.room?.chief){const boss=content.bosses[d?.boss||''];if(boss)runtime.toast(boss.name+'：'+(boss.tell||boss.intro||'看清起势，找到破绽。'));}
@@ -136,6 +144,7 @@ abstract class ExpeditionScene extends Phaser.Scene{
    const intendedTravel=(this.sim.player.x-beforeX)*frame.x+(this.sim.player.y-beforeY)*frame.y;
    if(this.mode==='town'){const p=this.sim.player;this.campaign.setTownPosition(p.x,p.y);}
    const events=this.sim.drainEvents();
+   if(this.lightTrace?.consume(events))this.lightTracePlate?.setText(this.lightTrace.text());
    // Sample the new pose before presentation consumes a release/hit. A socket
    // from the preceding fixed tick visibly detaches short sword and spell cues.
    this.settlementAge=this.mode==='training'&&this.sim.player.dead?Math.min(.78,this.settlementAge+1/60):0;
@@ -226,7 +235,7 @@ abstract class ExpeditionScene extends Phaser.Scene{
   if(this.actorClass!==this.campaign.state.classId){runtime.navigate(this.sys.settings.key);return;}
   this.effects?.configure(this.campaign.state.settings);this.audio?.configure(this.campaign.state.settings);this.updateMarks();
  }
- protected release(){this.checkpoint();for(const a of this.actors.values())a.destroy();this.actors.clear();this.effects?.destroy();this.debug?.destroy();this.audio?.destroy();this.back?.destroy();releaseRoomPaintings(this);this.sim?.dispose();if(runtime.combat===this.sim)runtime.bindCombat(null);this.marks=[];this.escort=undefined;}
+ protected release(){this.checkpoint();for(const a of this.actors.values())a.destroy();this.actors.clear();this.effects?.destroy();this.debug?.destroy();this.audio?.destroy();this.back?.destroy();releaseRoomPaintings(this);this.sim?.dispose();if(runtime.combat===this.sim)runtime.bindCombat(null);this.marks=[];this.escort=undefined;this.lightTrace=undefined;this.lightTracePlate=undefined;}
 }
 export class Town extends ExpeditionScene{constructor(){super('Town','town');}}
 export class Dungeon extends ExpeditionScene{constructor(){super('Dungeon','dungeon');}}

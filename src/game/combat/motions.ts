@@ -43,12 +43,20 @@ export function castMotion(id:string,name:string,startup:number,active:number,re
 export const lengthOf=(m:Motion)=>m.startup+m.active+m.recovery;
 export const activeEnd=(m:Motion)=>m.startup+m.active;
 export const clamp=(v:number,a:number,b:number)=>Math.min(b,Math.max(a,v));
-export function rootAt(m:Motion,elapsed:number):number{
+export function rootAt(m:Motion,elapsed:number,windBack=0):number{
   if(!m.travel)return 0;
   // The short A/D+I thrust carries its blade through the advance, rather
   // than spending its reach walking past a close target before steel is live.
   const press=m.id==='sword_lunge'?.32:m.id==='moon_thrust'||m.id==='ashen_step'?.08:m.blade==='thrust'?.82:m.blade==='heavy'?.26:.58;
-  if(elapsed<m.startup){const t=clamp(elapsed/Math.max(.001,m.startup),0,1);return m.travel*(press*t*t-(m.blade==='heavy'?.09:0)*Math.sin(t*Math.PI));}
+  if(elapsed<m.startup){
+    const t=clamp(elapsed/Math.max(.001,m.startup),0,1);
+    const ordinary=m.travel*(press*t*t-(m.blade==='heavy'?.09:0)*Math.sin(t*Math.PI));
+    if(!windBack)return ordinary;
+    const u=t<.42?t/.42:(1-t)/.58;
+    // Load the heel before the downstroke. The added offset is gone before
+    // the active interval, so the original contact arc and recovery remain.
+    return ordinary-windBack*u*u*(3-2*u);
+  }
   const t=clamp((elapsed-m.startup)/Math.max(.001,m.active),0,1);
   return m.travel*(press+(1-press)*t*(2-t));
 }

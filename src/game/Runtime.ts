@@ -28,7 +28,7 @@ class Runtime {
  combat:CombatPort|null=null;
  readonly pause=new PauseReasons();
  sceneBridge:SceneBridge|null=null;
- sceneName='Boot';training=false;practiceDrill=false;transitioning=false;
+ sceneName='Boot';training=false;practiceDrill=false;practiceLightChain=false;transitioning=false;
  private returnCampaign:Campaign|null=null;
  private practiceReturnPanel:{campaign:Campaign;skillId:string}|null=null;
  private unsubscribeCampaign:(()=>void)|null=null;
@@ -79,7 +79,7 @@ class Runtime {
  continue(){const saved=Campaign.load();if(!saved){this.toast('没有可继续的旅程。');return;}this.training=false;this.useCampaign(saved);this.clearPanels();this.route();}
  route(){if(!this.campaign)return;const route=this.campaign.state.route;this.view.screen=route==='results'?'results':'play';this.navigate(route==='town'?'Town':route==='results'?'Results':'Dungeon');}
  navigate(key:string){if(this.transitioning)return;this.sceneBridge?.checkpoint();this.transitioning=true;this.pause.add('transition');this.input?.clear();this.view.interaction=null;this.clearPanels();this.timings.transitions++;this.navigation?.(key);this.publish();}
- quit(){this.sceneBridge?.checkpoint();if(this.training){if(this.returnCampaign)this.useCampaign(this.returnCampaign);else{this.unsubscribeCampaign?.();this.unsubscribeCampaign=null;this.campaign=null;}this.returnCampaign=null;this.training=false;}this.campaign?.save();this.clearPanels();this.view.hasSave=Campaign.hasSave();this.view.screen='title';this.navigate('Title');}
+ quit(){this.sceneBridge?.checkpoint();if(this.training){if(this.returnCampaign)this.useCampaign(this.returnCampaign);else{this.unsubscribeCampaign?.();this.unsubscribeCampaign=null;this.campaign=null;}this.returnCampaign=null;this.training=false;this.practiceLightChain=false;}this.campaign?.save();this.clearPanels();this.view.hasSave=Campaign.hasSave();this.view.screen='title';this.navigate('Title');}
  openMap(){if(this.training){this.toast('演武场没有远征门。');return;}if(this.campaign?.state.route==='town'){this.view.screen='map';this.navigate('WorldMap');}else this.openPanel('route');}
  // WorldMap can paint before Phaser attaches. Wait before committing travel or a new run.
  private canLeaveWorldMap(){return !this.transitioning&&this.sceneName==='WorldMap'&&this.view.screen==='map';}
@@ -115,7 +115,7 @@ class Runtime {
  act(operation:()=>boolean|void,success?:string){const result=operation();if(result===false){this.toast('条件尚未满足，请查看所需等级、物品或任务。');return false;}this.combat?.applyLoadout(this.campaign!.getLoadout(this.training));this.sceneBridge?.refresh?.();if(success)this.toast(success);this.publish();return true;}
  cast(slot:number){const key=BINDINGS[('slot'+slot) as 'slot0'][0];this.input?.setKey(key,true);this.input?.setKey(key,false);}
  heal(){this.input?.setKey('KeyH',true);this.input?.setKey('KeyH',false);}
- startTraining(classId:ClassId){
+ startTraining(classId:ClassId,lightChain=false){
   this.sceneBridge?.checkpoint();this.returnCampaign=this.view.screen==='title'?null:this.campaign;
   const from=this.returnCampaign?.state.route==='town'&&this.returnCampaign.state.classId===classId?this.returnCampaign.currentBook():null;
   const practice=Campaign.newGame(classId,'standard',null),book=practice.currentBook();
@@ -131,7 +131,14 @@ class Runtime {
    const effects=classId==='swordsman'?['wave','wave','dash','blades','field','awakening']:['pillar','nova','chain','field','beam','meteor'];
    book.equipped=book.equipped.map((id,i)=>id&&content.skills[id]?.classId===classId?id:catalog.find(s=>s.kind==='active'&&s.effect===effects[i])?.id||content.classes[classId].initialSkills[i%4]||null);
   }
-  this.training=true;this.practiceDrill=false;this.useCampaign(practice);this.clearPanels();this.view.screen='play';this.navigate('Training');
+  this.training=true;this.practiceDrill=false;this.practiceLightChain=lightChain&&classId==='swordsman';this.useCampaign(practice);this.clearPanels();this.view.screen='play';this.navigate('Training');
+ }
+ startLightChainPractice():boolean{
+  const c=this.campaign;
+  if(this.transitioning||c?.state.classId!=='swordsman'||c.state.route!=='town')return false;
+  if(!this.training&&this.sceneName==='Town'){this.startTraining('swordsman',true);return true;}
+  if(!this.training||this.sceneName!=='Training'||!this.sceneBridge?.reset)return false;
+  this.practiceDrill=false;this.practiceLightChain=true;this.sceneBridge.reset();return true;
  }
  equipPracticeDrill(){
   const c=this.campaign;if(!this.training||!c)return false;
@@ -139,7 +146,7 @@ class Runtime {
     ?['cinder_slash','sky_break','grave_dive','reed_wave','ashen_step','oath_wake']
     :['cinder_bolt','rime_bolt','spark_chain','winter_well','meridian','falling_sun'];
   if(!moves.every(id=>content.skills[id]?.classId===c.state.classId&&book.skills[id]>0))return false;
-  this.practiceDrill=true;book.equipped=[...moves];this.combat?.applyLoadout(c.getLoadout(true));
+  this.practiceDrill=true;this.practiceLightChain=false;book.equipped=[...moves];this.combat?.applyLoadout(c.getLoadout(true));
   this.sceneBridge?.reset?.();this.closePanel();
   this.toast(c.state.classId==='swordsman'?'练习：J 命中接 Q；E 挑起后接 J，再按 R 落地。':'练习：E 凝霜针控制，R 引雷；对准怪群所在的纵深。');
   return true;
@@ -166,7 +173,7 @@ class Runtime {
   // An explicit skill-view request is one-use; opening a freshly attached Town
   // panel does not checkpoint or touch either book.
   this.practiceReturnPanel=origin&&skillId?{campaign:origin,skillId}:null;
-  this.training=false;this.practiceDrill=false;this.clearPanels();
+  this.training=false;this.practiceDrill=false;this.practiceLightChain=false;this.clearPanels();
   if(origin){this.useCampaign(origin);this.returnCampaign=null;this.route();}
   else{this.unsubscribeCampaign?.();this.unsubscribeCampaign=null;this.campaign=null;this.quit();}
   return true;
