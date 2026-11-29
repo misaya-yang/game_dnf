@@ -38,6 +38,9 @@ const routineTell=(e:CombatEvent)=>!!e.actorId&&e.actorId!=='player'&&
   ((e.moveId==='ashbone-0'||(e.actorId==='kiln/mob1'&&e.moveId==='cinderbow-1'))&&(e.kind==='melee'||e.kind==='tell-melee')
    ||(e.moveId==='thornhound-0'||e.moveId==='ashbone-1')&&(e.kind==='charge'||e.kind==='tell-charge'));
 const routineBeat=(e:CombatEvent)=>e.type==='action'&&routineTell(e)&&(e.phase==='windup'||e.phase==='strike');
+const frozenStar=(e:CombatEvent)=>e.moveId==='frostseer-0'&&!!e.actorId&&e.actorId!=='player';
+const frozenStarBeat=(e:CombatEvent)=>frozenStar(e)&&e.type==='action'&&e.kind==='slam'
+  &&(e.phase==='windup'||e.phase==='strike');
 const kilnBow=(e:CombatEvent)=>e.actorId==='kiln/mob1'&&e.moveId==='cinderbow-0';
 const kilnArrow=(e:CombatEvent)=>kilnBow(e)&&e.type==='projectile'&&e.kind==='enemy-bolt'&&e.phase==='release';
 const wireArrowContact=(e:CombatEvent)=>e.type==='action'&&e.phase==='intercept'&&e.kind==='frost-relay-arrow'
@@ -45,7 +48,7 @@ const wireArrowContact=(e:CombatEvent)=>e.type==='action'&&e.phase==='intercept'
   &&typeof e.data?.arrow==='number'&&Number.isSafeInteger(e.data.arrow)&&e.data.arrow>0
   &&Number.isFinite(e.x)&&Number.isFinite(e.y)&&Number.isFinite(e.z);
 type ListenerFoot=Readonly<Pick<Vec3,'x'|'y'>&Partial<Pick<ActorViewState,'z'|'action'>>>;
-function fromListener(e:CombatEvent,listener?:ListenerFoot):readonly [pan:number,level:number]{
+function fromListener(e:Readonly<Partial<Vec3>>,listener?:ListenerFoot):readonly [pan:number,level:number]{
   if(!listener||e.x===undefined||e.y===undefined)return [0,1];
   const dx=e.x-listener.x,dy=e.y-listener.y;
   if(!Number.isFinite(dx)||!Number.isFinite(dy))return [0,1];
@@ -129,7 +132,7 @@ export class Soundscape{
     let playerBreaks:Map<string,CombatEvent>|undefined,tideFinals:Set<string>|undefined,swallowOutbound:Set<number>|undefined;
     let routineOwners:Map<number,Set<string>>|undefined,playerContact:Set<number>|undefined;
     for(const e of events){
-      if(routineBeat(e)||kilnArrow(e)){
+      if(routineBeat(e)||kilnArrow(e)||frozenStarBeat(e)){
         routineOwners??=new Map();let owners=routineOwners.get(e.time);
         if(!owners){owners=new Set();routineOwners.set(e.time,owners);}
         owners.add(e.actorId!);
@@ -153,6 +156,9 @@ export class Soundscape{
       // These held poses already have a real strike edge: the floor outline
       // must not add a second, indistinguishable swing.
       if(event.type==='zone'&&routineTell(event))continue;
+      // A painted star may pulse one tick before the real frozen floor. The
+      // caster's committed strike, not the warning zone, owns the crack.
+      if(event.type==='zone'&&event.kind==='tell-slam'&&frozenStar(event))continue;
       // This bow's safety strip can light up one step before the actual
       // arrow. An outline pulse and an attack pose are not two string snaps.
       if(kilnBow(event)&&(event.type==='zone'&&event.kind==='tell-bolt'
@@ -241,6 +247,19 @@ export class Soundscape{
         // Dry string releasing at the live arrow socket. Not an impact: the
         // cleaver or the player's body may be several dozen steps away.
         this.rustle(4115,1545,.061,.109*level*threatGain(e.time),1.64,pan);
+      }
+      else if(frozenStarBeat(e)){
+        const origin=e.phase==='windup'?e:{x:e.targetX,y:e.targetY};
+        if(origin.x!==undefined&&origin.y!==undefined&&Number.isFinite(origin.x)&&Number.isFinite(origin.y)){
+          const [pan,level]=fromListener(origin,listener),gain=level*threatGain(e.time);
+          // Ice strains in the staff first, then fractures at the locked
+          // floor point. The fracture still exists when you step clear.
+          if(e.phase==='windup')this.rustle(740,2615,.158,.105*gain,1.22,pan);
+          else{
+            this.rustle(2770,770,.111,.136*gain,.89,pan);
+            this.rustle(465,117,.133,.103*gain,.73,pan*.82);
+          }
+        }
       }
       else if(e.type==='action'&&routineTell(e)){
         if(routineBeat(e)){

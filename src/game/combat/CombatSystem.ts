@@ -32,7 +32,7 @@ export class CombatSystem implements CombatPort,Arena {
   private turn:Direction|0=0;private turnAge=0;private lastInputX=0;private facingBefore:Direction=1;
   private chain=0;private aerial=0;private chainTime=0;private combo=0;private comboDamage=0;private comboTime=0;
   private wheelRecoveryUntil=0;private freshDepthAt=-Infinity;
-  private freeze=0;private impactGate=0;private complete=false;private chaseTarget?:ActorViewState;private riposteTarget?:ActorViewState;private riposteFromMageWard=false;private riposteFromHoundGuard=false;private evadeTarget?:ActorViewState;
+  private freeze=0;private impactGate=0;private complete=false;private chaseTarget?:ActorViewState;private riposteTarget?:ActorViewState;private riposteFromMageWard=false;private riposteFromHoundGuard=false;private riposteFromIceCharge=false;private evadeTarget?:ActorViewState;
   private readonly groundedChaseActions=new WeakSet<Action>();
   private readonly finisherLoad=new WeakMap<Action,number>();
   private readonly lampSteps=new WeakMap<Action,{dx:number;dy:number;target:string}>();
@@ -431,9 +431,19 @@ export class CombatSystem implements CombatPort,Arena {
             if(meleeContact(m,toward,target,feet,feet,0,1))face=toward;
           }
         }
-        if(target&&!target.dead&&(!target.boss||c.pressed)&&(target.x-p.x)*face>=-20&&(target.x-p.x)*face<=reach&&Math.abs(target.y-p.y)<=50){
-          p.statuses.riposte=0;this.riposteTarget=undefined;this.riposteFromMageWard=false;this.riposteFromHoundGuard=false;
-          const a=this.begin(m,face),imprint=this.parryImprintSource;
+        const iceCatch=!!(target&&!mage&&this.riposteFromIceCharge&&p.z===0&&target.z===0);
+        const lane=target?target.y-p.y:0;
+        const step=iceCatch&&c.pressed&&!c.x&&c.y*lane>0&&Math.abs(lane)>14
+          ?clamp(p.y+Math.sign(lane)*Math.min(26,Math.abs(lane)-12),332,566)-p.y:0;
+        // The guard can catch the shoulder farther across depth than the
+        // blade can reach. Keep J ordinary there unless the player opts to
+        // step in; the side cut gives up the original forward travel.
+        const onLine=iceCatch?Math.abs(lane)<=50&&Math.abs(lane-step)<=m.lane:Math.abs(lane)<=50;
+        if(target&&!target.dead&&(!target.boss||c.pressed)&&(target.x-p.x)*face>=-20&&(target.x-p.x)*face<=reach&&onLine){
+          p.statuses.riposte=0;this.riposteTarget=undefined;this.riposteFromMageWard=false;
+          this.riposteFromHoundGuard=false;this.riposteFromIceCharge=false;
+          const a=this.begin(step?{...m,name:'横踏反刃',travel:20}:m,face),imprint=this.parryImprintSource;
+          if(step)a.chargeY=step;
           // A nearby enemy's ordinary poise break may own this J instead.
           if(imprint?.target===target&&!imprint.action&&p.statuses.parryImprint>0)imprint.action=a;
           if(mage){a.motion={...m,blade:undefined,travel:0};a.targetUid=target.uid;a.target=foot(target);a.spell=makeArt('mage_riposte','星锁裁决','beam','lightning',{range:420,width:49,power:3.4});}return;}
@@ -647,6 +657,10 @@ export class CombatSystem implements CombatPort,Arena {
         const settle=(age:number)=>{const u=clamp((age-end)/.105,0,1);return u*(2-u);};
         p.x=clamp(p.x-a.direction*17*(settle(a.age)-settle(before)),38,this.width-38);
       }
+      if(m.id==='riposte'&&a.chargeY){
+        const plant=(age:number)=>{const u=clamp(age/m.startup,0,1);return u*u*(3-2*u);};
+        p.y=clamp(p.y+a.chargeY*(plant(a.age)-plant(before)),332,566);
+      }
       if(m.id==='ground_3'&&a.chargeY){
         // Trade forward reach for a chosen lane. The committed foot passes
         // through the original blade sampler, not an enlarged hit box.
@@ -840,6 +854,7 @@ export class CombatSystem implements CombatPort,Arena {
       const counter=p.statuses.counter||0;p.statuses.guard=0;p.statuses.counter=0;p.invulnerable=.21;p.statuses.riposte=1.35;this.riposteTarget=h.attacker;
       this.riposteFromMageWard=this.current?.motion.id==='mage_ward';
       this.riposteFromHoundGuard=this.current?.motion.id==='parry'&&h.move==='thornhound-0'&&h.attacker.definitionId==='thornhound';
+      this.riposteFromIceCharge=this.current?.motion.id==='parry'&&h.move==='icecharger-0'&&h.attacker.definitionId==='icecharger';
       if(this.riposteFromMageWard||this.current?.motion.id==='parry')p.statuses.guardCatch=.0834;
       p.statuses.parryImprint=this.book.passives.rootImprintCounter?1.35:0;
       this.parryImprintSource=undefined;
@@ -932,7 +947,7 @@ export class CombatSystem implements CombatPort,Arena {
           // its fan happens to break a side enemy before the intended hit.
           const imprint=this.parryImprintSource;
           if(imprint&&(!imprint.action||imprint.action!==this.current))this.parryImprintSource=undefined;
-          this.foes.interrupt(target);p.statuses.riposte=target.stagger;this.riposteTarget=target;this.riposteFromMageWard=false;this.riposteFromHoundGuard=false;
+          this.foes.interrupt(target);p.statuses.riposte=target.stagger;this.riposteTarget=target;this.riposteFromMageWard=false;this.riposteFromHoundGuard=false;this.riposteFromIceCharge=false;
           this.emit('message',{...point,targetId:target.uid,text:'架势崩解'});}
         if(!target.boss&&!h.secondary&&!target.statuses.anchor&&(!blocked||broken)&&!(target.statuses.stand>0&&!h.heavy)){
           const wind=target.action?.phase==='startup';
@@ -1020,7 +1035,7 @@ export class CombatSystem implements CombatPort,Arena {
     if(!c?.player||!Array.isArray(c.enemies))return;
     this.foes.reset();this.fx.clear();this.burns.clear();this.end();this.clearInput();this.events=[];this.freeze=0;this.accumulator=0;
     this.combo=0;this.comboDamage=0;this.comboTime=0;this.impactGate=0;this.chain=0;this.aerial=0;this.chainTime=0;this.wheelRecoveryUntil=0;
-    this.chaseTarget=undefined;this.riposteTarget=undefined;this.riposteFromMageWard=false;this.riposteFromHoundGuard=false;this.evadeTarget=undefined;this.parryImprintSource=undefined;this.marks.clear();this.frost=new WeakMap();
+    this.chaseTarget=undefined;this.riposteTarget=undefined;this.riposteFromMageWard=false;this.riposteFromHoundGuard=false;this.riposteFromIceCharge=false;this.evadeTarget=undefined;this.parryImprintSource=undefined;this.marks.clear();this.frost=new WeakMap();
     for(let i=this.enemies.length-1;i>=0;i--)if(this.enemies[i].statuses.temporary){this.foes.forget(this.enemies[i].uid);this.enemies.splice(i,1);}
     this.time=Math.max(0,c.time||0);const p=this.player,r=c.player;
     Object.assign(p,{x:clamp(r.x,38,this.width-38),y:clamp(r.y,332,566),z:0,vx:0,vy:0,vz:0,hp:clamp(r.hp,0,p.maxHp),

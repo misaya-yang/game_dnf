@@ -115,7 +115,7 @@ it('空施大火不共用镜衣身体，晚施被打断不伪造抵挡，已成�
   expect(late.frames[112].tag).toMatch(/^hurt\//);
   expect(late.frames.some(f=>f.tag==='charge/1')).toBe(false);
   const other=run({...line,mirror:50,lance:108});
-  expect(other.absorb?.t).toBe(112);expect(other.frames[112]).toMatchObject({id:'storm_lance',tag:'chain/0'});
+  expect(other.absorb?.t).toBe(112);expect(other.frames[112]).toMatchObject({id:'storm_lance',tag:'meteor/0',clip:'storm-lance'});
   expect(other.frames.slice(108,140).some(f=>f.tag==='charge/1')).toBe(false);
   expect(other.find(e=>e.type==='projectile'&&e.actorId==='player'&&e.moveId==='storm_lance'&&e.phase==='release')).toBeDefined();
 });
@@ -127,6 +127,6 @@ it('空中保持原身体；方向跟真实翻转，墓市低空雷仍按原几�
   expect(left.frames[left.cast!.t]).toMatchObject({tag:'guard/1',dir:-1});
   expect(left.frames[left.cast!.t].foot[0]).toBe(left.frames[left.cast!.t].world[0]);
   expect(low.find(e=>e.moveId==='storm_lance'&&e.phase==='lance-down')).toMatchObject({t:116});
-  expect(low.frames[116]).toMatchObject({id:'storm_lance',tag:'chain/1'});
+  expect(low.frames[116]).toMatchObject({id:'storm_lance',tag:'meteor/2',clip:'storm-lance'});
   expect(low.find(e=>e.type==='hit'&&e.actorId==='player'&&e.moveId==='storm_lance')).toMatchObject({t:134,e:{targetId:'market/mob2',amount:78}});
 });

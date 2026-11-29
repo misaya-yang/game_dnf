@@ -70,7 +70,11 @@ function Inventory({view}:{view:UiState}){
  </div>;
 }
 function QuestCard({id,host,view}:{id:string;host?:string;view:UiState}){
- const c=runtime.campaign!,q=content.quests[id],st=c.missionStatus(id);return <article className={'quest-card '+st}><span className="eyebrow">{q.side?'支线':'主线'} · {statusName[st]}</span><h3>{q.title}</h3><p>{c.questText(q.id)}</p><div className="quest-reward">{q.reward.xp} 经验 · {q.reward.runes} 烬魂 · {q.reward.skillPoints} 悟点{q.reward.item?' · '+content.items[q.reward.item]?.name:''}</div>{st==='available'&&host?<button className="primary small" data-accept={id} disabled={!c.atQuestDesk(q,false,host)} onClick={()=>runtime.act(()=>c.acceptQuest(id,host),'已接取：'+q.title)}>接取委托</button>:st==='ready'&&host?<button className="primary small" data-report={id} disabled={!c.atQuestDesk(q,true,host)} onClick={()=>runtime.act(()=>c.reportQuest(id,host),'已交付，报酬已收入行囊。')}>交付委托</button>:['active','ready'].includes(st)?<button disabled={view.campaign?.trackedQuest===id} onClick={()=>c.trackQuest(id)}>{view.campaign?.trackedQuest===id?'正在追踪':'追踪委托'}</button>:null}</article>;
+ const c=runtime.campaign!,q=content.quests[id],st=c.missionStatus(id);
+ const routeAtDesk=host==='standard'&&(id==='q4'||id==='banner_hem')&&st==='active'&&!view.training&&c.atQuestDesk(q,false,host)&&c.canEnter(q.dungeon);
+ return <article className={'quest-card '+st}><span className="eyebrow">{q.side?'支线':'主线'} · {statusName[st]}</span><h3>{q.title}</h3><p>{c.questText(q.id)}</p><div className="quest-reward">{q.reward.xp} 经验 · {q.reward.runes} 烬魂 · {q.reward.skillPoints} 悟点{q.reward.item?' · '+content.items[q.reward.item]?.name:''}</div>{st==='available'&&host?<button className="primary small" data-accept={id} disabled={!c.atQuestDesk(q,false,host)} onClick={()=>runtime.act(()=>c.acceptQuest(id,host),'已接取：'+q.title)}>接取委托</button>:st==='ready'&&host?<button className="primary small" data-report={id} disabled={!c.atQuestDesk(q,true,host)} onClick={()=>runtime.act(()=>c.reportQuest(id,host),'已交付，报酬已收入行囊。')}>交付委托</button>:['active','ready'].includes(st)?<button disabled={view.campaign?.trackedQuest===id} onClick={()=>c.trackQuest(id)}>{view.campaign?.trackedQuest===id?'正在追踪':'追踪委托'}</button>:null}
+ {routeAtDesk&&<button type="button" className="small" data-quest-route={id} aria-label={'查看「'+q.title+'」的远征'} onClick={()=>runtime.openMap(q.dungeon)}>查看远征</button>}
+ </article>;
 }
 function Dialogue({id,view}:{id:string;view:UiState}){
  const c=runtime.campaign!,s=view.campaign!,n=content.npcs[id];const [topic,setTopic]=useState(-1);

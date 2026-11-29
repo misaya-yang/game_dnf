@@ -160,7 +160,10 @@ export class Campaign {
   }
   acceptQuest(id:string,host?:string):boolean{
     const q=content.quests[id];if(!q||this.missionStatus(id)!=='available'||!this.atQuestDesk(q,false,host))return false;
-    this.state.quests[id]='active';this.state.trackedQuest=id;this.mark('interact');this.commit();return true;
+    // At Chisui's one desk, adding the flag commission isn't permission to
+    // replace an already tracked main departure. Explicit tracking still wins.
+    const keepMain=id==='banner_hem'&&this.state.trackedQuest==='q4'&&['active','ready'].includes(this.missionStatus('q4'));
+    this.state.quests[id]='active';if(!keepMain)this.state.trackedQuest=id;this.mark('interact');this.commit();return true;
   }
   rootImprint(){return selectedRootImprint(this.state);}
   rootImprintOptions():readonly RootImprintOption[]{

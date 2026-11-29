@@ -9,7 +9,7 @@ export interface Panel {id:number;kind:PanelKind;subject?:string}
 export interface Interaction {kind:'npc'|'board'|'inn'|'gate'|'object'|'door'|'back';id:string;name:string;x:number;y:number;open?:boolean;entryRequiresUse?:true}
 export type ImprintCue={id:'pursuit'|'counter';until:number};
 export interface UiState {
- revision:number;screen:'loading'|'title'|'play'|'map'|'results';campaign:CampaignState|null;
+ revision:number;screen:'loading'|'title'|'play'|'map'|'results';campaign:CampaignState|null;mapFocus?:string;
  combat:CombatSnapshot|null;panels:Panel[];interaction:Interaction|null;training:boolean;
  imprintCue:ImprintCue|null;wardAbsorbUntil:number;mirrorSpentUntil?:number;groundLesson?:CombatSnapshot['groundLesson'];loading:number;focused:boolean;message:string|null;toast:string|null;scene:string;hasSave:boolean;
 }
@@ -84,9 +84,18 @@ class Runtime {
  start(classId:ClassId,difficulty:Difficulty){this.training=false;this.returnCampaign=null;this.useCampaign(Campaign.newGame(classId,difficulty));this.clearPanels();this.view.screen='play';this.navigate('Town');}
  continue(){const saved=Campaign.load();if(!saved){this.toast('没有可继续的旅程。');return;}this.training=false;this.useCampaign(saved);this.clearPanels();this.route();}
  route(){if(!this.campaign)return;const route=this.campaign.state.route;this.view.screen=route==='results'?'results':'play';this.navigate(route==='town'?'Town':route==='results'?'Results':'Dungeon');}
- navigate(key:string){if(this.transitioning)return;this.sceneBridge?.checkpoint();this.transitioning=true;this.pause.add('transition');this.input?.clear();this.view.interaction=null;this.clearPanels();this.timings.transitions++;this.navigation?.(key);this.publish();}
+ navigate(key:string){if(this.transitioning)return;this.sceneBridge?.checkpoint();if(key!=='WorldMap')this.view.mapFocus=undefined;this.transitioning=true;this.pause.add('transition');this.input?.clear();this.view.interaction=null;this.clearPanels();this.timings.transitions++;this.navigation?.(key);this.publish();}
  quit(){this.sceneBridge?.checkpoint();if(this.training){if(this.returnCampaign)this.useCampaign(this.returnCampaign);else{this.unsubscribeCampaign?.();this.unsubscribeCampaign=null;this.campaign=null;}this.returnCampaign=null;this.training=false;this.practiceLightChain=false;}this.campaign?.save();this.clearPanels();this.view.hasSave=Campaign.hasSave();this.view.screen='title';this.navigate('Title');}
- openMap(){if(this.training){this.toast('演武场没有远征门。');return;}if(this.campaign?.state.route==='town'){this.view.screen='map';this.navigate('WorldMap');}else this.openPanel('route');}
+ openMap(dungeon?:string){
+  if(this.transitioning)return;
+  if(this.training){this.toast('演武场没有远征门。');return;}
+  if(this.campaign?.state.route==='town'){
+   if(dungeon&&!this.campaign.canEnter(dungeon))return;
+   // The quest card picks this map view only. A run still needs embark and
+   // closing the map leaves the tracked mission untouched.
+   this.view.mapFocus=dungeon;this.view.screen='map';this.navigate('WorldMap');
+  }else if(!dungeon)this.openPanel('route');
+ }
  // WorldMap can paint before Phaser attaches. Wait before committing travel or a new run.
  private canLeaveWorldMap(){return !this.transitioning&&this.sceneName==='WorldMap'&&this.view.screen==='map';}
  closeMap(){if(!this.canLeaveWorldMap())return;this.view.screen='play';this.navigate('Town');}

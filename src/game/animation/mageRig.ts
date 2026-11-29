@@ -21,6 +21,7 @@ export function mageClip(a:ActorViewState):string{
   if(a.action?.id==='drink')return 'drink';
   if(a.action?.id==='rime_bolt'&&a.action.variant==='rime-fence')return 'rime-fence';
   if(a.action?.id==='ice_mirror')return 'mirror-shell';
+  if(a.action?.id==='storm_lance')return 'storm-lance';
   if(a.action)return mageMoveClips[a.action.id]??poseClips[a.pose]??'bolt';
   if(a.statuses.guardCatch>0&&(a.pose==='idle'||a.pose==='guard'))return 'guard';
   return a.z>3&&a.pose!=='jump'?'air':poseClips[a.pose]??'idle';
@@ -50,7 +51,7 @@ export function poseUnit(clip:string,a:ActorViewState,stride:number):number {
   }
   return direct(a.poseTime/({jump:.17,land:.15,hurt:.22,getup:.32,turn:.15,dodge:.32,guard:.12,down:.25,drink:.46}[clip]??.3));
 }
-const mageAliases:Readonly<Record<string,string>>={air:'jump',fallstar:'meteor',bolt:'firebolt',nova:'pillar','frost-step':'land','cinder-cast':'firebolt','rime-fence':'beam','mirror-shell':'ward'};
+const mageAliases:Readonly<Record<string,string>>={air:'jump',fallstar:'meteor',bolt:'firebolt',nova:'pillar','frost-step':'land','cinder-cast':'firebolt','rime-fence':'beam','mirror-shell':'ward','storm-lance':'chain'};
 function mageSheet(id:string){
   const role=rigSheets.mage, sheet=role[id]??role[mageAliases[id]];
   if(!sheet)throw new Error('缺少星契法师动作图集：'+id);
@@ -240,8 +241,32 @@ function iceMirrorPose(a:ActionView,beat:MirrorBeat):RigPose{
   if(beat==='cushion')return {sheet:mirrorCushion,index:1,physicalZ:false};
   return {sheet:mirrorBoard,index:beat==='settle'?2:1,physicalZ:false};
 }
+// This paid bolt goes out through the collar beneath the crystal of a
+// raised staff, not the bare-hand thrust used by the arcane J riposte.
+// The painted gold collar covers this existing emit point; keep its
+// exact world registration rather than bending the flight to new art.
+const lanceLegacySheet=mageSheet('chain'),lanceOriginal=lanceLegacySheet.frames[phasedIndex(lanceLegacySheet,'active',0)];
+const lanceMeteor=mageSheet('meteor');
+const lanceCast:RigPose={sheet:{...lanceMeteor,frames:lanceMeteor.frames.map((f,i)=>
+  i===2?{...f,emit:lanceOriginal.emit}:f)},index:2,physicalZ:false};
+const lanceWind=soleSheet('beam',{0:[254,448]});
+const lanceGather=soleSheet('meteor',{0:[261,448]});
+const lanceDown=soleSheet('field',{1:[259,448],2:[256,448]});
+const lanceRelax=soleSheet('charge',{0:[256,448]});
+function stormLancePose(a:ActionView):RigPose{
+  const t=phaseUnit(a),low=a.variant==='storm-lance-down';
+  if(a.phase==='startup')return {sheet:t<.48?lanceWind:lanceGather,index:0,physicalZ:false};
+  if(a.phase==='active'){
+    // Both branches leave the same painted socket on the same beat. Only
+    // after that bolt is airborne does a true plunge drive the hand down.
+    return low&&a.elapsed-a.startup>=.036?{sheet:lanceDown,index:1,physicalZ:false}:lanceCast;
+  }
+  if(low&&t<.68)return {sheet:lanceDown,index:t<.30?1:2,physicalZ:false};
+  return {sheet:lanceRelax,index:0,physicalZ:false};
+}
 export function samplePaintedMage(a:ActorViewState,clip:string,stride:number,landing?:FrostStepLanding,sparkLinked=false,mirrorBeat?:MirrorBeat):RigPose{
   if(clip==='mirror-shell'&&a.action?.id==='ice_mirror'&&mirrorBeat)return iceMirrorPose(a.action,mirrorBeat);
+  if(clip==='storm-lance'&&a.action?.id==='storm_lance')return stormLancePose(a.action);
   if(a.action?.id==='rime_bolt'&&(clip==='beam'||clip==='rime-fence')&&a.z===0)return rimeBoltPose(a.action);
   if(clip==='cinder-cast'&&a.action&&a.z===0)return cinderPose(a.action);
   if(clip==='chain'&&a.action?.id==='spark_chain'&&a.z===0)return sparkedPose(a.action,sparkLinked);
@@ -274,6 +299,7 @@ export function samplePaintedMage(a:ActorViewState,clip:string,stride:number,lan
 export function mageReleaseSocket(moveId:string,variant?:ActionView['variant']):{x:number;z:number}{
   if(moveId==='cinder_bolt')return localSocket(cinderContact,'emit',MAGE_HEIGHT);
   if(moveId==='spark_chain')return localSocket(sparkStaffContact,'emit',MAGE_HEIGHT);
+  if(moveId==='storm_lance')return localSocket(lanceCast,'emit',MAGE_HEIGHT);
   if((moveId==='mage_spark'||moveId==='mage_riposte')&&variant==='compact')return localSocket(lowPalmContact(),'emit',MAGE_HEIGHT);
   const sheet=mageSheet(mageMoveClips[moveId]);
   return localSocket({sheet,index:phasedIndex(sheet,'active',0),physicalZ:false},'emit',MAGE_HEIGHT);

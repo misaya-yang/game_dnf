@@ -18,6 +18,7 @@ import { bladeForMove } from '../animation/blades';
 import {currentBellDanger,isBellDanger} from './bellWarning';
 import {expandingNovaWarningAxes,GROUND_DEPTH_SCALE,slamWarningAxes} from '../combat/groundGeometry';
 import {boltGroundClip,boltGroundPolygon,clipBoltCenter,clipBoltPolygon} from './boltWarning';
+import {trenchIceCharge} from './iceChargeWarning';
 
 const tau=Math.PI*2,cap=(n:number,a=0,b=1)=>Math.max(a,Math.min(b,n));
 type Pt={x:number;y:number};
@@ -449,8 +450,23 @@ export class CombatEffects{
     if(frame&&kind==='tell-bolt'&&owner?.action?.id==='cinderbow-0'&&owner.action.phase==='active'&&
       frame.projectiles.some(b=>b.owner===owner.uid&&cinderArrowInView(b,[frame.player,...frame.enemies],
         id=>actorHand(this.scene,id)?actorGeometry(this.scene,id):undefined,view)))return;
+    const ice=frame&&!frame.training?trenchIceCharge(z,owner,frame.width):undefined;
+    if(ice){
+      const rails=(shape:Pt[],edge:number,opacity:number)=>{
+        if(shape.length<3)return;
+        const outline=[...shape,shape[0]];
+        light(this.warning,outline,3.4,0x243544,opacity);
+        light(this.warning,outline,1.35,edge,opacity);
+      };
+      // Snow needs a dark keyline; a restrained warm contour identifies the
+      // part the moving beast can touch now, not a second damage area.
+      rails(ice.path,0xc6dce6,ice.contact.length?.56:.80);
+      rails(ice.contact,0xf1c995,this.settings.reducedFlash?.75:.90);
+      return;
+    }
     if(kind==='anchor-life'||(kind.startsWith('ritual-')&&z.delay>1.65))return;
     // The return eye belongs to the next hit, not the still live red splash.
+    if(z.ranksCue===1&&this.latest?.zones.some(v=>v.owner===z.owner&&v.ranksCue===0&&v.life>0))return;
     if(z.tideCue&&z.tideCue!=='lead'&&this.latest?.zones.some(v=>v.owner===z.owner&&v.tideCue==='lead'&&v.life>0))return;
     const g=this.warning,x=z.x,y=z.y,calm=z.safe||kind==='ritual-anchor',c=calm?0x7ce2c6:0xf4997c;
     const progress=cap(1-z.delay/Math.max(.20,Math.min(1.65,z.duration)));

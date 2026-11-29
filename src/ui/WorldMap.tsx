@@ -6,7 +6,7 @@ import {asset} from './components';
 
 export function WorldMap({view}:{view:UiState}){
  const c=runtime.campaign!,state=view.campaign!;
- const [selected,setSelected]=useState(()=>c.trackedMission()?.dungeon||'rootcourt');
+ const [selected,setSelected]=useState(()=>view.mapFocus||c.trackedMission()?.dungeon||'rootcourt');
  const [difficulty,setDifficulty]=useState<Difficulty>(state.difficulty);
  const closeButton=useRef<HTMLButtonElement>(null);
  useEffect(()=>{closeButton.current?.focus({preventScroll:true});},[]);

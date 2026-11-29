@@ -132,9 +132,10 @@ export class Foes {
         a.target={x:aim.x,y:aim.y};
         const start=foot(a),bounded=spec.kind==='charge'&&
           (capsLegacyFirstChapterCharge(spec.id)||spec.id==='brineknight-1');
-        // Salt-step uses the forewarned lane too. Its travelling body is still
-        // the old strike; an early reach or late shove cannot hit past the cap.
-        const laneEnd=bounded?clampLegacyWarningToRoomWall(start,aim,this.arena.width):undefined;
+        // The first snow-trench ice beast keeps its original travel and the
+        // exact endpoint players see, but cannot hit past the displayed cap.
+        const trenchIce=spec.id==='icecharger-0'&&a.uid==='trench/mob1'&&!this.config.training;
+        const laneEnd=trenchIce?aim:bounded?clampLegacyWarningToRoomWall(start,aim,this.arena.width):undefined;
         const m:Attack={spec:rush?{...spec,active:rush.duration}:spec,age:0,start,target:aim,dir:a.dir,
           fired:false,contacts:new Set(),active:true,landed:false,opening:false,rush,laneEnd};
         this.attacks.set(a.uid,m);a.vx=0;a.vy=0;a.statuses.armorShown=0;a.statuses.opening=0;a.cooldowns[spec.id]=spec.cooldown;
@@ -410,7 +411,9 @@ export class Foes {
     let anchor:ActorViewState|undefined,echoHits=0;
     const bellCore=s.mechanic==='bells'?pattern.find(v=>v.kind==='circle'):undefined;
     const tideLead=s.mechanic==='tide'?pattern[0]:undefined;
-    let readBell=!!bellCore,leftTideMark=false;
+    let readBell=!!bellCore,leftTideMark=false,readFirstRank=false;
+    const rankFlags=s.mechanic==='ranks'?pattern.filter(v=>v.kind==='safe'):[];
+    const rankTails=rankFlags.map(flag=>pattern.filter(v=>v.at===flag.at&&v.kind==='line').at(-1));
     // A paid transfer consumes the knot. Only a player break before that
     // pulse (including a hit resolved earlier on the same tick) earns the opening.
     const expireKnot=(knot:ActorViewState)=>{if(!knot.dead){knot.statuses.expired=1;knot.dead=true;knot.hp=0;pose(knot,'dead');}};
@@ -419,6 +422,7 @@ export class Foes {
     const hit=this.enemyHit(a,m);
     for(const beat of pattern){
       const at=s.windup+beat.at;
+      const rank=rankFlags.findIndex(v=>v.at===beat.at);
       if(beat.kind==='anchor'){
         const id=a.uid+'-anchor-'+(++this.serial);
         const def:EnemyDefinition={...this.defs.get(a.uid)!,id:'ritual_anchor',visualId:'caster',kind:'caster',name:beat.text||'誓结',
@@ -478,10 +482,23 @@ export class Foes {
               this.arena.emit('message',{...foot(a),actorId:a.uid,moveId:s.id,text:'回潮眼读准 · 追击弥娅'});
             }
           }
+          if(beat===rankTails[rank]){
+            // Simply living through the order (gaps, invulnerability or a
+            // missed first lane) isn't the same as following both flags.
+            const read=safe&&p.z<=.01&&!p.dead;
+            if(rank===0)readFirstRank=read;
+            else if(rank===1&&readFirstRank&&read){
+              const duration=1.35*content.difficulties[this.config.difficulty].recovery;
+              a.statuses.opening=Math.max(a.statuses.opening||0,duration);
+              this.arena.emit('action',{...foot(a),actorId:a.uid,moveId:s.id,phase:'opening',kind:'ritual',dir:a.dir,duration});
+              this.arena.emit('message',{...foot(a),actorId:a.uid,moveId:s.id,text:'两列军令读准 · 追击霜王'});
+            }
+          }
           if(inside&&!safe&&p.z<(beat.kind==='ring'?53:180))this.arena.hit(p,{...hit,amount:hit.amount*beat.damageScale,parryable:false});
         }});
       if(s.mechanic==='tide')view.tideCue=beat.kind==='safe'?'eye':beat===pattern[0]?'lead':'surge';
       if(bellRead&&danger)view.bellRead=bellRead;
+      if(rank===0||rank===1)view.ranksCue=rank;
     }
     if(anchor){const knot=anchor;this.fx.zone({owner:a,kind:'anchor-life',move:s.id,dir:m.dir,element:'arcane',x:knot.x,y:knot.y,radius:0,depth:0,
       delay:s.windup+s.active-.005,duration:s.windup+s.active+.04,

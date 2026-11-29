@@ -187,6 +187,7 @@ export function releaseArt(arena:Arena,fx:Effects,a:Action,book:PlayerLoadout):v
   if(s.id==='storm_lance'&&a.chargeY>0&&!a.chargeX&&a.start.z>=36&&pos.z>=36){
     // Plant a short, downward lance from the painted airborne staff. The
     // longer shot still levels off in the air, useful for fliers and range.
+    a.variant='storm-lance-down'; // Only an actual release owns the follow-through.
     const origin=emitter(),speed=s.speed??980,cruiseZ=52;
     const drop=Math.max(98,(origin.z-cruiseZ)*speed/425);
     const aim={x:origin.x+dir*drop,y:origin.y,z:cruiseZ},pitchRange=Math.min(410,range);
