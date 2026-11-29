@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import type { CombatEvent, VisualSettings } from '../../shared/types';
+import type { CombatEvent, Vec3, VisualSettings } from '../../shared/types';
 
 const themes:Record<string,[number,number,number[]]>={
  sanctuary:[146.83,.74,[0,7,10,12,7,3]],greyharbor:[130.81,.58,[0,3,7,10,14,7]],moonquay:[164.81,.69,[0,2,7,11,9,7]],
@@ -34,6 +34,15 @@ const skyTakeoff=(e:CombatEvent)=>e.type==='action'&&e.actorId==='player'&&e.mov
 const routineTell=(e:CombatEvent)=>!!e.actorId&&e.actorId!=='player'&&
   (e.moveId==='ashbone-0'&&(e.kind==='melee'||e.kind==='tell-melee')
    ||e.moveId==='thornhound-0'&&(e.kind==='charge'||e.kind==='tell-charge'));
+const routineBeat=(e:CombatEvent)=>e.type==='action'&&routineTell(e)&&(e.phase==='windup'||e.phase==='strike');
+type ListenerFoot=Readonly<Pick<Vec3,'x'|'y'>>;
+function fromListener(e:CombatEvent,listener?:ListenerFoot):readonly [pan:number,level:number]{
+  if(!listener||e.x===undefined||e.y===undefined)return [0,1];
+  const dx=e.x-listener.x,dy=e.y-listener.y;
+  if(!Number.isFinite(dx)||!Number.isFinite(dy))return [0,1];
+  const range=Math.hypot(dx,dy*1.6);
+  return [Math.max(-.82,Math.min(.82,dx/190)),Math.max(.42,1/(1+Math.max(0,range-38)/220))];
+}
 export class Soundscape{
   private ctx:AudioContext|undefined;private bus:GainNode|undefined;private noise:AudioBuffer|undefined;
   private region='sanctuary';private boss=false;private step=0;private remaining=.2;private muted=false;private paused=false;
@@ -62,13 +71,18 @@ export class Soundscape{
     amp.gain.exponentialRampToValueAtTime(.0001,at+seconds);osc.connect(amp);amp.connect(this.bus);
     this.voices.add(osc);osc.start(at);osc.stop(at+seconds+.012);osc.onended=()=>{this.voices.delete(osc);osc.disconnect();amp.disconnect();};
   }
-  private rustle(freq:number,to:number,length:number,volume:number,quality=.68):void{
+  private rustle(freq:number,to:number,length:number,volume:number,quality=.68,pan=0):void{
     const ctx=this.ctx;if(!ctx||!this.bus||!this.noise)return;
     const at=ctx.currentTime,src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),amp=ctx.createGain();
     src.buffer=this.noise;filter.type='bandpass';filter.Q.value=quality;filter.frequency.setValueAtTime(freq,at);
     filter.frequency.exponentialRampToValueAtTime(Math.max(32,to),at+length);amp.gain.setValueAtTime(volume,at);
-    amp.gain.exponentialRampToValueAtTime(.0001,at+length);src.connect(filter);filter.connect(amp);amp.connect(this.bus);
-    this.voices.add(src);src.start(at);src.stop(at+length);src.onended=()=>{this.voices.delete(src);src.disconnect();filter.disconnect();amp.disconnect();};
+    amp.gain.exponentialRampToValueAtTime(.0001,at+length);src.connect(filter);filter.connect(amp);
+    const stereo=pan!==0&&typeof ctx.createStereoPanner==='function'?ctx.createStereoPanner():undefined;
+    if(stereo){stereo.pan.setValueAtTime(pan,at);amp.connect(stereo);stereo.connect(this.bus);}
+    else amp.connect(this.bus);
+    this.voices.add(src);src.start(at);src.stop(at+length);src.onended=()=>{
+      this.voices.delete(src);src.disconnect();filter.disconnect();amp.disconnect();stereo?.disconnect();
+    };
   }
   configure(settings:VisualSettings):void{
     if(this.muted===settings.muted)return;
@@ -77,13 +91,21 @@ export class Soundscape{
     this.fade();
   }
   private fade():void{if(this.ctx&&this.bus)this.bus.gain.setTargetAtTime(this.muted||this.paused?0:.34,this.ctx.currentTime,.025);}
-  consume(events:readonly CombatEvent[],settings:VisualSettings):void{
+  consume(events:readonly CombatEvent[],settings:VisualSettings,listener?:ListenerFoot):void{
     this.configure(settings);if(this.muted||!this.ready()){this.skyAirborne=false;return;}
     // One mixed-contact sound per player/element is intentional, but the
     // order of enemy simulation must not hide a genuine guard break.
     const sameHit=(e:CombatEvent)=>e.time+':'+(e.phase||'')+':'+(e.element||'');
     let playerBreaks:Map<string,CombatEvent>|undefined,tideFinals:Set<string>|undefined,swallowOutbound:Set<number>|undefined;
+    let routineOwners:Map<number,Set<string>>|undefined,playerContact:Set<number>|undefined;
     for(const e of events){
+      if(routineBeat(e)){
+        routineOwners??=new Map();let owners=routineOwners.get(e.time);
+        if(!owners){owners=new Set();routineOwners.set(e.time,owners);}
+        owners.add(e.actorId!);
+      }else if(e.type==='hit'&&e.targetId&&(e.actorId==='player'||e.targetId==='player')){
+        playerContact??=new Set();playerContact.add(e.time);
+      }
       // The eye and room-wide wave pulse in the same simulation batch.
       // Pair by owner and step, not array order, radius or a precomputed delay.
       if(tideEye(e)&&e.phase==='pulse'){
@@ -157,14 +179,20 @@ export class Soundscape{
         this.rustle(3150,850,.066,.105);this.note(530,158,.08,.046,'triangle');
       }
       else if(e.type==='action'&&routineTell(e)){
-        const cleaver=e.moveId==='ashbone-0';
-        if(e.phase==='windup'){
-          // A lifted metal heel versus claws gathering on grit.
-          if(cleaver)this.rustle(2120,685,.106,.072,1.5);
-          else this.rustle(655,245,.116,.085,1.02);
-        }else if(e.phase==='strike'){
-          if(cleaver)this.rustle(2920,920,.090,.121,1.15);
-          else this.rustle(1285,300,.112,.121,1.05);
+        if(routineBeat(e)){
+          const [pan,level]=fromListener(e,listener);
+          // Distinct attackers can speak together. The player's real contact
+          // owns the foreground, regardless of event order. Do not pan it.
+          const gain=level*(playerContact?.has(e.time)?.30:1)*((routineOwners?.get(e.time)?.size??0)>1?.76:1);
+          const cleaver=e.moveId==='ashbone-0';
+          if(e.phase==='windup'){
+            // Lifted steel versus claws raking grit; no oscillator warning.
+            if(cleaver)this.rustle(2120,685,.106,.072*gain,1.5,pan);
+            else this.rustle(655,245,.116,.085*gain,1.02,pan);
+          }else{
+            if(cleaver)this.rustle(2920,920,.090,.121*gain,1.15,pan);
+            else this.rustle(1285,300,.112,.121*gain,1.05,pan);
+          }
         }
       }
       else if(skyTakeoff(e)){

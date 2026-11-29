@@ -2,10 +2,11 @@ import Phaser from 'phaser';
 import type { ActorViewState, BladeContactSweep, CombatEvent, CombatSnapshot, ProjectileViewState, VisualSettings, ZoneViewState } from '../../shared/types';
 import {drawLiveStarterWave} from './starterSwordSignatures';
 import {StarterSwordPass} from './starterSwordPass';
+import {DepthDashTail,starterSwordContact,starterSwordContactStrokes,type StarterSwordContact} from './starterSwordContact';
 import {StarterMageSignatures} from './starterMageSignatures';
 import {showEnemyFloorTell,enemyBodyTell} from './enemyTellPresentation';
 import {cleanNormalContact,contactRays,normalBladeStrip,type SteelContact} from './normalBladeStyle';
-import {quietFrostEdges,quietFrostReceipt,type QuietFrostStep} from './quietFrostStep';
+import {mirrorCrossEdges,mirrorCrossInk,quietFrostEdges,quietFrostReceipt,type MirrorCrossInk,type QuietFrostStep} from './quietFrostStep';
 import { actorHand } from '../animation/ActorView';
 import { bladeForMove } from '../animation/blades';
 import {currentBellDanger,isBellDanger} from './bellWarning';
@@ -70,7 +71,10 @@ void main(){
  * and world-space areas, with a dedicated top pass for enemy warnings. */
 export class CombatEffects{
   private steelContacts?:SteelContact[];
+  private starterContacts?:StarterSwordContact[];
+  private depthDash=new DepthDashTail();
   private quietStep?:QuietFrostStep;
+  private crossInk?:MirrorCrossInk;
   private starterSword=new StarterSwordPass();
   private starterMage=new StarterMageSignatures();
   private ground:Phaser.GameObjects.Graphics;
@@ -166,6 +170,29 @@ export class CombatEffects{
         list.push(steel);
         continue; // Don't bury an ordinary steel contact under the same skill bloom.
       }
+      if(this.settings.effects&&e.type==='hit'&&e.bladeSweep){
+        if(this.dashContacts.length>=8)this.dashContacts.shift();
+        this.dashContacts.push({shape:e.bladeSweep,age:0});
+      }
+      const starter=starterSwordContact(e);
+      if(starter){
+        const list=this.starterContacts??=[];
+        // Overlapping multihit receipts on one target update the same small
+        // local accent; don't build up several identical particle blooms.
+        const prior=list.findIndex(m=>m.targetId===starter.targetId);
+        if(prior>=0){
+          if(list[prior].kind==='break'&&starter.kind!=='break'&&starter.start-list[prior].start<.12)continue;
+          list.splice(prior,1);
+        }
+        if(list.length>=7)list.shift();
+        list.push(starter);
+        continue;
+      }
+      const cross=mirrorCrossInk(e);if(cross)this.crossInk=cross;
+      // The matching primary hit owns the narrow interruption glyph, not a
+      // second generic ice bloom on top of it.
+      if(e.type==='hit'&&e.actorId==='player'&&e.moveId==='rime_step'&&
+        events.some(r=>r.phase==='mirror-cross'&&r.moveId===e.moveId&&r.actorId===e.actorId&&r.time===e.time&&r.targetId===e.targetId))continue;
       if(!this.settings.effects){
         const frost=quietFrostReceipt(e);if(frost)this.quietStep=frost;
         // Two different light branches share the same drawn blade frames.
@@ -186,10 +213,6 @@ export class CombatEffects{
         continue;
       }
       if(e.type==='hit'||e.type==='parry'){
-        if(e.type==='hit'&&e.bladeSweep){
-          if(this.dashContacts.length>=8)this.dashContacts.shift();
-          this.dashContacts.push({shape:e.bladeSweep,age:0});
-        }
         const impact=e.data?.impact;
         const frost=tag==='ice'||tag==='frost',frame=e.type==='parry'||impact==='guard'?11:impact==='launch'?2:frost?5:tag==='lightning'?6:tag==='fire'?4:15;
         if(impact==='break'||impact==='slam'||e.data?.earnedBreak===true)
@@ -689,14 +712,40 @@ export class CombatEffects{
       }
     }
     for(const [id,items] of this.fields)if(!fieldIds.has(id)){for(const im of items)this.release(im);this.fields.delete(id);}
+    const runner=frame.player,run=runner.action;
+    const tail=this.depthDash?.sample(run?.id==='ashen_step'&&run.variant==='ash-step-depth'&&run.phase==='active'&&runner.z<=1
+      ? {x:runner.x,y:runner.y,time:frame.time,elapsed:run.elapsed}:undefined);
+    if(tail)for(const [i,path] of tail.entries()){
+      light(this.ground,path,i===0?4.4:3.6,0x392d51,.62);
+      light(this.ground,path,i===0?1.65:1.15,0xcfbdf8,(this.settings.reducedFlash||!this.settings.effects)?.65:.88);
+    }
+    this.starterSword?.draw(this.ink,this.ground,frame.time,this.settings);
+    this.starterMage?.draw(this.ink,frame,this.settings);
+    const starter=this.starterContacts;
+    if(starter)for(let i=starter.length-1;i>=0;i--){
+      const m=starter[i],strokes=starterSwordContactStrokes(m,frame.time,this.settings.reducedFlash||!this.settings.effects);
+      if(!strokes.length&&frame.time>=m.start)starter.splice(i,1);
+      else for(const v of strokes)light(this.ink,v.points,v.width,v.color,v.opacity);
+    }
+    if(this.crossInk){
+      const cue=mirrorCrossEdges(this.crossInk,frame.time);
+      if(!cue&&frame.time>=this.crossInk.time)this.crossInk=undefined;
+      else if(cue){
+        const a=cue.alpha*((this.settings.reducedFlash||!this.settings.effects)?.77:1);
+        for(const edge of cue.edges){
+          light(this.ink,edge,3.6,0x245363,a*.80);
+          light(this.ink,edge,1.65,0xc2f5f3,a);
+        }
+      }
+    }
+    // Keep attached weapon preparations visible over the friendly ink.
+    // This does not revive the removed ordinary red floor warning.
     for(const a of frame.enemies){
       const cue=enemyBodyTell(a,actorHand(this.scene,a.uid),this.settings.reducedFlash,this.scene?.cameras?.main?.worldView);
       if(!cue)continue;
       light(this.ink,cue.points,cue.width+1.8,0x2d2724,cue.alpha*.80);
       light(this.ink,cue.points,cue.width,cue.color,cue.alpha);
     }
-    this.starterSword?.draw(this.ink,this.ground,frame.time,this.settings);
-    this.starterMage?.draw(this.ink,frame,this.settings);
     if(this.quietStep){
       const cue=quietFrostEdges(this.quietStep,frame.time);
       if(!cue&&frame.time>=this.quietStep.time)this.quietStep=undefined;
@@ -771,7 +820,7 @@ export class CombatEffects{
     if(dt>0)this.emit.preUpdate(frame.time*1000,dt*1000);
   }
   destroy():void{
-    this.starterSword?.clear();this.starterMage?.clear();this.steelContacts=undefined;this.quietStep=undefined;
+    this.starterSword?.clear();this.starterMage?.clear();this.depthDash?.clear();this.steelContacts=undefined;this.starterContacts=undefined;this.quietStep=undefined;this.crossInk=undefined;
     for(const item of this.shots.values())item.im.destroy();for(const items of this.fields.values())for(const im of items)im.destroy();
     for(const s of this.stamps)s.image.destroy();for(const im of this.free)im.destroy();
     this.shots.clear();this.fields.clear();this.trapBursts.length=0;this.iceBreaks=undefined;this.cleanEvade=undefined;this.arrowClash=undefined;this.bladeHistory=undefined;this.free=[];this.stamps=[];this.arcs=[];this.latest=undefined;

@@ -8,7 +8,7 @@ import {between,body,meleeContact} from './collision';
 import {Effects} from './Effects';
 import {Foes} from './Foes';
 import {skillCost} from './skillCost';
-import {passive,releaseArt,showWardShell,skillHit,skillMotion} from './Arts';
+import {ashStepLane,passive,releaseArt,showWardShell,skillHit,skillMotion} from './Arts';
 
 const STEP=1/60,BUFFER=.15,FROST_DURATION=1.65;
 const fullCut=[{start:0,end:1}];
@@ -490,14 +490,14 @@ export class CombatSystem implements CombatPort,Arena {
         const remainder=p.statuses.ward;p.statuses.ward=0;p.statuses.wardTime=0;
         this.emit('action',{...foot(p),actorId:p.uid,moveId:s.id,phase:'mirror-counter',kind:'ward-spent',amount:remainder,dir:face});
       }
-      const m=skillMotion(s,this.book,p.z>1);
+      const cutLane=ashStepLane(s.id,p.z,c.x,c.y),m=skillMotion(s,this.book,p.z>1,cutLane);
       if(s.id==='moon_thrust'&&p.z<=1&&c.y>0&&!c.x){
         // A lowered heel keeps this paid thrust on the near side. It spends
         // the same stroke, but gives up the old cross-through distance.
         m.travel=106;m.name='驻月刺';
       }
       const a=this.begin(m,face,s,!!c.x),rank=this.book.skills[s.id];
-      a.chargeX=c.x;a.chargeY=c.y;
+      a.chargeX=c.x;a.chargeY=c.y;if(cutLane)a.variant='ash-step-depth';
       if(confirm){
         a.motion={...m,heavyContact:true,travel:m.travel+12,knock:146};
         this.emit('action',{...foot(p),actorId:p.uid,moveId:s.id,phase:'confirm',dir:face});
@@ -618,6 +618,14 @@ export class CombatSystem implements CombatPort,Arena {
         }
       }
       p.x=clamp(p.x+a.direction*advance,38,this.width-38);
+      const cutLane=a.variant==='ash-step-depth'?Math.sign(a.chargeY):0;
+      if(cutLane&&m.travel>0){
+        // Share the original dash clock. The player is actually in this lane
+        // before sampling the blade: no wider hitbox or destination strike.
+        const depth=Math.min(84,cutLane>0?566-a.start.y:a.start.y-332);
+        const stride=(rootAt(m,a.age)-rootAt(m,before))/m.travel;
+        p.y=clamp(p.y+cutLane*depth*stride,332,566);
+      }
       if(m===groundChain[1]&&p.z===0&&a.age>end&&!mx&&!my&&!frame.light&&!this.pending.length&&this.groundedConfirmActions.has(a)){
         // A real, unlinked backcut gathers back into its stance. Holding
         // J, walking through, or committing another key never borrows its recovery.
@@ -653,7 +661,9 @@ export class CombatSystem implements CombatPort,Arena {
       }
       // Movement for this fixed step must precede sockets, melee sweeps and releases.
       // The actor displayed during hitstop is now at the same foot point as the hit.
-      p.x=clamp(p.x+(committedDive?0:mx/norm)*speed*dt,38,this.width-38);p.y=clamp(p.y+my/norm*speed*.76*dt,332,566);speed=0;
+      p.x=clamp(p.x+(committedDive?0:mx/norm)*speed*dt,38,this.width-38);
+      // This paid angled route is locked; the steering key is not a second step.
+      p.y=clamp(p.y+(cutLane?0:my/norm)*speed*.76*dt,332,566);speed=0;
       const due=a.age+.000001>=m.startup&&(!m.landing||p.z<=0);
       if(due&&!a.released&&m.family!=='charge'){
         a.released=true;this.emit('action',{...foot(p),actorId:p.uid,moveId:m.id,phase:'strike',kind:a.spell?.effect??m.blade??m.family,
@@ -866,7 +876,11 @@ export class CombatSystem implements CombatPort,Arena {
           target.statuses.deathDrift=.36;
           target.vx=h.dir*(h.slam?220:h.heavy?156:72)*(target.elite?.65:1);
           if(h.slam){target.z=0;target.vz=0;}
-          else if(h.launch||h.heavy)target.vz=Math.max(target.vz,h.launch?178:110);
+          else if(h.launch||h.heavy){
+            const previous=target.vz;
+            target.vz=Math.max(target.vz,h.launch?178:110);
+            if(h.launch&&h.move==='sky_break'&&target.vz>previous)contact.launched=true;
+          }
         }
         if(h.attacker===p&&!h.secondary&&h.move==='ground_3')this.foes.noteGroundThrustKill(target);
         if(!target.statuses.temporary)this.emit('kill',{...point,actorId:p.uid,targetId:target.uid,moveId:h.move,
@@ -895,7 +909,9 @@ export class CombatSystem implements CombatPort,Arena {
           if(h.slam&&target.z>0){target.vz=-630;target.statuses.slam=1;}
           else if(h.launch&&!(target.statuses.launchGuard>0)&&(target.statuses.juggles||0)<3){
             target.statuses.juggles=(target.statuses.juggles||0)+1;
+            const previousZ=target.z,previousVz=target.vz;
             target.z=Math.max(1,target.z);target.vz=Math.max(target.vz,h.launch*(target.statuses.juggles>1?.78:1));
+            if(h.move==='sky_break'&&(target.z>previousZ||target.vz>previousVz))contact.launched=true;
             target.stagger=Math.max(target.stagger,Math.min(.64,.15+h.launch/950));
           }
         }

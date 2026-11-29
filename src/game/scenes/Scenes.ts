@@ -151,7 +151,7 @@ abstract class ExpeditionScene extends Phaser.Scene{
    // The combat step is complete. Rendering, debug and event bookkeeping read
    // the same arrays; avoid allocating snapshot arrays for each consumer/actor.
    const visual=this.sim.snapshot;
-   this.syncActors(1/60,this.settlementAge,visual);this.effects.consume(events);this.debug.consume(events);this.audio.consume(events,this.campaign.state.settings);runtime.handleCombat(events,1/60,intendedTravel,visual);
+   this.syncActors(1/60,this.settlementAge,visual);this.effects.consume(events);this.debug.consume(events);this.audio.consume(events,this.campaign.state.settings,visual.player);runtime.handleCombat(events,1/60,intendedTravel,visual);
    for(const event of events)if(event.type==='message'&&event.text)runtime.toast(event.text);
    if(this.mode==='dungeon'&&!runtime.transitioning){const p=visual.player;this.campaign.advanceEscort(1/60,p.x,p.y,visual.enemies.some(e=>!e.dead&&Math.abs(e.x-p.x)<380));}
    this.effects.sync(visual,1/60);this.debug.sync(visual);this.audio.update(1/60,false);

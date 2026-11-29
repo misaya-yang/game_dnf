@@ -101,7 +101,19 @@ export class EnemyDirector {
     }else t.turning=undefined;
     const tempo=content.difficulties[o.difficulty];
     const active=[...this.committed.values()];
-    const waiting=active.length>=tempo.attackLimit||time-this.lastAttack<tempo.spacing;
+    // In the opening pair, a rear bite shouldn't make its first visible cue
+    // on top of the front cleaver's contact. The hound keeps circling a real
+    // threatened foot lane until the blade clears, then makes its own attack.
+    const behindCleaver=o.difficulty==='standard'&&self.uid==='path/mob1'&&d.id==='thornhound'&&
+      o.threats.some(z=>{
+        if(z.owner!=='path/mob0'||z.kind!=='tell-melee')return false;
+        const bone=allies.find(a=>a.uid===z.owner&&!a.dead),a=bone?.action;
+        if(!a||a.id!=='ashbone-0'||a.phase==='recovery')return false;
+        const reach=(t.watched.x-z.x)*z.dir,rear=(self.x-t.watched.x)*z.dir;
+        return reach>=-12&&reach<=z.width&&rear>=8&&rear<=96&&
+          Math.abs(t.watched.y-z.y)<=z.depth&&ay<=34;
+      });
+    const waiting=behindCleaver||active.length>=tempo.attackLimit||time-this.lastAttack<tempo.spacing;
     const follow=d.moves[1]?.id,contract=contractElites.has(d.id),ranged=backline(d);
     const screened=ranged&&allies.some(a=>a!==self&&!a.dead&&!a.statuses?.anchor&&(a.x-self.x)*face>8&&
       (a.x-self.x)*face<Math.min(ax,165)&&Math.abs(a.y-(self.y+dy*(a.x-self.x)/(dx||1)))<21);

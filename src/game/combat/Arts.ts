@@ -13,7 +13,9 @@ export function passive(book:PlayerLoadout,effect:string):number{
   const s=book.skillDefinitions.find(v=>v.kind==='passive'&&v.effect===effect);
   return s?(book.skills[s.id]||0)*(s.bonus??s.power??0):0;
 }
-export function skillMotion(s:SkillDefinition,book:PlayerLoadout,air:boolean):Motion{
+// The opening dash locks one real lane on its paid edge, not a target lock.
+export const ashStepLane=(id:string,z:number,x:number,y:number)=>id==='ashen_step'&&z===0&&!x?Math.sign(y):0;
+export function skillMotion(s:SkillDefinition,book:PlayerLoadout,air:boolean,cutLane=0):Motion{
   const effect=s.effect,id=s.id,haste=1-clamp(passive(book,'castHaste'),0,.40);
   const heavy=['meteor','beam','ultimate','plunge'].includes(effect)||s.style==='meteor';
   const m=castMotion(id,s.name,effect==='blink'?.046:effect==='ward'?.07:heavy?.20:.102,.086,heavy?.25:.17);
@@ -23,7 +25,10 @@ export function skillMotion(s:SkillDefinition,book:PlayerLoadout,air:boolean):Mo
     if(effect==='thrust'){m.reach=122;m.active=.25;}
     m.launch=s.launch;m.knock=58;
   }
-  if(effect==='dash'){m.startup=.06;m.active=.245;m.recovery=.13;m.travel=s.distance??252;}
+  if(effect==='dash'){
+    m.startup=.06;m.active=.245;m.recovery=.13;m.travel=s.distance??252;
+    if(cutLane&&id==='ashen_step'){m.travel=Math.min(m.travel,192);m.name='斜掠步';}
+  }
   if(effect==='spin'){m.startup=.08;m.active=(s.duration??.85)-m.startup;m.recovery=.12;}
   if(effect==='counter'){m.startup=.045;m.active=s.duration??.9;m.recovery=.17;}
   if(effect==='beam'){m.startup=.30;m.active=.16;}
@@ -98,6 +103,27 @@ export function releaseArt(arena:Arena,fx:Effects,a:Action,book:PlayerLoadout):v
     p.invulnerable=Math.max(p.invulnerable,s.invulnerable??.20);
     arena.emit('action',{...pos,actorId:p.uid,moveId:s.id,phase:'blink',targetX:p.x,targetY:p.y,element,
       ...(s.id==='rime_step'?{kind:'frost-step',radius:r,duration:.26,dir,data:{targetZ:p.z}}:{})});
+    if(s.id==='rime_step'&&a.chargeX&&!a.chargeY&&a.start.z===0&&pos.z===0&&
+      Math.abs(p.x-pos.x)>=70&&(pos.x-a.start.x)*a.chargeX>=6){
+      // Actually walk into the blink through its windup to stake the frost
+      // on a charge in flight. Sideways and taps keep the landing circle.
+      // No extra pulse, draw-stage hit, or match from outside the path.
+      const from={...pos,z:23},to={...foot(p),z:23};
+      const crossed=arena.enemies.filter(e=>!e.dead&&!e.boss&&!e.elite&&!e.statuses.anchor&&e.z<=32&&
+        e.action?.kind==='charge'&&e.action.phase==='active'&&laneDistance(e,p)>r+8)
+        .map(e=>({e,t:shotEntry(from,to,e,0)}))
+        .filter(q=>q.t>.12&&q.t<.89).sort((a,b)=>a.t-b.t);
+      for(const {e,t} of crossed){
+        const point=between(from,to,t),rush=e.action!;
+        const stillOwed=Math.max(0,rush.duration-rush.elapsed);
+        if(!arena.hit(e,{...hit,point,dir:direction(e.x-pos.x,dir)}))continue;
+        // A stopped charge is not a shortcut around its own recovery.
+        // Reuse only the time it owed, not an additive stun or damage.
+        if(!e.dead&&e.action!==rush)e.stagger=Math.max(e.stagger,stillOwed);
+        arena.emit('action',{...point,actorId:p.uid,targetId:e.uid,moveId:s.id,phase:'mirror-cross',kind:'frost-step',dir,element});
+        return;
+      }
+    }
     fx.radial(p.x,p.y,r,145,hit);return;
   }
   if(s.id==='ember_orb'&&a.chargeY&&!a.chargeX){
