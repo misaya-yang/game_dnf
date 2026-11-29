@@ -3,7 +3,7 @@ import {runtime,type UiState} from '../game/Runtime';
 import {content} from '../data/content';
 import type {SkillDefinition} from '../shared/types';
 import {Icon} from './components';
-import {skillReadout,skillLaneHint} from './skillReadout';
+import {skillReadout,skillLaneHint,touchLaneSummary} from './skillReadout';
 
 const slots=['Q','E','R','F','C','V'];
 
@@ -31,7 +31,7 @@ function SkillSlot({label,index,skill,readout,laneHint,fastTouch}:{label:string;
  return <button type="button" className={'hot-slot '+(skill?'':'empty')} data-skill-state={readout?.state}
    onPointerDown={fastTouch?down:undefined} onClick={click}
    title={text??skill?.description??'学习传承后自由装配'} aria-description={text} aria-label={label+' '+(skill?.name||'空技能槽')}>
-   <kbd>{label}</kbd>{laneHint&&!fastTouch&&<span className="slot-lane-mark" aria-hidden="true">↕</span>}{skill?<Icon id={skill.id}/>:<span className="empty-glyph">◇</span>}{readout&&<span className="slot-readout" aria-hidden="true">{readout.label}</span>}<span className="slot-title">{skill?.name||'空槽'}</span>
+   <kbd>{label}</kbd>{laneHint&&<span className="slot-lane-mark" aria-hidden="true">{laneHint.mark}</span>}{skill?<Icon id={skill.id}/>:<span className="empty-glyph">◇</span>}{readout&&<span className="slot-readout" aria-hidden="true">{readout.label}</span>}<span className="slot-title">{skill?.name||'空槽'}</span>
  </button>;
 }
 
@@ -42,10 +42,10 @@ export function CombatHotbar({view,touch=false}:{view:UiState;touch?:boolean}){
   const id=book.equipped[i],skill=id?content.skills[id]:null;
   return {key,skill,hint:inCombat&&skill?skillLaneHint(skill,key,touch):null};
  });
- const touchLane=combatTouch&&view.focused&&!view.panels.length?equipped.find(({hint})=>hint)?.hint:null;
+ const touchLane=combatTouch&&view.focused&&!view.panels.length?touchLaneSummary(equipped.map(({hint})=>hint)):null;
  return <div className={'hotbar'+(touch?' touch-hotbar':'')}>
   <button className="flask-slot" onClick={()=>runtime.heal()} aria-label="使用圣露瓶"><kbd>H</kbd><img src="assets/icon-flask.webp" alt=""/><b>{p.flasks} / {s.maxFlasks}</b></button><span className="hotbar-divider"/>
   {equipped.map(({key,skill,hint},i)=><SkillSlot key={key} label={key} index={i} skill={skill} readout={skill?skillReadout(skill,p):null} laneHint={hint} fastTouch={combatTouch&&!!skill}/>)}
-  {touchLane&&<span className="hotbar-lane-note" aria-hidden="true">{touchLane.note}</span>}
+  {touchLane&&<span className="hotbar-lane-note" aria-hidden="true">{touchLane}</span>}
  </div>;
 }

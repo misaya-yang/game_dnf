@@ -84,6 +84,10 @@ export class Soundscape{
         this.rustle(1650,550,.086,.15);this.note(510,295,.102,.068,'triangle');
       }
       else if(e.type==='kill'||e.type==='player-death'){this.note(e.type==='kill'?130:212,31,e.type==='kill'?.20:.7,.08);}
+      else if(e.type==='action'&&e.phase==='intercept'&&e.kind==='bolt-cover'){
+        // The arrow has actually hit a cleaver: short wooden snap followed by steel.
+        this.rustle(2870,1160,.078,.125);this.note(752,502,.10,.062,'triangle');
+      }
       else if(e.type==='action'&&e.phase==='intercept'&&e.kind==='bow-cut'){
         // An interrupted bow makes a dry, local string crack, not another thunder burst.
         this.rustle(3150,850,.066,.105);this.note(530,158,.08,.046,'triangle');

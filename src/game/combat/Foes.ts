@@ -5,7 +5,7 @@ import {EnemyDirector} from '../ai/EnemyDirector';
 import {capsLegacyFirstChapterCharge,clampLegacyWarningToRoomWall,insideMarkedGroundLane,isLaneRush,laneRushContact,planLaneRush,type LaneRush} from '../ai/charges';
 import {aftershockTimeline,ritualTimeline} from '../ai/rituals';
 import {Effects,shotVelocity,type ShotOptions} from './Effects';
-import {foeReleaseSocket} from '../animation/foeRig';
+import {foeClip,foeModel,foeReleaseSocket,monsterId,nativeFoe} from '../animation/foeRig';
 import {body,laneDistance,shotGroundExtents} from './collision';
 import {ENEMY_NOVA_HALF_BAND,slamWarningAxes} from './groundGeometry';
 import {actorBase,direction,foot,pose,type Arena,type Hit} from './model';
@@ -13,6 +13,20 @@ import {clamp} from './motions';
 
 interface Attack {spec:EnemyAttackSpec; age:number; start:Vec3; target:Vec3; dir:Direction; fired:boolean; contacts:Set<number>; active:boolean; landed:boolean; opening:boolean;rush?:LaneRush;laneEnd?:Pick<Vec3,'x'|'y'>;bolts?:ShotOptions[]}
 const DEFAULT_SLAM_RADIUS=95;
+/** The painted axe interrupts an arrow, not an invisible inflated body box. */
+function cleaverArrowEntry(e:ActorViewState,from:Vec3,to:Vec3,r:number){
+  const m=foeModel(e,foeClip(e,nativeFoe(e)??monsterId(e)),0),dir=(e.action?.dir??e.dir)*m.facing,
+    [hx,hz]=[e.x+(m.hand[0]-m.origin[0])*m.scale*dir,e.z+(m.origin[1]-m.hand[1])*m.scale],
+    dx=(m.tip[0]-m.hand[0])*m.scale*dir,dz=(m.hand[1]-m.tip[1])*m.scale,len=dx*dx+dz*dz;
+  const n=Math.max(1,Math.ceil(Math.hypot(to.x-from.x,(to.y-from.y)*1.65,to.z-from.z)/2));
+  for(let i=0;i<=n;i++){
+    const f=i/n,x=from.x+(to.x-from.x)*f-hx,y=(from.y+(to.y-from.y)*f-e.y)*1.65,z=from.z+(to.z-from.z)*f-hz;
+    const u=clamp((x*dx+z*dz)/Math.max(.001,len),0,1);
+    if(Math.hypot(x-u*dx,y,z-u*dz)<=r)return f;
+  }
+  return Infinity;
+}
+
 export class Foes {
   readonly defs=new Map<string,BossDefinition>();private attacks=new Map<string,Attack>();
   private director:EnemyDirector;private serial=0;private nextFootstep=0;
@@ -142,9 +156,22 @@ export class Foes {
     if(s.kind==='bolt'){
       const socket=foeReleaseSocket(a,s.id,s.kind),origin={x:a.x+m.dir*socket.x,y:a.y,z:a.z+socket.z};
       const aim={...m.target,z:58},speed=s.speed??410,count=s.projectiles??1,range=s.range+180;
+      // The kiln's heavy ashbone cleaver can get in the way of an already
+      // committed shot. Idle bodies are not portable shields in every room.
+      const kilnCover=s.id==='cinderbow-0'&&a.uid==='kiln/mob1'&&!this.config.training?{
+        targets:()=>this.arena.enemies.filter(e=>!e.dead&&e.uid.startsWith('kiln/')&&e.definitionId==='ashbone'
+          &&e.action?.id==='ashbone-0'&&e.action.phase==='active'),
+        entry:cleaverArrowEntry,
+        contact:(e:ActorViewState,point:Vec3)=>{
+          this.interrupt(e);e.stagger=Math.max(e.stagger,.43);e.hitFlash=.075;
+          this.arena.emit('action',{...point,actorId:a.uid,targetId:e.uid,moveId:s.id,phase:'intercept',kind:'bolt-cover',element:'physical',dir:m.dir});
+          this.arena.emit('message',{...foot(e),actorId:e.uid,moveId:s.id,text:'柴刀挡箭 · 亡卒失势'});
+        },
+      }:undefined;
+
       m.bolts=Array.from({length:count},(_,i)=>({
         kind:'enemy-bolt',origin,aim,face:m.dir,speed,range,radius:12,
-        spread:(i-(count-1)/2)*(s.spread??.15)*speed,color:a.color,hit:this.enemyHit(a,m)
+        spread:(i-(count-1)/2)*(s.spread??.15)*speed,color:a.color,hit:this.enemyHit(a,m),cover:kilnCover
       }));
       const harpoon=s.id==='harpooner-0',boltBirth=harpoon?tick:0;
       for(const shot of m.bolts){

@@ -8,6 +8,7 @@ export interface ShotOptions {
   kind:string; origin:Vec3; face:Direction; speed:number; range:number; radius:number; pierce?:number;
   target?:ActorViewState; aim?:Vec3; cruiseZ?:number; spread?:number; homing?:boolean; returning?:boolean; recallOnly?:boolean;
   splash?:number; color?:string; manualLane?:true; hit:Hit; alreadyHit?:string;
+  cover?:{targets:()=>ActorViewState[]; entry:(e:ActorViewState,from:Vec3,to:Vec3,r:number)=>number; contact:(e:ActorViewState,point:Vec3)=>void};
 }
 export function shotVelocity(s:ShotOptions){
   const focus=s.aim??(s.target?{x:s.target.x,y:s.target.y,z:s.target.z+52}:undefined);
@@ -88,12 +89,15 @@ export class Effects {
       const flight=Math.max(0,Math.min(dt,b.life));b.x+=b.vx*flight;b.y+=b.vy*flight;b.z+=shot.vz*flight;b.life-=dt;
       if(!target&&!shot.back&&s.cruiseZ!==undefined&&(s.cruiseZ-from.z)*(s.cruiseZ-b.z)<=0){b.z=s.cruiseZ;shot.vz=0;}
       b.rotation=Math.atan2(b.vy-(flight>0?(b.z-from.z)/flight:0),b.vx);
-      const candidates=s.hit.attacker.team==='player'?this.arena.enemies:[this.arena.player];
+      const candidates=s.hit.attacker.team==='player'?this.arena.enemies:[this.arena.player,...(s.cover?.targets()??[])];
       if(!shot.back||!s.recallOnly){
-        const contacts=candidates.filter(e=>!e.dead&&!shot.seen.has(e.uid)).map(e=>({e,t:shotEntry(from,b,e,b.radius)}))
+        const contacts=candidates.filter(e=>!e.dead&&!shot.seen.has(e.uid)).map(e=>({e,t:s.cover&&e.team===s.hit.attacker.team?s.cover.entry(e,from,b,b.radius):shotEntry(from,b,e,b.radius)}))
           .filter(v=>Number.isFinite(v.t)).sort((a,c)=>a.t-c.t);
         for(const {e,t} of contacts){
           const point={x:from.x+(b.x-from.x)*t,y:from.y+(b.y-from.y)*t,z:from.z+(b.z-from.z)*t};
+          // A projectile can carry an authored cover rule. Its same swept
+          // contact order still decides whether the fighter or the cover is hit first.
+          if(s.cover&&e.team===s.hit.attacker.team){s.cover.contact(e,point);Object.assign(b,point);b.life=0;break;}
           const landed=this.arena.hit(e,{...s.hit,point,dir:b.dir,amount:s.hit.amount*(shot.back?.78:1)});
           if(!landed)continue;
           shot.seen.add(e.uid);

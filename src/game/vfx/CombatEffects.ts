@@ -62,6 +62,7 @@ export class CombatEffects{
   private fields=new Map<number,Phaser.GameObjects.Image[]>();
   private trapBursts:TrapBurst[]=[];
   private cleanEvade:{x:number;y:number;age:number;dir:number}|undefined;
+  private arrowClash:{x:number;y:number;age:number;dir:number}|undefined;
   private stamps:Stamp[]=[];private arcs:Arc[]=[];private dashContacts:Array<{shape:BladeContactSweep;age:number}>=[];private free:Phaser.GameObjects.Image[]=[];
   private latest:CombatSnapshot|undefined;
   constructor(private scene:Phaser.Scene,private settings:VisualSettings){
@@ -121,6 +122,8 @@ export class CombatEffects{
       }
       if(e.type==='action'&&e.actorId==='player'&&e.phase==='evade'&&(e.moveId==='dodge'||e.moveId==='mage_blink'))
         this.cleanEvade={x,y,age:0,dir};
+      if(e.type==='action'&&e.phase==='intercept'&&e.kind==='bolt-cover')
+        this.arrowClash={x,y:py,age:0,dir};
       if(!this.settings.effects){
         // Preserve only the tactical result of this truly triggered trap, not
         // the optional stock burst art. An expired/failed trap emits nothing.
@@ -515,6 +518,17 @@ export class CombatEffects{
     this.drawTrapBursts(dt);
     // The opening is earned by the precise overlap of evade and enemy contact.
     // A pair of short foot-level cuts reads as confirmation, never as safe ground.
+    const clash=this.arrowClash;
+    if(clash){
+      const u=clash.age/.13;
+      if(u>=1)this.arrowClash=undefined;
+      else{
+        const {x,y,dir}=clash,r=5+8*u,alpha=(1-u)*(this.settings.reducedFlash?.58:.83);
+        this.ink.lineStyle(1.9,0xe9b872,alpha).lineBetween(x,y,x-dir*r,y-r*.56);
+        this.ink.lineStyle(1.2,0xf7e1a3,alpha).lineBetween(x+dir*2,y+1,x-dir*r*.65,y+r*.52);
+        clash.age+=dt;
+      }
+    }
     const evade=this.cleanEvade;
     if(evade){
       const u=evade.age/.19;
@@ -591,7 +605,7 @@ export class CombatEffects{
   destroy():void{
     for(const item of this.shots.values())item.im.destroy();for(const items of this.fields.values())for(const im of items)im.destroy();
     for(const s of this.stamps)s.image.destroy();for(const im of this.free)im.destroy();
-    this.shots.clear();this.fields.clear();this.trapBursts.length=0;this.cleanEvade=undefined;this.bladeHistory=undefined;this.free=[];this.stamps=[];this.arcs=[];this.latest=undefined;
+    this.shots.clear();this.fields.clear();this.trapBursts.length=0;this.cleanEvade=undefined;this.arrowClash=undefined;this.bladeHistory=undefined;this.free=[];this.stamps=[];this.arcs=[];this.latest=undefined;
     if(this.quad){
       // Phaser 4.2 releases the Shader object and keeps this per-quad vertex
       // buffer and VAOs in renderer registries. The compiled program is shared.

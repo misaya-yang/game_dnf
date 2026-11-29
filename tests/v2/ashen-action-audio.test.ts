@@ -95,3 +95,15 @@ it('斜切与手动火弹只在真实出手时给各自声音，普通弹和静�
  sound.consume([{...fire,time:8,data:{manualLane:true}}],{...low,muted:true});
  expect(note.mock.calls.length).toBe(4);
 });
+
+it('柴刀确实撞箭才响在场木裂与刀鸣，和玩家破弓不复用',()=>{
+ const {sound,note,cloth}=probe();
+ const cut:CombatEvent={id:98,type:'action',time:5,actorId:'kiln/mob1',targetId:'kiln/mob0',kind:'bolt-cover',phase:'intercept',moveId:'cinderbow-0',element:'physical'};
+ sound.consume([{...cut,phase:'strike'}],low);
+ const n=note.mock.calls.length;
+ sound.consume([cut],low);
+ expect(note.mock.calls.slice(n)).toEqual([[752,502,.10,.062,'triangle']]);
+ expect(cloth).toHaveBeenLastCalledWith(2870,1160,.078,.125);
+ sound.consume([{...cut,time:6}],{...low,muted:true});
+ expect(note.mock.calls.length).toBe(n+1);
+});

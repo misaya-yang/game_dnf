@@ -20,12 +20,33 @@ export function skillReadout(skill:SkillDefinition,player:Vitals){
  return null;
 }
 
-/** Read the equipped skill, never assume the default Q/F binding. */
-export function skillLaneHint(skill:Pick<SkillDefinition,'id'|'name'>,key:string,touch:boolean){
+type Axis='depth'|'toward';
+type LaneHint={axis:Axis;mark:'↕'|'↔';compact:string;note:string;description:string};
+
+/** Read the equipped skill, never assume its default Q/E/R/F binding. */
+export function skillLaneHint(skill:Pick<SkillDefinition,'id'|'name'>,key:string,touch:boolean):LaneHint|null{
  const hint=skill.id==='reed_wave'?{short:'斜切邻线',effect:'斜切邻线，距离较短，只打首敌'}
-  :skill.id==='cinder_bolt'?{short:'手动斜射',effect:'手动斜射，不借近敌瞄准'}:null;
+  :skill.id==='cinder_bolt'?{short:'手动斜射',effect:'手动斜射，不借近敌瞄准'}
+  :skill.id==='sky_break'?{short:'跨步挑月',effect:'跨一步再挑，真挑起敌人才追身升空'}
+  :skill.id==='spark_chain'?{short:'优先截弓',effect:'站在拉弓预警线上时优先尝试截弓，不先借霜标传导'}:null;
  if(!hint)return null;
- const note='只按住 ↑ 或 ↓，再点「'+skill.name+'」'+hint.short;
- const chord=touch?'只按住 ↑ 或 ↓，再点本技能':'只按住 W 或 S（也可用 ↑ 或 ↓），再按 '+key;
- return {note,description:chord+'：'+hint.effect} as const;
+ const grounded=skill.id==='sky_break'?'在地面':'',toward=skill.id==='spark_chain',axis=toward?'toward':'depth';
+ const arrows=toward?'朝弓手的 ← 或 →':'↑ 或 ↓';
+ const keys=toward?'朝弓手的 A 或 D（也可用 ← 或 →）':'W 或 S（也可用 ↑ 或 ↓）';
+ const hold=grounded+'只按住'+(toward?'':' ');
+ const note=hold+arrows+'，再点「'+skill.name+'」'+hint.short;
+ const chord=hold+(touch?arrows+'，再点本技能':keys+'，再按 '+key);
+ return {axis,mark:toward?'↔':'↕',note,description:chord+'：'+hint.effect,
+  compact:skill.name+(grounded?'（地面）':toward?'（朝弓手）':'')};
+}
+
+/** One passive line above the touch bar, not one floating overlay per slot. */
+export function touchLaneSummary(hints:readonly (LaneHint|null)[]){
+ const active=hints.filter((h):h is LaneHint=>!!h);
+ if(active.length<=1)return active[0]?.note??null;
+ const groups=(['depth','toward'] as const).flatMap(axis=>{
+  const arts=active.filter(h=>h.axis===axis);
+  return arts.length?[arts[0].mark+' '+arts.map(h=>h.compact).join('／')]:[];
+ });
+ return '只按住一个方向，再点：'+groups.join(' · ');
 }
