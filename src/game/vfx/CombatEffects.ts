@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import type { ActorViewState, BladeContactSweep, CombatEvent, CombatSnapshot, ProjectileViewState, VisualSettings, ZoneViewState } from '../../shared/types';
 import {herlKnot} from './herlKnot';
+import {herlPulseReceipt,herlRupturedRoots,isHerlKnotMark,isHerlRitualGround,type HerlPulse} from './herlRitualGround';
 import {drawIceMirrorShell,iceMirrorAbsorbTime,isIceMirrorShell} from './iceMirrorShell';
 import {firstGuardCatchEdge,firstGuardReceipt,type FirstGuardReceipt} from './firstGuardCatch';
 import {drawLiveStarterWave} from './starterSwordSignatures';
@@ -15,7 +16,7 @@ import {cleanNormalContact,contactRays,normalBladeStrip,type SteelContact} from 
 import {mirrorCrossEdges,mirrorCrossInk,quietFrostEdges,quietFrostReceipt,type MirrorCrossInk,type QuietFrostStep} from './quietFrostStep';
 import {cinderSettleDust,footworkStrokes,frostSolePrint,SwordBrakePrint,type GroundPrint} from './skillFootwork';
 import { actorGeometry,actorHand } from '../animation/ActorView';
-import {cinderArrowInView,cinderBowBash,cinderBowPrep,needsCinderBowBash,needsCinderBowPrep} from './cinderBowPrep';
+import {cinderArrowInView,cinderBowBash,cinderBowPrep,needsCinderBowBash,needsCinderBowPrep,occludedKilnArrow} from './cinderBowPrep';
 import { bladeForMove } from '../animation/blades';
 import {currentBellDanger,isBellDanger} from './bellWarning';
 import {expandingNovaWarningAxes,GROUND_DEPTH_SCALE,slamWarningAxes} from '../combat/groundGeometry';
@@ -91,6 +92,7 @@ export class CombatEffects{
   private starterSword=new StarterSwordPass();
   private starterMage=new StarterMageSignatures();
   private mirrorCaughtAt?:number;
+  private herlPulse?:HerlPulse;
   private firstGuard?:FirstGuardReceipt;
   private ground:Phaser.GameObjects.Graphics;
   private ink:Phaser.GameObjects.Graphics;
@@ -168,6 +170,7 @@ export class CombatEffects{
         const amount=cap(e.amount??(h?5:2),.8,8);
         this.scene.cameras.main.shake((e.duration||.07)*1000,new Phaser.Math.Vector2(amount/2200,amount/5700),true);
       }
+      const rupture=herlPulseReceipt(e);if(rupture)this.herlPulse=rupture;
       const mirrorCatch=iceMirrorAbsorbTime(e,this.latest?.player);
       if(mirrorCatch!==undefined){this.mirrorCaughtAt=mirrorCatch;continue;}
       if(e.type==='parry'&&actorHand(this.scene,e.actorId)){
@@ -428,6 +431,19 @@ export class CombatEffects{
     item.im.setPosition(x,y).setDisplaySize(size,wave?size*1.30:blade?size*.53:orb?size:size*.71)
       .setRotation(angle+(mat===4?-.76:wave?-.10:0)).setDepth(1000+b.y+.3).setVisible(enemy||this.settings.effects).setAlpha(1);
     if(enemy)item.im.setTint(0xffb69f);
+    const frame=this.latest;
+    if(enemy&&b.owner==='kiln/mob1'&&frame&&!frame.training&&
+       !frame.zones.some(z=>z.owner===b.owner&&z.kind==='tell-bolt'&&z.active)){
+      // After the short bow tell ends the projectile can still be in flight
+      // behind a closer silhouette. Keep its tiny moving steel edge, even in
+      // low FX, not a line on the floor or a duplicate uncovered arrow.
+      const edge=occludedKilnArrow(b,[frame.player,...frame.enemies],id=>actorGeometry(this.scene,id),
+        this.scene?.cameras?.main?.worldView);
+      if(edge)for(const path of edge){
+        light(this.ink,path,2.7,0x422f24,.91);
+        light(this.ink,path,1.40,0xf3d29c,this.settings.reducedFlash?.79:.91);
+      }
+    }
     if(!this.settings.effects)return;
     const point={x,y};if(dt>0&&(!item.history.length||Math.hypot(x-item.history.at(-1)!.x,y-item.history.at(-1)!.y)>5)){
       item.history.push(point);if(item.history.length>7)item.history.shift();
@@ -455,6 +471,25 @@ export class CombatEffects{
     const bow=owner&&(kind==='tell-bolt'&&needsCinderBowPrep(owner)||kind==='tell-melee'&&needsCinderBowBash(owner));
     const frame=this.latest,view=this.scene?.cameras?.main?.worldView;
     if(isRinglessEcho(z,owner))return;
+    if(isHerlKnotMark(z,owner))return;
+    if(isHerlRitualGround(z,owner)){
+      if(z.life<=0||z.delay>1.65)return;
+      const g=this.warning,due=cap(1-z.delay/1.65),soil=frame&&herlRupturedRoots(z,this.herlPulse,frame.time);
+      // One simultaneous ground break, not a second advancing danger band.
+      // Give it the exact outer ellipse at every warning distance.
+      const opacity=soil?(.48+.38*soil.alpha):.62+.28*due;
+      g.lineStyle(4.3,0x382720,.88*opacity).strokeEllipse(z.x,z.y,z.radius*2,z.depth*2);
+      g.lineStyle(1.9+due*.30,0xe9a175,opacity).strokeEllipse(z.x,z.y,z.radius*2,z.depth*2);
+      if(soil){
+        const soft=(this.settings.reducedFlash||!this.settings.effects)?.77:1;
+        for(const root of soil.roots){
+          this.ground.fillStyle(0x3c2720,.88*soil.alpha*soft);
+          polygon(this.ground,root.shape);
+          light(this.ground,root.vein,1.4,0xc98259,.92*soil.alpha*soft);
+        }
+      }
+      return;
+    }
     if(bow?this.cinderBowCue(owner):!showEnemyFloorTell(z,owner,actorHand(this.scene,z.owner),view))return;
     if(frame&&kind==='tell-bolt'&&owner?.action?.id==='cinderbow-0'&&owner.action.phase==='active'&&
       frame.projectiles.some(b=>b.owner===owner.uid&&cinderArrowInView(b,[frame.player,...frame.enemies],
@@ -954,7 +989,7 @@ export class CombatEffects{
     if(dt>0)this.emit.preUpdate(frame.time*1000,dt*1000);
   }
   destroy():void{
-    this.starterSword?.clear();this.starterMage?.clear();this.depthDash?.clear();this.swordBrake?.clear();this.swordSole=undefined;this.frostSole=undefined;this.steelContacts=undefined;this.starterContacts=undefined;this.mirrorCaughtAt=undefined;this.firstGuard=undefined;this.quietStep=undefined;this.crossInk=undefined;
+    this.starterSword?.clear();this.starterMage?.clear();this.depthDash?.clear();this.swordBrake?.clear();this.swordSole=undefined;this.frostSole=undefined;this.steelContacts=undefined;this.starterContacts=undefined;this.mirrorCaughtAt=undefined;this.firstGuard=undefined;this.herlPulse=undefined;this.quietStep=undefined;this.crossInk=undefined;
     for(const item of this.shots.values())item.im.destroy();for(const items of this.fields.values())for(const im of items)im.destroy();
     for(const s of this.stamps)s.image.destroy();for(const im of this.free)im.destroy();
     this.shots.clear();this.fields.clear();this.trapBursts.length=0;this.iceBreaks=undefined;this.cleanEvade=undefined;this.arrowClash=undefined;this.bladeHistory=undefined;this.free=[];this.stamps=[];this.arcs=[];this.latest=undefined;

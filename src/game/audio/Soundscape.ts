@@ -33,6 +33,9 @@ const frostRankOpening=(e:CombatEvent)=>frostRanks(e)&&e.type==='action'&&e.kind
 const frostRankLine=(e:CombatEvent)=>frostRanks(e)&&e.type==='zone'&&e.kind==='ritual-line'&&e.phase==='pulse';
 const ringlessEcho=(e:CombatEvent)=>e.actorId==='chief/chief'&&e.moveId==='ringless-rite';
 const echoDescent=(e:CombatEvent)=>ringlessEcho(e)&&e.type==='zone'&&e.kind==='ritual-circle'&&e.phase==='pulse';
+const herlRite=(e:CombatEvent)=>e.actorId==='chief/chief'&&e.moveId==='rootwarden-rite';
+const herlKnotBirth=(e:CombatEvent)=>herlRite(e)&&e.type==='zone'&&e.kind==='ritual-anchor'&&e.phase==='mark';
+const herlGroundSurge=(e:CombatEvent)=>herlRite(e)&&e.type==='zone'&&e.kind==='ritual-circle'&&e.phase==='pulse';
 const committedSwallow=(e:CombatEvent)=>e.type==='projectile'&&e.actorId==='player'
   &&e.moveId==='swallow_blades'&&e.kind==='blades'&&e.data?.committedReturn===true;
 const starterEmber=(e:CombatEvent)=>e.actorId==='player'&&e.element==='fire'&&e.kind==='bolt'
@@ -142,7 +145,7 @@ export class Soundscape{
     let playerBreaks:Map<string,CombatEvent>|undefined,tideFinals:Set<string>|undefined,swallowOutbound:Set<number>|undefined;
     let routineOwners:Map<number,Set<string>>|undefined,playerContact:Set<number>|undefined;
     for(const e of events){
-      if(routineBeat(e)||kilnArrow(e)||frozenStarBeat(e)||echoDescent(e)){
+      if(routineBeat(e)||kilnArrow(e)||frozenStarBeat(e)||echoDescent(e)||herlKnotBirth(e)||herlGroundSurge(e)){
         routineOwners??=new Map();let owners=routineOwners.get(e.time);
         if(!owners){owners=new Set();routineOwners.set(e.time,owners);}
         owners.add(e.actorId!);
@@ -166,6 +169,10 @@ export class Soundscape{
       // Committing the echo sequence does not put the blade in its first
       // remembered footprint yet. Its actual ground pulse owns that sound.
       if(ringlessEcho(event)&&event.type==='action'&&event.kind==='ritual'&&event.phase==='strike')continue;
+      // Neither the knot field's activation nor lifetime cleanup is a
+      // physical strike. The cast pose likewise does not split the ground.
+      if(herlRite(event)&&(event.type==='action'&&event.kind==='ritual'&&event.phase==='strike'
+        ||event.type==='zone'&&event.phase==='pulse'&&(event.kind==='ritual-anchor'||event.kind==='anchor-life')))continue;
       // These held poses already have a real strike edge: the floor outline
       // must not add a second, indistinguishable swing.
       if(event.type==='zone'&&routineTell(event))continue;
@@ -382,6 +389,22 @@ export class Soundscape{
             this.rustle(970,175,.34,.23);this.note(83,38,.26,.115,'triangle');
           }else{
             this.rustle(3060,1290,.102,.145);this.note(343,189,.13,.073,'sine');
+          }
+        }
+      }
+      else if(herlKnotBirth(e)||herlGroundSurge(e)){
+        if(e.x!==undefined&&e.y!==undefined&&Number.isFinite(e.x)&&Number.isFinite(e.y)){
+          const [pan,level]=fromListener(e,listener),gain=level*threatGain(e.time);
+          if(herlKnotBirth(e)){
+            // Wood sprouting at the actual hittable knot, not a warning at
+            // the boss and not a promise that the later attack will happen.
+            if(events.some(w=>herlRite(w)&&w.time===e.time&&w.type==='action'
+              &&w.kind==='ritual'&&w.phase==='windup'))this.rustle(875,232,.142,.107*gain,1.29,pan);
+          }else{
+            // The real rupture tears dirt at the ritual center. Healing from
+            // the root and any actual wound retain their separate old mix.
+            this.rustle(2865,815,.115,.134*gain,.86,pan);
+            this.rustle(510,118,.185,.095*gain,.68,pan*.78);
           }
         }
       }

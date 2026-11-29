@@ -54,14 +54,33 @@ export function cinderBowPrep(a:ActorViewState,g:Readonly<ActorGeometry>|undefin
     alpha:(isDrawn?.57+.25*progress:.48+.32*progress)*(reduced?.84:1)};
 }
 
+const arrowPoint=(b:ProjectileViewState,view:EnemyTellViewport|undefined):XY|undefined=>{
+  if(!view||b.kind!=='enemy-bolt'||b.team!=='enemy'||b.life<=0)return;
+  const x=b.x,y=b.y-b.z;
+  if(x>=view.left+4&&x<=view.right-4&&y>=view.top+4&&y<=view.bottom-4)return {x,y};
+};
+const arrowCovered=(b:ProjectileViewState,p:XY,blockers:readonly ActorViewState[],
+  geometry:(id:string)=>Readonly<ActorGeometry>|undefined)=>
+  blockers.some(a=>!a.dead&&a.y>=b.y+.3&&behindBlocker(p,a,geometry(a.uid)));
+
 /** A genuinely fired arrow uses its live sprite, not the old prelaunch
  * paint that can outlast its release. Fall back if that body is hidden. */
 export function cinderArrowInView(b:ProjectileViewState,blockers:readonly ActorViewState[],
   geometry:(id:string)=>Readonly<ActorGeometry>|undefined,view:EnemyTellViewport|undefined):boolean {
-  if(!view||b.kind!=='enemy-bolt'||b.team!=='enemy'||b.life<=0)return false;
-  const x=b.x,y=b.y-b.z;
-  if(x<view.left+4||x>view.right-4||y<view.top+4||y>view.bottom-4)return false;
-  return !blockers.some(a=>!a.dead&&a.y>=b.y+.3&&behindBlocker({x,y},a,geometry(a.uid)));
+  const p=arrowPoint(b,view);
+  return !!p&&!arrowCovered(b,p,blockers,geometry);
+}
+
+/** Keep just the hidden, live arrowhead readable over a nearer body. This
+ * is mounted on the actual projectile, never its intended or future path. */
+export function occludedKilnArrow(b:ProjectileViewState,blockers:readonly ActorViewState[],
+  geometry:(id:string)=>Readonly<ActorGeometry>|undefined,view:EnemyTellViewport|undefined):readonly XY[][]|undefined {
+  if(b.owner!=='kiln/mob1')return;
+  const p=arrowPoint(b,view);
+  if(!p||!arrowCovered(b,p,blockers,geometry))return;
+  const angle=b.rotation??Math.atan2(b.vy,b.vx),u=Math.cos(angle),v=Math.sin(angle);
+  const at=(along:number,across=0)=>({x:p.x+u*along-v*across,y:p.y+v*along+u*across});
+  return [[at(-8),at(8)],[at(3,-2.7),at(8),at(3,2.7)]];
 }
 
 const bashLimbs:readonly (readonly (readonly Point[])[])[]=[
