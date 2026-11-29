@@ -874,7 +874,7 @@ export class CombatEffects{
       if(!traces.length&&frame.time>=sole.time)this[key]=undefined;
       else for(const mark of traces)light(this.ground,mark.points,mark.width,mark.color,mark.alpha);
     }
-    this.starterSword?.draw(this.ink,this.ground,frame.time,this.settings);
+    this.starterSword?.draw(this.ink,this.ground,frame.time,this.settings,runner);
     this.starterMage?.draw(this.ink,frame,this.settings);
     const starter=this.starterContacts;
     if(starter)for(let i=starter.length-1;i>=0;i--){

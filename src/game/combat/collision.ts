@@ -4,8 +4,10 @@ import {bladeKeys,bladeSample} from '../animation/weaponGeometry';
 import type {BladeShape,Motion} from './motions';
 
 type Blade=ReturnType<typeof bladeSample>;
-// The first active sample holds J6's last overhead prep; the next key cuts.
-export const finisherCut=bladeKeys('ground_6')[1];
+// The first authored sample holds the overhead load; the next key cuts.
+// Sharing a rig (e.g. riposte) does not make another move use this gate.
+const finisherCut=bladeKeys('ground_6')[1],neutralHeavyCut=bladeKeys('sword_heavy')[1];
+export const downstrokeCommit=(id:string)=>id==='ground_6'?finisherCut:id==='sword_heavy'?neutralHeavyCut:0;
 const legacyMoves:Record<BladeShape,string>={cut:'ground_1',back:'ground_2',thrust:'ground_3',rise:'ground_4',wheel:'ground_5',heavy:'sword_heavy',fall:'air_3'};
 /** Legacy preview entry point. Live combat asks for the move's painted pose by id. */
 export function bladeTrace(shape:BladeShape,_reach:number,t:number){return bladeSample(legacyMoves[shape],t);}
@@ -85,6 +87,7 @@ export function meleeContact(m:Motion,face:Direction,e:ActorViewState,from:Vec3,
   if(!m.blade&&m.id!=='ashen_step')return null;
   const lane=m.lane+(e.boss?12:0);
   if(e.y<Math.min(from.y,to.y)-lane||e.y>Math.max(from.y,to.y)+lane)return null;
+  const downstroke=downstrokeCommit(m.id);
   let t=start,previous=bladeSample(m.id,start),root=from;
   const rootAt=(v:number)=>end>start?between(from,to,(v-start)/(end-start)):to;
   for(const key of bladeKeys(m.id)){
@@ -92,10 +95,10 @@ export function meleeContact(m:Motion,face:Direction,e:ActorViewState,from:Vec3,
     const at=rootAt(key),next=bladeSample(m.id,key);
     // Hold the current painted blade up to the next key. Then sweep across the
     // discrete pose change exactly once, without advancing the contact clock.
-    const crossingFinisher=m.id==='ground_6'&&key===finisherCut;
+    const crossingDownstroke=downstroke>0&&key===downstroke;
     // Preserve the genuine moving arc, but don't hit on a parked hilt.
     // Where the downward painted segment itself hits, report that point.
-    const contact=crossingFinisher?sweptBlade(previous,next,at,at,face,e,lane,witness,true)
+    const contact=crossingDownstroke?sweptBlade(previous,next,at,at,face,e,lane,witness,true)
       :sweptBlade(previous,previous,root,at,face,e,lane,witness)??sweptBlade(previous,next,at,at,face,e,lane,witness);
     if(contact)return contact;
     previous=next;root=at;t=key;

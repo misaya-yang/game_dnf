@@ -4,7 +4,7 @@ import type {ActorViewState,ActorPose,BladeContactSweep,CombatCheckpoint,CombatC
 import {EMPTY_INPUT} from '../../shared/types';
 import {activeEnd,airChain,canCancel,castMotion,CHARGE_BRANCH_SECONDS,CHARGE_SECONDS,CHARGED_RATIO,clamp,forms,groundChain,lengthOf,rootAt,type Intent,type Motion} from './motions';
 import {actorBase,direction,foot,pose,type Action,type Arena,type Hit} from './model';
-import {between,body,meleeContact,finisherCut} from './collision';
+import {between,body,meleeContact,downstrokeCommit} from './collision';
 import {Effects} from './Effects';
 import {Foes} from './Foes';
 import {skillCost} from './skillCost';
@@ -740,9 +740,9 @@ export class CombatSystem implements CombatPort,Arena {
             phase:'imprint-pursuit',moveId:'pursuit',dir:a.direction});
         }
       }
-      // J6's visible overhead load is not a strike. Commit at its authored
-      // first descending key, without changing root or recovery clocks.
-      const strikeAge=m.id==='ground_6'?m.startup+m.active*finisherCut:m.startup;
+      // The overhead load is not a strike. J6 and the neutral heavy commit
+      // at their first descending key, without moving foot/recovery clocks.
+      const strikeAge=m.startup+m.active*downstrokeCommit(m.id);
       const due=a.age+.000001>=strikeAge&&(!m.landing||p.z<=0);
       if(due&&!a.released&&m.family!=='charge'){
         a.released=true;this.emit('action',{...foot(p),actorId:p.uid,moveId:m.id,phase:'strike',kind:a.spell?.effect??m.blade??m.family,

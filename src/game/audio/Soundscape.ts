@@ -36,6 +36,9 @@ const echoDescent=(e:CombatEvent)=>ringlessEcho(e)&&e.type==='zone'&&e.kind==='r
 const herlRite=(e:CombatEvent)=>e.actorId==='chief/chief'&&e.moveId==='rootwarden-rite';
 const herlKnotBirth=(e:CombatEvent)=>herlRite(e)&&e.type==='zone'&&e.kind==='ritual-anchor'&&e.phase==='mark';
 const herlGroundSurge=(e:CombatEvent)=>herlRite(e)&&e.type==='zone'&&e.kind==='ritual-circle'&&e.phase==='pulse';
+const shortSwordHeavy=(e:CombatEvent)=>e.actorId==='player'&&e.moveId==='sword_heavy'&&e.element==='sword';
+const shortHeavyContact=(e:CombatEvent)=>shortSwordHeavy(e)&&e.type==='hit'&&!!e.targetId&&e.targetId!=='player'
+  &&typeof e.amount==='number'&&e.amount>0&&Number.isFinite(e.amount)&&!e.data?.secondary;
 const committedSwallow=(e:CombatEvent)=>e.type==='projectile'&&e.actorId==='player'
   &&e.moveId==='swallow_blades'&&e.kind==='blades'&&e.data?.committedReturn===true;
 const starterEmber=(e:CombatEvent)=>e.actorId==='player'&&e.element==='fire'&&e.kind==='bolt'
@@ -222,6 +225,12 @@ export class Soundscape{
           this.rustle(2190,875,.065,.19);this.note(705,312,.074,.092,'triangle');
         }else if(bodyBlade&&e.moveId==='ground_6'){
           this.rustle(1200,206,.205,.255);this.note(117,38,.185,.126,'triangle');
+        }else if(shortHeavyContact(e)){
+          // The planted single cut bites close and settles quickly. Keep the
+          // target's armor and breakthrough already mixed above it.
+          const [pan,level]=fromListener(e,listener);
+          this.rustle(1185,461,.082,.171*level,1.12,pan);
+          this.note(228,69,.116,.101,'triangle',.009);
         }else{
           const heavy=e.heavy?.19:.115;this.rustle(e.heavy?1100:1730,e.heavy?190:470,heavy,e.heavy?.32:.23);
           this.note(e.heavy?114:156,e.heavy?35:61,heavy,.14);
@@ -511,6 +520,11 @@ export class Soundscape{
           // or canceled. This quiet return is not an impact or an opening.
           this.rustle(1025,500,.060,.044);
         }
+      }else if(shortSwordHeavy(e)&&e.type==='action'&&e.phase==='strike'&&e.kind==='heavy'&&e.heavy){
+        // Only the actual descending blade speaks. When the edge also finds a
+        // body this step, leave space for the honest contact, not a second blow.
+        const caught=events.some(h=>h.time===e.time&&shortHeavyContact(h)&&h.data?.impact!=='guard');
+        this.rustle(1665,548,.111,caught?.079:.129,1.48);
       }else if(e.type==='action'&&e.moveId!=='ember_hook'&&['active','release','strike'].includes(e.phase||'')){
         const finish=e.heavy;
         this.rustle(finish?1900:3400,finish?440:1110,finish?.19:.10,finish?.15:.10);

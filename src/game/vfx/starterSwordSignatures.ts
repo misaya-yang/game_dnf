@@ -42,7 +42,7 @@ export function starterSwordSignatureLife(e:CombatEvent):number{
   if(e.moveId==='reed_wave')return e.type==='projectile'&&e.phase==='release'?.25:0;
   if(e.type!=='action')return 0;
   if(e.moveId==='cinder_slash')return e.phase==='strike'?.36:0;
-  if(e.moveId==='sky_break')return e.phase==='strike'?.45:e.phase==='chase'?.22:0;
+  if(e.moveId==='sky_break')return e.phase==='strike'?.45:0;
   if(e.moveId==='ashen_step')return e.phase==='strike'?.35:e.phase==='volley'?.23:0;
   return 0;
 }
@@ -90,14 +90,6 @@ function cinder(air:G,floor:G,e:CombatEvent,u:number,a:number,h?:StarterSwordHan
  * a ground impact, or an airborne player. The actual self-launch is separate. */
 function sky(air:G,floor:G,e:CombatEvent,u:number,a:number,h?:StarterSwordHand){
   const p=base(e,h),{x,y,d,hx,hy}=p;
-  if(e.phase==='chase'){
-    const rise=ease(u),lo=pt(x+d*18,y-26),hi=pt(hx+d*(19+11*rise),hy-49-22*rise);
-    const curve=(s:number,q:number)=>pt(lo.x+(hi.x-lo.x)*s+d*Math.sin(s*pi)*q,lo.y+(hi.y-lo.y)*s);
-    strip(air,samples(12,s=>curve(s,18)),samples(12,s=>curve(s,-6)),0x217978,a*.65);
-    ink(air,samples(12,s=>curve(s,14)),2.6,0xbaffee,a*.96);
-    ink(air,[pt(x-17,y-7),pt(x+6*d,y-22),pt(x+20*d,y-10)],2,0xf6fff7,a*.85);
-    return;
-  }
   const reach=160+24*ease(u),melt=9+21*ease(u),shx=hx+d*4,shy=Math.min(y-45,Math.max(y-128,hy));
   // An open fork intentionally differs from a closed enemy danger ring.
   const curve=(v:number,k:number,side:number)=>{
