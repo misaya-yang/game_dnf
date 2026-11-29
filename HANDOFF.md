@@ -19,5 +19,5 @@
 
 - `src/game/combat/CombatSystem.ts`、`motions.ts`：判定、输入、连段；`src/game/animation/weaponGeometry.ts`、`ActorView.ts`：动作和挂点。
 - `src/game/vfx/`、`src/game/audio/Soundscape.ts`：玩家和敌人演出；`src/game/combat/Foes.ts`、`src/game/ai/`：敌人；`src/domain/Campaign.ts`、`src/data/world-content.json`：任务和存档。
-- `docs/v2/REFACTOR_EXECUTION.md`（项目合同，如存在）、`DEVELOPMENT.md`（运行）、`tests/v2/`（回归）。保留现有 `ashen_oath_v2` 浏览器存档、运行地址和素材许可。
+- `docs/v2/INTEGRATION_2_1.md`（2.1 融合约束）、`docs/v2/03-combat-feel-spec.md`（战斗规格）、`DEVELOPMENT.md`（运行）、`tests/v2/`（回归）。保留现有 `ashen_oath_v2` 浏览器存档、运行地址和素材许可。
 - 采取小提交：先写复现，确认有错，再改最小真实行为；至少一条正例一条负例，源码、素材与试玩构建分开核对。不要把试玩包、缓存或个人存档提交到 Git。
