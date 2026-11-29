@@ -11,7 +11,7 @@ export type ImprintCue={id:'pursuit'|'counter';until:number};
 export interface UiState {
  revision:number;screen:'loading'|'title'|'play'|'map'|'results';campaign:CampaignState|null;
  combat:CombatSnapshot|null;panels:Panel[];interaction:Interaction|null;training:boolean;
- imprintCue:ImprintCue|null;wardAbsorbUntil:number;loading:number;focused:boolean;message:string|null;toast:string|null;scene:string;hasSave:boolean;
+ imprintCue:ImprintCue|null;wardAbsorbUntil:number;mirrorSpentUntil?:number;loading:number;focused:boolean;message:string|null;toast:string|null;scene:string;hasSave:boolean;
 }
 export interface SceneBridge {interact():void;checkpoint():void;reset?():void;refresh?():void}
 export class PauseReasons {
@@ -43,7 +43,7 @@ class Runtime {
  subscribe=(fn:()=>void)=>{this.listeners.add(fn);return ()=>{this.listeners.delete(fn);};};
  getSnapshot=()=>this.view;
  get paused(){return this.pause.paused||this.transitioning;}
- private onBlur=()=>{if(!this.view.focused)return;this.view.focused=false;this.view.wardAbsorbUntil=0;this.pause.add('focus');this.input?.clear();this.sceneBridge?.checkpoint();this.publish();};
+ private onBlur=()=>{if(!this.view.focused)return;this.view.focused=false;this.clearWardCues();this.pause.add('focus');this.input?.clear();this.sceneBridge?.checkpoint();this.publish();};
  private onFocus=()=>{if(this.view.focused)return;this.view.focused=true;this.pause.remove('focus');this.input?.clear();this.publish();};
  private onVisibility=()=>{if(document.hidden)this.onBlur();else this.onFocus();};
  attachScene(name:string,navigation:(key:string)=>void,bridge:SceneBridge|null=null){
@@ -55,8 +55,9 @@ class Runtime {
   }
   this.publish();
  }
- bindCombat(combat:CombatPort|null){this.combat=combat;this.view.imprintCue=null;this.view.wardAbsorbUntil=0;this.publish();}
- setScreen(screen:UiState['screen']){this.view.screen=screen;if(screen!=='play')this.view.wardAbsorbUntil=0;this.publish();}
+ bindCombat(combat:CombatPort|null){this.combat=combat;this.view.imprintCue=null;this.clearWardCues();this.publish();}
+ setScreen(screen:UiState['screen']){this.view.screen=screen;if(screen!=='play')this.clearWardCues();this.publish();}
+ private clearWardCues(){this.view.wardAbsorbUntil=0;this.view.mirrorSpentUntil=0;}
  setLoading(value:number){this.view.loading=value;this.publish();}
  fail(message:string){this.view.message=message;this.publish();}
  publish(){this.view={...this.view,revision:++this.serial,campaign:this.campaign?.state||null,combat:this.combat?.snapshot||null,training:this.training,scene:this.sceneName,panels:[...this.view.panels]};for(const fn of this.listeners)fn();}
@@ -98,7 +99,7 @@ class Runtime {
   if(result){this.view.screen='results';this.navigate('Results');}
  }
  openPanel(kind:PanelKind,subject?:string){this.sceneBridge?.checkpoint();this.presentPanel(kind,subject);}
- private presentPanel(kind:PanelKind,subject?:string){this.view.wardAbsorbUntil=0;const panel={id:++this.panelSerial,kind,subject};this.view.panels.push(panel);this.pause.add('panel:'+panel.id);this.input?.clear();this.publish();}
+ private presentPanel(kind:PanelKind,subject?:string){this.clearWardCues();const panel={id:++this.panelSerial,kind,subject};this.view.panels.push(panel);this.pause.add('panel:'+panel.id);this.input?.clear();this.publish();}
  closePanel(){const old=this.view.panels.pop();if(old)this.pause.remove('panel:'+old.id);this.input?.clear();this.publish();}
  clearPanels(){for(const panel of this.view.panels)this.pause.remove('panel:'+panel.id);this.view.panels=[];this.input?.clear();}
  act(operation:()=>boolean|void,success?:string){const result=operation();if(result===false){this.toast('条件尚未满足，请查看所需等级、物品或任务。');return false;}this.combat?.applyLoadout(this.campaign!.getLoadout(this.training));this.sceneBridge?.refresh?.();if(success)this.toast(success);this.publish();return true;}
@@ -163,14 +164,19 @@ class Runtime {
  handleCombat(events:CombatEvent[],dt:number,intendedTravel:number,frame?:CombatSnapshot){
   this.combatLog.push(...events.map(e=>({...e})));if(this.combatLog.length>512)this.combatLog.splice(0,this.combatLog.length-512);
   const c=this.campaign,sim=this.combat;if(!c||!sim)return;
-  const {player,enemies,combo}=frame??sim.snapshot;
+  const battle=frame??sim.snapshot,{player,enemies,combo}=battle;
+  let mirrorChanged=this.view.combat?.mirrorCounter!==battle.mirrorCounter;
   if(c.state.classId==='mage'&&!player.dead){
    const absorb=events.find(e=>e.actorId===player.uid&&e.type==='action'&&e.phase==='ward-absorb'&&e.kind==='ward'&&e.moveId==='ward'&&(e.amount??0)>0);
    // This is a view receipt, not a parry or an action. Keep the same live
    // message for the whole beat instead of restarting it on repeated hits.
    if(absorb&&this.view.wardAbsorbUntil<=absorb.time)this.view.wardAbsorbUntil=absorb.time+.95;
+   const spent=events.find(e=>e.actorId===player.uid&&e.type==='action'&&e.moveId==='rime_bolt'&&e.phase==='mirror-counter'&&e.kind==='ward-spent'&&(e.amount??0)>0);
+   if(spent){
+    this.view.wardAbsorbUntil=0;this.view.mirrorSpentUntil=spent.time+.95;mirrorChanged=true;
+   }
   }
-  if(this.training)return;
+  if(this.training){if(mirrorChanged)this.publish();return;}
   // Moving casts keep their cast pose. Count intended travel, not a pose name,
   // a key held against a wall, or an involuntary knockback.
   if(!player.dead&&player.stagger<=0&&!player.statuses.down&&!player.statuses.stand&&intendedTravel>.01)c.markTutorial('move');
@@ -198,6 +204,7 @@ class Runtime {
    if(event.type==='player-death')c.finishRun('death');
   }
   if(c.state.level>before){sim.applyLoadout(c.getLoadout());this.toast('誓阶 '+before+' → '+c.state.level+' · 获得 '+(c.state.level-before)+' 悟点，按 N 学习新传承');}
+  if(mirrorChanged)this.publish(); // The catch is shorter than the normal 90ms HUD sampling.
   // The Scene keeps the final hit and authored fall visible before changing view.
  }
  metric(frame:number,cost:number,objects:number){for(const [key,value] of [['frame',frame],['update',cost]] as const){this.timings[key].push(value);if(this.timings[key].length>3600)this.timings[key].shift();}this.timings.objects=objects;this.timings.peakObjects=Math.max(this.timings.peakObjects,objects);}

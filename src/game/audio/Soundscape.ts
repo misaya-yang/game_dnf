@@ -122,6 +122,20 @@ export class Soundscape{
         this.rustle(2170,930,.070,.085);
         this.note(550,280,.077,.046,'triangle');
       }
+      else if(e.moveId==='bellpilgrim-1'&&e.actorId&&e.actorId!=='player'&&(
+        (e.type==='action'&&e.kind==='charge')||(e.type==='zone'&&e.kind==='tell-charge'))){
+        // The planted board and the opposing moth's dive can wind up in the same
+        // lane. Strap, sliding wood and the board coming to rest are three distinct
+        // actions. Don't layer the old generic pulse from its warning on the rush.
+        if(e.type!=='action')continue;
+        if(e.phase==='windup'){
+          this.rustle(795,340,.124,.108);this.note(313,185,.115,.074,'triangle',.021);
+        }else if(e.phase==='strike'){
+          this.rustle(1510,480,.155,.156);this.note(126,52,.153,.102,'triangle');
+        }else if(e.phase==='opening'){
+          this.rustle(495,115,.07,.112);this.note(267,142,.071,.076,'triangle');
+        }
+      }
       else if(e.moveId==='bellsaint-rite'&&e.actorId&&e.actorId!=='player'&&(
         (e.type==='action'&&e.kind==='ritual')||
         (e.type==='zone'&&(e.kind==='ritual-ring'||e.kind==='ritual-circle')))){

@@ -1200,7 +1200,7 @@
       "stamina": 0,
       "cooldown": 4.9,
       "power": 2.2,
-      "description": "射出几乎贴着地平线的雷梭，贯穿四个目标。远处弓弦刚亮时，抢在箭出手前打过去。",
+      "description": "雷梭高速贯穿最多四名敌人。空中只按下方向施放，会从杖口斜压向本纵深地面，但飞不及远处；对腾空或远处目标，照常直放。",
       "icon": "storm_lance",
       "artKey": "storm_lance",
       "rankPower": 0.22,

@@ -129,6 +129,17 @@ export function releaseArt(arena:Arena,fx:Effects,a:Action,book:PlayerLoadout):v
     fx.shoot({kind:effect,origin,face:dir,speed:s.speed??760,range,radius:10,pierce:Number(s.pierce??1),aim,cruiseZ,color,manualLane:true,hit});
     return;
   }
+  if(s.id==='storm_lance'&&a.chargeY>0&&!a.chargeX&&a.start.z>=36&&pos.z>=36){
+    // Plant a short, downward lance from the painted airborne staff. The
+    // longer shot still levels off in the air, useful for fliers and range.
+    const origin=emitter(),speed=s.speed??980,cruiseZ=52;
+    const drop=Math.max(98,(origin.z-cruiseZ)*speed/425);
+    const aim={x:origin.x+dir*drop,y:origin.y,z:cruiseZ},pitchRange=Math.min(410,range);
+    fx.shoot({kind:effect,origin,face:dir,speed,range:pitchRange,radius:10,
+      pierce:Number(s.pierce??1),aim,cruiseZ,color,hit});
+    arena.emit('action',{...origin,actorId:p.uid,moveId:s.id,phase:'lance-down',kind:'air-lance',dir,element,data:{range:pitchRange}});
+    return;
+  }
   if(['projectile','wave','bolt','fan','orb'].includes(effect)){
     const aimed=effect==='orb'||s.id==='cinder_bolt'||s.id.startsWith('mage_');
     let target=aimed?fx.nearest(p,range,74):undefined,origin=emitter(),projectileRange=range;

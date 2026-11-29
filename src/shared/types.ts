@@ -101,6 +101,8 @@ export interface CombatEvent extends Partial<Vec3> {
 export interface CombatSnapshot {
  time: number; width: number; player: ActorViewState; enemies: ActorViewState[];
  projectiles: ProjectileViewState[]; zones: ZoneViewState[]; combo: number; comboDamage: number;
+ /** Read-only offer from the live, paid Frost Mirror cast, not a second action. */
+ mirrorCounter?: 'prepare'|'ready';
  /** Exact last samples of ordinary hostile waves on this simulation tick. Read by the warning renderer only, never included in live zones. */
  terminalEnemyRings?: readonly ZoneViewState[];
  hitstop: number; complete: boolean; training: boolean; objects: number;

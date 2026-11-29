@@ -50,8 +50,9 @@ export class CombatSystem implements CombatPort,Arena {
   get snapshot():CombatSnapshot{
     const projectiles=this.fx.projectiles,zones=this.fx.zones;
     const terminalEnemyRings=this.player.dead||this.complete?undefined:this.fx.terminalEnemyRings;
+    const mirrorCounter=this.presentMirrorCounter();
     return {time:this.time,width:this.width,player:this.player,enemies:this.enemies,projectiles,zones,combo:this.combo,comboDamage:this.comboDamage,
-      ...(terminalEnemyRings?{terminalEnemyRings}:{}),
+      ...(terminalEnemyRings?{terminalEnemyRings}:{}),...(mirrorCounter?{mirrorCounter}:{}),
       hitstop:this.freeze,complete:this.complete,training:!!this.config.training,objects:1+this.enemies.filter(e=>!e.dead).length+projectiles.length+zones.length};
   }
   emit(type:CombatEvent['type'],data:Omit<CombatEvent,'type'|'id'|'time'>){this.events.push({...data,type,id:++this.serial,time:this.time});}
@@ -280,6 +281,19 @@ export class CombatSystem implements CombatPort,Arena {
       }
     }
   }
+  private presentMirrorCounter():CombatSnapshot['mirrorCounter']{
+    const a=this.current,p=this.player;
+    if(a?.motion.id!=='ice_mirror'||p.dead||this.complete||p.stagger>0||p.statuses.down>0||p.statuses.stand>0||
+      canCancel(a.motion,a.age,a.hit,'skill',false))return undefined;
+    const needle=this.slottedSkill(this.book.equipped.indexOf('rime_bolt'));
+    if(!needle||p.cooldowns[needle.id]>STEP||p.mana<skillCost(needle).amount)return undefined;
+    // From the actual paid windup, teach the choice before the short contact.
+    // Only a true bound, fully absorbed hit may turn that advice into "ready".
+    if(!a.released)return 'prepare';
+    if(!(p.statuses.ward>0&&p.statuses.wardTime>STEP))return undefined;
+    // An earlier buffered action still owns the next decision; don't offer a paid branch it would block.
+    return this.caughtMirrorCasts.has(a)?this.pending.length?undefined:'ready':'prepare';
+  }
   private mirrorColdBranch(c:Command):boolean{
     const a=this.current,p=this.player;
     // Recoil may be cut only by a deliberate horizontal Frost Needle
@@ -389,7 +403,15 @@ export class CombatSystem implements CombatPort,Arena {
         this.chain=i+1;this.chainTime=.70;return;
       }
       const air=p.z>1;let m:Motion;
-      if(air){m=airChain[Math.min(2,this.aerial++)];}
+      if(air){
+        const chased=this.chaseTarget;
+        if(this.aerial===0&&c.pressed&&c.x&&c.x===this.intent.x&&chased&&!chased.dead&&p.statuses.chase>0&&(chased.x-p.x)*c.x< -12){
+          // An explicit reverse opening cut with active retreat lets go.
+          // The later Wing reaches behind its facing; keep that route.
+          p.statuses.chase=0;this.chaseTarget=undefined;
+        }
+        m=airChain[Math.min(2,this.aerial++)];
+      }
       else if(p.statuses.dodgeDraw>0){m=forms.draw;p.statuses.dodgeDraw=0;}
       else if(c.x&&this.turnAge>0&&c.x!==this.facingBefore){m=forms.pivot;this.turnAge=0;}
       else {m=groundChain[this.chain%groundChain.length];this.chain=(this.chain+1)%groundChain.length;}

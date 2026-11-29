@@ -26,6 +26,19 @@ function polygon(g:Phaser.GameObjects.Graphics,points:Pt[],outline=false):void{
   for(let i=1;i<points.length;i++)g.lineTo(points[i].x,points[i].y);
   g.closePath().fillPath();if(outline)g.strokePath();
 }
+// Ritual collision projects a foot point onto the unscaled segment before
+// testing distance with a 1.45-times y axis. Its cap normals therefore come
+// from the unscaled line, not from the generic projected bolt strip.
+const ritualLineScale=1.45,capSamples=16;
+export function ritualLineOutline(start:Pt,end:Pt,radius:number):Pt[]{
+  const dx=end.x-start.x,dy=end.y-start.y;
+  const normalAngle=Math.atan2(dx*ritualLineScale,-dy);
+  const half=(p:Pt,from:number)=>Array.from({length:capSamples+1},(_,i)=>{
+    const t=from-Math.PI*i/capSamples;
+    return {x:p.x+radius*Math.cos(t),y:p.y+radius*Math.sin(t)/ritualLineScale};
+  });
+  return [...half(end,normalAngle),...half(start,normalAngle-Math.PI)];
+}
 const beamFragment=`precision mediump float;
 varying vec2 outTexCoord;
 uniform float pulse;
@@ -343,7 +356,12 @@ export class CombatEffects{
       const left=x-z.dir*(beam?(z.beamRear??14):28),right=x+z.dir*(z.width+(beam?0:17));
       lane(left,y,right,y,half*1.45);
       if(beam&&z.active){light(g,[{x:left,y:y-71},{x:right,y:y-71}],5,c,.53);light(g,[{x:left,y:y-71},{x:right,y:y-71}],1.3,0xffdbc0,.92);}
-    }else if(kind==='tell-charge'||kind==='tell-bolt'||kind==='ritual-line'){
+    }else if(kind==='ritual-line'){
+      // The last few steps at the arena wall may still be in the troop's
+      // actual endpoint contact. Draw that reach and clip only to walkable ground.
+      const footprint=ritualLineOutline({x,y},{x:z.targetX??x+z.dir*z.radius,y:z.targetY??y},z.depth);
+      polygon(g,clipBoltPolygon(footprint,boltGroundClip(this.latest?.width??1280)),true);
+    }else if(kind==='tell-charge'||kind==='tell-bolt'){
       const bolt=kind==='tell-bolt',sx=x,ex=z.targetX??x+z.dir*z.width,ey=z.targetY??y;
       if(bolt&&z.boltFootprint){
         const start={x:sx,y},end={x:ex,y:ey},bounds=boltGroundClip(this.latest?.width??1280);

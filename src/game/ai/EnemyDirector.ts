@@ -1,14 +1,15 @@
 import {content} from '../../data/content';
 import {isLaneRush,laneRushETA,planLaneRush} from './charges';
+import {isReapingDouble,REAP_SWEEP} from './reapingBeat';
 import type {AIIntent,AIObservation,Direction,EnemyAttackSpec,EnemyDefinition} from '../../shared/types';
 
 type Point={x:number;y:number};
 interface Tactics {
   seed:number; watched:Point; posture:'free'|'casting'|'guarding'|'air'; lookedAt:number; nextLook:number; stillTime:number; decideAt:number;
   ready:Record<string,number>; recent:string[]; side:Direction; lane:Direction; flank:boolean;
-  phase:number; rushShownThisPhase:boolean; nextRite:number; attacks:number; retreatUntil:number; direction:Direction; turnAt:number; turning?:Direction;
+  phase:number; rushShownThisPhase:boolean; nextRite:number; attacks:number; retreatUntil:number; direction:Direction; turnAt:number; turning?:Direction; vestryDiveShown?:true;
 }
-interface Commitment {impact:number;until:number}
+interface Commitment {impact:number;until:number;tail?:number}
 const bound=(v:number,a:number,b:number)=>Math.max(a,Math.min(b,v));
 const sign=(v:number):Direction=>v>=0?1:-1;
 const hash=(s:string)=>{let n=2166136261;for(const c of s)n=Math.imul(n^c.charCodeAt(0),16777619);return n>>>0;};
@@ -131,6 +132,8 @@ export class EnemyDirector {
     // Keep a gap between actual arrivals. A bow released far away may land on
     // the same beat as a much later sword tell.
     if(choices.length&&!waiting&&!t.turning&&time>=t.decideAt&&(!self.boss||!active.length)){
+      const gap=o.difficulty==='challenge'?.22:.37;
+      const vestry=self.uid.startsWith('vestry/')&&(d.id==='moth'||d.id==='bellsentinel');
       const weighted=choices.map(raw=>{
         const m={...raw,windup:Math.max(.43,raw.windup*tempo.windup*(self.phase===2?.94:1)),recovery:raw.recovery*tempo.recovery};
         if(m.kind==='ritual'&&m.mechanic==='root'){m.active=3.56;m.recovery=.94*tempo.recovery;}
@@ -152,7 +155,11 @@ export class EnemyDirector {
         if(m.minPhase===2&&self.phase===2)w*=1.5;
         if(t.recent.includes(m.id))w*=t.recent.at(-1)===m.id?.10:.54;
         return {m,w,impact,rush};
-      }).filter(v=>(!v.rush||v.rush.span>=36)&&active.every(c=>Math.abs(c.impact-v.impact)>(o.difficulty==='challenge'?.22:.37)));
+      }).filter(v=>(!v.rush||v.rush.span>=36)&&active.every(c=>Math.abs(c.impact-v.impact)>gap&&
+        // Keep the first, teachable moth dive intact. Only repeat support
+        // dives wait for the full live tail of an already committed cleaver.
+        (!vestry||!t.vestryDiveShown||v.m.id!=='moth-0'||c.tail===undefined||
+          v.impact<c.tail-gap||v.impact>c.tail+REAP_SWEEP+gap)));
       if(weighted.length){
         let pick=random(t)*weighted.reduce((n,v)=>n+v.w,0);
         const pressure=self.definitionId==='rootwarden'&&t.stillTime>1.05&&ax>204
@@ -172,7 +179,9 @@ export class EnemyDirector {
         const chosen=firstHerlRush||weighted.find(v=>v.m.kind==='ritual')||(contract&&t.attacks>=2?weighted.find(v=>v.m.id===follow):undefined)
           ||lessonRush||pressure||weighted.find(v=>(pick-=v.w)<=0)||weighted[0];
         const m=chosen.m,end=time+m.windup+m.active;
-        this.committed.set(self.uid,{impact:chosen.impact,until:Math.max(end,chosen.impact+.13)});
+        const tail=vestry&&isReapingDouble(m.id)?chosen.impact+(m.interval??.29):undefined;
+        this.committed.set(self.uid,{impact:chosen.impact,until:Math.max(end,chosen.impact+.13),tail});
+        if(vestry&&m.id==='moth-0')t.vestryDiveShown=true;
         this.lastAttack=time;t.direction=face;t.ready[m.id]=time+m.cooldown;
         t.decideAt=end+m.recovery+.11+random(t)*.20;t.retreatUntil=end+m.recovery+(ranged?.46:.18);
         if(m.id==='rootwarden-2')t.rushShownThisPhase=true;
