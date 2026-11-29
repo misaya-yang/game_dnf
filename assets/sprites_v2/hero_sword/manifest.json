@@ -1,0 +1,4996 @@
+{
+  "schemaVersion": 2,
+  "id": "hero_sword",
+  "assetId": "hero_sword",
+  "frameWidth": 512,
+  "frameHeight": 512,
+  "pivot": {
+    "x": 256.0,
+    "y": 448.0
+  },
+  "baseline": 448.0,
+  "globalScale": 0.49429619,
+  "marginLTRB": [
+    12,
+    12,
+    12,
+    12
+  ],
+  "units": "pixels",
+  "coordinateOrigin": "top-left; rectangles use exclusive right and bottom edges",
+  "frameSynthesis": "none",
+  "actions": {
+    "idle": {
+      "label": "待机",
+      "sheet": "hero_sword/processed/idle.png",
+      "raw": "hero_sword/raw/idle.png",
+      "rawNormalized": "hero_sword/raw/idle.png",
+      "rawOriginals": [
+        "hero_sword/raw/idle_generated_original.png"
+      ],
+      "rawRegion": [
+        0,
+        0,
+        2172,
+        724
+      ],
+      "rawCellWidth": 543,
+      "rawCellHeight": 724,
+      "frameCount": 4,
+      "columns": 4,
+      "rows": 1,
+      "fps": 8.0,
+      "loop": true,
+      "keyFrames": [],
+      "sources": [
+        {
+          "rawOriginal": "hero_sword/raw/idle_generated_original.png",
+          "sha256": "6deb16f3c0db1e87ae79012c0bf2751fbaa89a6414b1c3f7eb15805f50269cd2",
+          "processingInput": "hero_sword/raw/idle_generated_original.png",
+          "processingSha256": "6deb16f3c0db1e87ae79012c0bf2751fbaa89a6414b1c3f7eb15805f50269cd2",
+          "retouchNote": "",
+          "originalSize": [
+            2172,
+            724
+          ],
+          "sourceCrop": [
+            0,
+            0,
+            2172,
+            724
+          ],
+          "frameCount": 4,
+          "startFrame": 0,
+          "cellEdges": [
+            0,
+            543,
+            1086,
+            1629,
+            2172
+          ],
+          "layout": "equal",
+          "requestedLayout": "equal",
+          "instanceAssignment": {},
+          "sourceScale": 1.0,
+          "scaleReason": "人物站姿基准。四帧脸部横宽中位数57 px，高70 px，原片脚底在 y698。",
+          "scaleReference": {
+            "metric": "Warm contiguous face/forehead region in original source pixels",
+            "idleMedians": {
+              "faceWidth": 57,
+              "faceHeight": 70,
+              "faceMaskArea": 1783
+            },
+            "sourceMedians": {
+              "faceWidth": 57.0,
+              "faceHeight": 70.0,
+              "faceMaskArea": 1783.0
+            },
+            "samples": {
+              "faceWidth": [
+                57,
+                56,
+                57,
+                57
+              ],
+              "faceHeight": [
+                70,
+                71,
+                69,
+                70
+              ],
+              "faceMaskArea": [
+                1790,
+                1748,
+                1776,
+                1828
+              ]
+            }
+          },
+          "groundY": 698,
+          "horizontalAnchor": "soleCenter",
+          "poseOrigin": "AI-generated source artwork",
+          "key": {
+            "sampledKeyRgb": [
+              2,
+              249,
+              4
+            ],
+            "hardKeyPixels": 1226908,
+            "edgePixels": 53616,
+            "despillPixels": 155,
+            "protectedCyanPixels": 2,
+            "sourceOpaqueFraction": 0.21977
+          }
+        }
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "bbox": [
+            150,
+            124,
+            355,
+            450
+          ],
+          "soleY": 448.0,
+          "bakedElevationPx": 0.0,
+          "originalFootY": 698.0,
+          "footSource": "detected opaque support sole",
+          "sheetRect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 0,
+          "sourceRect": [
+            0,
+            0,
+            543,
+            724
+          ],
+          "sourceAnchor": [
+            271.0,
+            698.0
+          ],
+          "originalSourceRect": [
+            0,
+            0,
+            543,
+            724
+          ],
+          "originalSourceAnchor": [
+            271.0,
+            698.0
+          ],
+          "originalInkBbox": [
+            58,
+            43,
+            471,
+            699
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.49429619
+        },
+        {
+          "index": 1,
+          "bbox": [
+            149,
+            123,
+            355,
+            450
+          ],
+          "soleY": 448.0,
+          "bakedElevationPx": 0.0,
+          "originalFootY": 698.0,
+          "footSource": "detected opaque support sole",
+          "sheetRect": [
+            512,
+            0,
+            1024,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 1,
+          "sourceRect": [
+            543,
+            0,
+            1086,
+            724
+          ],
+          "sourceAnchor": [
+            814.5,
+            698.0
+          ],
+          "originalSourceRect": [
+            543,
+            0,
+            1086,
+            724
+          ],
+          "originalSourceAnchor": [
+            814.5,
+            698.0
+          ],
+          "originalInkBbox": [
+            599,
+            41,
+            1014,
+            699
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.49429619
+        },
+        {
+          "index": 2,
+          "bbox": [
+            152,
+            127,
+            355,
+            450
+          ],
+          "soleY": 448.0,
+          "bakedElevationPx": 0.0,
+          "originalFootY": 698.0,
+          "footSource": "detected opaque support sole",
+          "sheetRect": [
+            1024,
+            0,
+            1536,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 2,
+          "sourceRect": [
+            1086,
+            0,
+            1629,
+            724
+          ],
+          "sourceAnchor": [
+            1356.5,
+            698.0
+          ],
+          "originalSourceRect": [
+            1086,
+            0,
+            1629,
+            724
+          ],
+          "originalSourceAnchor": [
+            1356.5,
+            698.0
+          ],
+          "originalInkBbox": [
+            1146,
+            49,
+            1557,
+            699
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.49429619
+        },
+        {
+          "index": 3,
+          "bbox": [
+            150,
+            124,
+            354,
+            450
+          ],
+          "soleY": 448.0,
+          "bakedElevationPx": 0.0,
+          "originalFootY": 698.0,
+          "footSource": "detected opaque support sole",
+          "sheetRect": [
+            1536,
+            0,
+            2048,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 3,
+          "sourceRect": [
+            1629,
+            0,
+            2172,
+            724
+          ],
+          "sourceAnchor": [
+            1901.0,
+            698.0
+          ],
+          "originalSourceRect": [
+            1629,
+            0,
+            2172,
+            724
+          ],
+          "originalSourceAnchor": [
+            1901.0,
+            698.0
+          ],
+          "originalInkBbox": [
+            1688,
+            43,
+            2099,
+            699
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.49429619
+        }
+      ],
+      "contactSheet": "hero_sword/qa/idle_contact.png"
+    },
+    "run": {
+      "label": "奔跑",
+      "sheet": "hero_sword/processed/run.png",
+      "raw": "hero_sword/raw/run.png",
+      "rawNormalized": "hero_sword/raw/run.png",
+      "rawOriginals": [
+        "hero_sword/raw/run_a_generated_original.png",
+        "hero_sword/raw/run_b_generated_original.png"
+      ],
+      "rawRegion": [
+        0,
+        0,
+        4344,
+        724
+      ],
+      "rawCellWidth": 543,
+      "rawCellHeight": 724,
+      "frameCount": 8,
+      "columns": 8,
+      "rows": 1,
+      "fps": 13.0,
+      "loop": true,
+      "keyFrames": [],
+      "sources": [
+        {
+          "rawOriginal": "hero_sword/raw/run_a_generated_original.png",
+          "sha256": "bffdbb1d42930ed31ef454aec5b49b4e1481a241f3ed55598c97bf506d15bbbf",
+          "processingInput": "hero_sword/raw/run_a_generated_original.png",
+          "processingSha256": "bffdbb1d42930ed31ef454aec5b49b4e1481a241f3ed55598c97bf506d15bbbf",
+          "retouchNote": "",
+          "originalSize": [
+            2172,
+            724
+          ],
+          "sourceCrop": [
+            0,
+            0,
+            2172,
+            724
+          ],
+          "frameCount": 4,
+          "startFrame": 0,
+          "cellEdges": null,
+          "layout": "component_instances",
+          "requestedLayout": "component_instances",
+          "instanceAssignment": {
+            "seedAlphaThreshold": 1,
+            "detachedIslandsAssigned": 1,
+            "sharedLowAlphaIslands": 0,
+            "inkPixelsAssignedExactlyOnce": 362865,
+            "inkOutsideNominalCellLR": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            "bodyCentresX": [
+              273.82,
+              822.51,
+              1364.7,
+              1909.84
+            ]
+          },
+          "sourceScale": 1.0,
+          "scaleReason": "侧脸倾斜，脸部高69 px、亮部面积1742.5 px，接近待机70 px、1783 px；保持基准原图尺度。",
+          "scaleReference": {
+            "metric": "Warm contiguous face/forehead region in original source pixels",
+            "idleMedians": {
+              "faceWidth": 57,
+              "faceHeight": 70,
+              "faceMaskArea": 1783
+            },
+            "sourceMedians": {
+              "faceWidth": 60.5,
+              "faceHeight": 69.0,
+              "faceMaskArea": 1742.5
+            },
+            "samples": {
+              "faceWidth": [
+                60,
+                61,
+                62,
+                60
+              ],
+              "faceHeight": [
+                72,
+                68,
+                69,
+                69
+              ],
+              "faceMaskArea": [
+                1779,
+                1750,
+                1735,
+                1724
+              ]
+            }
+          },
+          "groundY": 675,
+          "horizontalAnchor": "pelvis",
+          "poseOrigin": "AI-generated source artwork",
+          "key": {
+            "sampledKeyRgb": [
+              3,
+              249,
+              5
+            ],
+            "hardKeyPixels": 1209642,
+            "edgePixels": 60514,
+            "despillPixels": 306,
+            "protectedCyanPixels": 2,
+            "sourceOpaqueFraction": 0.23075
+          }
+        },
+        {
+          "rawOriginal": "hero_sword/raw/run_b_generated_original.png",
+          "sha256": "4119da9644b66c9dda1c436c5211c4be1fc1e3bf06cce526116612ad4d69b796",
+          "processingInput": "hero_sword/raw/run_b_generated_original.png",
+          "processingSha256": "4119da9644b66c9dda1c436c5211c4be1fc1e3bf06cce526116612ad4d69b796",
+          "retouchNote": "",
+          "originalSize": [
+            2172,
+            724
+          ],
+          "sourceCrop": [
+            0,
+            0,
+            2172,
+            724
+          ],
+          "frameCount": 4,
+          "startFrame": 4,
+          "cellEdges": null,
+          "layout": "component_instances",
+          "requestedLayout": "component_instances",
+          "instanceAssignment": {
+            "seedAlphaThreshold": 1,
+            "detachedIslandsAssigned": 1,
+            "sharedLowAlphaIslands": 0,
+            "inkPixelsAssignedExactlyOnce": 356785,
+            "inkOutsideNominalCellLR": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            "bodyCentresX": [
+              280.12,
+              821.6,
+              1363.06,
+              1908.96
+            ]
+          },
+          "sourceScale": 1.0,
+          "scaleReason": "同组奔跑的后四相，脸部高70 px，对齐前四相的绘制尺度。",
+          "scaleReference": {
+            "metric": "Warm contiguous face/forehead region in original source pixels",
+            "idleMedians": {
+              "faceWidth": 57,
+              "faceHeight": 70,
+              "faceMaskArea": 1783
+            },
+            "sourceMedians": {
+              "faceWidth": 60.5,
+              "faceHeight": 70.0,
+              "faceMaskArea": 1652.0
+            },
+            "samples": {
+              "faceWidth": [
+                61,
+                60,
+                62,
+                60
+              ],
+              "faceHeight": [
+                73,
+                47,
+                70,
+                70
+              ],
+              "faceMaskArea": [
+                1696,
+                1457,
+                1675,
+                1629
+              ]
+            }
+          },
+          "groundY": 674,
+          "horizontalAnchor": "pelvis",
+          "poseOrigin": "AI-generated source artwork",
+          "key": {
+            "sampledKeyRgb": [
+              4,
+              249,
+              4
+            ],
+            "hardKeyPixels": 1215716,
+            "edgePixels": 59318,
+            "despillPixels": 208,
+            "protectedCyanPixels": 0,
+            "sourceOpaqueFraction": 0.22689
+          }
+        }
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "bbox": [
+            141,
+            150,
+            393,
+            448
+          ],
+          "soleY": 447.506,
+          "bakedElevationPx": 0.494,
+          "originalFootY": 674.0,
+          "footSource": "authored original boot contact",
+          "sheetRect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 0,
+          "sourceRect": [
+            0,
+            0,
+            543,
+            724
+          ],
+          "sourceAnchor": [
+            257.5,
+            675.0
+          ],
+          "originalSourceRect": [
+            0,
+            0,
+            543,
+            724
+          ],
+          "originalSourceAnchor": [
+            257.5,
+            675.0
+          ],
+          "originalInkBbox": [
+            26,
+            73,
+            535,
+            675
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.49429619
+        },
+        {
+          "index": 1,
+          "bbox": [
+            144,
+            153,
+            339,
+            449
+          ],
+          "soleY": 448.494,
+          "bakedElevationPx": 0.0,
+          "originalFootY": 676.0,
+          "footSource": "authored original boot contact",
+          "sheetRect": [
+            512,
+            0,
+            1024,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 1,
+          "sourceRect": [
+            543,
+            0,
+            1086,
+            724
+          ],
+          "sourceAnchor": [
+            801.5,
+            675.0
+          ],
+          "originalSourceRect": [
+            543,
+            0,
+            1086,
+            724
+          ],
+          "originalSourceAnchor": [
+            801.5,
+            675.0
+          ],
+          "originalInkBbox": [
+            576,
+            78,
+            968,
+            677
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.49429619
+        },
+        {
+          "index": 2,
+          "bbox": [
+            138,
+            150,
+            340,
+            451
+          ],
+          "soleY": 448.494,
+          "bakedElevationPx": 0.0,
+          "originalFootY": 676.0,
+          "footSource": "authored original boot contact",
+          "sheetRect": [
+            1024,
+            0,
+            1536,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 2,
+          "sourceRect": [
+            1086,
+            0,
+            1629,
+            724
+          ],
+          "sourceAnchor": [
+            1351.5,
+            675.0
+          ],
+          "originalSourceRect": [
+            1086,
+            0,
+            1629,
+            724
+          ],
+          "originalSourceAnchor": [
+            1351.5,
+            675.0
+          ],
+          "originalInkBbox": [
+            1114,
+            74,
+            1520,
+            677
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.49429619
+        },
+        {
+          "index": 3,
+          "bbox": [
+            135,
+            149,
+            381,
+            436
+          ],
+          "soleY": 435.148,
+          "bakedElevationPx": 12.852,
+          "originalFootY": 649.0,
+          "footSource": "authored original boot contact",
+          "sheetRect": [
+            1536,
+            0,
+            2048,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 3,
+          "sourceRect": [
+            1629,
+            0,
+            2172,
+            724
+          ],
+          "sourceAnchor": [
+            1898.5,
+            675.0
+          ],
+          "originalSourceRect": [
+            1629,
+            0,
+            2172,
+            724
+          ],
+          "originalSourceAnchor": [
+            1898.5,
+            675.0
+          ],
+          "originalInkBbox": [
+            1655,
+            73,
+            2151,
+            650
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.49429619
+        },
+        {
+          "index": 4,
+          "bbox": [
+            138,
+            151,
+            389,
+            448
+          ],
+          "soleY": 446.517,
+          "bakedElevationPx": 1.483,
+          "originalFootY": 671.0,
+          "footSource": "authored original boot contact",
+          "sheetRect": [
+            2048,
+            0,
+            2560,
+            512
+          ],
+          "sourceIndex": 1,
+          "sourceCellIndex": 0,
+          "sourceRect": [
+            2172,
+            0,
+            2715,
+            724
+          ],
+          "sourceAnchor": [
+            2435.5,
+            674.0
+          ],
+          "originalSourceRect": [
+            0,
+            0,
+            543,
+            724
+          ],
+          "originalSourceAnchor": [
+            263.5,
+            674.0
+          ],
+          "originalInkBbox": [
+            24,
+            73,
+            531,
+            672
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.49429619
+        },
+        {
+          "index": 5,
+          "bbox": [
+            138,
+            152,
+            335,
+            449
+          ],
+          "soleY": 448.0,
+          "bakedElevationPx": 0.0,
+          "originalFootY": 674.0,
+          "footSource": "authored original boot contact",
+          "sheetRect": [
+            2560,
+            0,
+            3072,
+            512
+          ],
+          "sourceIndex": 1,
+          "sourceCellIndex": 1,
+          "sourceRect": [
+            2715,
+            0,
+            3258,
+            724
+          ],
+          "sourceAnchor": [
+            2979.5,
+            674.0
+          ],
+          "originalSourceRect": [
+            543,
+            0,
+            1086,
+            724
+          ],
+          "originalSourceAnchor": [
+            807.5,
+            674.0
+          ],
+          "originalInkBbox": [
+            569,
+            79,
+            967,
+            675
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.49429619
+        },
+        {
+          "index": 6,
+          "bbox": [
+            134,
+            150,
+            339,
+            449
+          ],
+          "soleY": 448.0,
+          "bakedElevationPx": 0.0,
+          "originalFootY": 674.0,
+          "footSource": "authored original boot contact",
+          "sheetRect": [
+            3072,
+            0,
+            3584,
+            512
+          ],
+          "sourceIndex": 1,
+          "sourceCellIndex": 2,
+          "sourceRect": [
+            3258,
+            0,
+            3801,
+            724
+          ],
+          "sourceAnchor": [
+            3528.5,
+            674.0
+          ],
+          "originalSourceRect": [
+            1086,
+            0,
+            1629,
+            724
+          ],
+          "originalSourceAnchor": [
+            1356.5,
+            674.0
+          ],
+          "originalInkBbox": [
+            1111,
+            72,
+            1523,
+            675
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.49429619
+        },
+        {
+          "index": 7,
+          "bbox": [
+            134,
+            148,
+            387,
+            413
+          ],
+          "soleY": 411.916,
+          "bakedElevationPx": 36.084,
+          "originalFootY": 601.0,
+          "footSource": "authored original boot contact",
+          "sheetRect": [
+            3584,
+            0,
+            4096,
+            512
+          ],
+          "sourceIndex": 1,
+          "sourceCellIndex": 3,
+          "sourceRect": [
+            3801,
+            0,
+            4344,
+            724
+          ],
+          "sourceAnchor": [
+            4070.5,
+            674.0
+          ],
+          "originalSourceRect": [
+            1629,
+            0,
+            2172,
+            724
+          ],
+          "originalSourceAnchor": [
+            1898.5,
+            674.0
+          ],
+          "originalInkBbox": [
+            1652,
+            72,
+            2162,
+            602
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.49429619
+        }
+      ],
+      "contactSheet": "hero_sword/qa/run_contact.png"
+    },
+    "attack_01": {
+      "label": "第一式 · 斩击",
+      "sheet": "hero_sword/processed/attack_01.png",
+      "raw": "hero_sword/raw/attack_01.png",
+      "rawNormalized": "hero_sword/raw/attack_01.png",
+      "rawOriginals": [
+        "hero_sword/raw/attack_01_corrected_generated_original.png"
+      ],
+      "rawRegion": [
+        0,
+        0,
+        2324,
+        724
+      ],
+      "rawCellWidth": 581,
+      "rawCellHeight": 724,
+      "frameCount": 4,
+      "columns": 4,
+      "rows": 1,
+      "fps": 13.0,
+      "loop": false,
+      "keyFrames": [
+        2
+      ],
+      "sources": [
+        {
+          "rawOriginal": "hero_sword/raw/attack_01_corrected_generated_original.png",
+          "sha256": "4b0233673f00d109ab05ab8c30256bb86e33377b6f347a4678d4d97158969983",
+          "processingInput": "hero_sword/raw/attack_01_refined_retouched.png",
+          "processingSha256": "e242098048a7d37ed7453c687a909a149ae9221e949f339ef8f245fd3765b129",
+          "retouchNote": "源姿势取自四格 AI 原稿。第3格保留动作并修整伸出剑身的长度；其余约99.88%原图像素相同。",
+          "originalSize": [
+            2172,
+            724
+          ],
+          "sourceCrop": [
+            0,
+            0,
+            2172,
+            724
+          ],
+          "frameCount": 4,
+          "startFrame": 0,
+          "cellEdges": null,
+          "layout": "component_instances",
+          "requestedLayout": "component_instances",
+          "instanceAssignment": {
+            "seedAlphaThreshold": 1,
+            "detachedIslandsAssigned": 0,
+            "sharedLowAlphaIslands": 0,
+            "inkPixelsAssignedExactlyOnce": 206604,
+            "inkOutsideNominalCellLR": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                5,
+                23
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            "bodyCentresX": [
+              253.36,
+              766.27,
+              1281.23,
+              1856.02
+            ]
+          },
+          "sourceScale": 1.27,
+          "scaleReason": "四个脸部横宽45、45、46、44 px。待机为57、56、57、57 px，同张源统一乘57/45取1.27。",
+          "scaleReference": {
+            "metric": "Warm contiguous face/forehead region in original source pixels",
+            "idleMedians": {
+              "faceWidth": 57,
+              "faceHeight": 70,
+              "faceMaskArea": 1783
+            },
+            "sourceMedians": {
+              "faceWidth": 45.0,
+              "faceHeight": 52.5,
+              "faceMaskArea": 994.0
+            },
+            "samples": {
+              "faceWidth": [
+                45,
+                45,
+                46,
+                44
+              ],
+              "faceHeight": [
+                57,
+                53,
+                52,
+                52
+              ],
+              "faceMaskArea": [
+                1063,
+                969,
+                1019,
+                916
+              ]
+            }
+          },
+          "groundY": 579,
+          "horizontalAnchor": "pelvis",
+          "poseOrigin": "AI-generated source artwork",
+          "key": {
+            "sampledKeyRgb": [
+              3,
+              249,
+              3
+            ],
+            "hardKeyPixels": 1365909,
+            "edgePixels": 41926,
+            "despillPixels": 30,
+            "protectedCyanPixels": 1,
+            "sourceOpaqueFraction": 0.13138
+          }
+        }
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "bbox": [
+            149,
+            185,
+            341,
+            448
+          ],
+          "soleY": 447.372,
+          "bakedElevationPx": 0.628,
+          "originalFootY": 578.0,
+          "footSource": "detected opaque support sole",
+          "sheetRect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 0,
+          "sourceRect": [
+            0,
+            0,
+            581,
+            724
+          ],
+          "sourceAnchor": [
+            262.5,
+            579.0
+          ],
+          "originalSourceRect": [
+            0,
+            0,
+            543,
+            724
+          ],
+          "originalSourceAnchor": [
+            243.5,
+            579.0
+          ],
+          "originalInkBbox": [
+            74,
+            160,
+            378,
+            579
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.62775616
+        },
+        {
+          "index": 1,
+          "bbox": [
+            144,
+            186,
+            414,
+            448
+          ],
+          "soleY": 447.372,
+          "bakedElevationPx": 0.628,
+          "originalFootY": 578.0,
+          "footSource": "detected opaque support sole",
+          "sheetRect": [
+            512,
+            0,
+            1024,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 1,
+          "sourceRect": [
+            581,
+            0,
+            1162,
+            724
+          ],
+          "sourceAnchor": [
+            818.5,
+            579.0
+          ],
+          "originalSourceRect": [
+            543,
+            0,
+            1086,
+            724
+          ],
+          "originalSourceAnchor": [
+            761.5,
+            579.0
+          ],
+          "originalInkBbox": [
+            583,
+            162,
+            1012,
+            579
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.62775616
+        },
+        {
+          "index": 2,
+          "bbox": [
+            138,
+            191,
+            497,
+            448
+          ],
+          "soleY": 448.0,
+          "bakedElevationPx": 0.0,
+          "originalFootY": 579.0,
+          "footSource": "detected opaque support sole",
+          "sheetRect": [
+            1024,
+            0,
+            1536,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 2,
+          "sourceRect": [
+            1162,
+            0,
+            1743,
+            724
+          ],
+          "sourceAnchor": [
+            1354.5,
+            579.0
+          ],
+          "originalSourceRect": [
+            1076,
+            0,
+            1657,
+            724
+          ],
+          "originalSourceAnchor": [
+            1268.5,
+            579.0
+          ],
+          "originalInkBbox": [
+            1081,
+            171,
+            1652,
+            579
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.62775616,
+          "event": "contact"
+        },
+        {
+          "index": 3,
+          "bbox": [
+            148,
+            181,
+            397,
+            449
+          ],
+          "soleY": 448.628,
+          "bakedElevationPx": 0.0,
+          "originalFootY": 580.0,
+          "footSource": "detected opaque support sole",
+          "sheetRect": [
+            1536,
+            0,
+            2048,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 3,
+          "sourceRect": [
+            1743,
+            0,
+            2324,
+            724
+          ],
+          "sourceAnchor": [
+            1982.5,
+            579.0
+          ],
+          "originalSourceRect": [
+            1629,
+            0,
+            2172,
+            724
+          ],
+          "originalSourceAnchor": [
+            1849.5,
+            579.0
+          ],
+          "originalInkBbox": [
+            1678,
+            154,
+            2073,
+            580
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.62775616
+        }
+      ],
+      "contactSheet": "hero_sword/qa/attack_01_contact.png"
+    },
+    "attack_02": {
+      "label": "第二式 · 斜斩",
+      "sheet": "hero_sword/processed/attack_02.png",
+      "raw": "hero_sword/raw/attack_02.png",
+      "rawNormalized": "hero_sword/raw/attack_02.png",
+      "rawOriginals": [
+        "hero_sword/raw/attack_02_generated_original.png"
+      ],
+      "rawRegion": [
+        0,
+        0,
+        2512,
+        724
+      ],
+      "rawCellWidth": 628,
+      "rawCellHeight": 724,
+      "frameCount": 4,
+      "columns": 4,
+      "rows": 1,
+      "fps": 13.0,
+      "loop": false,
+      "keyFrames": [
+        2
+      ],
+      "sources": [
+        {
+          "rawOriginal": "hero_sword/raw/attack_02_generated_original.png",
+          "sha256": "4edd2e006c45e07a850935b6776db4c7fdc810be40fbbf967624854a23da119e",
+          "processingInput": "hero_sword/raw/attack_02_generated_original.png",
+          "processingSha256": "4edd2e006c45e07a850935b6776db4c7fdc810be40fbbf967624854a23da119e",
+          "retouchNote": "",
+          "originalSize": [
+            2172,
+            724
+          ],
+          "sourceCrop": [
+            0,
+            0,
+            2172,
+            724
+          ],
+          "frameCount": 4,
+          "startFrame": 0,
+          "cellEdges": null,
+          "layout": "component_instances",
+          "requestedLayout": "component_instances",
+          "instanceAssignment": {
+            "seedAlphaThreshold": 1,
+            "detachedIslandsAssigned": 1,
+            "sharedLowAlphaIslands": 0,
+            "inkPixelsAssignedExactlyOnce": 323376,
+            "inkOutsideNominalCellLR": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                29,
+                46
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            "bodyCentresX": [
+              248.26,
+              761.61,
+              1301.38,
+              1860.38
+            ]
+          },
+          "sourceScale": 1.0,
+          "scaleReason": "四帧脸部横宽中位数57.5 px，与待机57 px相符。头顶高变化来自挥剑和下沉。",
+          "scaleReference": {
+            "metric": "Warm contiguous face/forehead region in original source pixels",
+            "idleMedians": {
+              "faceWidth": 57,
+              "faceHeight": 70,
+              "faceMaskArea": 1783
+            },
+            "sourceMedians": {
+              "faceWidth": 57.5,
+              "faceHeight": 67.5,
+              "faceMaskArea": 1644.5
+            },
+            "samples": {
+              "faceWidth": [
+                57,
+                56,
+                58,
+                64
+              ],
+              "faceHeight": [
+                67,
+                67,
+                68,
+                75
+              ],
+              "faceMaskArea": [
+                1582,
+                1620,
+                1669,
+                1703
+              ]
+            }
+          },
+          "groundY": 696,
+          "horizontalAnchor": "pelvis",
+          "poseOrigin": "AI-generated source artwork",
+          "key": {
+            "sampledKeyRgb": [
+              3,
+              249,
+              3
+            ],
+            "hardKeyPixels": 1249142,
+            "edgePixels": 54924,
+            "despillPixels": 216,
+            "protectedCyanPixels": 1,
+            "sourceOpaqueFraction": 0.20564
+          }
+        }
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "bbox": [
+            140,
+            114,
+            319,
+            449
+          ],
+          "soleY": 448.0,
+          "bakedElevationPx": 0.0,
+          "originalFootY": 696.0,
+          "footSource": "detected opaque support sole",
+          "sheetRect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 0,
+          "sourceRect": [
+            0,
+            0,
+            628,
+            724
+          ],
+          "sourceAnchor": [
+            298.5,
+            696.0
+          ],
+          "originalSourceRect": [
+            0,
+            0,
+            543,
+            724
+          ],
+          "originalSourceAnchor": [
+            256.5,
+            696.0
+          ],
+          "originalInkBbox": [
+            23,
+            21,
+            381,
+            697
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.49429619
+        },
+        {
+          "index": 1,
+          "bbox": [
+            151,
+            114,
+            395,
+            450
+          ],
+          "soleY": 448.0,
+          "bakedElevationPx": 0.0,
+          "originalFootY": 696.0,
+          "footSource": "detected opaque support sole",
+          "sheetRect": [
+            512,
+            0,
+            1024,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 1,
+          "sourceRect": [
+            628,
+            0,
+            1256,
+            724
+          ],
+          "sourceAnchor": [
+            884.5,
+            696.0
+          ],
+          "originalSourceRect": [
+            539,
+            0,
+            1086,
+            724
+          ],
+          "originalSourceAnchor": [
+            755.5,
+            696.0
+          ],
+          "originalInkBbox": [
+            544,
+            21,
+            1037,
+            696
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.49429619
+        },
+        {
+          "index": 2,
+          "bbox": [
+            141,
+            181,
+            448,
+            450
+          ],
+          "soleY": 448.0,
+          "bakedElevationPx": 0.0,
+          "originalFootY": 696.0,
+          "footSource": "detected opaque support sole",
+          "sheetRect": [
+            1024,
+            0,
+            1536,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 2,
+          "sourceRect": [
+            1256,
+            0,
+            1884,
+            724
+          ],
+          "sourceAnchor": [
+            1491.5,
+            696.0
+          ],
+          "originalSourceRect": [
+            1052,
+            0,
+            1680,
+            724
+          ],
+          "originalSourceAnchor": [
+            1287.5,
+            696.0
+          ],
+          "originalInkBbox": [
+            1057,
+            157,
+            1675,
+            696
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.49429619,
+          "event": "contact"
+        },
+        {
+          "index": 3,
+          "bbox": [
+            162,
+            167,
+            395,
+            447
+          ],
+          "soleY": 446.517,
+          "bakedElevationPx": 1.483,
+          "originalFootY": 693.0,
+          "footSource": "detected opaque support sole",
+          "sheetRect": [
+            1536,
+            0,
+            2048,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 3,
+          "sourceRect": [
+            1884,
+            0,
+            2512,
+            724
+          ],
+          "sourceAnchor": [
+            2152.5,
+            696.0
+          ],
+          "originalSourceRect": [
+            1629,
+            0,
+            2172,
+            724
+          ],
+          "originalSourceAnchor": [
+            1855.5,
+            696.0
+          ],
+          "originalInkBbox": [
+            1666,
+            128,
+            2136,
+            693
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.49429619
+        }
+      ],
+      "contactSheet": "hero_sword/qa/attack_02_contact.png"
+    },
+    "attack_03": {
+      "label": "第三式 · 突刺",
+      "sheet": "hero_sword/processed/attack_03.png",
+      "raw": "hero_sword/raw/attack_03.png",
+      "rawNormalized": "hero_sword/raw/attack_03.png",
+      "rawOriginals": [
+        "hero_sword/raw/attack_03_generated_original.png"
+      ],
+      "rawRegion": [
+        0,
+        0,
+        2792,
+        724
+      ],
+      "rawCellWidth": 698,
+      "rawCellHeight": 724,
+      "frameCount": 4,
+      "columns": 4,
+      "rows": 1,
+      "fps": 13.0,
+      "loop": false,
+      "keyFrames": [
+        2
+      ],
+      "sources": [
+        {
+          "rawOriginal": "hero_sword/raw/attack_03_generated_original.png",
+          "sha256": "38a944773081a12adb85403c78ffe085cbb131ff272ab39a4e3100cc1c195aa3",
+          "processingInput": "hero_sword/raw/attack_03_refined_retouched.png",
+          "processingSha256": "2f709b9ba09c3bddbbebc6625ecb8d2b9996bc73dd391233520ec066d0bea696",
+          "retouchNote": "源姿势取自四格 AI 原稿。第2格持剑手/护手局部做了修整；约99.96%原图像素相同。",
+          "originalSize": [
+            2172,
+            724
+          ],
+          "sourceCrop": [
+            0,
+            0,
+            2172,
+            724
+          ],
+          "frameCount": 4,
+          "startFrame": 0,
+          "cellEdges": null,
+          "layout": "component_instances",
+          "requestedLayout": "component_instances",
+          "instanceAssignment": {
+            "seedAlphaThreshold": 1,
+            "detachedIslandsAssigned": 1,
+            "sharedLowAlphaIslands": 0,
+            "inkPixelsAssignedExactlyOnce": 275524,
+            "inkOutsideNominalCellLR": [
+              [
+                0,
+                0
+              ],
+              [
+                33,
+                0
+              ],
+              [
+                75,
+                70
+              ],
+              [
+                9,
+                0
+              ]
+            ],
+            "bodyCentresX": [
+              224.67,
+              730.53,
+              1281.83,
+              1839.6
+            ]
+          },
+          "sourceScale": 1.0556,
+          "scaleReason": "前探侧脸横宽中位数54 px、高66 px，待机约57×70 px，整片乘57/54。",
+          "scaleReference": {
+            "metric": "Warm contiguous face/forehead region in original source pixels",
+            "idleMedians": {
+              "faceWidth": 57,
+              "faceHeight": 70,
+              "faceMaskArea": 1783
+            },
+            "sourceMedians": {
+              "faceWidth": 54.0,
+              "faceHeight": 66.0,
+              "faceMaskArea": 1651.0
+            },
+            "samples": {
+              "faceWidth": [
+                54,
+                56,
+                54,
+                54
+              ],
+              "faceHeight": [
+                62,
+                79,
+                59,
+                70
+              ],
+              "faceMaskArea": [
+                1557,
+                1893,
+                1398,
+                1745
+              ]
+            }
+          },
+          "groundY": 622,
+          "horizontalAnchor": "pelvis",
+          "poseOrigin": "AI-generated source artwork",
+          "key": {
+            "sampledKeyRgb": [
+              2,
+              249,
+              2
+            ],
+            "hardKeyPixels": 1296994,
+            "edgePixels": 52075,
+            "despillPixels": 164,
+            "protectedCyanPixels": 1,
+            "sourceOpaqueFraction": 0.17521
+          }
+        }
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "bbox": [
+            158,
+            221,
+            396,
+            449
+          ],
+          "soleY": 448.0,
+          "bakedElevationPx": 0.0,
+          "originalFootY": 622.0,
+          "footSource": "detected opaque support sole",
+          "sheetRect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 0,
+          "sourceRect": [
+            0,
+            0,
+            698,
+            724
+          ],
+          "sourceAnchor": [
+            284.5,
+            622.0
+          ],
+          "originalSourceRect": [
+            0,
+            0,
+            543,
+            724
+          ],
+          "originalSourceAnchor": [
+            207.5,
+            622.0
+          ],
+          "originalInkBbox": [
+            21,
+            188,
+            475,
+            623
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.52177906
+        },
+        {
+          "index": 1,
+          "bbox": [
+            142,
+            219,
+            423,
+            448
+          ],
+          "soleY": 447.478,
+          "bakedElevationPx": 0.522,
+          "originalFootY": 621.0,
+          "footSource": "detected opaque support sole",
+          "sheetRect": [
+            512,
+            0,
+            1024,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 1,
+          "sourceRect": [
+            698,
+            0,
+            1396,
+            724
+          ],
+          "sourceAnchor": [
+            978.5,
+            622.0
+          ],
+          "originalSourceRect": [
+            505,
+            0,
+            1086,
+            724
+          ],
+          "originalSourceAnchor": [
+            727.5,
+            622.0
+          ],
+          "originalInkBbox": [
+            510,
+            184,
+            1047,
+            622
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.52177906
+        },
+        {
+          "index": 2,
+          "bbox": [
+            119,
+            231,
+            478,
+            448
+          ],
+          "soleY": 448.0,
+          "bakedElevationPx": 0.0,
+          "originalFootY": 622.0,
+          "footSource": "detected opaque support sole",
+          "sheetRect": [
+            1024,
+            0,
+            1536,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 2,
+          "sourceRect": [
+            1396,
+            0,
+            2094,
+            724
+          ],
+          "sourceAnchor": [
+            1663.5,
+            622.0
+          ],
+          "originalSourceRect": [
+            1006,
+            0,
+            1704,
+            724
+          ],
+          "originalSourceAnchor": [
+            1273.5,
+            622.0
+          ],
+          "originalInkBbox": [
+            1011,
+            207,
+            1699,
+            622
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.52177906,
+          "event": "contact"
+        },
+        {
+          "index": 3,
+          "bbox": [
+            148,
+            217,
+            413,
+            448
+          ],
+          "soleY": 447.478,
+          "bakedElevationPx": 0.522,
+          "originalFootY": 621.0,
+          "footSource": "detected opaque support sole",
+          "sheetRect": [
+            1536,
+            0,
+            2048,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 3,
+          "sourceRect": [
+            2094,
+            0,
+            2792,
+            724
+          ],
+          "sourceAnchor": [
+            2375.5,
+            622.0
+          ],
+          "originalSourceRect": [
+            1615,
+            0,
+            2172,
+            724
+          ],
+          "originalSourceAnchor": [
+            1826.5,
+            622.0
+          ],
+          "originalInkBbox": [
+            1620,
+            181,
+            2127,
+            622
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.52177906
+        }
+      ],
+      "contactSheet": "hero_sword/qa/attack_03_contact.png"
+    },
+    "attack_04": {
+      "label": "第四式 · 上挑",
+      "sheet": "hero_sword/processed/attack_04.png",
+      "raw": "hero_sword/raw/attack_04.png",
+      "rawNormalized": "hero_sword/raw/attack_04.png",
+      "rawOriginals": [
+        "hero_sword/raw/attack_04_generated_original.png"
+      ],
+      "rawRegion": [
+        0,
+        0,
+        2208,
+        724
+      ],
+      "rawCellWidth": 552,
+      "rawCellHeight": 724,
+      "frameCount": 4,
+      "columns": 4,
+      "rows": 1,
+      "fps": 12.0,
+      "loop": false,
+      "keyFrames": [
+        2
+      ],
+      "sources": [
+        {
+          "rawOriginal": "hero_sword/raw/attack_04_generated_original.png",
+          "sha256": "1e3d942d70bfeddf5333be2c842e74e0dd6a073fbee3714353bdd07a95b1950b",
+          "processingInput": "hero_sword/raw/attack_04_generated_original.png",
+          "processingSha256": "1e3d942d70bfeddf5333be2c842e74e0dd6a073fbee3714353bdd07a95b1950b",
+          "retouchNote": "",
+          "originalSize": [
+            2172,
+            724
+          ],
+          "sourceCrop": [
+            0,
+            0,
+            2172,
+            724
+          ],
+          "frameCount": 4,
+          "startFrame": 0,
+          "cellEdges": null,
+          "layout": "component_instances",
+          "requestedLayout": "component_instances",
+          "instanceAssignment": {
+            "seedAlphaThreshold": 1,
+            "detachedIslandsAssigned": 0,
+            "sharedLowAlphaIslands": 0,
+            "inkPixelsAssignedExactlyOnce": 281559,
+            "inkOutsideNominalCellLR": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                4
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            "bodyCentresX": [
+              251.23,
+              781.36,
+              1330.89,
+              1868.85
+            ]
+          },
+          "sourceScale": 1.0,
+          "scaleReason": "转脸时亮区略窄，头部亮区高72.5 px，面积1754 px接近待机1783 px；四相保留原尺。",
+          "scaleReference": {
+            "metric": "Warm contiguous face/forehead region in original source pixels",
+            "idleMedians": {
+              "faceWidth": 57,
+              "faceHeight": 70,
+              "faceMaskArea": 1783
+            },
+            "sourceMedians": {
+              "faceWidth": 53.5,
+              "faceHeight": 72.5,
+              "faceMaskArea": 1754.0
+            },
+            "samples": {
+              "faceWidth": [
+                54,
+                56,
+                51,
+                53
+              ],
+              "faceHeight": [
+                76,
+                75,
+                70,
+                66
+              ],
+              "faceMaskArea": [
+                2120,
+                1840,
+                1668,
+                1489
+              ]
+            }
+          },
+          "groundY": 680,
+          "horizontalAnchor": "pelvis",
+          "poseOrigin": "AI-generated source artwork",
+          "key": {
+            "sampledKeyRgb": [
+              4,
+              248,
+              5
+            ],
+            "hardKeyPixels": 1290945,
+            "edgePixels": 50010,
+            "despillPixels": 110,
+            "protectedCyanPixels": 2,
+            "sourceOpaqueFraction": 0.17905
+          }
+        }
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "bbox": [
+            165,
+            249,
+            391,
+            450
+          ],
+          "soleY": 447.506,
+          "bakedElevationPx": 0.494,
+          "originalFootY": 679.0,
+          "footSource": "detected opaque support sole",
+          "sheetRect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 0,
+          "sourceRect": [
+            0,
+            0,
+            552,
+            724
+          ],
+          "sourceAnchor": [
+            231.5,
+            680.0
+          ],
+          "originalSourceRect": [
+            0,
+            0,
+            543,
+            724
+          ],
+          "originalSourceAnchor": [
+            227.5,
+            680.0
+          ],
+          "originalInkBbox": [
+            45,
+            277,
+            500,
+            680
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.49429619
+        },
+        {
+          "index": 1,
+          "bbox": [
+            162,
+            206,
+            414,
+            450
+          ],
+          "soleY": 447.506,
+          "bakedElevationPx": 0.494,
+          "originalFootY": 679.0,
+          "footSource": "detected opaque support sole",
+          "sheetRect": [
+            512,
+            0,
+            1024,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 1,
+          "sourceRect": [
+            552,
+            0,
+            1104,
+            724
+          ],
+          "sourceAnchor": [
+            774.5,
+            680.0
+          ],
+          "originalSourceRect": [
+            543,
+            0,
+            1086,
+            724
+          ],
+          "originalSourceAnchor": [
+            761.5,
+            680.0
+          ],
+          "originalInkBbox": [
+            572,
+            191,
+            1080,
+            680
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.49429619
+        },
+        {
+          "index": 2,
+          "bbox": [
+            158,
+            122,
+            407,
+            450
+          ],
+          "soleY": 447.506,
+          "bakedElevationPx": 0.494,
+          "originalFootY": 679.0,
+          "footSource": "detected opaque support sole",
+          "sheetRect": [
+            1024,
+            0,
+            1536,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 2,
+          "sourceRect": [
+            1104,
+            0,
+            1656,
+            724
+          ],
+          "sourceAnchor": [
+            1345.5,
+            680.0
+          ],
+          "originalSourceRect": [
+            1086,
+            0,
+            1638,
+            724
+          ],
+          "originalSourceAnchor": [
+            1327.5,
+            680.0
+          ],
+          "originalInkBbox": [
+            1130,
+            22,
+            1633,
+            680
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.49429619,
+          "event": "contact"
+        },
+        {
+          "index": 3,
+          "bbox": [
+            161,
+            140,
+            348,
+            450
+          ],
+          "soleY": 449.977,
+          "bakedElevationPx": 0.0,
+          "originalFootY": 684.0,
+          "footSource": "detected opaque support sole",
+          "sheetRect": [
+            1536,
+            0,
+            2048,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 3,
+          "sourceRect": [
+            1656,
+            0,
+            2208,
+            724
+          ],
+          "sourceAnchor": [
+            1900.5,
+            680.0
+          ],
+          "originalSourceRect": [
+            1629,
+            0,
+            2172,
+            724
+          ],
+          "originalSourceAnchor": [
+            1869.5,
+            680.0
+          ],
+          "originalInkBbox": [
+            1678,
+            57,
+            2055,
+            684
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.49429619
+        }
+      ],
+      "contactSheet": "hero_sword/qa/attack_04_contact.png"
+    },
+    "attack_05": {
+      "label": "第五式 · 终结",
+      "sheet": "hero_sword/processed/attack_05.png",
+      "raw": "hero_sword/raw/attack_05.png",
+      "rawNormalized": "hero_sword/raw/attack_05.png",
+      "rawOriginals": [
+        "hero_sword/raw/attack_05_generated_original.png"
+      ],
+      "rawRegion": [
+        0,
+        0,
+        2452,
+        724
+      ],
+      "rawCellWidth": 613,
+      "rawCellHeight": 724,
+      "frameCount": 4,
+      "columns": 4,
+      "rows": 1,
+      "fps": 11.0,
+      "loop": false,
+      "keyFrames": [
+        2
+      ],
+      "sources": [
+        {
+          "rawOriginal": "hero_sword/raw/attack_05_generated_original.png",
+          "sha256": "e7e24eafdc065ab8d10d247077921c93fb42b0c602e1354d42be2a1ba8966a31",
+          "processingInput": "hero_sword/raw/attack_05_generated_original.png",
+          "processingSha256": "e7e24eafdc065ab8d10d247077921c93fb42b0c602e1354d42be2a1ba8966a31",
+          "retouchNote": "",
+          "originalSize": [
+            2172,
+            724
+          ],
+          "sourceCrop": [
+            0,
+            0,
+            2172,
+            724
+          ],
+          "frameCount": 4,
+          "startFrame": 0,
+          "cellEdges": null,
+          "layout": "component_instances",
+          "requestedLayout": "component_instances",
+          "instanceAssignment": {
+            "seedAlphaThreshold": 1,
+            "detachedIslandsAssigned": 0,
+            "sharedLowAlphaIslands": 0,
+            "inkPixelsAssignedExactlyOnce": 339021,
+            "inkOutsideNominalCellLR": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                65,
+                0
+              ],
+              [
+                21,
+                0
+              ]
+            ],
+            "bodyCentresX": [
+              265.81,
+              741.73,
+              1271.6,
+              1855.49
+            ]
+          },
+          "sourceScale": 1.04,
+          "scaleReason": "挥剑转头使纵向亮区缩短，采用四帧亮区横宽中位数55 px对照待机57 px，统一乘1.04。",
+          "scaleReference": {
+            "metric": "Warm contiguous face/forehead region in original source pixels",
+            "idleMedians": {
+              "faceWidth": 57,
+              "faceHeight": 70,
+              "faceMaskArea": 1783
+            },
+            "sourceMedians": {
+              "faceWidth": 55.0,
+              "faceHeight": 61.5,
+              "faceMaskArea": 1485.5
+            },
+            "samples": {
+              "faceWidth": [
+                53,
+                50,
+                58,
+                57
+              ],
+              "faceHeight": [
+                60,
+                52,
+                63,
+                64
+              ],
+              "faceMaskArea": [
+                1461,
+                1047,
+                1591,
+                1510
+              ]
+            }
+          },
+          "groundY": 692,
+          "horizontalAnchor": "pelvis",
+          "poseOrigin": "AI-generated source artwork",
+          "key": {
+            "sampledKeyRgb": [
+              3,
+              249,
+              5
+            ],
+            "hardKeyPixels": 1233479,
+            "edgePixels": 55472,
+            "despillPixels": 126,
+            "protectedCyanPixels": 3,
+            "sourceOpaqueFraction": 0.21559
+          }
+        }
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "bbox": [
+            133,
+            101,
+            344,
+            449
+          ],
+          "soleY": 448.0,
+          "bakedElevationPx": 0.0,
+          "originalFootY": 692.0,
+          "footSource": "detected opaque support sole",
+          "sheetRect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 0,
+          "sourceRect": [
+            0,
+            0,
+            613,
+            724
+          ],
+          "sourceAnchor": [
+            307.5,
+            692.0
+          ],
+          "originalSourceRect": [
+            0,
+            0,
+            543,
+            724
+          ],
+          "originalSourceAnchor": [
+            272.5,
+            692.0
+          ],
+          "originalInkBbox": [
+            33,
+            17,
+            444,
+            693
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.51406804
+        },
+        {
+          "index": 1,
+          "bbox": [
+            160,
+            100,
+            411,
+            449
+          ],
+          "soleY": 448.0,
+          "bakedElevationPx": 0.0,
+          "originalFootY": 692.0,
+          "footSource": "detected opaque support sole",
+          "sheetRect": [
+            512,
+            0,
+            1024,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 1,
+          "sourceRect": [
+            613,
+            0,
+            1226,
+            724
+          ],
+          "sourceAnchor": [
+            838.5,
+            692.0
+          ],
+          "originalSourceRect": [
+            541,
+            0,
+            1086,
+            724
+          ],
+          "originalSourceAnchor": [
+            732.5,
+            692.0
+          ],
+          "originalInkBbox": [
+            546,
+            17,
+            1033,
+            693
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.51406804
+        },
+        {
+          "index": 2,
+          "bbox": [
+            136,
+            180,
+            444,
+            449
+          ],
+          "soleY": 448.0,
+          "bakedElevationPx": 0.0,
+          "originalFootY": 692.0,
+          "footSource": "detected opaque support sole",
+          "sheetRect": [
+            1024,
+            0,
+            1536,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 2,
+          "sourceRect": [
+            1226,
+            0,
+            1839,
+            724
+          ],
+          "sourceAnchor": [
+            1463.5,
+            692.0
+          ],
+          "originalSourceRect": [
+            1016,
+            0,
+            1629,
+            724
+          ],
+          "originalSourceAnchor": [
+            1253.5,
+            692.0
+          ],
+          "originalInkBbox": [
+            1021,
+            172,
+            1618,
+            693
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.51406804,
+          "event": "contact"
+        },
+        {
+          "index": 3,
+          "bbox": [
+            136,
+            205,
+            421,
+            449
+          ],
+          "soleY": 448.0,
+          "bakedElevationPx": 0.0,
+          "originalFootY": 692.0,
+          "footSource": "detected opaque support sole",
+          "sheetRect": [
+            1536,
+            0,
+            2048,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 3,
+          "sourceRect": [
+            1839,
+            0,
+            2452,
+            724
+          ],
+          "sourceAnchor": [
+            2098.5,
+            692.0
+          ],
+          "originalSourceRect": [
+            1603,
+            0,
+            2172,
+            724
+          ],
+          "originalSourceAnchor": [
+            1840.5,
+            692.0
+          ],
+          "originalInkBbox": [
+            1608,
+            220,
+            2160,
+            693
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.51406804
+        }
+      ],
+      "contactSheet": "hero_sword/qa/attack_05_contact.png"
+    },
+    "dash": {
+      "label": "冲刺",
+      "sheet": "hero_sword/processed/dash.png",
+      "raw": "hero_sword/raw/dash.png",
+      "rawNormalized": "hero_sword/raw/dash.png",
+      "rawOriginals": [
+        "hero_sword/raw/dash_generated_original.png"
+      ],
+      "rawRegion": [
+        0,
+        0,
+        2268,
+        724
+      ],
+      "rawCellWidth": 567,
+      "rawCellHeight": 724,
+      "frameCount": 4,
+      "columns": 4,
+      "rows": 1,
+      "fps": 14.0,
+      "loop": false,
+      "keyFrames": [
+        2
+      ],
+      "sources": [
+        {
+          "rawOriginal": "hero_sword/raw/dash_generated_original.png",
+          "sha256": "3d2031f48b3630792a7ab66852bae21e66695d29789ae71a72500feb804563f2",
+          "processingInput": "hero_sword/raw/dash_generated_original.png",
+          "processingSha256": "3d2031f48b3630792a7ab66852bae21e66695d29789ae71a72500feb804563f2",
+          "retouchNote": "",
+          "originalSize": [
+            2172,
+            724
+          ],
+          "sourceCrop": [
+            0,
+            0,
+            2172,
+            724
+          ],
+          "frameCount": 4,
+          "startFrame": 0,
+          "cellEdges": null,
+          "layout": "component_instances",
+          "requestedLayout": "component_instances",
+          "instanceAssignment": {
+            "seedAlphaThreshold": 1,
+            "detachedIslandsAssigned": 2,
+            "sharedLowAlphaIslands": 0,
+            "inkPixelsAssignedExactlyOnce": 346456,
+            "inkOutsideNominalCellLR": [
+              [
+                0,
+                0
+              ],
+              [
+                19,
+                0
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            "bodyCentresX": [
+              272.44,
+              804.39,
+              1389.0,
+              1904.98
+            ]
+          },
+          "sourceScale": 1.0,
+          "scaleReason": "前倾头型偏宽；四帧脸部亮区面积中位数1705.5 px接近基准1783 px，沿用原尺。",
+          "scaleReference": {
+            "metric": "Warm contiguous face/forehead region in original source pixels",
+            "idleMedians": {
+              "faceWidth": 57,
+              "faceHeight": 70,
+              "faceMaskArea": 1783
+            },
+            "sourceMedians": {
+              "faceWidth": 61.5,
+              "faceHeight": 65.5,
+              "faceMaskArea": 1705.5
+            },
+            "samples": {
+              "faceWidth": [
+                60,
+                63,
+                64,
+                53
+              ],
+              "faceHeight": [
+                68,
+                66,
+                64,
+                65
+              ],
+              "faceMaskArea": [
+                1685,
+                1726,
+                1739,
+                1344
+              ]
+            }
+          },
+          "groundY": 664,
+          "horizontalAnchor": "pelvis",
+          "poseOrigin": "AI-generated source artwork",
+          "key": {
+            "sampledKeyRgb": [
+              2,
+              249,
+              3
+            ],
+            "hardKeyPixels": 1226044,
+            "edgePixels": 55851,
+            "despillPixels": 230,
+            "protectedCyanPixels": 1,
+            "sourceOpaqueFraction": 0.22032
+          }
+        }
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "bbox": [
+            146,
+            246,
+            368,
+            450
+          ],
+          "soleY": 448.0,
+          "bakedElevationPx": 0.0,
+          "originalFootY": 664.0,
+          "footSource": "authored original boot contact",
+          "sheetRect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 0,
+          "sourceRect": [
+            0,
+            0,
+            567,
+            724
+          ],
+          "sourceAnchor": [
+            260.5,
+            664.0
+          ],
+          "originalSourceRect": [
+            0,
+            0,
+            543,
+            724
+          ],
+          "originalSourceAnchor": [
+            248.5,
+            664.0
+          ],
+          "originalInkBbox": [
+            29,
+            255,
+            474,
+            664
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.49429619
+        },
+        {
+          "index": 1,
+          "bbox": [
+            125,
+            223,
+            367,
+            448
+          ],
+          "soleY": 448.0,
+          "bakedElevationPx": 0.0,
+          "originalFootY": 664.0,
+          "footSource": "authored original boot contact",
+          "sheetRect": [
+            512,
+            0,
+            1024,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 1,
+          "sourceRect": [
+            567,
+            0,
+            1134,
+            724
+          ],
+          "sourceAnchor": [
+            835.5,
+            664.0
+          ],
+          "originalSourceRect": [
+            519,
+            0,
+            1086,
+            724
+          ],
+          "originalSourceAnchor": [
+            787.5,
+            664.0
+          ],
+          "originalInkBbox": [
+            524,
+            213,
+            1012,
+            664
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.49429619
+        },
+        {
+          "index": 2,
+          "bbox": [
+            127,
+            203,
+            361,
+            400
+          ],
+          "soleY": 399.065,
+          "bakedElevationPx": 48.935,
+          "originalFootY": 565.0,
+          "footSource": "authored original boot contact",
+          "sheetRect": [
+            1024,
+            0,
+            1536,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 2,
+          "sourceRect": [
+            1134,
+            0,
+            1701,
+            724
+          ],
+          "sourceAnchor": [
+            1431.5,
+            664.0
+          ],
+          "originalSourceRect": [
+            1086,
+            0,
+            1629,
+            724
+          ],
+          "originalSourceAnchor": [
+            1371.5,
+            664.0
+          ],
+          "originalInkBbox": [
+            1110,
+            168,
+            1584,
+            565
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.49429619,
+          "event": "dash"
+        },
+        {
+          "index": 3,
+          "bbox": [
+            143,
+            203,
+            360,
+            448
+          ],
+          "soleY": 448.0,
+          "bakedElevationPx": 0.0,
+          "originalFootY": 664.0,
+          "footSource": "authored original boot contact",
+          "sheetRect": [
+            1536,
+            0,
+            2048,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 3,
+          "sourceRect": [
+            1701,
+            0,
+            2268,
+            724
+          ],
+          "sourceAnchor": [
+            1961.5,
+            664.0
+          ],
+          "originalSourceRect": [
+            1629,
+            0,
+            2172,
+            724
+          ],
+          "originalSourceAnchor": [
+            1877.5,
+            664.0
+          ],
+          "originalInkBbox": [
+            1650,
+            169,
+            2088,
+            664
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.49429619
+        }
+      ],
+      "contactSheet": "hero_sword/qa/dash_contact.png"
+    },
+    "hurt": {
+      "label": "受击",
+      "sheet": "hero_sword/processed/hurt.png",
+      "raw": "hero_sword/raw/hurt.png",
+      "rawNormalized": "hero_sword/raw/hurt.png",
+      "rawOriginals": [
+        "hero_sword/raw/hurt_generated_original.png"
+      ],
+      "rawRegion": [
+        0,
+        0,
+        2172,
+        724
+      ],
+      "rawCellWidth": 543,
+      "rawCellHeight": 724,
+      "frameCount": 4,
+      "columns": 4,
+      "rows": 1,
+      "fps": 12.0,
+      "loop": false,
+      "keyFrames": [
+        1
+      ],
+      "sources": [
+        {
+          "rawOriginal": "hero_sword/raw/hurt_generated_original.png",
+          "sha256": "584a5e24322223f1eac313e4880e8a34d562cd5475ce90073babb55109768305",
+          "processingInput": "hero_sword/raw/hurt_generated_original.png",
+          "processingSha256": "584a5e24322223f1eac313e4880e8a34d562cd5475ce90073babb55109768305",
+          "retouchNote": "",
+          "originalSize": [
+            2172,
+            724
+          ],
+          "sourceCrop": [
+            0,
+            0,
+            2172,
+            724
+          ],
+          "frameCount": 4,
+          "startFrame": 0,
+          "cellEdges": null,
+          "layout": "component_instances",
+          "requestedLayout": "component_instances",
+          "instanceAssignment": {
+            "seedAlphaThreshold": 1,
+            "detachedIslandsAssigned": 3,
+            "sharedLowAlphaIslands": 0,
+            "inkPixelsAssignedExactlyOnce": 374844,
+            "inkOutsideNominalCellLR": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            "bodyCentresX": [
+              250.17,
+              779.1,
+              1347.34,
+              1884.02
+            ]
+          },
+          "sourceScale": 1.0,
+          "scaleReason": "脸部尺度约58×70.5 px、面积1786 px，与待机57×70 px、1783 px一致。",
+          "scaleReference": {
+            "metric": "Warm contiguous face/forehead region in original source pixels",
+            "idleMedians": {
+              "faceWidth": 57,
+              "faceHeight": 70,
+              "faceMaskArea": 1783
+            },
+            "sourceMedians": {
+              "faceWidth": 58.0,
+              "faceHeight": 70.5,
+              "faceMaskArea": 1786.0
+            },
+            "samples": {
+              "faceWidth": [
+                58,
+                56,
+                63,
+                58
+              ],
+              "faceHeight": [
+                68,
+                72,
+                70,
+                71
+              ],
+              "faceMaskArea": [
+                1786,
+                1786,
+                1880,
+                1718
+              ]
+            }
+          },
+          "groundY": 698,
+          "horizontalAnchor": "pelvis",
+          "poseOrigin": "AI-generated source artwork",
+          "key": {
+            "sampledKeyRgb": [
+              2,
+              250,
+              3
+            ],
+            "hardKeyPixels": 1197648,
+            "edgePixels": 55494,
+            "despillPixels": 161,
+            "protectedCyanPixels": 8,
+            "sourceOpaqueFraction": 0.23837
+          }
+        }
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "bbox": [
+            144,
+            125,
+            355,
+            449
+          ],
+          "soleY": 448.0,
+          "bakedElevationPx": 0.0,
+          "originalFootY": 698.0,
+          "footSource": "detected opaque support sole",
+          "sheetRect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 0,
+          "sourceRect": [
+            0,
+            0,
+            543,
+            724
+          ],
+          "sourceAnchor": [
+            271.5,
+            698.0
+          ],
+          "originalSourceRect": [
+            0,
+            0,
+            543,
+            724
+          ],
+          "originalSourceAnchor": [
+            271.5,
+            698.0
+          ],
+          "originalInkBbox": [
+            46,
+            45,
+            472,
+            699
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.49429619
+        },
+        {
+          "index": 1,
+          "bbox": [
+            142,
+            132,
+            365,
+            450
+          ],
+          "soleY": 448.0,
+          "bakedElevationPx": 0.0,
+          "originalFootY": 698.0,
+          "footSource": "detected opaque support sole",
+          "sheetRect": [
+            512,
+            0,
+            1024,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 1,
+          "sourceRect": [
+            543,
+            0,
+            1086,
+            724
+          ],
+          "sourceAnchor": [
+            802.5,
+            698.0
+          ],
+          "originalSourceRect": [
+            543,
+            0,
+            1086,
+            724
+          ],
+          "originalSourceAnchor": [
+            802.5,
+            698.0
+          ],
+          "originalInkBbox": [
+            572,
+            59,
+            1023,
+            698
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.49429619,
+          "event": "impact"
+        },
+        {
+          "index": 2,
+          "bbox": [
+            153,
+            138,
+            364,
+            449
+          ],
+          "soleY": 448.0,
+          "bakedElevationPx": 0.0,
+          "originalFootY": 698.0,
+          "footSource": "detected opaque support sole",
+          "sheetRect": [
+            1024,
+            0,
+            1536,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 2,
+          "sourceRect": [
+            1086,
+            0,
+            1629,
+            724
+          ],
+          "sourceAnchor": [
+            1331.5,
+            698.0
+          ],
+          "originalSourceRect": [
+            1086,
+            0,
+            1629,
+            724
+          ],
+          "originalSourceAnchor": [
+            1331.5,
+            698.0
+          ],
+          "originalInkBbox": [
+            1128,
+            72,
+            1550,
+            699
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.49429619
+        },
+        {
+          "index": 3,
+          "bbox": [
+            149,
+            124,
+            358,
+            449
+          ],
+          "soleY": 448.0,
+          "bakedElevationPx": 0.0,
+          "originalFootY": 698.0,
+          "footSource": "detected opaque support sole",
+          "sheetRect": [
+            1536,
+            0,
+            2048,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 3,
+          "sourceRect": [
+            1629,
+            0,
+            2172,
+            724
+          ],
+          "sourceAnchor": [
+            1894.5,
+            698.0
+          ],
+          "originalSourceRect": [
+            1629,
+            0,
+            2172,
+            724
+          ],
+          "originalSourceAnchor": [
+            1894.5,
+            698.0
+          ],
+          "originalInkBbox": [
+            1678,
+            42,
+            2101,
+            699
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.49429619
+        }
+      ],
+      "contactSheet": "hero_sword/qa/hurt_contact.png"
+    },
+    "cast": {
+      "label": "施法",
+      "sheet": "hero_sword/processed/cast.png",
+      "raw": "hero_sword/raw/cast.png",
+      "rawNormalized": "hero_sword/raw/cast.png",
+      "rawOriginals": [
+        "hero_sword/raw/cast_generated_original.png"
+      ],
+      "rawRegion": [
+        0,
+        0,
+        2172,
+        724
+      ],
+      "rawCellWidth": 543,
+      "rawCellHeight": 724,
+      "frameCount": 4,
+      "columns": 4,
+      "rows": 1,
+      "fps": 11.0,
+      "loop": false,
+      "keyFrames": [
+        2
+      ],
+      "sources": [
+        {
+          "rawOriginal": "hero_sword/raw/cast_generated_original.png",
+          "sha256": "90c7e91f079962e642d32143c1aa9e0a146fa15b06a680c0617c9d9c170d51c8",
+          "processingInput": "hero_sword/raw/cast_generated_original.png",
+          "processingSha256": "90c7e91f079962e642d32143c1aa9e0a146fa15b06a680c0617c9d9c170d51c8",
+          "retouchNote": "",
+          "originalSize": [
+            2172,
+            724
+          ],
+          "sourceCrop": [
+            0,
+            0,
+            2172,
+            724
+          ],
+          "frameCount": 4,
+          "startFrame": 0,
+          "cellEdges": null,
+          "layout": "component_instances",
+          "requestedLayout": "component_instances",
+          "instanceAssignment": {
+            "seedAlphaThreshold": 1,
+            "detachedIslandsAssigned": 0,
+            "sharedLowAlphaIslands": 0,
+            "inkPixelsAssignedExactlyOnce": 289103,
+            "inkOutsideNominalCellLR": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            "bodyCentresX": [
+              272.76,
+              799.53,
+              1321.2,
+              1835.03
+            ]
+          },
+          "sourceScale": 1.04,
+          "scaleReason": "四帧脸部横宽中位数55 px，低于待机57 px；整张源统一乘1.04。",
+          "scaleReference": {
+            "metric": "Warm contiguous face/forehead region in original source pixels",
+            "idleMedians": {
+              "faceWidth": 57,
+              "faceHeight": 70,
+              "faceMaskArea": 1783
+            },
+            "sourceMedians": {
+              "faceWidth": 55.0,
+              "faceHeight": 64.5,
+              "faceMaskArea": 1614.5
+            },
+            "samples": {
+              "faceWidth": [
+                58,
+                56,
+                54,
+                53
+              ],
+              "faceHeight": [
+                66,
+                65,
+                64,
+                64
+              ],
+              "faceMaskArea": [
+                1758,
+                1630,
+                1599,
+                1533
+              ]
+            }
+          },
+          "groundY": 677,
+          "horizontalAnchor": "pelvis",
+          "poseOrigin": "AI-generated source artwork",
+          "key": {
+            "sampledKeyRgb": [
+              2,
+              249,
+              3
+            ],
+            "hardKeyPixels": 1283411,
+            "edgePixels": 48900,
+            "despillPixels": 75,
+            "protectedCyanPixels": 1,
+            "sourceOpaqueFraction": 0.18385
+          }
+        }
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "bbox": [
+            160,
+            132,
+            347,
+            451
+          ],
+          "soleY": 448.514,
+          "bakedElevationPx": 0.0,
+          "originalFootY": 678.0,
+          "footSource": "detected opaque support sole",
+          "sheetRect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 0,
+          "sourceRect": [
+            0,
+            0,
+            543,
+            724
+          ],
+          "sourceAnchor": [
+            256.5,
+            677.0
+          ],
+          "originalSourceRect": [
+            0,
+            0,
+            543,
+            724
+          ],
+          "originalSourceAnchor": [
+            256.5,
+            677.0
+          ],
+          "originalInkBbox": [
+            70,
+            62,
+            433,
+            679
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.51406804
+        },
+        {
+          "index": 1,
+          "bbox": [
+            153,
+            107,
+            333,
+            448
+          ],
+          "soleY": 447.486,
+          "bakedElevationPx": 0.514,
+          "originalFootY": 676.0,
+          "footSource": "detected opaque support sole",
+          "sheetRect": [
+            512,
+            0,
+            1024,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 1,
+          "sourceRect": [
+            543,
+            0,
+            1086,
+            724
+          ],
+          "sourceAnchor": [
+            805.5,
+            677.0
+          ],
+          "originalSourceRect": [
+            543,
+            0,
+            1086,
+            724
+          ],
+          "originalSourceAnchor": [
+            805.5,
+            677.0
+          ],
+          "originalInkBbox": [
+            607,
+            15,
+            954,
+            677
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.51406804
+        },
+        {
+          "index": 2,
+          "bbox": [
+            148,
+            107,
+            376,
+            450
+          ],
+          "soleY": 447.486,
+          "bakedElevationPx": 0.514,
+          "originalFootY": 676.0,
+          "footSource": "detected opaque support sole",
+          "sheetRect": [
+            1024,
+            0,
+            1536,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 2,
+          "sourceRect": [
+            1086,
+            0,
+            1629,
+            724
+          ],
+          "sourceAnchor": [
+            1327.5,
+            677.0
+          ],
+          "originalSourceRect": [
+            1086,
+            0,
+            1629,
+            724
+          ],
+          "originalSourceAnchor": [
+            1327.5,
+            677.0
+          ],
+          "originalInkBbox": [
+            1119,
+            15,
+            1561,
+            677
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.51406804,
+          "event": "release"
+        },
+        {
+          "index": 3,
+          "bbox": [
+            162,
+            165,
+            390,
+            448
+          ],
+          "soleY": 447.486,
+          "bakedElevationPx": 0.514,
+          "originalFootY": 676.0,
+          "footSource": "detected opaque support sole",
+          "sheetRect": [
+            1536,
+            0,
+            2048,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 3,
+          "sourceRect": [
+            1629,
+            0,
+            2172,
+            724
+          ],
+          "sourceAnchor": [
+            1841.5,
+            677.0
+          ],
+          "originalSourceRect": [
+            1629,
+            0,
+            2172,
+            724
+          ],
+          "originalSourceAnchor": [
+            1841.5,
+            677.0
+          ],
+          "originalInkBbox": [
+            1660,
+            127,
+            2103,
+            677
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.51406804
+        }
+      ],
+      "contactSheet": "hero_sword/qa/cast_contact.png"
+    },
+    "guard": {
+      "label": "格挡",
+      "sheet": "hero_sword/processed/guard.png",
+      "raw": "hero_sword/raw/guard.png",
+      "rawNormalized": "hero_sword/raw/guard.png",
+      "rawOriginals": [
+        "hero_sword/raw/guard_generated_original.png"
+      ],
+      "rawRegion": [
+        0,
+        0,
+        2172,
+        724
+      ],
+      "rawCellWidth": 543,
+      "rawCellHeight": 724,
+      "frameCount": 4,
+      "columns": 4,
+      "rows": 1,
+      "fps": 9.0,
+      "loop": false,
+      "keyFrames": [
+        2
+      ],
+      "sources": [
+        {
+          "rawOriginal": "hero_sword/raw/guard_generated_original.png",
+          "sha256": "8931a5f9ef4f8a4f7f74f88be938ace3be20027a9a7400e91bb93c678daa6c98",
+          "processingInput": "hero_sword/raw/guard_generated_original.png",
+          "processingSha256": "8931a5f9ef4f8a4f7f74f88be938ace3be20027a9a7400e91bb93c678daa6c98",
+          "retouchNote": "",
+          "originalSize": [
+            2172,
+            724
+          ],
+          "sourceCrop": [
+            0,
+            0,
+            2172,
+            724
+          ],
+          "frameCount": 4,
+          "startFrame": 0,
+          "cellEdges": null,
+          "layout": "component_instances",
+          "requestedLayout": "component_instances",
+          "instanceAssignment": {
+            "seedAlphaThreshold": 1,
+            "detachedIslandsAssigned": 1,
+            "sharedLowAlphaIslands": 0,
+            "inkPixelsAssignedExactlyOnce": 296255,
+            "inkOutsideNominalCellLR": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            "bodyCentresX": [
+              243.4,
+              792.91,
+              1339.54,
+              1878.11
+            ]
+          },
+          "sourceScale": 1.075,
+          "scaleReason": "四帧脸宽53、53、55、53 px，亮区面积中位数1535 px；整张源乘57/53取1.075。",
+          "scaleReference": {
+            "metric": "Warm contiguous face/forehead region in original source pixels",
+            "idleMedians": {
+              "faceWidth": 57,
+              "faceHeight": 70,
+              "faceMaskArea": 1783
+            },
+            "sourceMedians": {
+              "faceWidth": 53.0,
+              "faceHeight": 70.5,
+              "faceMaskArea": 1535.0
+            },
+            "samples": {
+              "faceWidth": [
+                53,
+                53,
+                55,
+                53
+              ],
+              "faceHeight": [
+                64,
+                72,
+                69,
+                72
+              ],
+              "faceMaskArea": [
+                1519,
+                1551,
+                1735,
+                1507
+              ]
+            }
+          },
+          "groundY": 677,
+          "horizontalAnchor": "pelvis",
+          "poseOrigin": "AI-generated source artwork",
+          "key": {
+            "sampledKeyRgb": [
+              2,
+              249,
+              3
+            ],
+            "hardKeyPixels": 1276247,
+            "edgePixels": 51085,
+            "despillPixels": 98,
+            "protectedCyanPixels": 11,
+            "sourceOpaqueFraction": 0.18839
+          }
+        }
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "bbox": [
+            162,
+            160,
+            407,
+            449
+          ],
+          "soleY": 448.0,
+          "bakedElevationPx": 0.0,
+          "originalFootY": 677.0,
+          "footSource": "detected opaque support sole",
+          "sheetRect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 0,
+          "sourceRect": [
+            0,
+            0,
+            543,
+            724
+          ],
+          "sourceAnchor": [
+            231.5,
+            677.0
+          ],
+          "originalSourceRect": [
+            0,
+            0,
+            543,
+            724
+          ],
+          "originalSourceAnchor": [
+            231.5,
+            677.0
+          ],
+          "originalInkBbox": [
+            54,
+            136,
+            515,
+            678
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.5313684
+        },
+        {
+          "index": 1,
+          "bbox": [
+            154,
+            128,
+            365,
+            449
+          ],
+          "soleY": 448.0,
+          "bakedElevationPx": 0.0,
+          "originalFootY": 677.0,
+          "footSource": "detected opaque support sole",
+          "sheetRect": [
+            512,
+            0,
+            1024,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 1,
+          "sourceRect": [
+            543,
+            0,
+            1086,
+            724
+          ],
+          "sourceAnchor": [
+            779.5,
+            677.0
+          ],
+          "originalSourceRect": [
+            543,
+            0,
+            1086,
+            724
+          ],
+          "originalSourceAnchor": [
+            779.5,
+            677.0
+          ],
+          "originalInkBbox": [
+            589,
+            75,
+            983,
+            678
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.5313684
+        },
+        {
+          "index": 2,
+          "bbox": [
+            142,
+            144,
+            387,
+            449
+          ],
+          "soleY": 448.0,
+          "bakedElevationPx": 0.0,
+          "originalFootY": 677.0,
+          "footSource": "detected opaque support sole",
+          "sheetRect": [
+            1024,
+            0,
+            1536,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 2,
+          "sourceRect": [
+            1086,
+            0,
+            1629,
+            724
+          ],
+          "sourceAnchor": [
+            1347.5,
+            677.0
+          ],
+          "originalSourceRect": [
+            1086,
+            0,
+            1629,
+            724
+          ],
+          "originalSourceAnchor": [
+            1347.5,
+            677.0
+          ],
+          "originalInkBbox": [
+            1133,
+            106,
+            1593,
+            678
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.5313684,
+          "event": "block"
+        },
+        {
+          "index": 3,
+          "bbox": [
+            153,
+            128,
+            365,
+            449
+          ],
+          "soleY": 448.0,
+          "bakedElevationPx": 0.0,
+          "originalFootY": 677.0,
+          "footSource": "detected opaque support sole",
+          "sheetRect": [
+            1536,
+            0,
+            2048,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 3,
+          "sourceRect": [
+            1629,
+            0,
+            2172,
+            724
+          ],
+          "sourceAnchor": [
+            1864.5,
+            677.0
+          ],
+          "originalSourceRect": [
+            1629,
+            0,
+            2172,
+            724
+          ],
+          "originalSourceAnchor": [
+            1864.5,
+            677.0
+          ],
+          "originalInkBbox": [
+            1674,
+            75,
+            2069,
+            678
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.5313684
+        }
+      ],
+      "contactSheet": "hero_sword/qa/guard_contact.png"
+    },
+    "jump": {
+      "label": "跳跃",
+      "sheet": "hero_sword/processed/jump.png",
+      "raw": "hero_sword/raw/jump.png",
+      "rawNormalized": "hero_sword/raw/jump.png",
+      "rawOriginals": [
+        "hero_sword/raw/jump_generated_original.png"
+      ],
+      "rawRegion": [
+        0,
+        0,
+        2172,
+        724
+      ],
+      "rawCellWidth": 543,
+      "rawCellHeight": 724,
+      "frameCount": 4,
+      "columns": 4,
+      "rows": 1,
+      "fps": 11.0,
+      "loop": false,
+      "keyFrames": [
+        2
+      ],
+      "sources": [
+        {
+          "rawOriginal": "hero_sword/raw/jump_generated_original.png",
+          "sha256": "70f52ad8c76748aa09d745518c3b8c312a31225b2c494f9bb1e4b1759cb146f2",
+          "processingInput": "hero_sword/raw/jump_generated_original.png",
+          "processingSha256": "70f52ad8c76748aa09d745518c3b8c312a31225b2c494f9bb1e4b1759cb146f2",
+          "retouchNote": "",
+          "originalSize": [
+            2172,
+            724
+          ],
+          "sourceCrop": [
+            0,
+            0,
+            2172,
+            724
+          ],
+          "frameCount": 4,
+          "startFrame": 0,
+          "cellEdges": null,
+          "layout": "component_instances",
+          "requestedLayout": "component_instances",
+          "instanceAssignment": {
+            "seedAlphaThreshold": 1,
+            "detachedIslandsAssigned": 1,
+            "sharedLowAlphaIslands": 0,
+            "inkPixelsAssignedExactlyOnce": 330693,
+            "inkOutsideNominalCellLR": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            "bodyCentresX": [
+              284.89,
+              812.68,
+              1349.02,
+              1863.85
+            ]
+          },
+          "sourceScale": 1.0,
+          "scaleReason": "腾空时侧脸倾斜、横宽略大，亮区面积1722 px接近待机1783 px；起跳和落地保持原片共同地平面。",
+          "scaleReference": {
+            "metric": "Warm contiguous face/forehead region in original source pixels",
+            "idleMedians": {
+              "faceWidth": 57,
+              "faceHeight": 70,
+              "faceMaskArea": 1783
+            },
+            "sourceMedians": {
+              "faceWidth": 60.5,
+              "faceHeight": 66.0,
+              "faceMaskArea": 1722.0
+            },
+            "samples": {
+              "faceWidth": [
+                61,
+                61,
+                60,
+                60
+              ],
+              "faceHeight": [
+                66,
+                68,
+                64,
+                66
+              ],
+              "faceMaskArea": [
+                1737,
+                1707,
+                1610,
+                1780
+              ]
+            }
+          },
+          "groundY": 671,
+          "horizontalAnchor": "pelvis",
+          "poseOrigin": "AI-generated source artwork",
+          "key": {
+            "sampledKeyRgb": [
+              4,
+              249,
+              2
+            ],
+            "hardKeyPixels": 1241821,
+            "edgePixels": 56506,
+            "despillPixels": 220,
+            "protectedCyanPixels": 3,
+            "sourceOpaqueFraction": 0.21029
+          }
+        }
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "bbox": [
+            153,
+            235,
+            364,
+            449
+          ],
+          "soleY": 448.0,
+          "bakedElevationPx": 0.0,
+          "originalFootY": 671.0,
+          "footSource": "authored original boot contact",
+          "sheetRect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 0,
+          "sourceRect": [
+            0,
+            0,
+            543,
+            724
+          ],
+          "sourceAnchor": [
+            254.5,
+            671.0
+          ],
+          "originalSourceRect": [
+            0,
+            0,
+            543,
+            724
+          ],
+          "originalSourceAnchor": [
+            254.5,
+            671.0
+          ],
+          "originalInkBbox": [
+            47,
+            241,
+            472,
+            671
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.49429619
+        },
+        {
+          "index": 1,
+          "bbox": [
+            145,
+            165,
+            354,
+            434
+          ],
+          "soleY": 433.171,
+          "bakedElevationPx": 14.829,
+          "originalFootY": 641.0,
+          "footSource": "authored original boot contact",
+          "sheetRect": [
+            512,
+            0,
+            1024,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 1,
+          "sourceRect": [
+            543,
+            0,
+            1086,
+            724
+          ],
+          "sourceAnchor": [
+            813.5,
+            671.0
+          ],
+          "originalSourceRect": [
+            543,
+            0,
+            1086,
+            724
+          ],
+          "originalSourceAnchor": [
+            813.5,
+            671.0
+          ],
+          "originalInkBbox": [
+            589,
+            99,
+            1011,
+            642
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.49429619
+        },
+        {
+          "index": 2,
+          "bbox": [
+            145,
+            142,
+            356,
+            364
+          ],
+          "soleY": 362.981,
+          "bakedElevationPx": 85.019,
+          "originalFootY": 499.0,
+          "footSource": "authored original boot contact",
+          "sheetRect": [
+            1024,
+            0,
+            1536,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 2,
+          "sourceRect": [
+            1086,
+            0,
+            1629,
+            724
+          ],
+          "sourceAnchor": [
+            1342.5,
+            671.0
+          ],
+          "originalSourceRect": [
+            1086,
+            0,
+            1629,
+            724
+          ],
+          "originalSourceAnchor": [
+            1342.5,
+            671.0
+          ],
+          "originalInkBbox": [
+            1119,
+            53,
+            1544,
+            500
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.49429619,
+          "event": "apex"
+        },
+        {
+          "index": 3,
+          "bbox": [
+            155,
+            240,
+            363,
+            449
+          ],
+          "soleY": 448.0,
+          "bakedElevationPx": 0.0,
+          "originalFootY": 671.0,
+          "footSource": "authored original boot contact",
+          "sheetRect": [
+            1536,
+            0,
+            2048,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 3,
+          "sourceRect": [
+            1629,
+            0,
+            2172,
+            724
+          ],
+          "sourceAnchor": [
+            1841.5,
+            671.0
+          ],
+          "originalSourceRect": [
+            1629,
+            0,
+            2172,
+            724
+          ],
+          "originalSourceAnchor": [
+            1841.5,
+            671.0
+          ],
+          "originalInkBbox": [
+            1640,
+            250,
+            2058,
+            671
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.49429619
+        }
+      ],
+      "contactSheet": "hero_sword/qa/jump_contact.png"
+    },
+    "recover": {
+      "label": "收势",
+      "sheet": "hero_sword/processed/recover.png",
+      "raw": "hero_sword/raw/recover.png",
+      "rawNormalized": "hero_sword/raw/recover.png",
+      "rawOriginals": [
+        "hero_sword/raw/recover_generated_original.png"
+      ],
+      "rawRegion": [
+        0,
+        0,
+        2304,
+        724
+      ],
+      "rawCellWidth": 576,
+      "rawCellHeight": 724,
+      "frameCount": 4,
+      "columns": 4,
+      "rows": 1,
+      "fps": 11.0,
+      "loop": false,
+      "keyFrames": [
+        3
+      ],
+      "sources": [
+        {
+          "rawOriginal": "hero_sword/raw/recover_generated_original.png",
+          "sha256": "ef746a42921f1982704466e6bba734e8f2df1db9a21787e0541ea8569276b399",
+          "processingInput": "hero_sword/raw/recover_generated_original.png",
+          "processingSha256": "ef746a42921f1982704466e6bba734e8f2df1db9a21787e0541ea8569276b399",
+          "retouchNote": "",
+          "originalSize": [
+            2172,
+            724
+          ],
+          "sourceCrop": [
+            0,
+            0,
+            2172,
+            724
+          ],
+          "frameCount": 4,
+          "startFrame": 0,
+          "cellEdges": null,
+          "layout": "component_instances",
+          "requestedLayout": "component_instances",
+          "instanceAssignment": {
+            "seedAlphaThreshold": 1,
+            "detachedIslandsAssigned": 0,
+            "sharedLowAlphaIslands": 0,
+            "inkPixelsAssignedExactlyOnce": 329912,
+            "inkOutsideNominalCellLR": [
+              [
+                0,
+                28
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            "bodyCentresX": [
+              299.61,
+              807.59,
+              1330.7,
+              1845.75
+            ]
+          },
+          "sourceScale": 1.0,
+          "scaleReason": "由低姿站起后脸部横宽58 px；四帧亮区面积中位数1686 px，沿用基准尺度。",
+          "scaleReference": {
+            "metric": "Warm contiguous face/forehead region in original source pixels",
+            "idleMedians": {
+              "faceWidth": 57,
+              "faceHeight": 70,
+              "faceMaskArea": 1783
+            },
+            "sourceMedians": {
+              "faceWidth": 59.5,
+              "faceHeight": 67.5,
+              "faceMaskArea": 1686.0
+            },
+            "samples": {
+              "faceWidth": [
+                61,
+                57,
+                64,
+                58
+              ],
+              "faceHeight": [
+                66,
+                69,
+                66,
+                69
+              ],
+              "faceMaskArea": [
+                1626,
+                1660,
+                1768,
+                1712
+              ]
+            }
+          },
+          "groundY": 686,
+          "horizontalAnchor": "pelvis",
+          "poseOrigin": "AI-generated source artwork",
+          "key": {
+            "sampledKeyRgb": [
+              4,
+              248,
+              6
+            ],
+            "hardKeyPixels": 1242597,
+            "edgePixels": 53077,
+            "despillPixels": 155,
+            "protectedCyanPixels": 0,
+            "sourceOpaqueFraction": 0.2098
+          }
+        }
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "bbox": [
+            134,
+            206,
+            394,
+            449
+          ],
+          "soleY": 448.0,
+          "bakedElevationPx": 0.0,
+          "originalFootY": 686.0,
+          "footSource": "detected opaque support sole",
+          "sheetRect": [
+            0,
+            0,
+            512,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 0,
+          "sourceRect": [
+            0,
+            0,
+            576,
+            724
+          ],
+          "sourceAnchor": [
+            292.5,
+            686.0
+          ],
+          "originalSourceRect": [
+            0,
+            0,
+            576,
+            724
+          ],
+          "originalSourceAnchor": [
+            292.5,
+            686.0
+          ],
+          "originalInkBbox": [
+            46,
+            198,
+            571,
+            687
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.49429619
+        },
+        {
+          "index": 1,
+          "bbox": [
+            154,
+            177,
+            375,
+            449
+          ],
+          "soleY": 448.0,
+          "bakedElevationPx": 0.0,
+          "originalFootY": 686.0,
+          "footSource": "detected opaque support sole",
+          "sheetRect": [
+            512,
+            0,
+            1024,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 1,
+          "sourceRect": [
+            576,
+            0,
+            1152,
+            724
+          ],
+          "sourceAnchor": [
+            838.5,
+            686.0
+          ],
+          "originalSourceRect": [
+            543,
+            0,
+            1086,
+            724
+          ],
+          "originalSourceAnchor": [
+            789.5,
+            686.0
+          ],
+          "originalInkBbox": [
+            585,
+            138,
+            1030,
+            687
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.49429619
+        },
+        {
+          "index": 2,
+          "bbox": [
+            152,
+            156,
+            361,
+            449
+          ],
+          "soleY": 448.0,
+          "bakedElevationPx": 0.0,
+          "originalFootY": 686.0,
+          "footSource": "detected opaque support sole",
+          "sheetRect": [
+            1024,
+            0,
+            1536,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 2,
+          "sourceRect": [
+            1152,
+            0,
+            1728,
+            724
+          ],
+          "sourceAnchor": [
+            1408.5,
+            686.0
+          ],
+          "originalSourceRect": [
+            1086,
+            0,
+            1629,
+            724
+          ],
+          "originalSourceAnchor": [
+            1326.5,
+            686.0
+          ],
+          "originalInkBbox": [
+            1118,
+            95,
+            1538,
+            686
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.49429619
+        },
+        {
+          "index": 3,
+          "bbox": [
+            156,
+            143,
+            350,
+            449
+          ],
+          "soleY": 448.0,
+          "bakedElevationPx": 0.0,
+          "originalFootY": 686.0,
+          "footSource": "detected opaque support sole",
+          "sheetRect": [
+            1536,
+            0,
+            2048,
+            512
+          ],
+          "sourceIndex": 0,
+          "sourceCellIndex": 3,
+          "sourceRect": [
+            1728,
+            0,
+            2304,
+            724
+          ],
+          "sourceAnchor": [
+            1974.5,
+            686.0
+          ],
+          "originalSourceRect": [
+            1629,
+            0,
+            2172,
+            724
+          ],
+          "originalSourceAnchor": [
+            1859.5,
+            686.0
+          ],
+          "originalInkBbox": [
+            1658,
+            69,
+            2050,
+            687
+          ],
+          "targetAnchor": [
+            256.0,
+            448.0
+          ],
+          "motionOffset": [
+            0.0,
+            0.0
+          ],
+          "pixelScale": 0.49429619,
+          "event": "ready"
+        }
+      ],
+      "contactSheet": "hero_sword/qa/recover_contact.png"
+    }
+  },
+  "contactSheet": "hero_sword/qa/overview.png",
+  "metrics": "hero_sword/qa/metrics.json",
+  "references": [
+    {
+      "label": "剑士基准外观",
+      "rgba": "hero_sword/references/base_look_rgba.png",
+      "rawOriginal": "hero_sword/raw/hero_sword_base_generated_original.png",
+      "sha256": "44ddc91f430c5547a18c3e24417587585c5da1850f49e5805b87733527affa19",
+      "size": [
+        1254,
+        1254
+      ],
+      "bbox": [
+        267,
+        71,
+        945,
+        1156
+      ],
+      "key": {
+        "sampledKeyRgb": [
+          2,
+          249,
+          3
+        ],
+        "hardKeyPixels": 1340682,
+        "edgePixels": 23613,
+        "despillPixels": 148,
+        "protectedCyanPixels": 3,
+        "sourceOpaqueFraction": 0.14742
+      }
+    }
+  ],
+  "framesZip": "hero_sword/hero_sword_frames.zip"
+}

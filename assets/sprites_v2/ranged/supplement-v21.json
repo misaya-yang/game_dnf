@@ -1,0 +1,693 @@
+{
+  "version": "2.1",
+  "id": "ranged",
+  "frameWidth": 512,
+  "frameHeight": 512,
+  "pivot": [
+    256,
+    448
+  ],
+  "sourceFacing": 1,
+  "bodyHeight": 324,
+  "actions": {
+    "idle": {
+      "file": "assets/sprites_v2/ranged/processed/idle.png",
+      "frameCount": 3,
+      "fps": 7,
+      "loop": true,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            268.79,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            155,
+            123,
+            420,
+            448
+          ],
+          "hand": [
+            373.61,
+            256.13
+          ],
+          "tip": [
+            418.43,
+            250.19
+          ],
+          "emit": [
+            418.43,
+            250.19
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            262.82,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            154,
+            123,
+            414,
+            448
+          ],
+          "hand": [
+            363.76,
+            252.33
+          ],
+          "tip": [
+            411.4,
+            250.43
+          ],
+          "emit": [
+            411.4,
+            250.43
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            267.94,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            161,
+            128,
+            419,
+            448
+          ],
+          "hand": [
+            373.47,
+            259.15
+          ],
+          "tip": [
+            416.72,
+            255.31
+          ],
+          "emit": [
+            416.72,
+            255.31
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "c3bdb9b882344f1f5ca228e8bb39a0cf49c1263124748a78eaccc946b9d19c19",
+      "minimumTransparentMarginPx": 64,
+      "sources": [
+        {
+          "original": "ranged/raw/cycle_v21_original.png",
+          "sha256": "fb4a02bee7dac5aee7a55133a77c524412afb17dcb4006f5a744a6e56aae82f5"
+        }
+      ]
+    },
+    "walk": {
+      "file": "assets/sprites_v2/ranged/processed/walk.png",
+      "frameCount": 3,
+      "fps": 12,
+      "loop": true,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            209.96,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            144,
+            142,
+            422,
+            448
+          ],
+          "hand": [
+            376.99,
+            263.63
+          ],
+          "tip": [
+            419.28,
+            251.89
+          ],
+          "emit": [
+            419.28,
+            251.89
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            284.99,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            137,
+            142,
+            422,
+            449
+          ],
+          "hand": [
+            380.51,
+            265.76
+          ],
+          "tip": [
+            420.98,
+            252.75
+          ],
+          "emit": [
+            420.98,
+            252.75
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            261.54,
+            445.44
+          ],
+          "bakedElevationPx": 2.56,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            120,
+            145,
+            412,
+            448
+          ],
+          "hand": [
+            367.55,
+            266.76
+          ],
+          "tip": [
+            410.75,
+            257.01
+          ],
+          "emit": [
+            410.75,
+            257.01
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "e0d5ec4b1bb298411e546c24bd4eb9bf441c43dfc619b90f47f943a4a847ba55",
+      "minimumTransparentMarginPx": 63,
+      "sources": [
+        {
+          "original": "ranged/raw/cycle_v21_original.png",
+          "sha256": "fb4a02bee7dac5aee7a55133a77c524412afb17dcb4006f5a744a6e56aae82f5"
+        }
+      ]
+    },
+    "attack": {
+      "file": "assets/sprites_v2/ranged/processed/attack.png",
+      "frameCount": 4,
+      "fps": 13,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            258.13,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            149,
+            126,
+            397,
+            448
+          ],
+          "hand": [
+            379.45,
+            268.02
+          ],
+          "tip": [
+            388.79,
+            268.02
+          ],
+          "emit": [
+            388.79,
+            268.02
+          ]
+        },
+        {
+          "phase": "startup",
+          "foot": [
+            268.36,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            143,
+            143,
+            448,
+            448
+          ],
+          "hand": [
+            396.29,
+            262.14
+          ],
+          "tip": [
+            444.86,
+            252.75
+          ],
+          "emit": [
+            444.86,
+            252.75
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            267.94,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            136,
+            145,
+            419,
+            448
+          ],
+          "hand": [
+            407.87,
+            265.68
+          ],
+          "tip": [
+            415.87,
+            267.24
+          ],
+          "emit": [
+            415.87,
+            267.24
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            267.94,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            161,
+            128,
+            419,
+            448
+          ],
+          "hand": [
+            373.47,
+            259.15
+          ],
+          "tip": [
+            416.72,
+            255.31
+          ],
+          "emit": [
+            416.72,
+            255.31
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "4e59ba46913d196b14dd874d3bcc114cc7827d7d590d3e9bf523a95eedb7f102",
+      "minimumTransparentMarginPx": 64,
+      "contacts": [
+        2
+      ],
+      "sources": [
+        {
+          "original": "ranged/raw/cycle_v21_original.png",
+          "sha256": "fb4a02bee7dac5aee7a55133a77c524412afb17dcb4006f5a744a6e56aae82f5"
+        },
+        {
+          "original": "ranged/raw/cycle_v21_original.png",
+          "sha256": "fb4a02bee7dac5aee7a55133a77c524412afb17dcb4006f5a744a6e56aae82f5"
+        }
+      ]
+    },
+    "hurt": {
+      "file": "assets/sprites_v2/ranged/processed/hurt.png",
+      "frameCount": 3,
+      "fps": 13,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            259.41,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            143,
+            137,
+            468,
+            449
+          ],
+          "hand": [
+            418.04,
+            267.46
+          ],
+          "tip": [
+            462.34,
+            263.77
+          ],
+          "emit": [
+            462.34,
+            263.77
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            247.05,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            129,
+            142,
+            423,
+            448
+          ],
+          "hand": [
+            377.98,
+            276.16
+          ],
+          "tip": [
+            420.9,
+            286.9
+          ],
+          "emit": [
+            420.9,
+            286.9
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            268.79,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            149,
+            162,
+            472,
+            449
+          ],
+          "hand": [
+            423.93,
+            286.45
+          ],
+          "tip": [
+            467.65,
+            288.28
+          ],
+          "emit": [
+            467.65,
+            288.28
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "3de067252551892fc7ec21411dc4f5f549fdd0508e59c6bf8fcb1dc6e1ebf62e",
+      "minimumTransparentMarginPx": 40,
+      "sources": [
+        {
+          "original": "ranged/raw/reaction_v21_original.png",
+          "sha256": "ff7b2f44cb8fc8ca343777af0005a31d32d221021b0715a3c9c58dfd51bdfb3a"
+        }
+      ]
+    },
+    "down": {
+      "file": "assets/sprites_v2/ranged/processed/down.png",
+      "frameCount": 3,
+      "fps": 13,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            227.86,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            121,
+            208,
+            451,
+            449
+          ],
+          "hand": [
+            411.66,
+            326.33
+          ],
+          "tip": [
+            448.27,
+            333.75
+          ],
+          "emit": [
+            448.27,
+            333.75
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            195.89,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            134,
+            227,
+            448,
+            449
+          ],
+          "hand": [
+            392.81,
+            315.14
+          ],
+          "tip": [
+            439.74,
+            314.14
+          ],
+          "emit": [
+            439.74,
+            314.14
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            295.22,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            103,
+            272,
+            454,
+            449
+          ],
+          "hand": [
+            416.31,
+            366.62
+          ],
+          "tip": [
+            452.24,
+            356.59
+          ],
+          "emit": [
+            452.24,
+            356.59
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "1e918191b9c20c3b740d92aa324c61267eb037898bc31e295f64ee86957f928b",
+      "minimumTransparentMarginPx": 58,
+      "sources": [
+        {
+          "original": "ranged/raw/reaction_v21_original.png",
+          "sha256": "ff7b2f44cb8fc8ca343777af0005a31d32d221021b0715a3c9c58dfd51bdfb3a"
+        }
+      ]
+    },
+    "cast": {
+      "file": "assets/sprites_v2/ranged/processed/cast.png",
+      "frameCount": 3,
+      "fps": 13,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            218.48,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            144,
+            190,
+            427,
+            448
+          ],
+          "hand": [
+            367.8,
+            356.84
+          ],
+          "tip": [
+            398.82,
+            344.83
+          ],
+          "emit": [
+            398.82,
+            344.83
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            244.92,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            120,
+            120,
+            424,
+            449
+          ],
+          "hand": [
+            381.1,
+            190.95
+          ],
+          "tip": [
+            422.69,
+            167.48
+          ],
+          "emit": [
+            422.69,
+            167.48
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            250.46,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            126,
+            112,
+            415,
+            449
+          ],
+          "hand": [
+            396.4,
+            196.75
+          ],
+          "tip": [
+            403.93,
+            191.36
+          ],
+          "emit": [
+            403.93,
+            191.36
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "766103a43b8dd2aa7c38fe9029e2fe0191e9749e0a2a6d58df70017d3910f748",
+      "minimumTransparentMarginPx": 63,
+      "sources": [
+        {
+          "original": "ranged/raw/reaction_v21_original.png",
+          "sha256": "ff7b2f44cb8fc8ca343777af0005a31d32d221021b0715a3c9c58dfd51bdfb3a"
+        }
+      ]
+    }
+  }
+}

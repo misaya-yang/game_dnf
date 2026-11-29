@@ -1,0 +1,149 @@
+/** Engine-independent contracts. Simulation owns live values; React and Phaser views only read. */
+export type ClassId = 'swordsman' | 'mage';
+export type Difficulty = 'explore' | 'standard' | 'challenge';
+export type Direction = -1 | 1;
+export type Element = 'sword' | 'fire' | 'ice' | 'lightning' | 'arcane' | 'physical' | string;
+export interface Vec3 { x: number; y: number; z: number }
+export type ActionPhase = 'startup' | 'active' | 'recovery';
+export type ActorPose = 'idle' | 'run' | 'turn' | 'jump' | 'air' | 'land' | 'attack' | 'heavy' | 'charge' | 'cast' | 'guard' | 'dodge' | 'hurt' | 'knockdown' | 'rise' | 'dead' | 'windup' | 'recover' | 'ritual';
+export interface SkillDefinition {
+ id: string; name: string; classId: ClassId; kind: 'active' | 'passive'; effect: string;
+ description: string; level: number; maxRank: number; cost: number; branch: string;
+ power?: number; stamina?: number; mana?: number; cooldown?: number; range?: number;
+ radius?: number; width?: number; duration?: number; delay?: number; interval?: number;
+ launch?: number; distance?: number; speed?: number; hits?: number; pierce?: number | boolean;
+ returning?: boolean; pull?: number; spread?: number; burn?: number; slow?: number; splash?: number;
+ poiseDamage?: number; bonus?: number; regen?: number; invulnerable?: number; superArmor?: number;
+ healFraction?: number; wardFraction?: number; airBonus?: number; rankPower?: number; rankCooldown?: number;
+ color?: string; element?: Element; icon?: string; artKey?: string; profile?: string; style?: string;
+ role?: string; lore?: string; default?: boolean; unlockLevel?: number; requiresBoss?: string | null;
+ prerequisites?: string[]; type?: string;
+}
+export interface PlayerStats {
+ maxHp: number; maxStamina: number; maxMana: number; attack: number; defense: number;
+ speed: number; staminaRegen: number; manaRegen: number; poise: number;
+}
+export interface PlayerLoadout {
+ classId: ClassId; level: number; stats: PlayerStats; skills: Record<string, number>;
+ equipped: Array<string | null>; skillDefinitions: SkillDefinition[]; maxFlasks: number;
+ weaponName: string; passives: Record<string, number>;
+}
+export interface EnemyAttackSpec {
+ id: string; name: string; kind: 'melee' | 'charge' | 'bolt' | 'slam' | 'ring' | 'beam' | 'summon' | 'combo' | 'ritual';
+ windup: number; active: number; recovery: number; cooldown: number; damage: number;
+ range: number; depth: number; radius?: number; speed?: number; hits?: number; interval?: number;
+ projectiles?: number; spread?: number; summon?: string; count?: number; minPhase?: number;
+ targeted?: boolean; mechanic?: string; color?: string;
+}
+export type EnemyRole = 'melee' | 'shield' | 'ranged' | 'caster' | 'charger' | 'flier' | 'boss';
+export interface EnemyDefinition {
+ id: string; name: string; kind: EnemyRole; visualId: string; hp: number; damage: number; speed: number;
+ range: number; poise: number; xp: number; reward: number; scale: number; color: string;
+ elite?: boolean; boss?: boolean; block?: number; altitude?: number; description?: string;
+ phaseAt?: number; phaseName?: string; intro?: string; defeat?: string; lore?: string;
+ moves: EnemyAttackSpec[]; signature?: string;
+}
+export interface EnemySpawn { id: string; definition: EnemyDefinition; x: number; y: number; pack: number; chief?: boolean }
+export interface ActionView {
+ id: string; name: string; kind: string; phase: ActionPhase; landsFromAir?: true; variant?:'compact'|'ember-trap'|'cinder-confirm'; elapsed: number; duration: number;
+ startup: number; active: number; recovery: number; dir: Direction; hit: boolean; progress: number;
+}
+export interface ActorViewState extends Vec3 {
+ uid: string; definitionId: string; visualId: string; team: 'player' | 'enemy'; classId?: ClassId;
+ name: string; previous: Vec3; dir: Direction; pose: ActorPose; poseTime: number; action: ActionView | null;
+ hp: number; maxHp: number; poise: number; maxPoise: number; stamina: number; maxStamina: number;
+ mana: number; maxMana: number; flasks: number; vx: number; vy: number; vz: number;
+ dead: boolean; invulnerable: number; hitFlash: number; stagger: number; boss: boolean; elite: boolean;
+ phase: number; scale: number; color: string; cooldowns: Record<string, number>; statuses: Record<string, number>;
+ aiState?: string; target?: {x: number; y: number}; charge?: number;
+}
+export interface ProjectileViewState extends Vec3 {
+ id: number; owner: string; team: 'player' | 'enemy'; kind: string; element: Element;
+ vx: number; vy: number; radius: number; life: number; duration: number; dir: Direction; color: string;
+ targetId?: string; returning?: boolean; width?: number; rotation?: number;
+ /** Explicit depth branch encoded only for the actual live shot. */
+ manualLane?: true;
+ /** Live outward/return projectile whose return lane can still be steered. */
+ steerableReturn?: true;
+}
+export interface ZoneViewState {
+ id: number; owner: string; team: 'player' | 'enemy'; kind: string; element: Element;
+ x: number; y: number; radius: number; width: number; depth: number; dir: Direction;
+ life: number; duration: number; delay: number; progress: number; active: boolean; color: string;
+ safe?: boolean; targetX?: number; targetY?: number;
+ /** Contact on the moving target of an actual hook pull, in world coordinates. */
+ tetherEnd?: Vec3;
+ /** Presentation order of one Tidal Widow rite; combat geometry and due times stay authoritative. */
+ tideCue?: 'lead'|'eye'|'surge';
+ /** Still-earnable read position for this Bell sequence, not a hit volume. */
+ bellRead?: {x:number;y:number;radius:number;depth:number;eligible:boolean};
+ /** Set on the actual damage pulse, not when its visual tail expires. */
+ bellSounded?: true;
+ /** Exact ground axes when the hit uses a padded radial contact, not the authored circle. */
+ groundContactAxes?: {x:number;y:number};
+ /** Grounded receiver extents used by the actual swept projectile check. */
+ boltFootprint?: {x:number;y:number};
+ /** How far a grounded body can overlap the committed beam source from behind. */
+ beamRear?: number;
+  /** Fixed world height of a released beam; shared by collision and presentation. */
+  originZ?: number;
+}
+export interface BladeSegment {hand:Vec3;tip:Vec3}
+export interface BladeContactSweep {from:BladeSegment;contact:BladeSegment;to:BladeSegment}
+export interface CombatEvent extends Partial<Vec3> {
+ type: 'action' | 'hit' | 'kill' | 'player-death' | 'projectile' | 'zone' | 'phase' | 'sound' | 'shake' | 'heal' | 'message' | 'parry' | 'land' | 'combo' | 'clear';
+ id: number; time: number; actorId?: string; targetId?: string; moveId?: string; phase?: string;
+ kind?: string; amount?: number; dir?: Direction; element?: Element; color?: string; heavy?: boolean;
+ text?: string; duration?: number; radius?: number; width?: number; targetX?: number; targetY?: number;
+ bladeSweep?: BladeContactSweep;
+ data?: Record<string, number | string | boolean>;
+}
+export interface CombatSnapshot {
+ time: number; width: number; player: ActorViewState; enemies: ActorViewState[];
+ projectiles: ProjectileViewState[]; zones: ZoneViewState[]; combo: number; comboDamage: number;
+ /** Exact last samples of ordinary hostile waves on this simulation tick. Read by the warning renderer only, never included in live zones. */
+ terminalEnemyRings?: readonly ZoneViewState[];
+ hitstop: number; complete: boolean; training: boolean; objects: number;
+}
+export type CombatInputKind = 'light'|'heavy'|'heavy-release'|'heavy-cancel'|'jump'|'dodge'|'parry'|'heal'|'skill';
+/** Per-device edges retain arrival order and the chord at keydown, separate from held state. */
+export interface CombatInputEdge {kind:CombatInputKind; x:number; y:number; slot:number|null; padEpoch?:number}
+/** A retired pad loses only its own buffered edges; held Heavy can have another source. */
+export interface PadInputLoss {epoch:number; heavy:'none'|'continued'|'lost'}
+export interface InputFrame {
+ events?: readonly CombatInputEdge[];
+ padLost?: readonly PadInputLoss[];
+ x: number; y: number; light: boolean; lightPressed: boolean; heavy: boolean; heavyPressed: boolean;
+ heavyReleased: boolean; jump: boolean; dodge: boolean; parry: boolean; heal: boolean; skill: number | null;
+}
+export interface CombatConfig {
+ player: PlayerLoadout; enemies: EnemySpawn[]; width: number; difficulty: Difficulty;
+ spawn?: {x: number; y: number}; training?: boolean; seed?: number;
+}
+export interface CombatCheckpoint {
+ time: number; player: {x: number; y: number; hp: number; stamina: number; mana: number; flasks: number; cooldowns: Record<string, number>};
+ /** Already released personal shell, resumed only in its original room. */
+ ward?: {amount: number; remaining: number};
+ enemies: Array<{uid: string; hp: number; x: number; y: number; phase: number; dead: boolean}>;
+}
+export interface CombatPort {
+ readonly snapshot: CombatSnapshot;
+ clearInput?(): void;
+ useConsumable?(effect: string, power: number): boolean;
+ update(dt: number, input: InputFrame): void;
+ drainEvents(): CombatEvent[];
+ applyLoadout(loadout: PlayerLoadout): void;
+ checkpoint(): CombatCheckpoint;
+ restore(checkpoint: CombatCheckpoint): void;
+ dispose(): void;
+}
+export interface AIObservation {
+ time: number; dt: number; self: ActorViewState; player: ActorViewState; allies: readonly ActorViewState[];
+ width: number; difficulty: Difficulty; threats: readonly ZoneViewState[];
+}
+export interface AIIntent {
+ x: number; y: number; face?: Direction; state: string; attack?: EnemyAttackSpec;
+ target?: {x: number; y: number};
+}
+export interface VisualSettings { reducedShake: boolean; reducedFlash: boolean; effects: boolean; muted: boolean }
+export const EMPTY_INPUT: InputFrame = {x:0,y:0,light:false,lightPressed:false,heavy:false,heavyPressed:false,heavyReleased:false,jump:false,dodge:false,parry:false,heal:false,skill:null};

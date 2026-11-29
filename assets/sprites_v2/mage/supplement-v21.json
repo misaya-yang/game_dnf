@@ -1,0 +1,2295 @@
+{
+  "version": "2.1",
+  "id": "mage",
+  "frameWidth": 512,
+  "frameHeight": 512,
+  "pivot": [
+    256,
+    448
+  ],
+  "sourceFacing": 1,
+  "bodyHeight": 324,
+  "actions": {
+    "idle": {
+      "file": "assets/sprites_v2/mage/processed/idle.png",
+      "frameCount": 3,
+      "fps": 7,
+      "loop": true,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            265.21,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            145,
+            124,
+            343,
+            449
+          ],
+          "hand": [
+            298.3,
+            220.88
+          ],
+          "tip": [
+            302.09,
+            144.9
+          ],
+          "emit": [
+            338.03,
+            215.18
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            270.65,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            145,
+            122,
+            347,
+            449
+          ],
+          "hand": [
+            300.07,
+            217.8
+          ],
+          "tip": [
+            305.81,
+            143.33
+          ],
+          "emit": [
+            340.26,
+            194.88
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            266.88,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            141,
+            127,
+            343,
+            449
+          ],
+          "hand": [
+            295.46,
+            225.11
+          ],
+          "tip": [
+            301.12,
+            148.03
+          ],
+          "emit": [
+            338.88,
+            219.47
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "799b70b1552bfb5845ad5d21ad42872769310ee99a460c316b85b9aabf49a139",
+      "minimumTransparentMarginPx": 63,
+      "sources": [
+        {
+          "original": "mage/raw/locomotion_v21_original.png",
+          "sha256": "11427d16b2bb3da9826e595933753f887f05c9392adbba1d3d3000d2b432dc2b"
+        }
+      ]
+    },
+    "run": {
+      "file": "assets/sprites_v2/mage/processed/run.png",
+      "frameCount": 3,
+      "fps": 12,
+      "loop": true,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            268.14,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            89,
+            162,
+            391,
+            449
+          ],
+          "hand": [
+            322.28,
+            250.03
+          ],
+          "tip": [
+            351.23,
+            178.67
+          ],
+          "emit": [
+            363.15,
+            239.84
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            135.44,
+            436.28
+          ],
+          "bakedElevationPx": 11.72,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            91,
+            159,
+            350,
+            438
+          ],
+          "hand": [
+            303.0,
+            242.06
+          ],
+          "tip": [
+            333.92,
+            177.04
+          ],
+          "emit": [
+            203.75,
+            289.2
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            361.07,
+            445.49
+          ],
+          "bakedElevationPx": 2.51,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            89,
+            175,
+            396,
+            447
+          ],
+          "hand": [
+            317.53,
+            259.73
+          ],
+          "tip": [
+            348.7,
+            188.89
+          ],
+          "emit": [
+            367.75,
+            270.1
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "c147bbc96f219446f9b515ad5887c88a4d00f07160954bb2bbff4ff61ffa0285",
+      "minimumTransparentMarginPx": 63,
+      "sources": [
+        {
+          "original": "mage/raw/locomotion_v21_original.png",
+          "sha256": "11427d16b2bb3da9826e595933753f887f05c9392adbba1d3d3000d2b432dc2b"
+        }
+      ]
+    },
+    "jump": {
+      "file": "assets/sprites_v2/mage/processed/jump.png",
+      "frameCount": 3,
+      "fps": 13,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            244.28,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            107,
+            198,
+            375,
+            449
+          ],
+          "hand": [
+            310.73,
+            284.99
+          ],
+          "tip": [
+            344.12,
+            218.23
+          ],
+          "emit": [
+            369.91,
+            310.78
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            155.95,
+            379.35
+          ],
+          "bakedElevationPx": 68.65,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            115,
+            124,
+            358,
+            381
+          ],
+          "hand": [
+            288.83,
+            205.74
+          ],
+          "tip": [
+            312.79,
+            141.32
+          ],
+          "emit": [
+            353.53,
+            185.95
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            261.44,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            105,
+            206,
+            355,
+            449
+          ],
+          "hand": [
+            300.56,
+            294.08
+          ],
+          "tip": [
+            331.71,
+            225.92
+          ],
+          "emit": [
+            348.71,
+            304.01
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "d15499da3a3ad0d94b73011e37a4520eb796a718bf1b31128aab2a8893bb0ff7",
+      "minimumTransparentMarginPx": 63,
+      "sources": [
+        {
+          "original": "mage/raw/locomotion_v21_original.png",
+          "sha256": "11427d16b2bb3da9826e595933753f887f05c9392adbba1d3d3000d2b432dc2b"
+        }
+      ]
+    },
+    "guard": {
+      "file": "assets/sprites_v2/mage/processed/guard.png",
+      "frameCount": 3,
+      "fps": 13,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            270.65,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            135,
+            120,
+            326,
+            449
+          ],
+          "hand": [
+            288.6,
+            242.09
+          ],
+          "tip": [
+            300.11,
+            142.55
+          ],
+          "emit": [
+            317.39,
+            192.32
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            263.95,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            92,
+            122,
+            361,
+            449
+          ],
+          "hand": [
+            329.61,
+            200.61
+          ],
+          "tip": [
+            323.87,
+            145.24
+          ],
+          "emit": [
+            323.87,
+            145.24
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            239.26,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            135,
+            128,
+            342,
+            449
+          ],
+          "hand": [
+            278.16,
+            253.82
+          ],
+          "tip": [
+            296.88,
+            150.69
+          ],
+          "emit": [
+            332.45,
+            212.57
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "c8891a8b90f9203c4d7645bc8912c4c26a07e9fa1a0c819c32c371fa81092beb",
+      "minimumTransparentMarginPx": 63,
+      "sources": [
+        {
+          "original": "mage/raw/defense_v21_original.png",
+          "sha256": "33c4f9c86f3e5b9f28ca8d5532dc1871c6737b6af9fa13998f0697a18da34980"
+        }
+      ]
+    },
+    "dodge": {
+      "file": "assets/sprites_v2/mage/processed/dodge.png",
+      "frameCount": 3,
+      "fps": 13,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            208.28,
+            447.16
+          ],
+          "bakedElevationPx": 0.84,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            130,
+            181,
+            340,
+            448
+          ],
+          "hand": [
+            250.68,
+            296.98
+          ],
+          "tip": [
+            266.23,
+            200.45
+          ],
+          "emit": [
+            329.97,
+            399.74
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            175.63,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            90,
+            184,
+            414,
+            449
+          ],
+          "hand": [
+            219.69,
+            294.16
+          ],
+          "tip": [
+            227.01,
+            204.42
+          ],
+          "emit": [
+            410.15,
+            312.48
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            243.44,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            135,
+            170,
+            339,
+            448
+          ],
+          "hand": [
+            229.9,
+            277.33
+          ],
+          "tip": [
+            238.0,
+            189.55
+          ],
+          "emit": [
+            331.98,
+            262.7
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "e71518843d57c393330b1be31c465d58881610735c60068792d3629fc54f7ae4",
+      "minimumTransparentMarginPx": 63,
+      "sources": [
+        {
+          "original": "mage/raw/defense_v21_original.png",
+          "sha256": "33c4f9c86f3e5b9f28ca8d5532dc1871c6737b6af9fa13998f0697a18da34980"
+        }
+      ]
+    },
+    "hurt": {
+      "file": "assets/sprites_v2/mage/processed/hurt.png",
+      "frameCount": 3,
+      "fps": 13,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            217.91,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            120,
+            137,
+            317,
+            449
+          ],
+          "hand": [
+            198.79,
+            275.44
+          ],
+          "tip": [
+            180.65,
+            161.01
+          ],
+          "emit": [
+            265.91,
+            206.42
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            219.16,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            67,
+            149,
+            329,
+            449
+          ],
+          "hand": [
+            152.84,
+            282.42
+          ],
+          "tip": [
+            95.17,
+            183.07
+          ],
+          "emit": [
+            313.35,
+            227.81
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            239.67,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            123,
+            151,
+            351,
+            448
+          ],
+          "hand": [
+            220.65,
+            272.46
+          ],
+          "tip": [
+            234.56,
+            171.65
+          ],
+          "emit": [
+            340.59,
+            270.72
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "7d0517e35920c5e5d411a824f1b14e4a310c8666920f1615246df54b47c806b6",
+      "minimumTransparentMarginPx": 63,
+      "sources": [
+        {
+          "original": "mage/raw/defense_v21_original.png",
+          "sha256": "33c4f9c86f3e5b9f28ca8d5532dc1871c6737b6af9fa13998f0697a18da34980"
+        }
+      ]
+    },
+    "down": {
+      "file": "assets/sprites_v2/mage/processed/down.png",
+      "frameCount": 3,
+      "fps": 13,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            266.88,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            110,
+            150,
+            348,
+            449
+          ],
+          "hand": [
+            213.06,
+            282.79
+          ],
+          "tip": [
+            204.31,
+            169.18
+          ],
+          "emit": [
+            340.98,
+            215.26
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            156.79,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            94,
+            192,
+            376,
+            449
+          ],
+          "hand": [
+            196.82,
+            329.14
+          ],
+          "tip": [
+            196.82,
+            214.24
+          ],
+          "emit": [
+            340.24,
+            292.44
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            168.93,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            58,
+            238,
+            375,
+            449
+          ],
+          "hand": [
+            241.41,
+            342.87
+          ],
+          "tip": [
+            243.2,
+            260.25
+          ],
+          "emit": [
+            369.07,
+            439.86
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "d24775223240d65f3dc4595a1ce402921059c3dd4e6dbfb886c4428f93fec1ec",
+      "minimumTransparentMarginPx": 58,
+      "sources": [
+        {
+          "original": "mage/raw/recovery_v21_original.png",
+          "sha256": "3be414068fe9fd47e71254ce5ba1c494c1993ec1dcb8178d3931fa01e5ff3160"
+        }
+      ]
+    },
+    "getup": {
+      "file": "assets/sprites_v2/mage/processed/getup.png",
+      "frameCount": 3,
+      "fps": 13,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            156.18,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            54,
+            227,
+            373,
+            448
+          ],
+          "hand": [
+            246.07,
+            343.3
+          ],
+          "tip": [
+            247.88,
+            245.82
+          ],
+          "emit": [
+            367.4,
+            438.97
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            234.51,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            74,
+            162,
+            370,
+            448
+          ],
+          "hand": [
+            219.07,
+            275.51
+          ],
+          "tip": [
+            222.43,
+            185.09
+          ],
+          "emit": [
+            361.75,
+            314.03
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            277.93,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            125,
+            125,
+            378,
+            449
+          ],
+          "hand": [
+            230.95,
+            236.04
+          ],
+          "tip": [
+            233.14,
+            146.31
+          ],
+          "emit": [
+            366.84,
+            257.92
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "cd0e06c2aa2410582eef7b0379ba564f988ce1ff519cc1c1f2e352278b05ec81",
+      "minimumTransparentMarginPx": 54,
+      "sources": [
+        {
+          "original": "mage/raw/recovery_v21_original.png",
+          "sha256": "3be414068fe9fd47e71254ce5ba1c494c1993ec1dcb8178d3931fa01e5ff3160"
+        }
+      ]
+    },
+    "charge": {
+      "file": "assets/sprites_v2/mage/processed/charge.png",
+      "frameCount": 3,
+      "fps": 13,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            256.84,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            125,
+            155,
+            403,
+            449
+          ],
+          "hand": [
+            269.07,
+            281.39
+          ],
+          "tip": [
+            383.33,
+            250.63
+          ],
+          "emit": [
+            361.16,
+            295.06
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            165.16,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            121,
+            186,
+            376,
+            449
+          ],
+          "hand": [
+            245.39,
+            303.26
+          ],
+          "tip": [
+            356.03,
+            292.53
+          ],
+          "emit": [
+            332.98,
+            278.74
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            271.49,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            126,
+            105,
+            397,
+            449
+          ],
+          "hand": [
+            350.12,
+            167.97
+          ],
+          "tip": [
+            380.31,
+            128.41
+          ],
+          "emit": [
+            293.51,
+            243.39
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "e989d94f89cb0d2461744c1f60ec3264f27f8a3a532ba94cf1059bace89958fe",
+      "minimumTransparentMarginPx": 63,
+      "sources": [
+        {
+          "original": "mage/raw/recovery_v21_original.png",
+          "sha256": "3be414068fe9fd47e71254ce5ba1c494c1993ec1dcb8178d3931fa01e5ff3160"
+        }
+      ]
+    },
+    "firebolt": {
+      "file": "assets/sprites_v2/mage/processed/firebolt.png",
+      "frameCount": 3,
+      "fps": 13,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            268.98,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            135,
+            125,
+            318,
+            449
+          ],
+          "hand": [
+            215.93,
+            261.74
+          ],
+          "tip": [
+            153.84,
+            152.13
+          ],
+          "emit": [
+            310.01,
+            229.62
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            266.88,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            131,
+            125,
+            397,
+            449
+          ],
+          "hand": [
+            215.4,
+            261.74
+          ],
+          "tip": [
+            153.23,
+            152.13
+          ],
+          "emit": [
+            392.05,
+            172.56
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            268.56,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            134,
+            125,
+            319,
+            449
+          ],
+          "hand": [
+            216.97,
+            261.74
+          ],
+          "tip": [
+            154.88,
+            152.13
+          ],
+          "emit": [
+            297.88,
+            197.49
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "7480199328233ce515ae5fb473b180a71d956521bee5c1fe596c1eaf3a701e66",
+      "minimumTransparentMarginPx": 63,
+      "sources": [
+        {
+          "original": "mage/raw/elements_v21_original.png",
+          "sha256": "460b0c7b49b06bdc28c3d5ce57b6ec6871f211dfa943da51c6c6c5243e2e876b"
+        }
+      ]
+    },
+    "frost": {
+      "file": "assets/sprites_v2/mage/processed/frost.png",
+      "frameCount": 3,
+      "fps": 13,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            265.63,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            131,
+            118,
+            320,
+            449
+          ],
+          "hand": [
+            209.01,
+            243.84
+          ],
+          "tip": [
+            199.34,
+            139.41
+          ],
+          "emit": [
+            311.48,
+            170.35
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            266.05,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            131,
+            119,
+            375,
+            449
+          ],
+          "hand": [
+            211.87,
+            244.36
+          ],
+          "tip": [
+            200.26,
+            140.2
+          ],
+          "emit": [
+            368.66,
+            263.65
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            266.05,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            131,
+            118,
+            319,
+            449
+          ],
+          "hand": [
+            211.89,
+            243.84
+          ],
+          "tip": [
+            202.21,
+            139.41
+          ],
+          "emit": [
+            299.01,
+            176.16
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "19dfee547b38222d5ba973e705b64f1c0061497349287674568e92663ecf7af6",
+      "minimumTransparentMarginPx": 63,
+      "sources": [
+        {
+          "original": "mage/raw/elements_v21_original.png",
+          "sha256": "460b0c7b49b06bdc28c3d5ce57b6ec6871f211dfa943da51c6c6c5243e2e876b"
+        }
+      ]
+    },
+    "chain": {
+      "file": "assets/sprites_v2/mage/processed/chain.png",
+      "frameCount": 3,
+      "fps": 13,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            258.51,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            99,
+            125,
+            330,
+            449
+          ],
+          "hand": [
+            207.53,
+            278.75
+          ],
+          "tip": [
+            120.64,
+            314.66
+          ],
+          "emit": [
+            303.86,
+            169.14
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            258.51,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            99,
+            125,
+            380,
+            449
+          ],
+          "hand": [
+            205.15,
+            278.75
+          ],
+          "tip": [
+            119.87,
+            314.66
+          ],
+          "emit": [
+            371.12,
+            158.33
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            261.44,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            102,
+            125,
+            322,
+            449
+          ],
+          "hand": [
+            208.26,
+            278.75
+          ],
+          "tip": [
+            123.17,
+            314.66
+          ],
+          "emit": [
+            295.25,
+            186.15
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "e24e4be304b4748a4782af4821231a09ea82aff971e8c474b94cd77a728f3804",
+      "minimumTransparentMarginPx": 63,
+      "sources": [
+        {
+          "original": "mage/raw/elements_v21_original.png",
+          "sha256": "460b0c7b49b06bdc28c3d5ce57b6ec6871f211dfa943da51c6c6c5243e2e876b"
+        }
+      ]
+    },
+    "field": {
+      "file": "assets/sprites_v2/mage/processed/field.png",
+      "frameCount": 3,
+      "fps": 13,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            255.16,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            121,
+            140,
+            373,
+            448
+          ],
+          "hand": [
+            245.35,
+            261.13
+          ],
+          "tip": [
+            247.15,
+            160.51
+          ],
+          "emit": [
+            363.82,
+            325.82
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            182.33,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            109,
+            165,
+            384,
+            449
+          ],
+          "hand": [
+            232.23,
+            281.2
+          ],
+          "tip": [
+            233.89,
+            184.94
+          ],
+          "emit": [
+            373.69,
+            375.81
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            234.23,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            104,
+            152,
+            374,
+            448
+          ],
+          "hand": [
+            219.32,
+            273.44
+          ],
+          "tip": [
+            226.25,
+            171.48
+          ],
+          "emit": [
+            371.89,
+            289.0
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "5ae5bea3a5fa7fde6f272ef5c03fb4fc40e9f8ff2b8774ac561cab234d352de8",
+      "minimumTransparentMarginPx": 63,
+      "sources": [
+        {
+          "original": "mage/raw/cosmic_v21_original.png",
+          "sha256": "910680f60530c2493c96b13e9a9c636ca4add1d7212b0d4a9395bbd31132761d"
+        }
+      ]
+    },
+    "beam": {
+      "file": "assets/sprites_v2/mage/processed/beam.png",
+      "frameCount": 3,
+      "fps": 13,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            252.65,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            110,
+            191,
+            406,
+            449
+          ],
+          "hand": [
+            238.34,
+            316.43
+          ],
+          "tip": [
+            386.53,
+            265.01
+          ],
+          "emit": [
+            386.53,
+            265.01
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            258.93,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            128,
+            191,
+            439,
+            449
+          ],
+          "hand": [
+            254.95,
+            263.67
+          ],
+          "tip": [
+            417.17,
+            255.78
+          ],
+          "emit": [
+            417.17,
+            255.78
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            258.93,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            130,
+            185,
+            410,
+            449
+          ],
+          "hand": [
+            249.16,
+            277.52
+          ],
+          "tip": [
+            388.97,
+            255.22
+          ],
+          "emit": [
+            388.97,
+            255.22
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "01b50ae67c7a7b42f4eb8ec900521ce4469ef14977b17a9b67b084575336cdf4",
+      "minimumTransparentMarginPx": 63,
+      "sources": [
+        {
+          "original": "mage/raw/cosmic_v21_original.png",
+          "sha256": "910680f60530c2493c96b13e9a9c636ca4add1d7212b0d4a9395bbd31132761d"
+        }
+      ]
+    },
+    "meteor": {
+      "file": "assets/sprites_v2/mage/processed/meteor.png",
+      "frameCount": 3,
+      "fps": 13,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            262.7,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            140,
+            116,
+            330,
+            448
+          ],
+          "hand": [
+            231.38,
+            249.06
+          ],
+          "tip": [
+            233.28,
+            139.15
+          ],
+          "emit": [
+            309.39,
+            228.22
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            252.65,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            126,
+            63,
+            357,
+            449
+          ],
+          "hand": [
+            210.7,
+            135.11
+          ],
+          "tip": [
+            212.95,
+            80.94
+          ],
+          "emit": [
+            352.39,
+            157.68
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            255.58,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            130,
+            125,
+            392,
+            449
+          ],
+          "hand": [
+            325.28,
+            211.33
+          ],
+          "tip": [
+            374.42,
+            147.25
+          ],
+          "emit": [
+            378.2,
+            215.1
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "7da5f9eecb9a729295acf81ee904640caff73ccc6624ff77bdcc7c4257e55591",
+      "minimumTransparentMarginPx": 63,
+      "sources": [
+        {
+          "original": "mage/raw/cosmic_v21_original.png",
+          "sha256": "910680f60530c2493c96b13e9a9c636ca4add1d7212b0d4a9395bbd31132761d"
+        }
+      ]
+    },
+    "pillar": {
+      "file": "assets/sprites_v2/mage/processed/pillar.png",
+      "frameCount": 3,
+      "fps": 13,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            265.21,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            135,
+            120,
+            327,
+            449
+          ],
+          "hand": [
+            292.23,
+            199.14
+          ],
+          "tip": [
+            276.9,
+            139.79
+          ],
+          "emit": [
+            276.9,
+            139.79
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            251.81,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            121,
+            176,
+            341,
+            448
+          ],
+          "hand": [
+            319.05,
+            233.51
+          ],
+          "tip": [
+            319.05,
+            196.24
+          ],
+          "emit": [
+            319.05,
+            196.24
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            237.58,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            120,
+            196,
+            337,
+            449
+          ],
+          "hand": [
+            324.99,
+            268.21
+          ],
+          "tip": [
+            323.51,
+            215.16
+          ],
+          "emit": [
+            323.51,
+            215.16
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "d8304194b121d08bdb928ef2913a431cd1c90d1bd8c3a99d1e9db6006f741b69",
+      "minimumTransparentMarginPx": 63,
+      "sources": [
+        {
+          "original": "mage/raw/ritual_v21_original.png",
+          "sha256": "691d11afdd1bc2d5ab2fc18dcd68ae3c6dbcce8d0cc2d57aae37ca76e31d63c1"
+        }
+      ]
+    },
+    "iceburst": {
+      "file": "assets/sprites_v2/mage/processed/iceburst.png",
+      "frameCount": 3,
+      "fps": 13,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            268.98,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            139,
+            132,
+            322,
+            448
+          ],
+          "hand": [
+            212.95,
+            218.52
+          ],
+          "tip": [
+            218.48,
+            150.04
+          ],
+          "emit": [
+            297.75,
+            218.52
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            254.33,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            92,
+            125,
+            375,
+            449
+          ],
+          "hand": [
+            167.29,
+            193.65
+          ],
+          "tip": [
+            204.77,
+            141.28
+          ],
+          "emit": [
+            367.81,
+            274.06
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            253.91,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            116,
+            139,
+            338,
+            448
+          ],
+          "hand": [
+            174.23,
+            218.56
+          ],
+          "tip": [
+            203.1,
+            155.33
+          ],
+          "emit": [
+            305.98,
+            218.56
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "789642127be562a26b44ffa46d2cbf87ab3dea0c5dac4e1f8e3574bfa197881f",
+      "minimumTransparentMarginPx": 63,
+      "sources": [
+        {
+          "original": "mage/raw/ritual_v21_original.png",
+          "sha256": "691d11afdd1bc2d5ab2fc18dcd68ae3c6dbcce8d0cc2d57aae37ca76e31d63c1"
+        }
+      ]
+    },
+    "ward": {
+      "file": "assets/sprites_v2/mage/processed/ward.png",
+      "frameCount": 3,
+      "fps": 13,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            278.19,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            138,
+            128,
+            330,
+            449
+          ],
+          "hand": [
+            269.37,
+            212.35
+          ],
+          "tip": [
+            284.34,
+            146.89
+          ],
+          "emit": [
+            308.67,
+            203.0
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            282.37,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            141,
+            128,
+            371,
+            449
+          ],
+          "hand": [
+            266.31,
+            212.35
+          ],
+          "tip": [
+            281.31,
+            146.89
+          ],
+          "emit": [
+            365.69,
+            178.68
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            276.09,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            137,
+            128,
+            330,
+            449
+          ],
+          "hand": [
+            271.55,
+            212.35
+          ],
+          "tip": [
+            288.31,
+            146.89
+          ],
+          "emit": [
+            303.2,
+            204.87
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "5a7ecf32c82ba25431c1b5e096ff658ccbfdbd04205f0d5fa1b4ab6d054c9eec",
+      "minimumTransparentMarginPx": 63,
+      "sources": [
+        {
+          "original": "mage/raw/ritual_v21_original.png",
+          "sha256": "691d11afdd1bc2d5ab2fc18dcd68ae3c6dbcce8d0cc2d57aae37ca76e31d63c1"
+        }
+      ]
+    },
+    "drink": {
+      "file": "assets/sprites_v2/mage/processed/drink.png",
+      "frameCount": 3,
+      "fps": 13,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            235.91,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            136,
+            122,
+            341,
+            448
+          ],
+          "hand": [
+            316.49,
+            217.55
+          ],
+          "tip": [
+            322.19,
+            154.7
+          ],
+          "emit": [
+            265.15,
+            259.45
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            222.51,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            138,
+            124,
+            351,
+            449
+          ],
+          "hand": [
+            271.98,
+            293.03
+          ],
+          "tip": [
+            332.2,
+            232.56
+          ],
+          "emit": [
+            288.92,
+            156.96
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            233.81,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            136,
+            122,
+            337,
+            449
+          ],
+          "hand": [
+            319.64,
+            217.55
+          ],
+          "tip": [
+            323.45,
+            156.61
+          ],
+          "emit": [
+            266.28,
+            255.64
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "40fef09647dd64fbfdbacb57d58764796ecfc46573f38ef894ae28895aaf829c",
+      "minimumTransparentMarginPx": 63,
+      "sources": [
+        {
+          "original": "mage/raw/transitions_v21_original.png",
+          "sha256": "bbe1524a7757d6a577e113120039b395a4d95e07b92aea711e4cd282ca225c00"
+        }
+      ]
+    },
+    "turn": {
+      "file": "assets/sprites_v2/mage/processed/turn.png",
+      "frameCount": 3,
+      "fps": 13,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            244.28,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            139,
+            129,
+            344,
+            448
+          ],
+          "hand": [
+            297.71,
+            227.89
+          ],
+          "tip": [
+            305.17,
+            155.14
+          ],
+          "emit": [
+            336.87,
+            218.56
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            253.49,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            135,
+            135,
+            333,
+            449
+          ],
+          "hand": [
+            200.78,
+            237.99
+          ],
+          "tip": [
+            197.12,
+            161.29
+          ],
+          "emit": [
+            290.49,
+            219.73
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            268.56,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            115,
+            134,
+            372,
+            449
+          ],
+          "hand": [
+            215.48,
+            244.75
+          ],
+          "tip": [
+            208.16,
+            167.84
+          ],
+          "emit": [
+            336.33,
+            215.45
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "d7bce073996fbf2eed712e7b80a2b22b7aafd2a544b75c61e98699da0d42170a",
+      "minimumTransparentMarginPx": 63,
+      "sources": [
+        {
+          "original": "mage/raw/transitions_v21_original.png",
+          "sha256": "bbe1524a7757d6a577e113120039b395a4d95e07b92aea711e4cd282ca225c00"
+        }
+      ]
+    },
+    "land": {
+      "file": "assets/sprites_v2/mage/processed/land.png",
+      "frameCount": 4,
+      "fps": 13,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            243.02,
+            411.16
+          ],
+          "bakedElevationPx": 36.84,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            110,
+            119,
+            320,
+            412
+          ],
+          "hand": [
+            299.62,
+            215.5
+          ],
+          "tip": [
+            303.03,
+            153.99
+          ],
+          "emit": [
+            154.97,
+            265.05
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            192.37,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            83,
+            164,
+            326,
+            448
+          ],
+          "hand": [
+            286.0,
+            258.79
+          ],
+          "tip": [
+            290.99,
+            185.76
+          ],
+          "emit": [
+            141.32,
+            341.78
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            254.74,
+            447.16
+          ],
+          "bakedElevationPx": 0.84,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            100,
+            164,
+            355,
+            448
+          ],
+          "hand": [
+            211.31,
+            260.45
+          ],
+          "tip": [
+            211.31,
+            185.76
+          ],
+          "emit": [
+            342.73,
+            242.19
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            265.21,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            145,
+            124,
+            343,
+            449
+          ],
+          "hand": [
+            298.3,
+            220.88
+          ],
+          "tip": [
+            302.09,
+            144.9
+          ],
+          "emit": [
+            338.03,
+            215.18
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "db233565089e10304a9260e24d7c2a28d28e4e5082e31bdf9f9900dd42f465ee",
+      "minimumTransparentMarginPx": 63,
+      "sources": [
+        {
+          "original": "mage/raw/transitions_v21_original.png",
+          "sha256": "bbe1524a7757d6a577e113120039b395a4d95e07b92aea711e4cd282ca225c00"
+        },
+        {
+          "original": "mage/raw/locomotion_v21_original.png",
+          "sha256": "11427d16b2bb3da9826e595933753f887f05c9392adbba1d3d3000d2b432dc2b"
+        }
+      ]
+    }
+  }
+}

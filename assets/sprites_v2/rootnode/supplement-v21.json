@@ -1,0 +1,335 @@
+{
+  "version": "2.1",
+  "id": "rootnode",
+  "frameWidth": 512,
+  "frameHeight": 512,
+  "pivot": [
+    256,
+    448
+  ],
+  "sourceFacing": 1,
+  "bodyHeight": 255,
+  "actions": {
+    "idle": {
+      "file": "assets/sprites_v2/rootnode/processed/idle.png",
+      "frameCount": 3,
+      "fps": 6,
+      "loop": true,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            249.61,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            119,
+            192,
+            378,
+            449
+          ],
+          "hand": [
+            248.86,
+            331.75
+          ],
+          "tip": [
+            248.86,
+            331.75
+          ],
+          "emit": [
+            248.86,
+            331.75
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            249.25,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            120,
+            192,
+            377,
+            449
+          ],
+          "hand": [
+            247.44,
+            331.75
+          ],
+          "tip": [
+            247.44,
+            331.75
+          ],
+          "emit": [
+            247.44,
+            331.75
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            252.8,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            122,
+            192,
+            380,
+            449
+          ],
+          "hand": [
+            250.28,
+            331.75
+          ],
+          "tip": [
+            250.28,
+            331.75
+          ],
+          "emit": [
+            250.28,
+            331.75
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "185cbffe6263c1db95e8b6c598e75e749ba23c532547a3ed546d1856195312a5",
+      "minimumTransparentMarginPx": 63,
+      "sources": [
+        {
+          "original": "rootnode/raw/knot_v21_original.png",
+          "sha256": "8e4c42e9bfb2b7acbfceecd18f413f735ddba830ebad378c1e9930899812fc8d"
+        }
+      ]
+    },
+    "cast": {
+      "file": "assets/sprites_v2/rootnode/processed/cast.png",
+      "frameCount": 3,
+      "fps": 9,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            250.32,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            122,
+            192,
+            379,
+            449
+          ],
+          "hand": [
+            249.57,
+            337.74
+          ],
+          "tip": [
+            249.57,
+            337.74
+          ],
+          "emit": [
+            249.57,
+            337.74
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            249.25,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            117,
+            187,
+            381,
+            449
+          ],
+          "hand": [
+            247.02,
+            315.29
+          ],
+          "tip": [
+            247.02,
+            315.29
+          ],
+          "emit": [
+            247.02,
+            315.29
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            244.28,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            114,
+            197,
+            371,
+            449
+          ],
+          "hand": [
+            241.77,
+            339.49
+          ],
+          "tip": [
+            241.77,
+            339.49
+          ],
+          "emit": [
+            241.77,
+            339.49
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "5d66eaf4f2f4e2fdb597c31b89b8c1c9dfac8d734cb51eef295ffd3f992991a6",
+      "minimumTransparentMarginPx": 63,
+      "sources": [
+        {
+          "original": "rootnode/raw/knot_v21_original.png",
+          "sha256": "8e4c42e9bfb2b7acbfceecd18f413f735ddba830ebad378c1e9930899812fc8d"
+        }
+      ]
+    },
+    "down": {
+      "file": "assets/sprites_v2/rootnode/processed/down.png",
+      "frameCount": 3,
+      "fps": 10,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            245.35,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            118,
+            191,
+            375,
+            449
+          ],
+          "hand": [
+            245.66,
+            337.03
+          ],
+          "tip": [
+            245.66,
+            337.03
+          ],
+          "emit": [
+            245.66,
+            337.03
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            234.34,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            105,
+            198,
+            362,
+            449
+          ],
+          "hand": [
+            232.54,
+            339.8
+          ],
+          "tip": [
+            232.54,
+            339.8
+          ],
+          "emit": [
+            232.54,
+            339.8
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            264.17,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            136,
+            327,
+            400,
+            449
+          ],
+          "hand": [
+            266.6,
+            414.64
+          ],
+          "tip": [
+            266.6,
+            414.64
+          ],
+          "emit": [
+            266.6,
+            414.64
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "54272c63d84247189f4e6a841b8e3e1339853f2835eda4e5c9f28b3971b39203",
+      "minimumTransparentMarginPx": 63,
+      "sources": [
+        {
+          "original": "rootnode/raw/knot_v21_original.png",
+          "sha256": "8e4c42e9bfb2b7acbfceecd18f413f735ddba830ebad378c1e9930899812fc8d"
+        }
+      ]
+    }
+  }
+}

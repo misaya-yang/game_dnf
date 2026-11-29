@@ -1,0 +1,2041 @@
+{
+  "towns": {
+    "sanctuary": {
+      "id": "sanctuary",
+      "name": "守火庭",
+      "art": "sanctuary",
+      "district": "余火公会",
+      "faction": "守灯会",
+      "level": 1,
+      "requires": null,
+      "rumor": "守火庭的第七盏窗灯灭了。璃灯在码头收起半截白布，小禾还没回来。",
+      "inn": "灯芯酒馆",
+      "gate": "林路驿门",
+      "guild": "余火布告板",
+      "people": [
+        "keeper",
+        "merchant",
+        "smith",
+        "mentor",
+        "wanderer"
+      ],
+      "width": 1880,
+      "board": {
+        "x": 532,
+        "y": 447
+      },
+      "innSpot": {
+        "x": 1110,
+        "y": 510
+      },
+      "gateSpot": {
+        "x": 1692,
+        "y": 441
+      },
+      "background": "assets/bg-sanctuary-hd.webp",
+      "peoplePositions": {
+        "keeper": {
+          "x": 344,
+          "y": 438
+        },
+        "merchant": {
+          "x": 716,
+          "y": 457
+        },
+        "smith": {
+          "x": 975,
+          "y": 421
+        },
+        "mentor": {
+          "x": 1220,
+          "y": 392
+        },
+        "wanderer": {
+          "x": 1440,
+          "y": 490
+        }
+      },
+      "spawn": {
+        "x": 282,
+        "y": 445
+      },
+      "grace": {
+        "x": 150,
+        "y": 418,
+        "name": "灯芯酒馆余火"
+      }
+    },
+    "greyharbor": {
+      "id": "greyharbor",
+      "name": "灰港城",
+      "art": "bellcrypt",
+      "district": "铜钟码头",
+      "faction": "自由船盟",
+      "level": 4,
+      "requires": "q1",
+      "rumor": "告解署按钟声征收渡资。船工们将自己的名字刻在码头下，不肯再签他们的空白册。",
+      "inn": "沉锚客栈",
+      "gate": "西堤船道",
+      "guild": "码头公会",
+      "people": [
+        "scribe",
+        "merchant",
+        "smith",
+        "mentor",
+        "pilot"
+      ],
+      "width": 1880,
+      "board": {
+        "x": 532,
+        "y": 447
+      },
+      "innSpot": {
+        "x": 1110,
+        "y": 510
+      },
+      "gateSpot": {
+        "x": 1692,
+        "y": 441
+      },
+      "background": "assets/world/town-greyharbor.webp",
+      "peoplePositions": {
+        "scribe": {
+          "x": 350,
+          "y": 449
+        },
+        "merchant": {
+          "x": 740,
+          "y": 491
+        },
+        "smith": {
+          "x": 963,
+          "y": 390
+        },
+        "mentor": {
+          "x": 1248,
+          "y": 455
+        },
+        "pilot": {
+          "x": 1480,
+          "y": 396
+        }
+      },
+      "spawn": {
+        "x": 282,
+        "y": 445
+      },
+      "grace": {
+        "x": 150,
+        "y": 418,
+        "name": "沉锚客栈余火"
+      }
+    },
+    "moonquay": {
+      "id": "moonquay",
+      "name": "沉月水都",
+      "art": "drowned",
+      "district": "灯船市集",
+      "faction": "退潮行会",
+      "level": 7,
+      "requires": "q2",
+      "rumor": "盐契院把失踪者的姓名换成船税。星井还亮着，摆渡人每天在上面添一盏灯。",
+      "inn": "七汊水驿",
+      "gate": "潮汐闸门",
+      "guild": "浮灯会馆",
+      "people": [
+        "pilot",
+        "merchant",
+        "smith",
+        "mentor",
+        "scribe"
+      ],
+      "width": 1880,
+      "board": {
+        "x": 532,
+        "y": 447
+      },
+      "innSpot": {
+        "x": 1110,
+        "y": 510
+      },
+      "gateSpot": {
+        "x": 1692,
+        "y": 441
+      },
+      "background": "assets/world/town-moonquay.webp",
+      "peoplePositions": {
+        "pilot": {
+          "x": 353,
+          "y": 435
+        },
+        "merchant": {
+          "x": 721,
+          "y": 392
+        },
+        "smith": {
+          "x": 962,
+          "y": 485
+        },
+        "mentor": {
+          "x": 1225,
+          "y": 422
+        },
+        "scribe": {
+          "x": 1480,
+          "y": 483
+        }
+      },
+      "spawn": {
+        "x": 282,
+        "y": 445
+      },
+      "grace": {
+        "x": 150,
+        "y": 418,
+        "name": "七汊水驿余火"
+      }
+    },
+    "frostwatch": {
+      "id": "frostwatch",
+      "name": "霜骸边境",
+      "art": "frostpeak",
+      "district": "北坡行营",
+      "faction": "归旗营",
+      "level": 10,
+      "requires": "q3",
+      "rumor": "雪埋了半截令旗。前军要继续向北，炊兵已经把最后一车炭送给了下山的村民。",
+      "inn": "归人帐",
+      "gate": "北坡栈门",
+      "guild": "归旗军需所",
+      "people": [
+        "standard",
+        "smith",
+        "merchant",
+        "mentor",
+        "wanderer"
+      ],
+      "width": 1880,
+      "board": {
+        "x": 532,
+        "y": 447
+      },
+      "innSpot": {
+        "x": 1110,
+        "y": 510
+      },
+      "gateSpot": {
+        "x": 1692,
+        "y": 441
+      },
+      "background": "assets/world/town-frostwatch.webp",
+      "peoplePositions": {
+        "standard": {
+          "x": 345,
+          "y": 444
+        },
+        "smith": {
+          "x": 720,
+          "y": 466
+        },
+        "merchant": {
+          "x": 966,
+          "y": 391
+        },
+        "mentor": {
+          "x": 1224,
+          "y": 472
+        },
+        "wanderer": {
+          "x": 1480,
+          "y": 413
+        }
+      },
+      "spawn": {
+        "x": 282,
+        "y": 445
+      },
+      "grace": {
+        "x": 150,
+        "y": 418,
+        "name": "归人帐余火"
+      }
+    }
+  },
+  "regions": {
+    "ashwood": {
+      "id": "ashwood",
+      "name": "灰烬林",
+      "act": "第一幕",
+      "artKey": "ashwood",
+      "background": "assets/bg-ashwood-hd.webp",
+      "palette": {
+        "sky": "#241b1d",
+        "far": "#3b2728",
+        "mid": "#46362f",
+        "ground": "#302823",
+        "fog": "#ac7653",
+        "accent": "#ebac6c"
+      },
+      "theme": "forest",
+      "subtitle": "树根深处，王命尚未腐朽",
+      "lore": "焚林的火已经熄灭，树木却仍在燃烧。守林人把死去的村民绑在根上，盼望来春能再开出他们的脸。",
+      "echoes": [
+        {
+          "x": 980,
+          "text": "烧焦的家书：父亲说，等国王允许，我们就能砍下这棵树。"
+        },
+        {
+          "x": 2370,
+          "text": "断剑刻字：我守护的从来不是王命，是树下的孩子。"
+        }
+      ],
+      "music": {
+        "root": 110,
+        "mode": "minor",
+        "tempo": 66,
+        "texture": "wood"
+      }
+    },
+    "bellcrypt": {
+      "id": "bellcrypt",
+      "name": "钟墓城",
+      "act": "第二幕",
+      "artKey": "bellcrypt",
+      "background": "assets/bg-bellcrypt-hd.webp",
+      "palette": {
+        "sky": "#171827",
+        "far": "#2a2a41",
+        "mid": "#383449",
+        "ground": "#292637",
+        "fog": "#8d89ad",
+        "accent": "#c6b5e8"
+      },
+      "theme": "cathedral",
+      "subtitle": "每一扇紧闭的窗后，都有人在无声哭泣",
+      "lore": "铸环之夜，这座城市听见了祭品的求救。钟圣以慈悲之名缝上所有嘴唇，从此再也没有人能够作证。",
+      "echoes": [
+        {
+          "x": 1150,
+          "text": "无字告解：纸上没有文字，只有被反复按下的血指印。"
+        },
+        {
+          "x": 2580,
+          "text": "钟楼题刻：我们曾求她救命。她却以为，我们求的是遗忘。"
+        }
+      ],
+      "music": {
+        "root": 123.47,
+        "mode": "phrygian",
+        "tempo": 54,
+        "texture": "bell"
+      }
+    },
+    "drowned": {
+      "id": "drowned",
+      "name": "沉月水都",
+      "act": "第三幕",
+      "artKey": "drowned",
+      "background": "assets/bg-drowned-hd.webp",
+      "palette": {
+        "sky": "#112b32",
+        "far": "#20424b",
+        "mid": "#2c555b",
+        "ground": "#183c42",
+        "fog": "#75bdc2",
+        "accent": "#99e4da"
+      },
+      "theme": "water",
+      "subtitle": "月亮落入水底，名字漂向岸外",
+      "lore": "水下的窗仍亮着，桌上摆着永远不会凉的晚餐。无人记得要等谁回来，只有一千盏灯拒绝熄灭。",
+      "echoes": [
+        {
+          "x": 1260,
+          "text": "漂流木牌：如果你忘了我的名字，就在每年第一场雨时来看我。"
+        },
+        {
+          "x": 2750,
+          "text": "月井倒影：你看见自己曾经站在同一处岸边。那时，王后仍会微笑。"
+        }
+      ],
+      "music": {
+        "root": 130.81,
+        "mode": "minor",
+        "tempo": 60,
+        "texture": "water"
+      }
+    },
+    "frostpeak": {
+      "id": "frostpeak",
+      "name": "霜骸山",
+      "act": "第四幕",
+      "artKey": "frostpeak",
+      "background": "assets/bg-frostpeak-hd.webp",
+      "palette": {
+        "sky": "#182637",
+        "far": "#364b63",
+        "mid": "#556b7e",
+        "ground": "#314554",
+        "fog": "#afccde",
+        "accent": "#c9e8fa"
+      },
+      "theme": "snow",
+      "subtitle": "一整支远征军，睡在一位父亲的骨中",
+      "lore": "山间的石峰皆是巨神肋骨。每到无月之夜，雪层下就会响起整齐的行军声，向着永不存在的黎明。",
+      "echoes": [
+        {
+          "x": 1350,
+          "text": "半封军报：陛下，补给耗尽。士兵们只问一件事——我们何时回家？"
+        },
+        {
+          "x": 2850,
+          "text": "冻住的摇篮曲：睡吧，孩子。父亲会守着你，直到雪停。"
+        }
+      ],
+      "music": {
+        "root": 98,
+        "mode": "dorian",
+        "tempo": 50,
+        "texture": "wind"
+      }
+    },
+    "sunforge": {
+      "id": "sunforge",
+      "name": "焚日熔炉",
+      "act": "第五幕",
+      "artKey": "sunforge",
+      "background": "assets/bg-sunforge-hd.webp",
+      "palette": {
+        "sky": "#2c1720",
+        "far": "#522d2d",
+        "mid": "#75412e",
+        "ground": "#412b27",
+        "fog": "#d0824c",
+        "accent": "#ffcb79"
+      },
+      "theme": "forge",
+      "subtitle": "被锁住的太阳，仍想照亮人间",
+      "lore": "诸神把昼夜的轮转铸成枷锁，锁住了一只曾在草地上追逐蝴蝶的幼狮。世界因此长夜，熔炉因此永昼。",
+      "echoes": [
+        {
+          "x": 1390,
+          "text": "锻工遗言：我们铸出的不是神环，是一把锁。钥匙，就是我们自己。"
+        },
+        {
+          "x": 3020,
+          "text": "炉壁涂画：一头金色的小狮子，正追着绿色的蝴蝶。"
+        }
+      ],
+      "music": {
+        "root": 82.41,
+        "mode": "phrygian",
+        "tempo": 76,
+        "texture": "forge"
+      }
+    },
+    "throne": {
+      "id": "throne",
+      "name": "无王之座",
+      "act": "终幕",
+      "artKey": "throne",
+      "background": "assets/bg-throne-hd.webp",
+      "palette": {
+        "sky": "#160f26",
+        "far": "#332344",
+        "mid": "#4a315d",
+        "ground": "#2c203d",
+        "fog": "#b48ac9",
+        "accent": "#ecc9ff"
+      },
+      "theme": "cosmos",
+      "subtitle": "路的尽头，等着另一个未能归来的你",
+      "lore": "五枚誓印在这里交汇。空缺的王冠下，没有神，只有无数个选择留下的人。",
+      "echoes": [
+        {
+          "x": 1470,
+          "text": "第一位巡烬者：我救了所有人，所以我必须留下。"
+        },
+        {
+          "x": 3220,
+          "text": "最后一块碑：如果有来世，愿我敢于相信，没有神的世界也会迎来黎明。"
+        }
+      ],
+      "music": {
+        "root": 116.54,
+        "mode": "minor",
+        "tempo": 62,
+        "texture": "stars"
+      }
+    }
+  },
+  "dungeons": {
+    "rootcourt": {
+      "id": "rootcourt",
+      "name": "缠根庭院",
+      "region": "ashwood",
+      "town": "sanctuary",
+      "mission": "q1",
+      "boss": "rootwarden",
+      "level": 1,
+      "hook": "炭窑上方通盘根誓庭，下方通藏灯树洞。两条路都能抵达赫尔。",
+      "rooms": [
+        {
+          "key": "path",
+          "name": "拾炭小径",
+          "exits": [
+            "kiln"
+          ],
+          "foes": [
+            {
+              "type": "ashbone",
+              "x": 465,
+              "y": 440,
+              "pack": 0
+            },
+            {
+              "type": "thornhound",
+              "x": 835,
+              "y": 478,
+              "pack": 1
+            }
+          ],
+          "feature": "白布系过的营火",
+          "sceneId": "d_rootcourt_path"
+        },
+        {
+          "key": "kiln",
+          "name": "废弃炭窑",
+          "exits": [
+            "chief",
+            "hollow"
+          ],
+          "foes": [
+            {
+              "type": "ashbone",
+              "x": 520,
+              "y": 468,
+              "pack": 0
+            },
+            {
+              "type": "cinderbow",
+              "x": 725,
+              "y": 393,
+              "pack": 0
+            },
+            {
+              "type": "ashbone",
+              "x": 983,
+              "y": 462,
+              "pack": 1
+            }
+          ],
+          "feature": "炭窑的两条路，上通誓庭，下寻白布",
+          "sceneId": "d_rootcourt_kiln"
+        },
+        {
+          "key": "hollow",
+          "name": "藏灯树洞",
+          "exits": [
+            "chief"
+          ],
+          "foes": [
+            {
+              "type": "rootguard",
+              "x": 645,
+              "y": 439,
+              "pack": 0
+            }
+          ],
+          "feature": "白布后的小禾",
+          "optional": true,
+          "sceneId": "d_rootcourt_hollow",
+          "objects": [
+            {
+              "id": "seventh_lamp_rescue",
+              "name": "打开囚笼 · 接应小禾",
+              "x": 815,
+              "y": 459,
+              "prop": "cage",
+              "message": "小禾：我会跟着你走。看见赫尔的金根结就先打断它，别让树根再抽走灯油。"
+            }
+          ],
+          "escort": {
+            "name": "小禾",
+            "body": "wanderer",
+            "start": 815,
+            "end": 1090,
+            "y": 459
+          }
+        },
+        {
+          "key": "chief",
+          "name": "盘根誓庭",
+          "exits": [],
+          "foes": [],
+          "chief": true,
+          "width": 1420,
+          "sceneId": "d_rootcourt_chief"
+        }
+      ],
+      "chapter": 1,
+      "side": false,
+      "firstXP": 98,
+      "bossXP": 125,
+      "firstItem": "camp_clasp",
+      "salvage": "soot_token"
+    },
+    "sevenbridge": {
+      "id": "sevenbridge",
+      "name": "七灯渡桥",
+      "region": "ashwood",
+      "town": "sanctuary",
+      "mission": "bridge_keys",
+      "elite": "toll_sawyer",
+      "level": 2,
+      "hook": "沿南桥追查路牌。先松开俘虏的门闩，再去拦住烧牌的锯手。",
+      "rooms": [
+        {
+          "key": "ford",
+          "name": "浅灰渡口",
+          "exits": [
+            "cages"
+          ],
+          "foes": [
+            {
+              "type": "thornhound",
+              "x": 530,
+              "y": 505,
+              "pack": 0
+            },
+            {
+              "type": "cinderbow",
+              "x": 770,
+              "y": 384,
+              "pack": 0
+            }
+          ],
+          "feature": "倾覆的渡船",
+          "sceneId": "d_sevenbridge_ford"
+        },
+        {
+          "key": "cages",
+          "name": "桥栏囚笼",
+          "exits": [
+            "chief"
+          ],
+          "foes": [
+            {
+              "type": "ashbone",
+              "x": 605,
+              "y": 425,
+              "pack": 0
+            }
+          ],
+          "objects": [
+            {
+              "id": "release",
+              "name": "松开囚笼",
+              "x": 805,
+              "y": 471,
+              "prop": "cage",
+              "message": "一位渡工推开门，把一枚烧焦的木牌放进你的手心。"
+            }
+          ],
+          "sceneId": "d_sevenbridge_cages"
+        },
+        {
+          "key": "chief",
+          "name": "南桥锯棚",
+          "exits": [],
+          "foes": [
+            {
+              "type": "cinderbow",
+              "x": 1060,
+              "y": 392,
+              "pack": 0
+            }
+          ],
+          "chief": true,
+          "width": 1420,
+          "sceneId": "d_sevenbridge_chief"
+        }
+      ],
+      "chapter": 1,
+      "side": true,
+      "firstXP": 65,
+      "bossXP": 125,
+      "firstItem": "ember_vial",
+      "salvage": "soot_token"
+    },
+    "belltower": {
+      "id": "belltower",
+      "name": "哑钟圣堂",
+      "region": "bellcrypt",
+      "town": "greyharbor",
+      "mission": "q2",
+      "boss": "bellsaint",
+      "level": 4,
+      "hook": "封蜡墓市上门经抄钟回廊，下门经铅封衣室。两条路都会在无字唱席会合。",
+      "rooms": [
+        {
+          "key": "market",
+          "name": "封蜡墓市",
+          "exits": [
+            "script",
+            "vestry"
+          ],
+          "foes": [
+            {
+              "type": "bellpilgrim",
+              "x": 482,
+              "y": 440,
+              "pack": 0
+            },
+            {
+              "type": "moth",
+              "x": 785,
+              "y": 393,
+              "pack": 0
+            },
+            {
+              "type": "censer",
+              "x": 997,
+              "y": 476,
+              "pack": 1
+            }
+          ],
+          "feature": "封蜡账摊",
+          "sceneId": "d_belltower_market"
+        },
+        {
+          "key": "script",
+          "name": "抄钟回廊",
+          "exits": [
+            "choir"
+          ],
+          "foes": [
+            {
+              "type": "censer",
+              "x": 745,
+              "y": 383,
+              "pack": 0
+            },
+            {
+              "type": "bellpilgrim",
+              "x": 545,
+              "y": 487,
+              "pack": 0
+            },
+            {
+              "type": "moth",
+              "x": 932,
+              "y": 444,
+              "pack": 1
+            }
+          ],
+          "feature": "铜片上的口供",
+          "sceneId": "d_belltower_script"
+        },
+        {
+          "key": "vestry",
+          "name": "铅封衣室",
+          "exits": [
+            "choir"
+          ],
+          "foes": [
+            {
+              "type": "bellsentinel",
+              "x": 605,
+              "y": 440,
+              "pack": 0
+            },
+            {
+              "type": "moth",
+              "x": 835,
+              "y": 493,
+              "pack": 0
+            }
+          ],
+          "feature": "卸下的铜舌和铅封匣",
+          "optional": true,
+          "sceneId": "d_belltower_vestry",
+          "objects": [
+            {
+              "id": "bell_roll_note",
+              "name": "拆开铅封匣 · 拾回证词",
+              "prop": "lead-seal-desk",
+              "x": 890,
+              "y": 466,
+              "message": "原页页眉刻着钟谱：外响贴钟，内响退到圈外，补响再回来。东岸二十九个名字和两枚碎钟片已收入行囊。"
+            }
+          ]
+        },
+        {
+          "key": "choir",
+          "name": "无字唱席",
+          "exits": [
+            "chief"
+          ],
+          "foes": [
+            {
+              "type": "moth",
+              "x": 480,
+              "y": 384,
+              "pack": 0
+            },
+            {
+              "type": "censer",
+              "x": 835,
+              "y": 479,
+              "pack": 0
+            },
+            {
+              "type": "bellpilgrim",
+              "x": 990,
+              "y": 436,
+              "pack": 1
+            }
+          ],
+          "feature": "空着的唱席",
+          "sceneId": "d_belltower_choir"
+        },
+        {
+          "key": "chief",
+          "name": "第十三钟室",
+          "exits": [],
+          "foes": [],
+          "chief": true,
+          "width": 1420,
+          "sceneId": "d_belltower_chief"
+        }
+      ],
+      "chapter": 2,
+      "side": false,
+      "firstXP": 235,
+      "bossXP": 210,
+      "firstItem": "tongue_wrap",
+      "salvage": "bell_chip"
+    },
+    "waxarchive": {
+      "id": "waxarchive",
+      "name": "封蜡卷宗库",
+      "region": "bellcrypt",
+      "town": "greyharbor",
+      "mission": "bell_wax",
+      "elite": "mute_bailiff",
+      "level": 5,
+      "hook": "复写两张被刮空的纸。印鉴、证人口述与销名者必须在同一份卷宗里。",
+      "rooms": [
+        {
+          "key": "press",
+          "name": "铅字工房",
+          "exits": [
+            "stack"
+          ],
+          "foes": [
+            {
+              "type": "bellpilgrim",
+              "x": 585,
+              "y": 449,
+              "pack": 0
+            }
+          ],
+          "objects": [
+            {
+              "id": "stamp",
+              "name": "拓取倒置铜印",
+              "x": 790,
+              "y": 386,
+              "prop": "desk",
+              "message": "轮廓不是王印。刀痕属于第十三任销声吏。"
+            }
+          ],
+          "sceneId": "d_waxarchive_press"
+        },
+        {
+          "key": "stack",
+          "name": "上锁书架",
+          "exits": [
+            "chief"
+          ],
+          "foes": [
+            {
+              "type": "moth",
+              "x": 515,
+              "y": 391,
+              "pack": 0
+            },
+            {
+              "type": "censer",
+              "x": 745,
+              "y": 489,
+              "pack": 0
+            }
+          ],
+          "objects": [
+            {
+              "id": "deposition",
+              "name": "抄下证人笔录",
+              "x": 905,
+              "y": 480,
+              "prop": "desk",
+              "message": "一页按着二十九个指印，最后那个留下了半截拇指纹。"
+            }
+          ],
+          "sceneId": "d_waxarchive_stack"
+        },
+        {
+          "key": "chief",
+          "name": "朱封审室",
+          "exits": [],
+          "foes": [],
+          "chief": true,
+          "width": 1420,
+          "sceneId": "d_waxarchive_chief"
+        }
+      ],
+      "chapter": 2,
+      "side": true,
+      "firstXP": 130,
+      "bossXP": 210,
+      "firstItem": "ember_vial",
+      "salvage": "bell_chip"
+    },
+    "tidalwell": {
+      "id": "tidalwell",
+      "name": "倒月潮井",
+      "region": "drowned",
+      "town": "moonquay",
+      "mission": "q3",
+      "boss": "tidalwidow",
+      "level": 7,
+      "hook": "潮井把每个名字收了两遍。循退水的井阶，找出替所有亡者守灯的人。",
+      "rooms": [
+        {
+          "key": "steps",
+          "name": "退水井阶",
+          "exits": [
+            "sluice"
+          ],
+          "foes": [
+            {
+              "type": "harpooner",
+              "x": 800,
+              "y": 383,
+              "pack": 0
+            },
+            {
+              "type": "drownedglider",
+              "x": 546,
+              "y": 490,
+              "pack": 0
+            },
+            {
+              "type": "brineknight",
+              "x": 934,
+              "y": 451,
+              "pack": 1
+            }
+          ],
+          "feature": "刻着水位的石阶",
+          "sceneId": "d_tidalwell_steps"
+        },
+        {
+          "key": "sluice",
+          "name": "盐闸夹道",
+          "exits": [
+            "mirror",
+            "jetty"
+          ],
+          "foes": [
+            {
+              "type": "brineknight",
+              "x": 515,
+              "y": 451,
+              "pack": 0
+            },
+            {
+              "type": "harpooner",
+              "x": 865,
+              "y": 472,
+              "pack": 0
+            },
+            {
+              "type": "drownedglider",
+              "x": 986,
+              "y": 398,
+              "pack": 1
+            }
+          ],
+          "feature": "盐契的闸轮",
+          "sceneId": "d_tidalwell_sluice"
+        },
+        {
+          "key": "jetty",
+          "name": "无名小码头",
+          "exits": [
+            "mirror"
+          ],
+          "foes": [
+            {
+              "type": "tidepriest",
+              "x": 735,
+              "y": 445,
+              "pack": 0
+            }
+          ],
+          "feature": "归岸的灯舟",
+          "optional": true,
+          "sceneId": "d_tidalwell_jetty"
+        },
+        {
+          "key": "mirror",
+          "name": "碎月水镜",
+          "exits": [
+            "chief"
+          ],
+          "foes": [
+            {
+              "type": "drownedglider",
+              "x": 525,
+              "y": 381,
+              "pack": 0
+            },
+            {
+              "type": "drownedglider",
+              "x": 836,
+              "y": 495,
+              "pack": 0
+            },
+            {
+              "type": "harpooner",
+              "x": 1003,
+              "y": 454,
+              "pack": 1
+            }
+          ],
+          "feature": "两汊潮水",
+          "sceneId": "d_tidalwell_mirror"
+        },
+        {
+          "key": "chief",
+          "name": "孀后的退潮庭",
+          "exits": [],
+          "foes": [],
+          "chief": true,
+          "width": 1420,
+          "sceneId": "d_tidalwell_chief"
+        }
+      ],
+      "chapter": 3,
+      "side": false,
+      "firstXP": 380,
+      "bossXP": 350,
+      "firstItem": "ebb_mesh",
+      "salvage": "salt_bead"
+    },
+    "lastferry": {
+      "id": "lastferry",
+      "name": "末班灯船",
+      "region": "drowned",
+      "town": "moonquay",
+      "mission": "lantern_book",
+      "elite": "salt_lamplighter",
+      "level": 8,
+      "hook": "把船夫护送到登船栈桥。敌人逼近时他会停步，别让他独自走入伏击。",
+      "rooms": [
+        {
+          "key": "pier",
+          "name": "沉底引桥",
+          "exits": [
+            "tow"
+          ],
+          "foes": [
+            {
+              "type": "harpooner",
+              "x": 695,
+              "y": 392,
+              "pack": 0
+            },
+            {
+              "type": "brineknight",
+              "x": 511,
+              "y": 483,
+              "pack": 0
+            }
+          ],
+          "feature": "绞索船柱",
+          "sceneId": "d_lastferry_pier"
+        },
+        {
+          "key": "tow",
+          "name": "拖缆长滩",
+          "exits": [
+            "chief"
+          ],
+          "foes": [
+            {
+              "type": "drownedglider",
+              "x": 655,
+              "y": 444,
+              "pack": 0
+            },
+            {
+              "type": "harpooner",
+              "x": 903,
+              "y": 385,
+              "pack": 0
+            }
+          ],
+          "escort": {
+            "name": "船夫阿满",
+            "body": "wanderer",
+            "start": 273,
+            "end": 954,
+            "y": 472
+          },
+          "sceneId": "d_lastferry_tow"
+        },
+        {
+          "key": "chief",
+          "name": "盐灯巡哨",
+          "exits": [],
+          "foes": [
+            {
+              "type": "drownedglider",
+              "x": 994,
+              "y": 487,
+              "pack": 0
+            }
+          ],
+          "chief": true,
+          "width": 1420,
+          "sceneId": "d_lastferry_chief"
+        }
+      ],
+      "chapter": 3,
+      "side": true,
+      "firstXP": 205,
+      "bossXP": 350,
+      "firstItem": "ember_vial",
+      "salvage": "salt_bead"
+    },
+    "bonepass": {
+      "id": "bonepass",
+      "name": "白骨军径",
+      "region": "frostpeak",
+      "town": "frostwatch",
+      "mission": "q4",
+      "boss": "frostking",
+      "level": 10,
+      "hook": "霜王把军队缝进自己的骨头。把向南的命令送到他的御旗下面。",
+      "rooms": [
+        {
+          "key": "trench",
+          "name": "埋旗雪沟",
+          "exits": [
+            "ribs",
+            "spur"
+          ],
+          "foes": [
+            {
+              "type": "frostdead",
+              "x": 478,
+              "y": 473,
+              "pack": 0
+            },
+            {
+              "type": "icecharger",
+              "x": 768,
+              "y": 390,
+              "pack": 0
+            },
+            {
+              "type": "frostseer",
+              "x": 966,
+              "y": 444,
+              "pack": 1
+            }
+          ],
+          "feature": "雪里的旗枪",
+          "sceneId": "d_bonepass_trench"
+        },
+        {
+          "key": "ribs",
+          "name": "巨骸肋桥",
+          "exits": [
+            "camp"
+          ],
+          "foes": [
+            {
+              "type": "frostseer",
+              "x": 768,
+              "y": 482,
+              "pack": 0
+            },
+            {
+              "type": "icecharger",
+              "x": 509,
+              "y": 396,
+              "pack": 0
+            },
+            {
+              "type": "frostdead",
+              "x": 943,
+              "y": 435,
+              "pack": 1
+            }
+          ],
+          "feature": "断开的巨人肋骨",
+          "sceneId": "d_bonepass_ribs"
+        },
+        {
+          "key": "spur",
+          "name": "白翼断崖",
+          "exits": [
+            "camp"
+          ],
+          "foes": [
+            {
+              "type": "bonewyrm",
+              "x": 649,
+              "y": 432,
+              "pack": 0
+            }
+          ],
+          "feature": "白骨翼巢",
+          "optional": true,
+          "sceneId": "d_bonepass_spur"
+        },
+        {
+          "key": "camp",
+          "name": "空饷行营",
+          "exits": [
+            "chief"
+          ],
+          "foes": [
+            {
+              "type": "frostdead",
+              "x": 495,
+              "y": 391,
+              "pack": 0
+            },
+            {
+              "type": "frostdead",
+              "x": 710,
+              "y": 480,
+              "pack": 0
+            },
+            {
+              "type": "frostseer",
+              "x": 880,
+              "y": 416,
+              "pack": 1
+            },
+            {
+              "type": "icecharger",
+              "x": 1001,
+              "y": 490,
+              "pack": 1
+            }
+          ],
+          "feature": "空着的兵粮锅",
+          "sceneId": "d_bonepass_camp"
+        },
+        {
+          "key": "chief",
+          "name": "骨冠阅兵场",
+          "exits": [],
+          "foes": [],
+          "chief": true,
+          "width": 1420,
+          "sceneId": "d_bonepass_chief"
+        }
+      ],
+      "chapter": 4,
+      "side": false,
+      "firstXP": 540,
+      "bossXP": 510,
+      "firstItem": "southbound_ribbon",
+      "salvage": "bone_pin"
+    },
+    "bannertrail": {
+      "id": "bannertrail",
+      "name": "迷旗雪线",
+      "region": "frostpeak",
+      "town": "frostwatch",
+      "mission": "banner_hem",
+      "elite": "white_flag",
+      "level": 11,
+      "hook": "查两条不同支路上的旗背，再到风口截住误读军令的先锋。",
+      "rooms": [
+        {
+          "key": "fork",
+          "name": "雪线岔路",
+          "exits": [
+            "north",
+            "south"
+          ],
+          "foes": [
+            {
+              "type": "icecharger",
+              "x": 630,
+              "y": 457,
+              "pack": 0
+            }
+          ],
+          "feature": "冻住的指南针",
+          "sceneId": "d_bannertrail_fork"
+        },
+        {
+          "key": "north",
+          "name": "北坡信标",
+          "exits": [
+            "south",
+            "chief"
+          ],
+          "foes": [
+            {
+              "type": "frostseer",
+              "x": 680,
+              "y": 393,
+              "pack": 0
+            }
+          ],
+          "objects": [
+            {
+              "id": "northline",
+              "name": "翻看北坡蓝旗",
+              "x": 820,
+              "y": 389,
+              "prop": "banner",
+              "message": "旗背的第一句是“让无甲者先行”。"
+            }
+          ],
+          "sceneId": "d_bannertrail_north"
+        },
+        {
+          "key": "south",
+          "name": "南沟信标",
+          "exits": [
+            "north",
+            "chief"
+          ],
+          "foes": [
+            {
+              "type": "frostdead",
+              "x": 544,
+              "y": 472,
+              "pack": 0
+            },
+            {
+              "type": "icecharger",
+              "x": 831,
+              "y": 404,
+              "pack": 0
+            }
+          ],
+          "objects": [
+            {
+              "id": "southline",
+              "name": "翻看南沟白旗",
+              "x": 825,
+              "y": 488,
+              "prop": "banner",
+              "message": "两段旗语合在一起，原令是“全军掩护百姓回营”。"
+            }
+          ],
+          "sceneId": "d_bannertrail_south"
+        },
+        {
+          "key": "chief",
+          "name": "逆风旗口",
+          "exits": [],
+          "foes": [],
+          "chief": true,
+          "width": 1420,
+          "sceneId": "d_bannertrail_chief"
+        }
+      ],
+      "requirements": [
+        "northline",
+        "southline"
+      ],
+      "chapter": 4,
+      "side": true,
+      "firstXP": 310,
+      "bossXP": 510,
+      "firstItem": "ember_vial",
+      "salvage": "bone_pin"
+    },
+    "sunworks": {
+      "id": "sunworks",
+      "name": "日核冶场",
+      "region": "sunforge",
+      "town": "frostwatch",
+      "mission": "q5",
+      "boss": "sunbeast",
+      "level": 13,
+      "hook": "熔炉估算每家还能烧多久。打开卸渣支道，为人和太阳一同留出出口。",
+      "rooms": [
+        {
+          "key": "lift",
+          "name": "装炭升降台",
+          "exits": [
+            "crucible"
+          ],
+          "foes": [
+            {
+              "type": "forgesmith",
+              "x": 525,
+              "y": 468,
+              "pack": 0
+            },
+            {
+              "type": "moltenarcher",
+              "x": 805,
+              "y": 383,
+              "pack": 0
+            },
+            {
+              "type": "furnaceimp",
+              "x": 958,
+              "y": 443,
+              "pack": 1
+            }
+          ],
+          "feature": "破损的载炭台",
+          "sceneId": "d_sunworks_lift"
+        },
+        {
+          "key": "crucible",
+          "name": "流渣槽",
+          "exits": [
+            "chain",
+            "store"
+          ],
+          "foes": [
+            {
+              "type": "furnaceimp",
+              "x": 486,
+              "y": 393,
+              "pack": 0
+            },
+            {
+              "type": "forgesmith",
+              "x": 752,
+              "y": 469,
+              "pack": 0
+            },
+            {
+              "type": "moltenarcher",
+              "x": 999,
+              "y": 408,
+              "pack": 1
+            }
+          ],
+          "feature": "冷却的流渣",
+          "sceneId": "d_sunworks_crucible"
+        },
+        {
+          "key": "store",
+          "name": "黑铁料库",
+          "exits": [
+            "chain"
+          ],
+          "foes": [
+            {
+              "type": "suncolossus",
+              "x": 660,
+              "y": 437,
+              "pack": 0
+            }
+          ],
+          "feature": "备用撑门铁",
+          "optional": true,
+          "sceneId": "d_sunworks_store"
+        },
+        {
+          "key": "chain",
+          "name": "锁日链廊",
+          "exits": [
+            "chief"
+          ],
+          "foes": [
+            {
+              "type": "moltenarcher",
+              "x": 714,
+              "y": 389,
+              "pack": 0
+            },
+            {
+              "type": "furnaceimp",
+              "x": 510,
+              "y": 491,
+              "pack": 0
+            },
+            {
+              "type": "forgesmith",
+              "x": 857,
+              "y": 459,
+              "pack": 1
+            },
+            {
+              "type": "furnaceimp",
+              "x": 990,
+              "y": 494,
+              "pack": 1
+            }
+          ],
+          "feature": "悬起的日链",
+          "sceneId": "d_sunworks_chain"
+        },
+        {
+          "key": "chief",
+          "name": "白昼兽栏",
+          "exits": [],
+          "foes": [],
+          "chief": true,
+          "width": 1420,
+          "sceneId": "d_sunworks_chief"
+        }
+      ],
+      "chapter": 5,
+      "side": false,
+      "firstXP": 755,
+      "bossXP": 710,
+      "firstItem": "foundry_coat",
+      "salvage": "sun_rivet"
+    },
+    "axleworks": {
+      "id": "axleworks",
+      "name": "三十六门轴",
+      "region": "sunforge",
+      "town": "frostwatch",
+      "mission": "gate_axle",
+      "elite": "chain_custodian",
+      "level": 14,
+      "hook": "先开炉下排气阀，再撬开淬火机。索恩缺的是三十六对人人都能打开的门轴。",
+      "rooms": [
+        {
+          "key": "valve",
+          "name": "下风阀室",
+          "exits": [
+            "quench"
+          ],
+          "foes": [
+            {
+              "type": "furnaceimp",
+              "x": 522,
+              "y": 395,
+              "pack": 0
+            },
+            {
+              "type": "forgesmith",
+              "x": 786,
+              "y": 485,
+              "pack": 0
+            }
+          ],
+          "objects": [
+            {
+              "id": "vent",
+              "name": "转动排气阀",
+              "x": 846,
+              "y": 397,
+              "prop": "wheel",
+              "message": "白蒸汽转入地下涵道，淬火池的水位露了出来。"
+            }
+          ],
+          "sceneId": "d_axleworks_valve"
+        },
+        {
+          "key": "quench",
+          "name": "旧淬火池",
+          "exits": [
+            "chief"
+          ],
+          "foes": [
+            {
+              "type": "moltenarcher",
+              "x": 762,
+              "y": 394,
+              "pack": 0
+            },
+            {
+              "type": "furnaceimp",
+              "x": 528,
+              "y": 486,
+              "pack": 0
+            }
+          ],
+          "objects": [
+            {
+              "id": "axles",
+              "name": "开动冷锻台",
+              "x": 865,
+              "y": 485,
+              "prop": "wheel",
+              "message": "齿轮转了三十六响。最后一副门轴从模槽里滑了出来。"
+            }
+          ],
+          "sceneId": "d_axleworks_quench"
+        },
+        {
+          "key": "chief",
+          "name": "锻炉稽查口",
+          "exits": [],
+          "foes": [],
+          "chief": true,
+          "width": 1420,
+          "sceneId": "d_axleworks_chief"
+        }
+      ],
+      "chapter": 5,
+      "side": true,
+      "firstXP": 420,
+      "bossXP": 710,
+      "firstItem": "ember_vial",
+      "salvage": "sun_rivet"
+    },
+    "hollowthrone": {
+      "id": "hollowthrone",
+      "name": "无王谒见厅",
+      "region": "throne",
+      "town": "sanctuary",
+      "mission": "q6",
+      "boss": "ringless",
+      "level": 16,
+      "hook": "把五枚誓印带到第一次代签的地方。埃瑟也曾经循着这条路，提剑而来。",
+      "rooms": [
+        {
+          "key": "namegate",
+          "name": "照名门",
+          "exits": [
+            "court",
+            "gallery"
+          ],
+          "foes": [
+            {
+              "type": "hollowblade",
+              "x": 492,
+              "y": 389,
+              "pack": 0
+            },
+            {
+              "type": "starseer",
+              "x": 811,
+              "y": 482,
+              "pack": 0
+            },
+            {
+              "type": "ringshade",
+              "x": 957,
+              "y": 429,
+              "pack": 1
+            }
+          ],
+          "feature": "无名者的浮雕",
+          "sceneId": "d_hollowthrone_namegate"
+        },
+        {
+          "key": "gallery",
+          "name": "昨日长廊",
+          "exits": [
+            "axis"
+          ],
+          "foes": [
+            {
+              "type": "oathbreaker",
+              "x": 562,
+              "y": 453,
+              "pack": 0
+            },
+            {
+              "type": "ringshade",
+              "x": 851,
+              "y": 394,
+              "pack": 0
+            }
+          ],
+          "feature": "第二个你的脚印",
+          "optional": true,
+          "sceneId": "d_hollowthrone_gallery"
+        },
+        {
+          "key": "court",
+          "name": "空签内庭",
+          "exits": [
+            "axis"
+          ],
+          "foes": [
+            {
+              "type": "ringshade",
+              "x": 546,
+              "y": 475,
+              "pack": 0
+            },
+            {
+              "type": "hollowblade",
+              "x": 781,
+              "y": 397,
+              "pack": 0
+            },
+            {
+              "type": "starseer",
+              "x": 968,
+              "y": 448,
+              "pack": 1
+            }
+          ],
+          "feature": "无人落款的契书",
+          "sceneId": "d_hollowthrone_court"
+        },
+        {
+          "key": "axis",
+          "name": "环轴之下",
+          "exits": [
+            "chief"
+          ],
+          "foes": [
+            {
+              "type": "starseer",
+              "x": 794,
+              "y": 386,
+              "pack": 0
+            },
+            {
+              "type": "hollowblade",
+              "x": 527,
+              "y": 476,
+              "pack": 0
+            },
+            {
+              "type": "ringshade",
+              "x": 895,
+              "y": 460,
+              "pack": 1
+            },
+            {
+              "type": "hollowblade",
+              "x": 1006,
+              "y": 401,
+              "pack": 1
+            }
+          ],
+          "feature": "五枚沉默的冠钉",
+          "sceneId": "d_hollowthrone_axis"
+        },
+        {
+          "key": "chief",
+          "name": "无人加冕的御座",
+          "exits": [],
+          "foes": [],
+          "chief": true,
+          "width": 1420,
+          "sceneId": "d_hollowthrone_chief"
+        }
+      ],
+      "chapter": 6,
+      "side": false,
+      "firstXP": 1030,
+      "bossXP": 910,
+      "firstItem": "empty_crown",
+      "salvage": "black_foil"
+    },
+    "unsigned": {
+      "id": "unsigned",
+      "name": "空签刻印所",
+      "region": "throne",
+      "town": "sanctuary",
+      "mission": "last_signer",
+      "elite": "unwritten_shadow",
+      "level": 17,
+      "hook": "找到那张用未来人的手印签下的契纸。作出你的处置，再追赶执剑人。",
+      "rooms": [
+        {
+          "key": "vestibule",
+          "name": "倒影前厅",
+          "exits": [
+            "record"
+          ],
+          "foes": [
+            {
+              "type": "hollowblade",
+              "x": 511,
+              "y": 485,
+              "pack": 0
+            },
+            {
+              "type": "ringshade",
+              "x": 770,
+              "y": 393,
+              "pack": 0
+            }
+          ],
+          "feature": "上一轮的倒影",
+          "sceneId": "d_unsigned_vestibule"
+        },
+        {
+          "key": "record",
+          "name": "未生者档案室",
+          "exits": [
+            "chief"
+          ],
+          "foes": [
+            {
+              "type": "starseer",
+              "x": 817,
+              "y": 389,
+              "pack": 0
+            },
+            {
+              "type": "hollowblade",
+              "x": 515,
+              "y": 481,
+              "pack": 0
+            }
+          ],
+          "objects": [
+            {
+              "id": "names",
+              "name": "查封空白契书",
+              "x": 790,
+              "y": 471,
+              "prop": "desk",
+              "message": "纸上没有墨迹，只有一个还没出生的孩子的手印。"
+            }
+          ],
+          "sceneId": "d_unsigned_record"
+        },
+        {
+          "key": "chief",
+          "name": "逆印签台",
+          "exits": [],
+          "foes": [
+            {
+              "type": "ringshade",
+              "x": 1015,
+              "y": 473,
+              "pack": 0
+            }
+          ],
+          "chief": true,
+          "width": 1420,
+          "sceneId": "d_unsigned_chief"
+        }
+      ],
+      "chapter": 6,
+      "side": true,
+      "firstXP": 540,
+      "bossXP": 910,
+      "firstItem": "ember_vial",
+      "salvage": "black_foil"
+    }
+  },
+  "quests": {
+    "q1": {
+      "id": "q1",
+      "title": "第七盏窗灯",
+      "host": "keeper",
+      "town": "sanctuary",
+      "dungeon": "rootcourt",
+      "side": false,
+      "requires": null,
+      "brief": "小禾巡夜未归，第七盏窗灯熄了。进缠根庭院打断赫尔的根誓。小禾最后把白布系在炭窑下路。从「藏灯树洞」的门绕过去，就能接她。",
+      "report": "根誓印让林口的封条松了。回到守火庭，把林中的事告诉璃灯。",
+      "reward": {
+        "runes": 250,
+        "skillPoints": 1,
+        "xp": 108
+      }
+    },
+    "bridge_keys": {
+      "id": "bridge_keys",
+      "title": "七灯过桥",
+      "host": "keeper",
+      "town": "sanctuary",
+      "dungeon": "sevenbridge",
+      "side": true,
+      "requires": null,
+      "brief": "七户人家的通行木牌还在桥南。收走木牌的锯手守在那里，夜夜刨去上面的名字。",
+      "report": "木牌还了七户。第七户把最亮的一盏灯留在了桥头。",
+      "reward": {
+        "item": "lamp_wick",
+        "runes": 300,
+        "skillPoints": 1,
+        "shards": 1,
+        "xp": 105
+      }
+    },
+    "q2": {
+      "id": "q2",
+      "title": "让死者把话说完",
+      "host": "scribe",
+      "town": "greyharbor",
+      "dungeon": "belltower",
+      "side": false,
+      "requires": "q1",
+      "brief": "钟声少的那一拍，是有人按住了铜舌。去第十三钟室带回声誓印；想找回被盖掉的名单，可以从墓市下门进铅封衣室。",
+      "report": "声誓印已经交给弦生。灰港到沉月水都的水路重开，铅封衣室的原页也可以另日回访。",
+      "reward": {
+        "runes": 400,
+        "skillPoints": 1,
+        "xp": 270
+      }
+    },
+    "bell_wax": {
+      "id": "bell_wax",
+      "title": "给沉默者一份副本",
+      "host": "scribe",
+      "town": "greyharbor",
+      "dungeon": "waxarchive",
+      "side": true,
+      "requires": "q1",
+      "brief": "销声吏用铜印磨掉证人姓名，白鸦想把印面交给钟楼档案室。",
+      "report": "白鸦烧掉封口的红蜡，把空白复写纸分给了每一个来作证的人。",
+      "reward": {
+        "item": "witness_clasp",
+        "runes": 480,
+        "skillPoints": 1,
+        "shards": 1,
+        "xp": 145
+      }
+    },
+    "q3": {
+      "id": "q3",
+      "title": "把名字还给潮水",
+      "host": "pilot",
+      "town": "moonquay",
+      "dungeon": "tidalwell",
+      "side": false,
+      "requires": "q2",
+      "brief": "潮井把每个名字收了两遍。循退水的井阶，找出替所有亡者守灯的人。",
+      "report": "织沫把自己的路引剪成七份，分给那些名字还在潮水里的人。北坡运粮船随之解缆。",
+      "reward": {
+        "runes": 600,
+        "skillPoints": 1,
+        "xp": 440
+      }
+    },
+    "lantern_book": {
+      "id": "lantern_book",
+      "title": "最后一班渡船",
+      "host": "pilot",
+      "town": "moonquay",
+      "dungeon": "lastferry",
+      "side": true,
+      "requires": "q2",
+      "brief": "潮井边还有一班摆渡船。盐灯看守夜夜拖回系缆，船夫至今不知道自己可以离岸。",
+      "report": "阿兰把系缆交给船夫，头一船带走的全是仍会叫出彼此名字的人。",
+      "reward": {
+        "item": "salt_scarf",
+        "runes": 680,
+        "skillPoints": 1,
+        "shards": 1,
+        "xp": 225
+      }
+    },
+    "q4": {
+      "id": "q4",
+      "title": "传令，回家",
+      "host": "standard",
+      "town": "frostwatch",
+      "dungeon": "bonepass",
+      "side": false,
+      "requires": "q3",
+      "brief": "霜王把军队缝进自己的骨头。把向南的命令送到他的御旗下面。",
+      "report": "赤穗朝南展开双面的令旗。雪中第一队伤兵回了营，铁匠们开始寻找打开山门的旧轴。",
+      "reward": {
+        "runes": 800,
+        "skillPoints": 1,
+        "xp": 670
+      }
+    },
+    "banner_hem": {
+      "id": "banner_hem",
+      "title": "认旗回营",
+      "host": "standard",
+      "town": "frostwatch",
+      "dungeon": "bannertrail",
+      "side": true,
+      "requires": "q3",
+      "brief": "霜旗每夜都在山脊上折返。断旗先锋把回营的旗号当成了冲锋令。",
+      "report": "阿兰将归令缝回旗背。山脊上的脚印终于分出了一支下山的队伍。",
+      "reward": {
+        "item": "flag_coat",
+        "runes": 890,
+        "skillPoints": 1,
+        "shards": 1,
+        "xp": 330
+      }
+    },
+    "q5": {
+      "id": "q5",
+      "title": "释放最后的太阳",
+      "host": "standard",
+      "town": "frostwatch",
+      "dungeon": "sunworks",
+      "side": false,
+      "requires": "q4",
+      "brief": "熔炉估算每家还能烧多久。打开卸渣支道，为人和太阳一同留出出口。",
+      "report": "赤穗把初见白昼的炊兵领回帐后。去无王之座的路，要从最初借火的庭院出发。",
+      "reward": {
+        "runes": 1100,
+        "skillPoints": 2,
+        "xp": 990
+      }
+    },
+    "gate_axle": {
+      "id": "gate_axle",
+      "title": "不用钥匙的门",
+      "host": "smith",
+      "town": "frostwatch",
+      "dungeon": "axleworks",
+      "side": true,
+      "requires": "q4",
+      "brief": "下山门的旧门轴还在炉籍里。大监拦住领料的人，非要他们拿一枚早已熔掉的王印。",
+      "report": "索恩领回门轴，附送一口袋铁销。领料簿的署名栏从此多了村民的指印。",
+      "reward": {
+        "item": "smiths_mantle",
+        "runes": 1100,
+        "skillPoints": 2,
+        "shards": 1,
+        "xp": 465
+      }
+    },
+    "q6": {
+      "id": "q6",
+      "title": "无王之环",
+      "host": "keeper",
+      "town": "sanctuary",
+      "dungeon": "hollowthrone",
+      "side": false,
+      "requires": "q5",
+      "brief": "把五枚誓印带到第一次代签的地方。埃瑟也曾经循着这条路，提剑而来。",
+      "report": "璃灯把空王冠放在长桌中央。你现在可以在她面前决定要留下的誓言。",
+      "reward": {
+        "runes": 2000,
+        "skillPoints": 2,
+        "xp": 1450
+      }
+    },
+    "last_signer": {
+      "id": "last_signer",
+      "title": "划去代签",
+      "host": "merchant",
+      "town": "sanctuary",
+      "dungeon": "unsigned",
+      "side": true,
+      "requires": "q5",
+      "brief": "每个孩子出生前就有人替他按过指印。九枚想找出那只手，也想让孩子自己写下第一笔。",
+      "report": "旧签全被划去。九枚把空白纸与木马摆在同一排，让人们自己挑。",
+      "reward": {
+        "item": "blank_signet",
+        "runes": 1450,
+        "skillPoints": 2,
+        "shards": 1,
+        "xp": 585
+      }
+    }
+  }
+}

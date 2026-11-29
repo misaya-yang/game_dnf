@@ -1,0 +1,1086 @@
+{
+  "items": {
+    "ember_vial": {
+      "id": "ember_vial",
+      "name": "凝烬药",
+      "kind": "consumable",
+      "effect": "heal",
+      "power": 0.45,
+      "price": 140,
+      "description": "恢复45%最大生命，使用后消耗一瓶。",
+      "icon": "flask"
+    },
+    "stamina_leaf": {
+      "id": "stamina_leaf",
+      "name": "长息叶",
+      "kind": "consumable",
+      "effect": "stamina",
+      "power": 1,
+      "price": 110,
+      "description": "立即回满耐力。钟墓城的最后一片绿叶。",
+      "icon": "leaf"
+    },
+    "rune_shard": {
+      "id": "rune_shard",
+      "name": "残响结晶",
+      "kind": "consumable",
+      "effect": "runes",
+      "power": 500,
+      "price": 600,
+      "description": "封在晶体里的余烬。使用后获得500烬魂，可在城里交易或锻造。",
+      "icon": "crystal"
+    },
+    "flask_shard": {
+      "id": "flask_shard",
+      "name": "圣露碎晶",
+      "kind": "upgrade",
+      "effect": "flask",
+      "power": 1,
+      "price": 850,
+      "max": 4,
+      "description": "永久增加一次圣露瓶用量，最多七次。每次从城镇出征时装满。",
+      "icon": "flask"
+    },
+    "forge_shard": {
+      "id": "forge_shard",
+      "name": "古炉余铁",
+      "kind": "material",
+      "price": 250,
+      "description": "完成支线委托可获古炉余铁。把两块余铁和烬魂交给铁匠，可以锻造署名装备。",
+      "icon": "anvil"
+    },
+    "rootseal": {
+      "id": "rootseal",
+      "name": "根誓印",
+      "kind": "key",
+      "description": "一枚终于停止生长的种子。把林中王命的消息带回璃灯身边，她会为你安排去灰港的船。",
+      "icon": "root"
+    },
+    "bellseal": {
+      "id": "bellseal",
+      "name": "声誓印",
+      "kind": "key",
+      "description": "轻轻摇晃时，会听见一声久违的“谢谢”。",
+      "icon": "bell"
+    },
+    "tideseal": {
+      "id": "tideseal",
+      "name": "忆誓印",
+      "kind": "key",
+      "description": "一滴不会蒸发的眼泪，映着一个普通人的脸。",
+      "icon": "moon"
+    },
+    "boneseal": {
+      "id": "boneseal",
+      "name": "骨誓印",
+      "kind": "key",
+      "description": "一节不再冰冷的指骨，终于松开紧握的军旗。",
+      "icon": "bone"
+    },
+    "sunseal": {
+      "id": "sunseal",
+      "name": "日誓印",
+      "kind": "key",
+      "description": "日核中的一缕鬃毛。握住它时，能听见草地上的风。",
+      "icon": "sun"
+    },
+    "brokenring": {
+      "id": "brokenring",
+      "name": "无王之环",
+      "kind": "key",
+      "description": "一枚已经断开的圆环。它终于可以是一条路。",
+      "icon": "ring"
+    },
+    "pilgrim_sword": {
+      "id": "pilgrim_sword",
+      "name": "巡烬旧剑",
+      "kind": "weapon",
+      "attack": 0,
+      "price": 0,
+      "description": "剑脊刻着被磨平的名字。仍然锋利。",
+      "rarity": "common",
+      "classId": "swordsman"
+    },
+    "bell_blade": {
+      "id": "bell_blade",
+      "name": "告解银刃",
+      "kind": "weapon",
+      "attack": 10,
+      "poiseBonus": 0.12,
+      "price": 1500,
+      "requiresBoss": "rootwarden",
+      "description": "将未说完的祈祷，化作破甲的锋芒。",
+      "rarity": "rare",
+      "classId": "swordsman"
+    },
+    "dawn_greatsword": {
+      "id": "dawn_greatsword",
+      "name": "拂晓",
+      "kind": "weapon",
+      "attack": 22,
+      "poiseBonus": 0.2,
+      "price": 3600,
+      "requiresBoss": "tidalwidow",
+      "description": "索恩一生未能送出的礼物，如今终于等来主人。",
+      "rarity": "epic",
+      "classId": "swordsman"
+    },
+    "pilgrim_coat": {
+      "id": "pilgrim_coat",
+      "name": "巡烬旅衣",
+      "kind": "armor",
+      "defense": 0,
+      "hp": 0,
+      "price": 0,
+      "description": "裹住旧伤，也裹住尚未熄灭的希望。",
+      "rarity": "common"
+    },
+    "frost_mail": {
+      "id": "frost_mail",
+      "name": "归人霜铠",
+      "kind": "armor",
+      "defense": 7,
+      "hp": 45,
+      "price": 2100,
+      "requiresBoss": "bellsaint",
+      "description": "雪山上的远征军，原本打算穿着它回家。",
+      "rarity": "rare"
+    },
+    "sunlight_coat": {
+      "id": "sunlight_coat",
+      "name": "余日披风",
+      "kind": "armor",
+      "defense": 12,
+      "hp": 80,
+      "price": 4200,
+      "requiresBoss": "frostking",
+      "description": "熔炉熄灭以后，温暖仍会留在人间。",
+      "rarity": "epic"
+    },
+    "traveler_ring": {
+      "id": "traveler_ring",
+      "name": "归途指环",
+      "kind": "talisman",
+      "stamina": 15,
+      "price": 800,
+      "description": "赠予每一个踏上旅途的人。",
+      "rarity": "common"
+    },
+    "moon_pendant": {
+      "id": "moon_pendant",
+      "name": "记名月坠",
+      "kind": "talisman",
+      "hp": 55,
+      "price": 1800,
+      "requiresBoss": "bellsaint",
+      "description": "背面只刻着两个字：记得。",
+      "rarity": "rare"
+    },
+    "pilgrim_staff": {
+      "id": "pilgrim_staff",
+      "name": "守火短杖",
+      "kind": "weapon",
+      "description": "杖腹暗藏三道银线。璃灯在每一道线上分别打了火、霜、雷的结。",
+      "rarity": "common",
+      "classId": "mage",
+      "attack": 0,
+      "price": 0
+    },
+    "bell_rod": {
+      "id": "bell_rod",
+      "name": "鸣银杖",
+      "kind": "weapon",
+      "description": "中空的银管仍会低鸣。收紧咏唱时，声音能钻进重甲的接缝。",
+      "rarity": "rare",
+      "classId": "mage",
+      "attack": 10,
+      "poiseBonus": 0.12,
+      "price": 1500,
+      "requiresBoss": "rootwarden"
+    },
+    "tide_astrolabe": {
+      "id": "tide_astrolabe",
+      "name": "测潮星盘",
+      "kind": "weapon",
+      "description": "潮井学士用它记下月相。架上短杖，三重内环仍循旧轨旋转。",
+      "rarity": "epic",
+      "classId": "mage",
+      "attack": 22,
+      "poiseBonus": 0.2,
+      "price": 3600,
+      "requiresBoss": "tidalwidow"
+    },
+    "river_sword": {
+      "id": "river_sword",
+      "name": "渡川",
+      "kind": "weapon",
+      "description": "用于划断封桥缆绳的薄剑，切入护甲的角度尤其刁钻。",
+      "rarity": "rare",
+      "classId": "swordsman",
+      "attack": 13,
+      "poiseBonus": 0.24
+    },
+    "star_staff": {
+      "id": "star_staff",
+      "name": "初星",
+      "kind": "weapon",
+      "description": "杖头的余铁可以绕轴倾斜。它曾为失路的渡船指过方向。",
+      "rarity": "rare",
+      "classId": "mage",
+      "attack": 15,
+      "poiseBonus": 0.17
+    },
+    "hinge_mail": {
+      "id": "hinge_mail",
+      "name": "千户甲",
+      "kind": "armor",
+      "description": "村民把各自门上剩的铁环编在一起。环缝间夹着一张记满住址的纸。",
+      "rarity": "epic",
+      "defense": 10,
+      "hp": 78
+    },
+    "lamp_wick": {
+      "id": "lamp_wick",
+      "name": "七灯结",
+      "kind": "talisman",
+      "description": "一根打了七个结的旧灯芯。每解开一个，就要记住一户人家。",
+      "rarity": "rare",
+      "hp": 20,
+      "stamina": 6
+    },
+    "witness_clasp": {
+      "id": "witness_clasp",
+      "name": "听证人扣",
+      "kind": "talisman",
+      "description": "白鸦把封口银线弯作领扣，第二道扣眼留给愿意发言的人。",
+      "rarity": "rare",
+      "stamina": 23
+    },
+    "salt_scarf": {
+      "id": "salt_scarf",
+      "name": "渡水短巾",
+      "kind": "talisman",
+      "description": "旧船票缝在潮湿的方巾里，票上原先写着两个人的姓名。",
+      "rarity": "rare",
+      "hp": 48,
+      "stamina": 10
+    },
+    "flag_coat": {
+      "id": "flag_coat",
+      "name": "回营旗衣",
+      "kind": "armor",
+      "description": "旗背上画着下山的路。把肩扣留松，转头便能看见。",
+      "rarity": "rare",
+      "defense": 6,
+      "hp": 90
+    },
+    "smiths_mantle": {
+      "id": "smiths_mantle",
+      "name": "炉门围袍",
+      "kind": "armor",
+      "description": "抵住过熔渣的厚皮围袍。索恩把磨破的地方一处处补好。",
+      "rarity": "rare",
+      "defense": 13,
+      "hp": 48
+    },
+    "blank_signet": {
+      "id": "blank_signet",
+      "name": "未刻之戒",
+      "kind": "talisman",
+      "description": "戒面平整如一张纸。戴上以后，你仍有足够的地方写自己的名字。",
+      "rarity": "epic",
+      "hp": 66,
+      "stamina": 19
+    },
+    "camp_clasp": {
+      "id": "camp_clasp",
+      "name": "守灯铜环",
+      "kind": "talisman",
+      "rarity": "rare",
+      "hp": 15,
+      "stamina": 4,
+      "description": "守火庭窗灯上的铜环。灯一亮，走夜路的人就知道还没走错。"
+    },
+    "tongue_wrap": {
+      "id": "tongue_wrap",
+      "name": "铜舌护腕",
+      "kind": "talisman",
+      "rarity": "rare",
+      "hp": 12,
+      "stamina": 12,
+      "description": "包住第十三响钟槌的软皮，里面缝着一张口供。"
+    },
+    "ebb_mesh": {
+      "id": "ebb_mesh",
+      "name": "退潮软甲",
+      "kind": "armor",
+      "rarity": "rare",
+      "hp": 42,
+      "defense": 5,
+      "description": "取自潮井旧闸的轻甲，细密的网眼能卸去水压。"
+    },
+    "southbound_ribbon": {
+      "id": "southbound_ribbon",
+      "name": "南归绶带",
+      "kind": "talisman",
+      "rarity": "rare",
+      "hp": 55,
+      "stamina": 7,
+      "description": "两端都印着回营的方向，行军旗手用它束紧护腕。"
+    },
+    "foundry_coat": {
+      "id": "foundry_coat",
+      "name": "炉脊肩甲",
+      "kind": "armor",
+      "rarity": "rare",
+      "hp": 77,
+      "defense": 10,
+      "description": "从最后一根断链上取下的护肩，淬火时映着白昼。"
+    },
+    "empty_crown": {
+      "id": "empty_crown",
+      "name": "无冠环扣",
+      "kind": "talisman",
+      "rarity": "rare",
+      "hp": 68,
+      "stamina": 14,
+      "description": "环扣留了一处缺口，凡人可以从这里解开自己的誓言。"
+    },
+    "soot_token": {
+      "id": "soot_token",
+      "name": "余烬铜扣",
+      "kind": "material",
+      "sell": 28,
+      "description": "城里的行商收购这种旅途所获的旧物。"
+    },
+    "bell_chip": {
+      "id": "bell_chip",
+      "name": "碎钟片",
+      "kind": "material",
+      "sell": 46,
+      "description": "城里的行商收购这种旅途所获的旧物。"
+    },
+    "salt_bead": {
+      "id": "salt_bead",
+      "name": "青盐珠",
+      "kind": "material",
+      "sell": 68,
+      "description": "城里的行商收购这种旅途所获的旧物。"
+    },
+    "bone_pin": {
+      "id": "bone_pin",
+      "name": "白骨旗钉",
+      "kind": "material",
+      "sell": 86,
+      "description": "城里的行商收购这种旅途所获的旧物。"
+    },
+    "sun_rivet": {
+      "id": "sun_rivet",
+      "name": "赤炉铆钉",
+      "kind": "material",
+      "sell": 108,
+      "description": "城里的行商收购这种旅途所获的旧物。"
+    },
+    "black_foil": {
+      "id": "black_foil",
+      "name": "无字银箔",
+      "kind": "material",
+      "sell": 134,
+      "description": "城里的行商收购这种旅途所获的旧物。"
+    },
+    "bell_roll_original": {
+      "id": "bell_roll_original",
+      "name": "第十三响原页",
+      "kind": "key",
+      "icon": "bell",
+      "description": "正面记着西桥三百一十七人，背面补写东岸二十九个名字。页眉：外响贴钟，内响退到圈外；若有补外响，再回钟边。走对节拍，伊瑟尔会露出破绽。"
+    }
+  },
+  "npcs": {
+    "keeper": {
+      "id": "keeper",
+      "name": "守火人·璃灯",
+      "role": "keeper",
+      "title": "替无名者留一盏灯",
+      "portrait": "keeper",
+      "color": "#dfc7a1",
+      "dialogue": {
+        "greeting": "昨晚第七盏窗灯熄了。小禾没回来。去看炭窑下方，有白布就跟上。",
+        "topics": [
+          {
+            "title": "我为什么会在这里？",
+            "text": "你从环中坠落，和许多人一样。不同的是，你手里的灰还在发光。五位环主囚住了根、声、忆、骨与日；带回他们的誓印，王座会为你打开。"
+          },
+          {
+            "title": "回城后该做些什么？",
+            "text": "先来告诉我路上的事。交付委托能获得经验和烬魂。升级得到的悟点用来学招式，烬魂留给商人和铁匠。下一次出征前，我会替你把圣露装满。"
+          },
+          {
+            "title": "死亡后会发生什么？",
+            "text": "若你倒下，我会让人接你回城。已经挣到的经验、烬魂和东西都给你留着。结算以后可以回城整备，也可以直接再走一趟。这一次没走完的委托，我还替你留着。"
+          },
+          {
+            "title": "你也会离开这里吗？",
+            "text": "如果真有一个无需守火的清晨……我想去看看，日光落在水面是什么颜色。",
+            "requiresBoss": "tidalwidow"
+          },
+          {
+            "title": "关于王座的真相",
+            "text": "我曾送你上路，很多次。埃瑟不是神，他是上一轮的你。续火可以保住眼前的人，断环则把明天还给所有人。这次，我不替你选择。",
+            "requiresBoss": "sunbeast"
+          },
+          {
+            "title": "为什么还有人想续火？",
+            "text": "因为环第一次点亮时，西桥下真有人得救。若你要他们松手，先问问那一晚替他们抱着孩子过桥的人。",
+            "requiresBoss": "rootwarden"
+          }
+        ],
+        "questText": "别先找王冠。上回那盏灯灭的时候，小禾还在林子里。"
+      },
+      "branches": [
+        {
+          "id": "trust",
+          "label": "我会带你去看日出。",
+          "response": "那我便把这句话，放在火里最暖的地方。",
+          "flag": "promisedDawn"
+        },
+        {
+          "id": "question",
+          "label": "我想先知道真相。",
+          "response": "真相不在神谕里。去听每一位环主最后说的话。",
+          "flag": "seekingTruth"
+        }
+      ],
+      "service": "grace",
+      "classDialogues": {
+        "mage": {
+          "greeting": "先借你这柄杖。昨晚第七盏窗灯熄了，小禾还没回来。跟着炭窑下方的白布找她。",
+          "topic": "我为什么能听见三种元素？",
+          "text": "环把根、声、忆、骨与日封给了五个人，仍有些东西在缝隙里往来。你从灰里醒来时，火给了你温度，霜替你留住形状，雷让你的心又跳了一下。那柄杖只是在替你记住它们。"
+        }
+      }
+    },
+    "smith": {
+      "id": "smith",
+      "name": "失臂铁匠·索恩",
+      "role": "smith",
+      "title": "最后一座温热的铁砧",
+      "portrait": "smith",
+      "color": "#c39b78",
+      "dialogue": {
+        "greeting": "剑给我看看。嗯……还能救。和你一样。",
+        "topics": [
+          {
+            "title": "强化武器",
+            "text": "烬魂能让铁记起火的形状。淬一回锋，出手便重一分。甲胄能替你挡刀，圣露也能在炉旁提炼。想好下一趟最缺什么，再把钱交给我。"
+          },
+          {
+            "title": "你的手臂怎么了？",
+            "text": "我参与铸过那枚神环。它出炉时，需要一样永远不再锻造的东西。我以为一条手臂够了。后来才知道，它要的是整个世界的明天。"
+          },
+          {
+            "title": "关于噬日狮",
+            "text": "它小时候会趴在炉口睡觉。我喊它索拉。不是怪物，是我们把它关成了怪物。若见到它……替我斩断锁链。",
+            "requiresBoss": "frostking"
+          },
+          {
+            "title": "熔炉已经熄灭",
+            "text": "好。好啊。今晚，我终于可以让炉火也休息了。可你的剑还得继续走——来，这是我留到现在的最后一块好铁。",
+            "requiresBoss": "sunbeast"
+          },
+          {
+            "title": "旧铁还能铸些什么？",
+            "text": "从旧路带回两块余铁，我们就可以开炉。轻刃打的是断甲的斜度，星杖打的是引导法术的准头。门铰得等你从水都回来再铸。"
+          }
+        ]
+      },
+      "branches": [
+        {
+          "id": "blame",
+          "label": "你后悔铸造神环吗？",
+          "response": "每一次敲锤都后悔。所以我还在敲。",
+          "flag": "smithConfession"
+        },
+        {
+          "id": "hope",
+          "label": "那就再铸一把能打碎它的剑。",
+          "response": "哈。这回你说得对。把剑放上来。",
+          "flag": "smithHope"
+        }
+      ],
+      "shop": [
+        "bell_blade",
+        "dawn_greatsword",
+        "frost_mail",
+        "sunlight_coat",
+        "bell_rod",
+        "tide_astrolabe"
+      ],
+      "upgrades": {
+        "weapon": {
+          "name": "锻刃",
+          "baseCost": 200,
+          "costGrowth": 1.5,
+          "attackPerRank": 5,
+          "maxRank": 12
+        },
+        "armor": {
+          "name": "淬甲",
+          "baseCost": 180,
+          "costGrowth": 1.45,
+          "defensePerRank": 2,
+          "hpPerRank": 8,
+          "maxRank": 10
+        }
+      }
+    },
+    "mentor": {
+      "id": "mentor",
+      "name": "无目剑师·白鸦",
+      "role": "mentor",
+      "title": "听见剑锋之前的风",
+      "portrait": "mentor",
+      "color": "#bdc9d2",
+      "dialogue": {
+        "greeting": "脚步还乱。别急着挥剑。先学会在刀落下以前，听见它。",
+        "topics": [
+          {
+            "title": "如何弹反？",
+            "text": "看清敌人发红蓄力的动作，在刀刃落下前按下弹反。成功后敌人的架势会崩溃；趁它跪倒，贴近攻击就是处决。失败也无妨，翻滚离开，重新找节奏。"
+          },
+          {
+            "title": "连段与浮空",
+            "text": "地面能连出六刀。第四刀挑起轻敌，也可以用挑月式和敌人一起升空。空中按 J 追三刀，再接落碑式砸地。若弓手已瞄准你，留点气力换道。"
+          },
+          {
+            "title": "怎样学习更强的技艺？",
+            "text": "每升一级，你的传承书里就多一点悟点。环主留下的誓印能解开更深的招式。按 N 学新招或升阶，再把主动招式装进六个槽。被动技艺学成便会生效。"
+          },
+          {
+            "title": "你曾经也是巡烬者？",
+            "text": "我走到了钟墓城，便不敢再往前。那些没有说出口的声音……我听得太清楚。你替我走过了那里。现在，我终于能把最后一式教给你。",
+            "requiresBoss": "bellsaint"
+          },
+          {
+            "title": "法杖要怎样回气？",
+            "text": "用杖击换回法力。三种元素的杖击都打中以后，下一道攻咒会被强化。等近处敌人先出手，再留一道霜镜衣给慢咒。"
+          }
+        ]
+      },
+      "branches": [
+        {
+          "id": "strength",
+          "label": "我要足以斩神的力量。",
+          "response": "力气不是答案。知道何时停手，才是。",
+          "flag": "mentorPower"
+        },
+        {
+          "id": "survival",
+          "label": "我只想活着走完。",
+          "response": "很好。记住这个念头，别让王冠替你改掉它。",
+          "flag": "mentorSurvival"
+        }
+      ],
+      "service": "skills",
+      "classDialogues": {
+        "mage": {
+          "greeting": "我听见你的杖尖在发颤。先别用力握。你想把火、霜、雷同时攥住，就会一个也留不下。",
+          "topic": "你也能教法杖吗？",
+          "text": "我听不见颜色，却听得出三种不同的落点。杖击命中能回魔，依次引出三种元素，下一道攻咒就会更强。把回魔的动作放进连段，你才有法力留给最想施的那一咒。"
+        }
+      }
+    },
+    "merchant": {
+      "id": "merchant",
+      "name": "行商·九枚",
+      "role": "merchant",
+      "title": "只卖有过主人的东西",
+      "portrait": "merchant",
+      "color": "#a5b098",
+      "dialogue": {
+        "greeting": "九枚开价，八枚成交——名字而已，别真只给我八枚。看看吧，每件货都有个没讲完的故事。",
+        "topics": [
+          {
+            "title": "圣露瓶为什么会回满？",
+            "text": "它盛的不是药，是你尚未放弃的那一点念头。余火会把它找回来。想多带几口，就买些圣露碎晶。"
+          },
+          {
+            "title": "你怎么穿过那些怪物？",
+            "text": "我走得慢，口袋也轻。怪物和神都一样，只盯着看起来很贵的东西。"
+          },
+          {
+            "title": "你在等什么？",
+            "text": "一条不用兜回原点的商路。等环断了，我就去卖些无聊东西。茶杯，毛毯，给孩子的木马。",
+            "requiresBoss": "tidalwidow"
+          }
+        ]
+      },
+      "branches": [
+        {
+          "id": "bargain",
+          "label": "给老朋友一点折扣？",
+          "response": "成。老朋友活得久，我就做得久。下回记得回来。",
+          "flag": "merchantFriend",
+          "discount": 0.1
+        },
+        {
+          "id": "story",
+          "label": "先讲一个货物的故事。",
+          "response": "这枚月坠原本只值两枚铜钱。后来有人在背面刻了爱人的名字，它就再也没有价了。",
+          "flag": "merchantStory"
+        }
+      ],
+      "shop": [
+        "ember_vial",
+        "stamina_leaf",
+        "rune_shard",
+        "flask_shard",
+        "traveler_ring",
+        "moon_pendant"
+      ]
+    },
+    "wanderer": {
+      "id": "wanderer",
+      "name": "寻名者·阿兰",
+      "role": "quest",
+      "title": "写下每一个归不来的人",
+      "portrait": "wanderer",
+      "color": "#b9a9b5",
+      "dialogue": {
+        "greeting": "请等一等。路上若看见遗言，替我记住。我怕这本册子合上以后，就再也没人知道他们来过。",
+        "topics": [
+          {
+            "title": "你在寻找谁？",
+            "text": "一个名字。我记得她总把面包烤焦，笑起来会眯眼。可名字被潮水带走了。我想把其他人的先找回来，也许路上会遇见她的。"
+          },
+          {
+            "title": "根下的骑士说了什么？",
+            "text": "他问，树还会不会开花。原来守了一千年的人，也只想等一个春天。谢谢，我会写下来。",
+            "requiresBoss": "rootwarden"
+          },
+          {
+            "title": "钟圣最后让死者说完",
+            "text": "好。我会留足空白。每一个声音，都该有自己的位置。",
+            "requiresBoss": "bellsaint"
+          },
+          {
+            "title": "王后记起了那个名字",
+            "text": "我也想起来了。她叫弥娅。不是王后，也不是神——只是那个会把面包烤焦的人。原来我一直都在等她回家。",
+            "requiresBoss": "tidalwidow"
+          },
+          {
+            "title": "还要继续记录吗？",
+            "text": "要。这次写活着的人。等你回来，我们就从守火庭的第一声鸟鸣开始。",
+            "requiresBoss": "sunbeast"
+          }
+        ],
+        "questText": "击败环主后回到守火庭，与阿兰交谈，读到旅途中被夺走的名字。"
+      },
+      "branches": [
+        {
+          "id": "remember",
+          "label": "我会替你记住他们。",
+          "response": "那这本册子，就不再只有我一个人在写了。",
+          "flag": "namesPromised"
+        },
+        {
+          "id": "truth",
+          "label": "如果名字背后只有痛苦？",
+          "response": "痛苦至少说明，他们曾经真正爱过什么。遗忘才是一无所有。",
+          "flag": "namesTruth"
+        }
+      ],
+      "sideQuest": {
+        "id": "names",
+        "name": "归不来的人",
+        "objective": "带回五位环主的最后一句话。",
+        "requires": [
+          "rootwarden",
+          "bellsaint",
+          "tidalwidow",
+          "frostking",
+          "sunbeast"
+        ],
+        "reward": {
+          "runes": 2000,
+          "skillPoints": 2
+        }
+      }
+    },
+    "scribe": {
+      "id": "scribe",
+      "name": "弦生",
+      "title": "灰港抄钟人",
+      "role": "witness",
+      "body": "mentor",
+      "greeting": "第十三声不是漏敲，是有人按住钟舌。铜碑上只刻了获救的人数，没刻东岸那些名字。",
+      "dialogue": {
+        "greeting": "第十三声不是漏敲，是有人按住钟舌。铜碑上只刻了获救的人数，没刻东岸那些名字。",
+        "topics": []
+      },
+      "branches": []
+    },
+    "pilot": {
+      "id": "pilot",
+      "name": "织沫",
+      "title": "退潮行会领航人",
+      "role": "witness",
+      "body": "merchant",
+      "greeting": "看见那条空船了吗？船在等人，盐契院在等他们欠债。我把最后一支桨留给自己人。",
+      "dialogue": {
+        "greeting": "看见那条空船了吗？船在等人，盐契院在等他们欠债。我把最后一支桨留给自己人。",
+        "topics": []
+      },
+      "branches": []
+    },
+    "standard": {
+      "id": "standard",
+      "name": "赤穗",
+      "title": "归旗营掌旗官",
+      "role": "witness",
+      "body": "knight",
+      "greeting": "你若听见开拔的号角，先看看旗背。正面叫人冲锋，背面还有一道没能送达的归令。",
+      "dialogue": {
+        "greeting": "你若听见开拔的号角，先看看旗背。正面叫人冲锋，背面还有一道没能送达的归令。",
+        "topics": []
+      },
+      "branches": []
+    }
+  },
+  "chronicles": [
+    {
+      "id": "third_wick",
+      "region": "ashwood",
+      "requiresBoss": null,
+      "title": "第七盏窗灯",
+      "speaker": "璃灯",
+      "lines": [
+        {
+          "speaker": "璃灯",
+          "text": "小禾说，只要第七盏窗灯还亮，晚归的人就找得到家。后来她开始用一条白布给那些过不了桥的人指路。"
+        },
+        {
+          "speaker": "窗内的小禾",
+          "text": "叔叔说，万一这边的灯灭了，就把白布系到桥头。他住得远，不能天天来。"
+        },
+        {
+          "speaker": "烬印里的男人",
+          "text": "白布挂得高一点。赫尔眼睛不好，也得让他看见。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "cloth",
+          "label": "把白布系到树冠上。",
+          "answer": "小禾把窗推得更开了一点。桥对岸有五条旧布带，看来你并非第一个捎信的人。"
+        },
+        {
+          "id": "oil",
+          "label": "帮小禾把灯芯剪齐。",
+          "answer": "她拿出一把钝剪刀。剪柄上刻着两个字，埃瑟。那个人知道这间屋，也曾真的在这里住过。"
+        }
+      ],
+      "codex": "守林人与无王者都收过七盏窗灯的求救。灰烬林里仍有活人。"
+    },
+    {
+      "id": "witness_roll",
+      "region": "bellcrypt",
+      "requiresBoss": "rootwarden",
+      "title": "第十三声以后",
+      "speaker": "白鸦",
+      "lines": [
+        {
+          "speaker": "白鸦",
+          "text": "我在钟下敲过十三遍。前十二遍报灾，最后一遍问谁愿意留下。城里的人只记得听过十二声。"
+        },
+        {
+          "speaker": "埃瑟的留声",
+          "text": "西桥再撑一夜，就能过三百一十七个人。倘若敲最后一声，他们会涌向已经塌了的东桥。是我让钟圣掐住钟舌的。"
+        },
+        {
+          "speaker": "白鸦",
+          "text": "西桥上的人都活了。东桥外还有二十九个人。我们把那一页压在了账底。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "publish",
+          "label": "把账底的一页贴到钟楼外。",
+          "answer": "白鸦一锤一锤把纸钉上墙。到最后一个名字时，他终于肯把自己的名字签在下面。"
+        },
+        {
+          "id": "copies",
+          "label": "誊两份名册，分别送给两岸的人。",
+          "answer": "白鸦写了两夜。一份交给获救的人，另一份装进油布，裹着一支还没有点燃的蜡烛。"
+        }
+      ],
+      "codex": "第一次续火救下三百一十七人。东岸二十九人从未被问过要不要等。"
+    },
+    {
+      "id": "salt_receipt",
+      "region": "drowned",
+      "requiresBoss": "bellsaint",
+      "title": "水下的收据",
+      "speaker": "阿兰",
+      "lines": [
+        {
+          "speaker": "阿兰",
+          "text": "月井里捞出一沓收据。第一张写着“借姓名一夜”，往后每一张都没有归期。笔迹是弥娅的。"
+        },
+        {
+          "speaker": "弥娅的留声",
+          "text": "埃瑟说人会死在记忆里。我把他们的名字取走，才发现人也活在里面。"
+        },
+        {
+          "speaker": "阿兰",
+          "text": "这张是我的。我按过手印。背面“代后人应允”几个字……那不是我的笔。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "return",
+          "label": "把收据交还阿兰。",
+          "answer": "阿兰把它折成小船托在手里。“她要是能回来，我想当面问她。”"
+        },
+        {
+          "id": "copy",
+          "label": "留下抄本，再把原件还给阿兰。",
+          "answer": "阿兰给抄本也按上手印。“这一回，指印底下写的是什么，我都看见了。”"
+        }
+      ],
+      "codex": "弥娅曾获准暂借一代人的记忆。续火替从未出生的人也签下了同一份契约。"
+    },
+    {
+      "id": "return_order",
+      "region": "frostpeak",
+      "requiresBoss": "tidalwidow",
+      "title": "旗背的归令",
+      "speaker": "罗德",
+      "lines": [
+        {
+          "speaker": "罗德的军令",
+          "text": "从北坡下山，低处第二道石门后有河。遇见红旗，向左。"
+        },
+        {
+          "speaker": "璃灯",
+          "text": "他们以为霜王只下过进军令。把旗翻过来，背面画的全是回家的路。"
+        },
+        {
+          "speaker": "埃瑟",
+          "text": "我走过那条路。最后一扇门打不开，怀里抱着的小孩已经不哭了。你教我怎么把王冠放下？"
+        }
+      ],
+      "choices": [
+        {
+          "id": "inspect",
+          "label": "去看旧门断在什么地方。",
+          "answer": "门没有锁，断的是两枚门轴。你把断口描在纸上，留给索恩。"
+        },
+        {
+          "id": "signal",
+          "label": "先把朝向山下的红旗扶起来。",
+          "answer": "山雾里有人答旗。守了千年的三名旗手，原来谁都没走。"
+        }
+      ],
+      "codex": "北坡曾有一条疏散路线。断在门轴上的那一夜，让埃瑟宁可守住轮回。"
+    },
+    {
+      "id": "thirty_hinges",
+      "region": "sunforge",
+      "requiresBoss": "frostking",
+      "title": "铁砧上的另一张图",
+      "speaker": "索恩",
+      "lines": [
+        {
+          "speaker": "索恩",
+          "text": "那夜炉里只剩一包铁。我画了两张图，一枚能撑起全城的环，三十六对能重装旧门的轴。做环只用一刻钟。"
+        },
+        {
+          "speaker": "埃瑟",
+          "text": "我选了一刻钟。那一刻钟，过去一千年了。"
+        },
+        {
+          "speaker": "索恩",
+          "text": "你只算过一个人敲要多久。你把锤递给别人过吗？"
+        }
+      ],
+      "choices": [
+        {
+          "id": "share",
+          "label": "让沿路的人各打一对门轴。",
+          "answer": "索恩把图裁成许多张。有人不识图，他就先教那个人打最简单的一根铁销。"
+        },
+        {
+          "id": "watch",
+          "label": "守住炉火，让工匠先把门修好。",
+          "answer": "索恩几次抬头，你都还站在门口。“今夜能安心敲锤了。”"
+        }
+      ],
+      "codex": "锻环只需一刻钟。修门需要很多双手。灾夜曾经合理的决定，后来再也没有交还给众人。"
+    },
+    {
+      "id": "empty_chair",
+      "region": "throne",
+      "requiresBoss": "sunbeast",
+      "title": "王座旁的矮凳",
+      "speaker": "埃瑟",
+      "lines": [
+        {
+          "speaker": "埃瑟",
+          "text": "这张凳子是我给下一个守火人做的。每一道划痕，都是我答应过要开门的日子。"
+        },
+        {
+          "speaker": "璃灯",
+          "text": "我替你带人上路，也替你把真话分成六段。最后一段该由你说了。"
+        },
+        {
+          "speaker": "埃瑟",
+          "text": "第一次回头，因为还有人没过桥。后来我再回头，是怕活下来的人问我，另一岸的人去了哪里。"
+        }
+      ],
+      "choices": [
+        {
+          "id": "stand",
+          "label": "把矮凳搬到众人看得见的地方。",
+          "answer": "埃瑟把手按在椅背上。许久，他松开了手。“守桥的人也该让人看见。”"
+        },
+        {
+          "id": "open",
+          "label": "推开门，让两岸的人都进来。",
+          "answer": "开门声在殿里传了很远。埃瑟望向没有王座的那一头。“原来这间屋也容得下他们。”"
+        }
+      ],
+      "codex": "埃瑟也曾是巡烬者。他害怕再失去一个眼前的人，也害怕死者终于能够质问他。"
+    }
+  ],
+  "recipes": {
+    "river_temper": {
+      "id": "river_temper",
+      "title": "温锻 · 渡川",
+      "output": "river_sword",
+      "shards": 2,
+      "runes": 720,
+      "requiresBoss": "rootwarden",
+      "description": "把两块余铁锻入薄刃，制成偏重快速削韧的剑。"
+    },
+    "first_star": {
+      "id": "first_star",
+      "title": "熔铸 · 初星",
+      "output": "star_staff",
+      "shards": 2,
+      "runes": 720,
+      "requiresBoss": "rootwarden",
+      "description": "将两块余铁铸成星仪，再以导魔银线固定杖头。"
+    },
+    "road_mail": {
+      "id": "road_mail",
+      "title": "淬火 · 千户甲",
+      "output": "hinge_mail",
+      "shards": 2,
+      "runes": 1050,
+      "requiresBoss": "tidalwidow",
+      "description": "用疏散门的铁铰穿成护甲，两种职业都可穿戴。"
+    }
+  },
+  "endings": {
+    "rekindle": {
+      "id": "rekindle",
+      "title": "结局 · 长明守望",
+      "choice": "续火：守住眼前的人",
+      "subtitle": "你成为最后一位守火人",
+      "text": [
+        "你把火种送回环心，将王冠放在众人都能够到的矮凳上。西桥依然亮着，城里人有了一整个冬天修好下山的旧门。",
+        "孩子问，火要烧多久。你把值夜簿摊开，写上第一个换班的日子。替众人做主的那一个位置，今夜起也要有人来接班。",
+        "埃瑟没有再登上台阶。他抱着东岸的名册坐在人群末尾，等着第一个肯同他讲话的人。",
+        "璃灯带来两碗热水。一碗递给你，一碗放在下一位守夜人的位子上。"
+      ]
+    },
+    "break": {
+      "id": "break",
+      "title": "结局 · 无王黎明",
+      "choice": "断环：把明天还给众生",
+      "subtitle": "世间从此，无人需要成为神",
+      "text": [
+        "你将掌中的烬印压入环的缺口，根、声、忆、骨与日各自散去。西桥的灯一盏盏熄灭。没有人马上欢呼。",
+        "第一夜有人摸黑背起老人，有人沿坡打起火把。一座失去支撑的旧棚垮在身后，天快亮时，最后一班船终于靠岸。",
+        "埃瑟在门外捡起一只掉落的童鞋，挨家问过去。有人认出了他，也有人当面问起东桥的那个夜晚。他留下听完。",
+        "天光落到水面时，璃灯蹲下去洗了洗手。“原来是这个颜色。”她说。"
+      ]
+    }
+  },
+  "opening": [
+    "昨晚，守火庭的第七扇窗熄了灯。",
+    "璃灯从废弃的渡船上拾回半条白布：这是小禾巡夜时系在手腕上的那条。"
+  ],
+  "tutorial": [
+    {
+      "id": "move",
+      "title": "走近守火人",
+      "text": "用 WASD 或方向键移动。居民头顶的 ! 表示有新委托，✓ 表示可交付。"
+    },
+    {
+      "id": "interact",
+      "title": "接取第一封委托",
+      "text": "走到璃灯旁按 G，接取「第七盏窗灯」。"
+    },
+    {
+      "id": "map",
+      "title": "出发",
+      "text": "在城镇按 Tab，选中缠根庭院和远征难度。"
+    },
+    {
+      "id": "attack",
+      "title": "轻击与重击",
+      "text": "按 J 连续轻击。按住 I 再松开可蓄力，剑士按住方向再点 I 可突刺或挑空。"
+    },
+    {
+      "id": "evade",
+      "title": "避开预警",
+      "text": "危险轮廓出现后可以换道，或按 K 闪避。迎着可招架的攻击按 L，及时按 J 可以还击。"
+    },
+    {
+      "id": "skill",
+      "title": "以技接刃",
+      "text": "Q、E、R、F、C、V 对应六槽。在 N 传承书中学习或更换。"
+    },
+    {
+      "id": "result",
+      "title": "回城交付",
+      "text": "清场后走入打开的门。击败首领后核对报酬，回城向委托人报告。"
+    }
+  ],
+  "chronicleAftermath": {
+    "third_wick": {
+      "cloth": "林口树冠上的白布仍在。后来那儿多了几条蓝布，是已经平安过桥的人捎回来的消息。",
+      "oil": "小禾学会了替别人修剪灯芯。剪柄上的名字磨浅了，她还记得怎么念。"
+    },
+    "witness_roll": {
+      "publish": "钟楼外的二十九个名字谁都可以看见。东岸的人给每一行都补上了乳名。",
+      "copies": "两份钟楼名册终于放到一张桌上。白鸦给两岸的来客各搬了一把椅子。"
+    },
+    "salt_receipt": {
+      "return": "阿兰将旧收据收在自己的衣袋里。从那以后，谁想借走一个名字，都得先问过它的主人。",
+      "copy": "阿兰的抄本传到了渡口。后来的契书添了一行空白，专给想要改主意的人。"
+    },
+    "return_order": {
+      "inspect": "北坡旧门装上了照着你那张描图打出的新轴，双扇都能从内外推开。",
+      "signal": "三名旗手从此轮流守在下山的岔口。路人抬头，总能看见朝向河边的红旗。"
+    },
+    "thirty_hinges": {
+      "share": "三十六对门轴带着不同的锤痕。索恩把最后一张旧图送给了最年轻的学徒。",
+      "watch": "索恩把那一夜有人替他守炉的事写进了收工簿。天亮前，最后一根铁销也已淬好。"
+    },
+    "empty_chair": {
+      "stand": "那张矮凳一直摆在门外。无论来的是守夜人还是讨说法的人，都有地方坐下。",
+      "open": "王座的两扇门始终撑开。后来有人从那里抬过一张长桌，也有人来讨回一句迟到的答复。"
+    }
+  },
+  "contractAftermath": {
+    "bridge_keys": "渡工把过桥的七块木牌铺上长桌，请第八户亲手为自己刻名。",
+    "bell_wax": "弦生留下两份见证名册，一份在钟楼，一份在码头。谁也无法再独自改掉它。",
+    "lantern_book": "阿满的灯船又开了一季。织沫把第一个免费渡位留给了第一次出门的孩子。",
+    "banner_hem": "赤穗让归旗的两面朝向山路。不识军令的人也看得见下山的方向。",
+    "gate_axle": "三十六扇门终于都能从里面推开。索恩在最后一扇上留下了自己的掌印。",
+    "last_signer": "九枚将空契裁成信纸。后来人的第一封信由他们自己署名。"
+  }
+}

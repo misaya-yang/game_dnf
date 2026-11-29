@@ -1,0 +1,9 @@
+<!doctype html><html lang="zh-CN"><meta charset="UTF-8"><title>烬誓 WebGL 内核检查</title><style>body{margin:0;background:#0b1519;color:#e6d7b7;font:20px sans-serif}pre{padding:24px}</style><script src="../../node_modules/phaser/dist/phaser.js"></script><body><script>
+const probe=new Phaser.Game({type:Phaser.WEBGL,width:1280,height:720,banner:false,scene:{create(){
+this.add.rectangle(640,360,900,400,0x1c343a).setStrokeStyle(2,0xbca374);
+this.add.text(150,220,'烬誓 · Phaser WebGL',{fontSize:'40px',color:'#ead1a1'});
+const gl=this.game.renderer.gl;const ext=gl.getExtension('WEBGL_debug_renderer_info');
+window.rendererProbe={phaser:Phaser.VERSION,type:this.game.renderer.type,webgl:gl instanceof WebGLRenderingContext || typeof WebGL2RenderingContext!=='undefined'&&gl instanceof WebGL2RenderingContext,renderer:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER),version:gl.getParameter(gl.VERSION)};
+this.add.text(150,310,JSON.stringify(window.rendererProbe,null,2),{fontSize:'21px',color:'#b8d8cf'});
+}}});
+</script></body></html>

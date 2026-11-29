@@ -1,0 +1,165 @@
+import Phaser from 'phaser';
+import type { CombatEvent, VisualSettings } from '../../shared/types';
+
+const themes:Record<string,[number,number,number[]]>={
+ sanctuary:[146.83,.74,[0,7,10,12,7,3]],greyharbor:[130.81,.58,[0,3,7,10,14,7]],moonquay:[164.81,.69,[0,2,7,11,9,7]],
+ frostwatch:[110,.64,[0,5,7,10,7,2]],ashwood:[110,.58,[0,3,7,5,10,3]],bellcrypt:[138.59,.70,[0,1,7,8,5,1]],
+ drowned:[146.83,.65,[0,2,5,9,7,2]],frostpeak:[123.47,.74,[0,2,7,9,14,7]],sunforge:[82.41,.45,[0,1,7,6,3,1]],throne:[92.5,.65,[0,1,7,8,13,7]]
+};
+export class Soundscape{
+  private ctx:AudioContext|undefined;private bus:GainNode|undefined;private noise:AudioBuffer|undefined;
+  private region='sanctuary';private boss=false;private step=0;private remaining=.2;private muted=false;private paused=false;
+  private last=new Map<string,number>();
+  private voices=new Set<AudioScheduledSourceNode>();
+  constructor(private readonly scene:Phaser.Scene){}
+  setRegion(id:string,boss=false):void{if(this.region!==id){this.region=id;this.step=0;this.remaining=.15;}this.boss=boss;}
+  private ready():boolean{
+    if(this.ctx)return this.ctx.state==='running';
+    const manager=this.scene.sound as Phaser.Sound.WebAudioSoundManager;
+    const ctx=manager?.context as AudioContext|undefined;
+    if(!ctx||ctx.state!=='running')return false;
+    this.ctx=ctx;this.bus=ctx.createGain();this.bus.gain.value=this.muted||this.paused?0:.34;
+    this.bus.connect(manager.destination||ctx.destination);
+    this.noise=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.40),ctx.sampleRate);
+    const out=this.noise.getChannelData(0);let seed=12345;
+    for(let i=0;i<out.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;out[i]=seed/2147483648-1;}
+    return true;
+  }
+  private note(freq:number,to:number,seconds:number,gain:number,wave:OscillatorType='triangle',delay=0):void{
+    const ctx=this.ctx;if(!ctx||!this.bus)return;
+    const at=ctx.currentTime+delay,osc=ctx.createOscillator(),amp=ctx.createGain();
+    osc.type=wave;osc.frequency.setValueAtTime(freq,at);osc.frequency.exponentialRampToValueAtTime(Math.max(18,to),at+seconds);
+    amp.gain.setValueAtTime(.0001,at);amp.gain.exponentialRampToValueAtTime(gain,at+Math.min(.017,seconds*.12));
+    amp.gain.exponentialRampToValueAtTime(.0001,at+seconds);osc.connect(amp);amp.connect(this.bus);
+    this.voices.add(osc);osc.start(at);osc.stop(at+seconds+.012);osc.onended=()=>{this.voices.delete(osc);osc.disconnect();amp.disconnect();};
+  }
+  private rustle(freq:number,to:number,length:number,volume:number):void{
+    const ctx=this.ctx;if(!ctx||!this.bus||!this.noise)return;
+    const at=ctx.currentTime,src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),amp=ctx.createGain();
+    src.buffer=this.noise;filter.type='bandpass';filter.Q.value=.68;filter.frequency.setValueAtTime(freq,at);
+    filter.frequency.exponentialRampToValueAtTime(Math.max(32,to),at+length);amp.gain.setValueAtTime(volume,at);
+    amp.gain.exponentialRampToValueAtTime(.0001,at+length);src.connect(filter);filter.connect(amp);amp.connect(this.bus);
+    this.voices.add(src);src.start(at);src.stop(at+length);src.onended=()=>{this.voices.delete(src);src.disconnect();filter.disconnect();amp.disconnect();};
+  }
+  configure(settings:VisualSettings):void{
+    if(this.muted===settings.muted)return;
+    this.muted=settings.muted;
+    this.fade();
+  }
+  private fade():void{if(this.ctx&&this.bus)this.bus.gain.setTargetAtTime(this.muted||this.paused?0:.34,this.ctx.currentTime,.025);}
+  consume(events:readonly CombatEvent[],settings:VisualSettings):void{
+    this.configure(settings);if(this.muted||!this.ready())return;
+    // One mixed-contact sound per player/element is intentional, but the
+    // order of enemy simulation must not hide a genuine guard break.
+    const sameHit=(e:CombatEvent)=>e.time+':'+(e.phase||'')+':'+(e.element||'');
+    let playerBreaks:Map<string,CombatEvent>|undefined;
+    for(const e of events)if(e.type==='hit'&&e.actorId==='player'&&(e.data?.impact==='break'||e.data?.earnedBreak===true)){
+      const key=sameHit(e);playerBreaks??=new Map();if(!playerBreaks.has(key))playerBreaks.set(key,e);
+    }
+    for(const event of events){
+      const e=event.type==='hit'&&event.actorId==='player'?(playerBreaks?.get(sameHit(event))??event):event;
+      const key=e.type+':'+(e.phase||'')+':'+(e.element||'')+':'+(e.actorId||'');if(e.time-(this.last.get(key)??-9)<.033)continue;
+      this.last.set(key,e.time);
+      if(e.type==='hit'){
+        const visual=String(e.data?.targetVisual??'').replace(/^(enemy|boss)[:-]/,'');
+        if(['shield','bellsaint','frostking','swordsman'].includes(visual)){
+          this.note(984,912,.18,.058,'sine');this.note(1623,1520,.11,.031,'sine');
+        }else if(visual==='rootwarden'){
+          this.rustle(980,420,.15,.22);this.note(223,112,.10,.085,'triangle');
+        }else if(['flier','caster','charger','tidalwidow','sunbeast'].includes(visual))this.rustle(390,176,.083,.17);
+        else if(visual)this.note(447,163,.061,.042,'triangle');
+        const impact=e.data?.earnedBreak===true?'break':e.data?.impact;
+        if(impact==='guard'){this.note(1390,1790,.11,.07,'sine');continue;}
+        if(impact==='break'){this.rustle(3650,510,.145,.22);this.note(142,44,.195,.14,'triangle');}
+        else if(impact==='launch')this.note(322,581,.12,.067,'triangle');
+        else if(impact==='slam')this.note(87,33,.24,.145);
+        const heavy=e.heavy?.19:.115;this.rustle(e.heavy?1100:1730,e.heavy?190:470,heavy,e.heavy?.32:.23);
+        this.note(e.heavy?114:156,e.heavy?35:61,heavy,.14);
+        if(e.element==='frost'||e.element==='ice')this.note(1800,1420,.12,.036,'sine');
+        else if(e.element==='lightning')this.note(910,204,.08,.046,'sawtooth');
+      }else if(e.type==='parry'){this.note(995,976,.40,.15,'sine');this.note(1550,1535,.31,.07,'sine',.018);this.rustle(4900,1900,.085,.23);}
+      else if(e.type==='action'&&e.actorId==='player'&&e.phase==='ward-absorb'&&e.kind==='ward'&&e.moveId==='ward'){
+        // The shell catches with a soft, local ice thump, not the high
+        // two-note L confirmation (which promises a separate riposte).
+        this.rustle(1650,550,.086,.15);this.note(510,295,.102,.068,'triangle');
+      }
+      else if(e.type==='kill'||e.type==='player-death'){this.note(e.type==='kill'?130:212,31,e.type==='kill'?.20:.7,.08);}
+      else if(e.type==='action'&&e.phase==='intercept'&&e.kind==='bow-cut'){
+        // An interrupted bow makes a dry, local string crack, not another thunder burst.
+        this.rustle(3150,850,.066,.105);this.note(530,158,.08,.046,'triangle');
+      }
+      else if(e.type==='action'&&e.actorId==='player'&&e.phase==='evade'&&(e.moveId==='dodge'||e.moveId==='mage_blink')){
+        this.rustle(1270,2460,.073,.068);
+        this.note(670,925,.080,.036,'triangle',.008);
+      }
+      else if(e.type==='action'&&e.actorId==='player'&&e.moveId==='cinder_slash'&&e.phase==='confirm'){
+        // The compact blade click tells a grounded J->Q link from a plain Q.
+        // A normal hit, guard, dodge, or merely pressing Q never plays this cue.
+        this.note(1246,1010,.073,.042,'triangle');
+        this.rustle(2290,1430,.051,.046);
+      }
+      else if(e.type==='action'&&e.phase==='stance-draw'){
+        this.rustle(930,2300,.063,.065);
+      }
+      else if(e.type==='action'&&e.phase==='blink'&&e.kind==='frost-step'){
+        this.rustle(2700,670,.10,.12);this.note(740,1020,.094,.04,'sine',.014);
+      }
+      else if(e.moveId==='ember_hook'&&e.type==='projectile'&&e.kind==='hook'&&e.phase==='release'){
+        // Short metal slips, not the continuous air sound of a sword wave.
+        this.rustle(2830,1470,.095,.10);
+        this.note(1040,710,.046,.039,'triangle');
+        this.note(1530,1090,.037,.027,'sine',.046);
+      }
+      else if(e.moveId==='ember_hook'&&e.type==='zone'&&e.kind==='tether'&&e.phase==='mark'){
+        // A second, lower catch cue only follows a real pull.
+        this.rustle(2170,930,.070,.085);
+        this.note(550,280,.077,.046,'triangle');
+      }
+      else if(e.type==='heal'&&e.moveId==='rootwarden-rite'&&e.actorId!=='player'){
+        // The enemy succeeds in draining the root. Audible even with friend FX
+        // off, and never share the player's rising healing chime.
+        this.rustle(550,180,.24,.13);
+        this.note(208,103,.22,.078,'triangle');
+        this.note(147,68,.28,.056,'sine',.046);
+      }
+      else if(e.type==='heal'){[392,494,588].forEach((f,i)=>this.note(f,f*1.01,.23,.044,'sine',i*.063));}
+      else if(e.phase==='finisher'||e.type==='phase'){this.note(96,28,.38,.20,'sine');this.rustle(2600,260,.28,.28);}
+      else if(e.type==='projectile'&&e.phase==='release'&&e.actorId==='player'&&e.data?.manualLane===true&&e.moveId==='reed_wave'){
+        // A brief dry cut, not the longer breath used by the through-line wave.
+        this.rustle(2450,1320,.10,.13);this.note(973,552,.10,.052,'triangle');
+      }else if(e.type==='projectile'&&e.phase==='release'&&e.actorId==='player'&&e.data?.manualLane===true&&e.moveId==='cinder_bolt'){
+        // Same fire, but a short audible release for the manually sent bolt.
+        this.rustle(1450,565,.11,.15);this.note(631,289,.13,.053,'triangle');
+      }
+      else if(e.type==='projectile'||e.type==='zone'&&e.phase==='pulse'){
+        if(e.kind==='chain'||e.element==='lightning'){this.rustle(5200,1600,.095,.22);this.note(640,149,.14,.05,'sawtooth');}
+        else if(e.element==='frost'||e.element==='ice'){this.note(1340,1110,.19,.09,'sine');this.note(2370,1750,.12,.04,'sine',.025);}
+        else if(e.element==='fire'){this.rustle(1700,240,.24,.28);this.note(173,45,.19,.10);}
+        else if(e.kind==='vortex'){this.note(148,51,.32,.10,'sine');}
+        else{this.rustle(4300,e.phase==='return'?3150:1270,.15,.16);this.note(e.phase==='return'?460:790,e.phase==='return'?890:411,.20,.045,'sine');}
+      }else if(e.type==='action'&&e.moveId!=='ember_hook'&&['active','release','strike'].includes(e.phase||'')){
+        const finish=e.heavy||e.moveId==='ground_6';
+        this.rustle(finish?1900:3400,finish?440:1110,finish?.19:.10,finish?.15:.10);
+      }else if(e.type==='action'&&e.phase==='start'&&(e.heavy||e.moveId==='ground_6')){
+        // Short cloth/metal preparation is distinct from the actual contact.
+        this.rustle(650,900,.08,.045);
+      }else if(e.type==='action'&&e.phase==='formation'){[147,220,330].forEach((f,i)=>this.note(f,f*1.48,.36,.055,'sine',i*.04));}
+      else if(e.type==='land')this.rustle(670,170,.10,.12);
+    }
+  }
+  update(dt:number,paused=false):void{
+    if(paused!==this.paused){this.paused=paused;this.fade();}
+    if(paused||dt<=0||this.muted||!this.ready())return;
+    this.remaining-=dt;if(this.remaining>0)return;
+    const [root,beat,scale]=themes[this.region]||themes.sanctuary;
+    this.remaining=beat*(this.boss?.75:1);const i=this.step++,f=root*Math.pow(2,scale[i%scale.length]/12);
+    if(i%4===0){this.note(root*.5,root*.5,beat*2.4,.058,'sine');this.note(root*.75,root*.75,beat*2,.019,'sine');}
+    this.note(f*2,f*1.997,beat*.84,.037,'sine');
+    if(this.boss&&i%2===0)this.note(74,32,.15,.095,'sine');
+  }
+  get activeVoices():number{return this.voices.size;}
+  destroy():void{
+    for(const voice of this.voices){try{voice.stop();}catch{/* It may have ended in the same audio quantum. */}voice.disconnect();}
+    this.voices.clear();this.bus?.disconnect();this.bus=undefined;this.noise=undefined;this.ctx=undefined;this.last.clear();
+  }
+}

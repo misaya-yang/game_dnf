@@ -1,0 +1,609 @@
+import Phaser from 'phaser';
+import type { ActorViewState, BladeContactSweep, CombatEvent, CombatSnapshot, ProjectileViewState, VisualSettings, ZoneViewState } from '../../shared/types';
+import { actorHand } from '../animation/ActorView';
+import { bladeForMove } from '../animation/blades';
+import {currentBellDanger,isBellDanger} from './bellWarning';
+import {expandingNovaWarningAxes,GROUND_DEPTH_SCALE,slamWarningAxes} from '../combat/groundGeometry';
+import {boltGroundClip,boltGroundPolygon,clipBoltCenter,clipBoltPolygon} from './boltWarning';
+
+const tau=Math.PI*2,cap=(n:number,a=0,b=1)=>Math.max(a,Math.min(b,n));
+type Pt={x:number;y:number};
+type Stamp={image:Phaser.GameObjects.Image;life:number;age:number;x:number;y:number;w:number;h:number;dx:number;dy:number;growth:number;alpha:number;turn:number;angle:number};
+type Arc={from:Pt;to:Pt;life:number;age:number;seed:number;color:number};
+type TrapBurst=Pt&{radius:number;age:number};
+const trapBurstLife=.18;
+const colors:Record<string,number>={physical:0xd1ad7e,sword:0xa2e3c7,fire:0xf3974a,ice:0x9de8fa,frost:0x9de8fa,lightning:0xc2b2fc,arcane:0xc1a1ec};
+const colorOf=(value:string|undefined,fallback:string|undefined)=>value&&/^#[a-f\d]{6}$/i.test(value)?parseInt(value.slice(1),16):colors[fallback||'physical']||0xead7a9;
+const light=(g:Phaser.GameObjects.Graphics,pts:Pt[],width:number,col:number,alpha:number)=>{
+  if(pts.length<2)return;
+  g.lineStyle(width,col,alpha).beginPath().moveTo(pts[0].x,pts[0].y);
+  for(let i=1;i<pts.length;i++)g.lineTo(pts[i].x,pts[i].y);
+  g.strokePath();
+};
+function polygon(g:Phaser.GameObjects.Graphics,points:Pt[],outline=false):void{
+  if(points.length<3)return;
+  g.beginPath().moveTo(points[0].x,points[0].y);
+  for(let i=1;i<points.length;i++)g.lineTo(points[i].x,points[i].y);
+  g.closePath().fillPath();if(outline)g.strokePath();
+}
+const beamFragment=`precision mediump float;
+varying vec2 outTexCoord;
+uniform float pulse;
+uniform float warm;
+uniform float ion;
+uniform float intensity;
+void main(){
+  vec2 uv=outTexCoord;float a=abs(uv.y-.5);
+  float tapered=sin(3.14159265*clamp(uv.x,0.0,1.0));
+  float braid=abs(uv.y-.5-.17*sin(uv.x*36.0-pulse*14.0)*tapered);
+  float strand=exp(-braid*65.0)*.52;
+  float core=exp(-a*43.0),plume=exp(-a*10.0)*.36;
+  vec3 halo=mix(vec3(.40,.26,.86),vec3(.98,.29,.046),warm);
+  vec3 filament=mix(vec3(.42,.78,.98),vec3(1.0,.69,.18),warm);
+  float fork=ion*.23*exp(-abs(uv.y-.5+.17*sin(uv.x*59.0+pulse*17.0))*61.0)*tapered;
+  vec3 col=halo*plume+filament*(strand+fork)+vec3(1.0,.96,.90)*core;
+  gl_FragColor=vec4(col*intensity,clamp(plume+strand+fork+core,0.0,.93)*intensity);
+}`;
+
+/** Damage is produced by the combat model. Effects consume actual hits, live projectiles
+ * and world-space areas, with a dedicated top pass for enemy warnings. */
+export class CombatEffects{
+  private ground:Phaser.GameObjects.Graphics;
+  private ink:Phaser.GameObjects.Graphics;
+  private warning:Phaser.GameObjects.Graphics;
+  private trail:Phaser.GameObjects.Graphics;
+  private emit:Phaser.GameObjects.Particles.ParticleEmitter;
+  private beam:Phaser.GameObjects.Shader|undefined;
+  private shaderTime=0;private hot=0;private ion=0;
+  private quad:Phaser.Renderer.WebGL.RenderNodes.ShaderQuad|undefined;
+  private sampleTime:number|undefined;
+  private shots=new Map<number,{im:Phaser.GameObjects.Image;history:Pt[]}>();
+  private bladeHistory:{move:string;elapsed:number;points:Array<Pt&{hx:number;hy:number}>}|undefined;
+  private fields=new Map<number,Phaser.GameObjects.Image[]>();
+  private trapBursts:TrapBurst[]=[];
+  private cleanEvade:{x:number;y:number;age:number;dir:number}|undefined;
+  private stamps:Stamp[]=[];private arcs:Arc[]=[];private dashContacts:Array<{shape:BladeContactSweep;age:number}>=[];private free:Phaser.GameObjects.Image[]=[];
+  private latest:CombatSnapshot|undefined;
+  constructor(private scene:Phaser.Scene,private settings:VisualSettings){
+    this.ground=scene.add.graphics().setDepth(750);
+    this.trail=scene.add.graphics().setDepth(1750);
+    this.ink=scene.add.graphics().setDepth(1830);
+    this.warning=scene.add.graphics().setDepth(3900);
+    this.emit=scene.add.particles(0,0,'spell:ink',{frame:15,lifespan:{min:105,max:260},emitting:false,
+      speed:{min:35,max:125},gravityY:120,scale:{start:.047,end:0},alpha:{start:.82,end:0},
+      rotate:{min:0,max:360},angle:{min:0,max:360},blendMode:Phaser.BlendModes.ADD,maxParticles:80});
+    scene.sys.updateList.remove(this.emit);this.emit.setDepth(1840);
+    this.configure(settings);
+  }
+  private beamShader():Phaser.GameObjects.Shader|undefined{
+    if(!this.beam&&this.scene.sys.game.renderer.type===Phaser.WEBGL){
+      this.beam=this.scene.add.shader({name:'AshenLocalBeam',fragmentSource:beamFragment,
+        setupUniforms:(set:(name:string,value:number)=>void)=>{
+          set('pulse',this.shaderTime);set('warm',this.hot);set('ion',this.ion);set('intensity',this.settings.reducedFlash?.67:1);
+        }},0,0,200,64).setDepth(1650).setVisible(false).setBlendMode(Phaser.BlendModes.ADD);
+      this.quad=this.beam.renderNode;
+    }
+    return this.beam;
+  }
+  configure(settings:VisualSettings):void{
+    this.settings=settings;this.scene.registry.set('ash:reducedFlash',settings.reducedFlash);
+    if(settings.effects)this.trapBursts.length=0;
+    if(!settings.effects){
+      // Turning off friendly effects must also remove effects that already exist.
+      // Enemy attack tells retain their own drawing pass.
+      for(const s of this.stamps)this.release(s.image);
+      for(const images of this.fields.values())for(const im of images)this.release(im);
+      this.stamps=[];this.fields.clear();this.arcs=[];this.dashContacts=[];this.bladeHistory=undefined;
+      this.emit.killAll();this.beam?.setVisible(false);
+    }
+  }
+  private image(frame:number):Phaser.GameObjects.Image{
+    const im=this.free.pop()||this.scene.add.image(0,0,'spell:ink',frame);
+    return im.setTexture('spell:ink',frame).setActive(true).setVisible(true).setOrigin(.5)
+      .setRotation(0).setFlip(false,false).setTint(0xffffff).setAlpha(1).setBlendMode(Phaser.BlendModes.NORMAL);
+  }
+  private release(im:Phaser.GameObjects.Image):void{
+    if(this.free.length>=90)im.destroy();else{im.setVisible(false).setActive(false);this.free.push(im);}
+  }
+  private stamp(frame:number,x:number,y:number,w:number,h:number,life:number,depth:number,opt:Partial<Omit<Stamp,'image'>>={}):void{
+    if(!this.settings.effects)return;
+    if(this.stamps.length>=50)this.release(this.stamps.shift()!.image);
+    const image=this.image(frame).setDepth(depth);
+    const f={image,x,y,w,h,life,age:0,dx:0,dy:0,growth:.30,alpha:.88,turn:0,angle:0,...opt};
+    image.setPosition(x,y).setDisplaySize(w,h).setRotation(f.angle).setAlpha(f.alpha);this.stamps.push(f);
+  }
+  consume(events:readonly CombatEvent[]):void{
+    for(const e of events){
+      const x=e.x??0,y=e.y??0,z=e.z??0,py=y-z,dir=e.dir??1,h=e.heavy===true,tag=e.element||'physical',col=colorOf(e.color,tag);
+      if(e.type==='shake'&&!this.settings.reducedShake){
+        const amount=cap(e.amount??(h?5:2),.8,8);
+        this.scene.cameras.main.shake((e.duration||.07)*1000,new Phaser.Math.Vector2(amount/2200,amount/5700),true);
+      }
+      if(e.type==='action'&&e.actorId==='player'&&e.phase==='evade'&&(e.moveId==='dodge'||e.moveId==='mage_blink'))
+        this.cleanEvade={x,y,age:0,dir};
+      if(!this.settings.effects){
+        // Preserve only the tactical result of this truly triggered trap, not
+        // the optional stock burst art. An expired/failed trap emits nothing.
+        if(e.type==='zone'&&e.phase==='burst'&&e.kind==='ember-trap'&&e.moveId==='ember_orb'&&e.radius&&e.radius>0){
+          if(this.trapBursts.length>=4)this.trapBursts.shift();
+          this.trapBursts.push({x,y,radius:e.radius,age:0});
+        }
+        continue;
+      }
+      if(e.type==='hit'||e.type==='parry'){
+        if(e.type==='hit'&&e.bladeSweep){
+          if(this.dashContacts.length>=8)this.dashContacts.shift();
+          this.dashContacts.push({shape:e.bladeSweep,age:0});
+        }
+        const impact=e.data?.impact;
+        const frost=tag==='ice'||tag==='frost',frame=e.type==='parry'||impact==='guard'?11:impact==='launch'?2:frost?5:tag==='lightning'?6:tag==='fire'?4:15;
+        if(impact==='break'||impact==='slam'||e.data?.earnedBreak===true)
+          this.stamp(12,x,y-5,impact==='slam'?106:66,25,.18,1250,{growth:.85,alpha:this.settings.reducedFlash?.25:.55});
+        this.stamp(frame,x,py,h?68:42,h?56:37,h?.23:.16,1831,{dx:dir*9,dy:-4,alpha:this.settings.reducedFlash?.48:.88,angle:tag==='fire'?-.68:0});
+        this.emit.explode(this.settings.reducedFlash?2:h?7:4,x,py);
+      }else if(e.type==='projectile'&&e.phase==='arc'){
+        this.arcs.push({from:{x,y:py},to:{x:e.targetX??x,y:(e.targetY??y)-Number(e.data?.targetZ??((this.latest?.enemies.find(a=>a.uid===e.targetId)?.z??0)+62))},seed:e.id,color:col,age:0,life:.20});
+        if(this.arcs.length>14)this.arcs.shift();
+      }else if(e.type==='projectile'&&e.phase==='release'){
+        if(tag!=='sword'){
+          const f=tag==='fire'?4:tag==='frost'||tag==='ice'?9:tag==='lightning'?6:10;
+          this.stamp(f,x,py,29,23,.105,1720,{angle:dir===1?0:Math.PI,alpha:.70,growth:-.23});
+        }
+      }else if(e.type==='projectile'&&e.phase==='return'){
+        this.stamp(3,x,py,39,36,.20,1801,{angle:-.32,turn:.28,alpha:.62});
+      }else if(e.type==='zone'&&e.phase==='burst'){
+        this.stamp(tag==='ice'||tag==='frost'?5:tag==='fire'?8:10,x,py-8,72,68,.27,1700,{growth:.62,dy:-9});
+      }else if(e.type==='action'){
+        const cx=e.targetX??x,cy=e.targetY??y;
+        if(e.actorId==='player'&&e.phase==='ward-absorb'&&e.kind==='ward'&&e.moveId==='ward')
+          this.stamp(5,x,py-48,51,49,.14,1831,{growth:.18,alpha:this.settings.reducedFlash?.29:.52});
+        else if(e.phase==='formation')this.stamp(1,cx,cy-122,195,156,.50,1030,{growth:.25,dy:-13,alpha:.77});
+        else if(e.phase==='volley'&&e.kind!=='dash')this.stamp(2,x,py-67,136,59,.20,1700,{angle:e.id%2?1.0:2.05,dx:dir*18,dy:38,growth:.07});
+        else if(e.phase==='finisher'){
+          this.stamp(2,x-51*dir,y-102,245,90,.36,1710,{angle:dir===1?1.07:2.07,dx:dir*39,dy:71,growth:.22});
+          this.stamp(15,x,y-10,112,54,.31,1050,{growth:1.03});
+        }else if(e.phase==='shockwave')this.stamp(12,x,y-8,197,63,.35,1030,{growth:1.1,alpha:.73});
+        else if(e.phase==='afterglow')this.stamp(11,x,y-6,124,33,.30,1000,{growth:.22,alpha:.48});
+        else if(e.phase==='imprint-pursuit'){
+          this.stamp(14,x,y-49,32,58,.17,1150,{growth:-.36,alpha:.46});
+          this.stamp(15,cx,cy-3,58,14,.16,1050,{growth:.48,alpha:.48});
+        }
+        else if(e.phase==='blink'&&e.kind==='frost-step'){
+          const alpha=this.settings.reducedFlash?.42:.68,landZ=Number(e.data?.targetZ??0),life=e.duration??.26;
+          this.stamp(13,x,py-2,34,12,life*.68,1090,{growth:.42,alpha:alpha*.58});
+          this.stamp(13,cx,cy-landZ-2,49,15,life,1090,{growth:.36,alpha});
+          // Three short ice chips between foot points. They mark travel but don't compete with danger outlines.
+          for(let i=1;i<=3;i++){
+            const u=i/4,tx=x+(cx-x)*u,ty=py+(cy-landZ-py)*u;
+            this.stamp(9,tx,ty,14+i*3,6+i,life*(.85+u*.12),1085,{angle:Math.atan2(cy-y,cx-x),alpha:alpha*(.35+u*.45)});
+          }
+        }
+        else if(e.phase==='blink'){
+          this.stamp(14,x,y-61,58,104,.27,1150,{growth:-.26});
+          this.stamp(14,cx,cy-61,58,104,.27,1150,{growth:.16});
+        }
+      }else if(e.type==='zone'&&e.phase==='pulse'){
+        const r=e.radius??72,kind=e.kind||'';
+        if(kind==='shatter'){
+          this.stamp(5,x,y-29,94,86,.25,1670,{growth:.42,dy:-8});
+          this.stamp(13,x,y-9,95,37,.25,1260,{growth:.35,alpha:.60});
+        }else if(['pillar','meteor','plunge','rupture'].includes(kind)){
+          const frame=tag==='fire'?8:tag==='ice'||tag==='frost'?5:tag==='lightning'?6:15;
+          this.stamp(frame,x,y-46,cap(r*1.1,67,170),kind==='pillar'?153:117,.35,1600,{dy:-16,growth:.22});
+        }else if(kind==='nova')this.stamp(tag==='fire'?8:tag==='ice'||tag==='frost'?5:10,x,y-39,r*.85,87,.29,1600,{growth:.72});
+      }else if(e.type==='land')this.stamp(15,x,y-1,49,11,.18,1011,{growth:.60,alpha:.34});
+    }
+  }
+  private drawHook(owner:string,end:Pt,headDir?:{x:number;y:number},alpha=1):void{
+    const hand=actorHand(this.scene,owner);
+    if(!hand)return;
+    const dx=end.x-hand.x,dy=end.y-hand.y,len=Math.hypot(dx,dy);
+    if(len<1)return;
+    const g=this.ink,ux=dx/len,uy=dy/len,contrast=alpha*(this.settings.reducedFlash?.68:.86);
+    // The forged chain is an object, not a bloom: leave the actual line and
+    // hook visible on low effects, remove only the extra link highlights.
+    g.lineStyle(3,0x372d22,contrast).lineBetween(hand.x,hand.y,end.x,end.y);
+    g.lineStyle(1.15,0xe9c298,contrast).lineBetween(hand.x,hand.y,end.x,end.y);
+    if(this.settings.effects&&len>28){
+      const stride=Math.max(13,len/18);
+      g.lineStyle(1.15,0x9f7755,contrast);
+      for(let d=8;d<len-7;d+=stride){
+        const x=hand.x+ux*d,y=hand.y+uy*d;
+        g.lineBetween(x-ux*2+uy*1.8,y-uy*2-ux*1.8,x+ux*2-uy*1.8,y+uy*2+ux*1.8);
+      }
+    }
+    if(headDir){
+      const l=Math.hypot(headDir.x,headDir.y)||1,fx=headDir.x/l,fy=headDir.y/l;
+      const hook=[{x:end.x-fx*9,y:end.y-fy*9},{x:end.x,y:end.y},
+        {x:end.x-fy*5-fx*3,y:end.y+fx*5-fy*3},{x:end.x-fy*6-fx*8,y:end.y+fx*6-fy*8}];
+      light(g,hook,3.6,0x413228,contrast);light(g,hook,1.7,0xf0cda2,contrast);
+    }
+  }
+  private drawManualFlight(b:ProjectileViewState,wave:boolean):void{
+    const x=b.x,y=b.y-b.z,angle=b.rotation??Math.atan2(b.vy,b.vx),r=b.radius;
+    const u=Math.cos(angle),v=Math.sin(angle),g=this.ink;
+    const local=([ahead,side]:readonly [number,number])=>({x:x+r*(u*ahead-v*side),y:y+r*(v*ahead+u*side)});
+    // A single short blade and a pointed flame are silhouettes, not palette
+    // swaps of the straight crescent or the assisted round bolt.
+    const edge:readonly (readonly [number,number])[]=wave
+      ?[[-.67,-.69],[.13,-.45],[.68,-.08],[.35,.49],[-.55,.69],[-.12,.09]]
+      :[[.90,0],[.12,-.32],[-.75,-.19],[-.43,0],[-.75,.19],[.12,.32]];
+    const core:readonly (readonly [number,number])[]=wave
+      ?[[-.35,-.38],[.08,-.24],[.49,-.08],[.26,.25]]
+      :[[-.47,0],[-.03,0],[.62,0]];
+    const alpha=this.settings.reducedFlash?.78:.94;
+    g.lineStyle(2,wave?0x1a2a32:0x302018,.95);
+    g.fillStyle(wave?0x94c9d6:0xe6a359,alpha);
+    polygon(g,edge.map(local),true);
+    light(g,core.map(local),1.35,wave?0xe2f0e9:0xffe5af,alpha);
+  }
+  private drawShot(b:ProjectileViewState,live:Set<number>,dt:number):void{
+    if(b.manualLane&&b.team==='player'&&!b.returning){
+      // Keep just the current physical shot, pointed along its projected
+      // flight. No forecast, no turn-back trail, no mark left after a hit.
+      if(b.kind==='wave'&&b.element==='sword'){this.drawManualFlight(b,true);return;}
+      if(b.kind==='bolt'&&b.element==='fire'){this.drawManualFlight(b,false);return;}
+    }
+    if(b.kind==='hook'&&b.team==='player'){
+      const angle=b.rotation??Math.atan2(b.vy,b.vx);
+      this.drawHook(b.owner,{x:b.x,y:b.y-b.z},{x:Math.cos(angle),y:Math.sin(angle)});
+      return;
+    }
+    // The returning sword is still steerable with decorative effects off.
+    // Mark only the live projectile: no predicted path, tail, or extra flash.
+    if(!this.settings.effects&&b.team==='player'&&b.steerableReturn){
+      const x=b.x,y=b.y-b.z,p=this.latest?.player;
+      const angle=b.returning&&p?Math.atan2(p.y-p.z-68-y,p.x-x):(b.rotation??Math.atan2(b.vy,b.vx));
+      const u=Math.cos(angle),v=Math.sin(angle),g=this.ink;
+      const chevron=(offset:number,span:number)=>[
+        {x:x+u*(offset-4)+v*span,y:y+v*(offset-4)-u*span},
+        {x:x+u*(offset+3),y:y+v*(offset+3)},
+        {x:x+u*(offset-4)-v*span,y:y+v*(offset-4)+u*span}];
+      const alpha=this.settings.reducedFlash?.71:.83,c=b.returning?0xcebcf3:0x8bc8c2;
+      const heads=b.returning?[chevron(-5,6),chevron(3,6)]:[chevron(0,8)];
+      for(const head of heads){light(g,head,3.5,0x332635,alpha);light(g,head,1.5,c,alpha);}
+      return;
+    }
+    // The live cuts still carry lane/spacing information with decorative
+    // effects off. Use a short edge on the projectile itself, not the return
+    // cue's steering chevron, a warning line, or the trail of a missed shot.
+    if(!this.settings.effects&&b.team==='player'&&b.kind==='wave'&&b.element==='sword'){
+      const x=b.x,y=b.y-b.z,angle=b.rotation??Math.atan2(b.vy,b.vx);
+      const u=Math.cos(angle),v=Math.sin(angle),r=cap(b.radius,12,20);
+      const edge=[[-.38,-1],[.07,-.72],[.31,-.30],[.35,.12],[.17,.56],[-.37,1]].map(([ax,ay])=>({
+        x:x+r*(u*ax-v*ay),y:y+r*(v*ax+u*ay),
+      }));
+      const alpha=this.settings.reducedFlash?.77:.92;
+      light(this.ink,edge,4.6,0x1a272c,.90);
+      light(this.ink,edge,2.3,0xa4ded5,alpha);
+      return;
+    }
+    // Keep just a quiet locator for the two basic physical fire bolts
+    // (点星 and 灯芯火). This is the current shot, not its decorative sprite,
+    // path prediction, impact flash, or any history that can outlive contact.
+    if(!this.settings.effects&&b.team==='player'&&b.kind==='bolt'&&b.element==='fire'){
+      const x=b.x,y=b.y-b.z,r=b.radius*.60;
+      this.ink.fillStyle(0x231b1b,.93).fillCircle(x,y,r);
+      this.ink.fillStyle(0xe8b981,this.settings.reducedFlash?.81:.92).fillCircle(x,y,r*.65);
+      return;
+    }
+    live.add(b.id);
+    const enemy=b.team==='enemy',wave=['wave','return'].includes(b.kind),blade=b.kind==='blades',orb=b.kind==='orb';
+    const mat=wave?0:blade?2:orb?(b.element==='fire'?4:10):b.element==='ice'||b.element==='frost'?9:b.element==='fire'?4:b.element==='lightning'?6:2;
+    let item=this.shots.get(b.id);if(!item){item={im:this.image(mat),history:[]};this.shots.set(b.id,item);}
+    const angle=b.rotation??Math.atan2(b.vy,b.vx),size=enemy?45:wave?83:blade?71:orb?57:49,x=b.x,y=b.y-b.z;
+    item.im.setPosition(x,y).setDisplaySize(size,wave?size*1.30:blade?size*.53:orb?size:size*.71)
+      .setRotation(angle+(mat===4?-.76:wave?-.10:0)).setDepth(1000+b.y+.3).setVisible(enemy||this.settings.effects).setAlpha(1);
+    if(enemy)item.im.setTint(0xffb69f);
+    if(!this.settings.effects)return;
+    const point={x,y};if(dt>0&&(!item.history.length||Math.hypot(x-item.history.at(-1)!.x,y-item.history.at(-1)!.y)>5)){
+      item.history.push(point);if(item.history.length>7)item.history.shift();
+    }
+    const col=b.returning?0xbca7fa:colorOf(b.color,b.element);
+    for(let i=1;i<item.history.length;i++){
+      const p=i/item.history.length;light(this.trail,[item.history[i-1],item.history[i]],(wave?6:3)*p,col,p*.64);
+    }
+  }
+  private motifs(z:ZoneViewState,frames:number[]):Phaser.GameObjects.Image[]{
+    let list=this.fields.get(z.id);if(!list){list=frames.map(f=>this.image(f));this.fields.set(z.id,list);}
+    return list;
+  }
+  private warningZone(z:ZoneViewState):void{
+    const kind=z.kind;
+    if(kind==='anchor-life'||(kind.startsWith('ritual-')&&z.delay>1.65))return;
+    // The return eye belongs to the next hit, not the still live red splash.
+    if(z.tideCue&&z.tideCue!=='lead'&&this.latest?.zones.some(v=>v.owner===z.owner&&v.tideCue==='lead'&&v.life>0))return;
+    const g=this.warning,x=z.x,y=z.y,calm=z.safe||kind==='ritual-anchor',c=calm?0x7ce2c6:0xf4997c;
+    const progress=cap(1-z.delay/Math.max(.20,Math.min(1.65,z.duration)));
+    const alpha=z.active?.90:.51+.42*progress;
+    g.fillStyle(c,calm?.095:.07).lineStyle(z.active?2.8:2.1,c,alpha);
+    const lane=(sx:number,sy:number,ex:number,ey:number,half:number)=>{
+      const dx=ex-sx,dy=(ey-sy)*1.45,length=Math.hypot(dx,dy)||1;
+      const nx=-dy/length*half,ny=dx/length*half/1.45;
+      polygon(g,[{x:sx+nx,y:sy+ny},{x:ex+nx,y:ey+ny},{x:ex-nx,y:ey-ny},{x:sx-nx,y:sy-ny}],true);
+    };
+    if(kind==='tell-melee'||kind==='tell-combo'||kind==='tell-beam'){
+      const beam=kind==='tell-beam',half=Math.max(3,z.depth*(beam?.52:1));
+      const left=x-z.dir*(beam?(z.beamRear??14):28),right=x+z.dir*(z.width+(beam?0:17));
+      lane(left,y,right,y,half*1.45);
+      if(beam&&z.active){light(g,[{x:left,y:y-71},{x:right,y:y-71}],5,c,.53);light(g,[{x:left,y:y-71},{x:right,y:y-71}],1.3,0xffdbc0,.92);}
+    }else if(kind==='tell-charge'||kind==='tell-bolt'||kind==='ritual-line'){
+      const bolt=kind==='tell-bolt',sx=x,ex=z.targetX??x+z.dir*z.width,ey=z.targetY??y;
+      if(bolt&&z.boltFootprint){
+        const start={x:sx,y},end={x:ex,y:ey},bounds=boltGroundClip(this.latest?.width??1280);
+        const points=clipBoltPolygon(boltGroundPolygon(start,end,z.boltFootprint),bounds);
+        g.fillStyle(c,.055).lineStyle(z.active?2.3:1.75,c,alpha*.88);
+        polygon(g,points,true);
+        light(g,clipBoltCenter(start,end,bounds),1,c,alpha*.56);
+      }else{
+        lane(sx,y,ex,ey,bolt?10:Math.max(6,z.depth));
+        if(bolt)light(g,[{x:sx,y},{x:ex,y:ey}],1,c,alpha*.70);
+      }
+    }else if(kind==='ritual-safe'){
+      const r=Math.max(3,z.radius),h=Math.max(3,z.depth);
+      if(z.tideCue==='eye')g.fillEllipse(x,y,r*2,h*2).strokeEllipse(x,y,r*2,h*2);
+      else g.fillRect(x-r,y-h,r*2,h*2).strokeRect(x-r,y-h,r*2,h*2);
+      g.lineStyle(1.5,0xcbf8da,alpha*.8).lineBetween(x-7,y,x-2,y+3).lineBetween(x-2,y+3,x+8,y-5);
+    }else if(kind==='ritual-ring'){
+      // The danger uses |hypot(dx/radius,dy/depth)-1|<=.12.
+      // Both displayed edges use those exact axis scales; no inflated y radius.
+      const r=z.radius,h=z.depth;
+      g.lineStyle(2.4,c,alpha).strokeEllipse(x,y,2*r*1.12,2*h*1.12);
+      g.lineStyle(1.75,c,alpha*.84).strokeEllipse(x,y,2*r*.88,2*h*.88);
+    }else if(kind==='tell-ring'||kind==='ring'){
+      // Ordinary hostile waves sweep every foot point through their shared
+      // half-band. Preview the last possible contact, then draw the live band.
+      // One caster's live wave must not hide a different caster's pending tell.
+      if(kind==='tell-ring'&&this.latest?.zones.some(v=>v.owner===z.owner&&v.kind==='ring'))return;
+      const {outer,inner}=expandingNovaWarningAxes(z.radius,kind==='ring'?z.progress:undefined);
+      g.strokeEllipse(x,y,2*outer.x,2*outer.y);
+      if(inner)g.lineStyle(1.5,c,alpha*.8).strokeEllipse(x,y,2*inner.x,2*inner.y);
+    }else{
+      const ground=kind==='tell-slam'?slamWarningAxes(z.radius):z.groundContactAxes;
+      const r=ground?.x??Math.max(9,z.radius),h=ground?.y??Math.max(7,z.depth||r*.60);
+      g.fillEllipse(x,y,r*2,h*2).strokeEllipse(x,y,r*2,h*2);
+      if(!z.active)g.lineStyle(1.5,c,alpha*.63).strokeEllipse(x,y,r*2*progress,h*2*progress);
+      if(kind==='ritual-anchor')g.lineStyle(2.2,c,alpha).strokeCircle(x,y-32,8).lineBetween(x,y-22,x,y-9);
+    }
+  }
+  /** A dashed invitation to stand closer, not another warning circle. It
+   * belongs only to the presently shown outer note and only while earnable. */
+  private drawBellRead(z:ZoneViewState):void{
+    const target=z.bellRead;
+    if(!target?.eligible||z.kind!=='ritual-ring'||z.delay<=0||z.delay>1.25||z.life<=0)return;
+    const {x,y,radius,depth}=target,g=this.warning,color=0x8ccfc5,alpha=this.settings.reducedFlash?.58:.74;
+    // For both actual outer notes the advertised portion of the core must
+    // be wholly inside the harmless inside edge of the red outer ring.
+    if(radius>=.88*z.radius||depth>=.88*z.depth)return;
+    for(let i=0;i<10;i++){
+      const a=i*tau/10,pts:Pt[]=[];
+      for(let j=0;j<=5;j++){const t=a+j*.07;pts.push({x:x+radius*Math.cos(t),y:y+depth*Math.sin(t)});}
+      light(g,pts,1.85,color,alpha);
+    }
+  }
+  private drawField(z:ZoneViewState,frame:CombatSnapshot,live:Set<number>):void{
+    live.add(z.id);if(z.team==='enemy'){this.warningZone(z);return;}
+    const g=this.ground,x=z.x,y=z.y,r=Math.max(9,z.radius),t=frame.time,c=colorOf(z.color,z.element),kind=z.kind;
+    // A committed ground trap is tactical information, not optional particles.
+    if(kind==='ember-trap'){
+      const armed=z.active,oc=this.settings.reducedFlash?.38:.65;
+      g.fillStyle(0x8e582d,armed?.22:.11).fillEllipse(x,y,25,11);
+      g.lineStyle(1.4,armed?0xffc48e:0xbd895c,oc).strokeEllipse(x,y,31,12);
+      g.fillStyle(armed?0xf9bb7d:0x997b66,oc)
+        .fillTriangle(x-3,y-1,x+4,y-2,x,y-14);
+      if(armed)g.lineStyle(1.2,0xffb98c,oc*.50).strokeEllipse(x,y,z.radius*2,z.depth*2);
+      return;
+    }
+    if(kind==='tether'){
+      const end=z.tetherEnd;
+      if(end)this.drawHook(z.owner,{x:end.x,y:end.y-end.z},undefined,.62+.35*cap(z.life/.10));
+      return;
+    }
+    if(!this.settings.effects)return;
+    const grown=cap((z.duration-z.life)/.16,.10,1),fade=cap(z.life/.20,.18,1),alpha=grown*fade;
+    if(kind==='beam'){
+      // The combat event freezes the actual release socket. The beam is not
+      // re-aimed by a caster who has moved or cancelled into another action.
+      const height=z.originZ??72,ex=z.targetX??x+z.dir*z.width,ey=(z.targetY??y)-height,sx=x,sy=y-height;
+      const beam=this.beamShader();this.hot=z.element==='fire'?1:0;this.ion=z.element==='lightning'?1:0;
+      if(beam){this.shaderTime=t;beam.setVisible(true).setPosition((sx+ex)/2,(sy+ey)/2).setDisplaySize(Math.max(1,Math.hypot(ex-sx,ey-sy)),39).setRotation(Math.atan2(ey-sy,ex-sx));}
+      else{light(this.ink,[{x:sx,y:sy},{x:ex,y:ey}],11,c,.39);light(this.ink,[{x:sx,y:sy},{x:ex,y:ey}],3,0xfff0d4,.93);}
+      return;
+    }
+    if(kind==='plunge'){
+      const front=r*(.39+.61*z.progress),a=(1-z.progress)*(this.settings.reducedFlash?.52:.85);
+      g.lineStyle(4,0x9b6545,a*.55).strokeEllipse(x,y,front*2,front*2/1.65);
+      g.lineStyle(1.35,0xffda9d,a).strokeEllipse(x,y,front*2,front*2/1.65);
+      // Six short ground fissures, fixed in world coordinates: no screen flash.
+      for(let i=0;i<6;i++){
+        const angle=(i+.31)*tau/6,dx=Math.cos(angle),dy=Math.sin(angle)/1.65;
+        light(g,[{x:x+dx*front*.30,y:y+dy*front*.30},{x:x+dx*front*.54-dy*5,y:y+dy*front*.54+dx*3},
+          {x:x+dx*front*.89,y:y+dy*front*.89}],1.3,0xffce9b,a*.72);
+      }
+      return;
+    }
+    if(kind==='ice-burst'){
+      if(!z.active)return;
+      const current=22+(r-22)*z.progress;
+      g.lineStyle(4,0x8cd7ec,alpha*.62).strokeEllipse(x,y,2*current,2*current/1.65);
+      g.lineStyle(1.3,0xe5fbff,alpha).strokeEllipse(x,y,2*current+7,2*current/1.65+4);
+      const shards=this.motifs(z,[9,9,9,9,9,9,9,9]);
+      shards.forEach((im,i)=>{const a=i*tau/8,dx=Math.cos(a),dy=Math.sin(a);
+        im.setPosition(x+dx*current,y+dy*current/1.65-9).setDisplaySize(39,18)
+          .setRotation(Math.atan2(dy/1.65-.19,dx)).setAlpha(alpha*.9).setDepth(1000+y+dy*current/1.65);});
+      return;
+    }
+    if(kind.startsWith('awakening-')||kind==='afterglow'||kind==='chain')return;
+    if(kind==='meteor'){
+      const prep=cap(1-z.delay/Math.max(z.duration-.14,.10));
+      const [im]=this.motifs(z,[z.element==='fire'?4:z.element==='lightning'?6:9]);
+      im.setPosition(x-105*z.dir*(1-prep),y-12-237*(1-prep)).setDisplaySize(88,100).setRotation(z.dir>0?.04:1.53).setAlpha(z.active?0:alpha*.96).setDepth(1650);
+    }else if(z.element==='sword'&&['field','ward','vortex','blades','storm'].includes(kind)){
+      const list=this.motifs(z,Array(kind==='ward'?4:6).fill(2));
+      list.forEach((im,i)=>{
+        const a=i*tau/list.length+t*(kind==='ward'?2.1:.32),rad=kind==='blades'?r*.70:r*.80;
+        const dx=Math.cos(a)*rad*grown,dy=Math.sin(a)*rad*.31,scale=kind==='blades'?57:kind==='field'?78:63;
+        im.setPosition(x+dx,y+dy-(kind==='blades'?103:50)).setDisplaySize(scale*grown,scale*.50*grown)
+          .setRotation(kind==='ward'?a*.66:kind==='blades'?-.28*z.dir:1.48+Math.cos(a)*.22)
+          .setDepth(1000+y+dy).setAlpha(alpha*.92);
+      });
+    }else if(['field','storm','vortex','ward','pillar','nova'].includes(kind)){
+      const mat=kind==='vortex'?7:kind==='ward'?11:z.element==='frost'||z.element==='ice'?13:z.element==='fire'?8:10;
+      const [im]=this.motifs(z,[mat]);im.setPosition(x,y-(kind==='ward'?64:kind==='pillar'?38:13))
+        .setDisplaySize((kind==='ward'?112:Math.min(245,r*1.7))*grown,(kind==='pillar'?111:kind==='ward'?119:Math.min(134,r*.91))*grown)
+        .setAlpha(alpha*(z.active?.78:.40)).setDepth(kind==='pillar'?1300:930).setRotation(kind==='ward'?t*.09:0);
+    }
+    if(kind!=='blades')g.lineStyle(1.5,c,alpha*.66).strokeEllipse(x,y,2*r*grown,Math.max(8,z.depth*2)*grown);
+  }
+  private drawTrapBursts(dt:number):void{
+    const g=this.ground;
+    for(let i=this.trapBursts.length-1;i>=0;i--){
+      const b=this.trapBursts[i],u=b.age/trapBurstLife;
+      if(u>=1){this.trapBursts.splice(i,1);continue;}
+      // The golden broken pulse grows to the actual event radius, never the
+      // filled enemy warning geometry. Actor-size contact padding is not a
+      // second painted boundary. No area remains after this short afterbeat.
+      const reach=b.radius*(.55+.45*cap(u/.55)),fade=(1-u)*(this.settings.reducedFlash?.70:.86);
+      const point=(r:number,t:number)=>({x:b.x+Math.cos(t)*r,y:b.y+Math.sin(t)*r/GROUND_DEPTH_SCALE});
+      for(let k=0;k<6;k++){
+        const a=(k+.42)*tau/6;
+        light(g,[point(reach,a-.14),point(reach,a),point(reach,a+.14)],1.7,0xffda9d,fade);
+      }
+      for(let k=0;k<4;k++){
+        const a=(k+.48)*tau/4;
+        light(g,[point(5+u*7,a),point(15+u*10,a)],1.6,0xfff0d4,fade*.85);
+      }
+      b.age+=dt;
+    }
+  }
+  private drawBlade(a:ActorViewState):void{
+    const act=a.action,motion=act&&bladeForMove(act.id),hand=actorHand(this.scene,a.uid);
+    if(!act||act.id==='heel_break'||act.phase!=='active'||!motion?.blade||!hand){this.bladeHistory=undefined;return;}
+    if(!this.bladeHistory||this.bladeHistory.move!==act.id||act.elapsed<this.bladeHistory.elapsed){
+      this.bladeHistory={move:act.id,elapsed:-1,points:[]};
+    }
+    const history=this.bladeHistory;
+    if(act.elapsed>history.elapsed+1e-6){
+      // These are the actual image sockets from each simulation tick, including
+      // root motion. Rebuilding an old curve at today's root makes dashes detach.
+      history.points.push({x:hand.tipX,y:hand.tipY,hx:hand.x,hy:hand.y});
+      if(history.points.length>5)history.points.shift();history.elapsed=act.elapsed;
+    }
+    const outer=history.points,inner=outer.map((p,i)=>{
+      const k=.12*Math.sin(Math.PI*(i+.5)/(outer.length+.5));
+      return {x:p.x+(p.hx-p.x)*k,y:p.y+(p.hy-p.y)*k};
+    });
+    this.ink.fillStyle(motion.heavy?0xe2aa6c:0xa9d8d9,.24);polygon(this.ink,[...outer,...inner.reverse()]);
+    light(this.ink,outer,1.3,0xffecc6,.80);
+  }
+  sync(frame:CombatSnapshot,dt:number):void{
+    dt=this.sampleTime===undefined?dt:cap(frame.time-this.sampleTime,0,Math.min(.1,dt));
+    this.sampleTime=frame.time;this.latest=frame;this.ground.clear();this.ink.clear();this.trail.clear();this.warning.clear();this.beam?.setVisible(false);
+    const shotIds=new Set<number>(),fieldIds=new Set<number>();
+    for(const b of frame.projectiles)this.drawShot(b,shotIds,dt);
+    for(const [id,item] of this.shots)if(!shotIds.has(id)){this.release(item.im);this.shots.delete(id);}
+    const bell=frame.enemies.find(v=>v.definitionId==='bellsaint'&&!v.dead),note=bell&&currentBellDanger(frame.zones,bell.uid);
+    for(const z of frame.zones){
+      if(z.safe||bell&&isBellDanger(z,bell.uid)&&z.id!==note)continue;
+      this.drawField(z,frame,fieldIds);
+      if(note===z.id)this.drawBellRead(z);
+    }
+    // The last sampled front can still have hit on this exact simulation
+    // tick. It is not a new live danger and never suppresses another tell.
+    if(frame.terminalEnemyRings)for(const z of frame.terminalEnemyRings)this.warningZone(z);
+    for(const z of frame.zones)if(z.safe)this.drawField(z,frame,fieldIds);
+    this.drawTrapBursts(dt);
+    // The opening is earned by the precise overlap of evade and enemy contact.
+    // A pair of short foot-level cuts reads as confirmation, never as safe ground.
+    const evade=this.cleanEvade;
+    if(evade){
+      const u=evade.age/.19;
+      if(u>=1||frame.player.dead)this.cleanEvade=undefined;
+      else{
+        const alpha=(1-u)*(this.settings.reducedFlash?.74:.91);
+        for(const n of [-1,1]){
+          const x=evade.x+evade.dir*(n*(15+u*8)),y=evade.y;
+          const points=[{x:x-5*evade.dir,y:y-6},{x:x+5*evade.dir,y},{x:x-5*evade.dir,y:y+6}];
+          light(this.ground,points,3.3,0x233c36,alpha*.60);light(this.ground,points,1.85,0x99e3ca,alpha);
+        }
+        evade.age+=dt;
+      }
+    }
+    for(const [id,items] of this.fields)if(!fieldIds.has(id)){for(const im of items)this.release(im);this.fields.delete(id);}
+    for(const a of frame.enemies){
+      const act=a.action;
+      if(!act||a.dead||act.phase!=='startup'||!a.target)continue;
+      const g=this.warning,alpha=.49+.43*cap(act.elapsed/Math.max(.012,act.startup));
+      const c=a.boss?0xf0a074:0xdfb983;
+      g.lineStyle(1.4,c,alpha).lineBetween(a.x+a.dir*15,a.y-8,a.target.x,a.target.y-3);
+      const tx=a.target.x,ty=a.target.y;g.lineStyle(2,c,alpha).lineBetween(tx-7,ty,tx+7,ty).lineBetween(tx,ty-4,tx,ty+4);
+    }
+    if(this.settings.effects){
+      this.drawBlade(frame.player);
+      const project=(p:{x:number;y:number;z:number})=>({x:p.x,y:p.y-p.z});
+      for(let i=this.dashContacts.length-1;i>=0;i--){
+        const trail=this.dashContacts[i];trail.age+=dt;
+        if(trail.age>=.087){this.dashContacts.splice(i,1);continue;}
+        const {from,contact,to}=trail.shape,alpha=(1-trail.age/.087)*(this.settings.reducedFlash?.42:.75);
+        light(this.ink,[project(from.tip),project(contact.tip),project(to.tip)],1.6,0xe6b98a,alpha*.62);
+        const blade=[project(contact.hand),project(contact.tip)];
+        if(!this.settings.reducedFlash)light(this.ink,blade,5.0,0xd39159,alpha*.36);
+        light(this.ink,blade,2.8,0xffdab6,alpha);
+      }
+    }
+    // A live skill-frost mark is a targeting resource, not a friendly particle.
+    // Keep the same enemy-local ink below attack warnings, with no added flash.
+    const frostOpacity=!this.settings.effects&&this.settings.reducedFlash?.84:1;
+    for(const marked of frame.enemies){
+      if(marked.dead||!((marked.statuses.skillFrost||0)>0&&(marked.statuses.slow||0)>0))continue;
+      // The quiet diamond fades on its own relay clock, not a newer basic
+      // chill that will still be slowing the same enemy after the mark ends.
+      const left=this.settings.effects?marked.statuses.slow:(marked.statuses.skillFrostTime??0);
+      const x=marked.x,y=marked.y-marked.z-19,a=(.40+.45*cap(left/.4))*frostOpacity;
+      this.ink.fillStyle(0x75cce7,a*.42).lineStyle(1.25,0xd4f4ff,a);
+      polygon(this.ink,[{x:x-8,y},{x,y:y-8},{x:x+8,y},{x,y:y+5}],true);
+    }
+    if(this.settings.effects){
+      const p=frame.player,hand=actorHand(this.scene,p.uid);
+      if(hand&&p.pose==='charge'){
+        const q=cap(p.charge||0),r=(p.classId==='mage'?19:12)-q*5,c=p.classId==='mage'?0xbfa7f6:0xd6bc7b;
+        for(let i=0;i<3;i++){
+          const a=frame.time*(p.classId==='mage'?5:-4)+i*tau/3;
+          this.ink.lineStyle(1.4,c,.42+.43*q).beginPath().arc(hand.x,hand.y,r+i*.8,a,a+.82+q*.68).strokePath();
+        }
+      }
+    }
+    for(let i=this.arcs.length-1;i>=0;i--){
+      const a=this.arcs[i];a.age+=dt;if(a.age>=a.life){this.arcs.splice(i,1);continue;}
+      const dx=a.to.x-a.from.x,dy=a.to.y-a.from.y,len=Math.hypot(dx,dy)||1,pts:Pt[]=[];
+      for(let j=0;j<=8;j++){const t=j/8,noise=Math.sin((a.seed+j)*13.37+Math.floor(a.age*23))*Math.sin(t*Math.PI)*13;
+        pts.push({x:a.from.x+t*dx-noise*dy/len,y:a.from.y+t*dy+noise*dx/len});}
+      const f=1-a.age/a.life;light(this.ink,pts,7,a.color,f*.42);light(this.ink,pts,2.3,0xf5f4ff,f);
+    }
+    for(let i=this.stamps.length-1;i>=0;i--){
+      const s=this.stamps[i];s.age+=dt;const t=cap(s.age/s.life);
+      if(t>=1){this.release(s.image);this.stamps.splice(i,1);continue;}
+      const k=1+s.growth*t;s.image.setVisible(this.settings.effects).setPosition(s.x+s.dx*t,s.y+s.dy*t)
+        .setDisplaySize(s.w*k,s.h*k).setRotation(s.angle+s.turn*t).setAlpha(s.alpha*(1-t*t));
+    }
+    if(dt>0)this.emit.preUpdate(frame.time*1000,dt*1000);
+  }
+  destroy():void{
+    for(const item of this.shots.values())item.im.destroy();for(const items of this.fields.values())for(const im of items)im.destroy();
+    for(const s of this.stamps)s.image.destroy();for(const im of this.free)im.destroy();
+    this.shots.clear();this.fields.clear();this.trapBursts.length=0;this.cleanEvade=undefined;this.bladeHistory=undefined;this.free=[];this.stamps=[];this.arcs=[];this.latest=undefined;
+    if(this.quad){
+      // Phaser 4.2 releases the Shader object and keeps this per-quad vertex
+      // buffer and VAOs in renderer registries. The compiled program is shared.
+      const renderer=this.scene.sys.game.renderer as Phaser.Renderer.WebGL.WebGLRenderer;
+      for(const program of Object.values(this.quad.programManager.programs)){
+        const vao=program.vao as Phaser.Renderer.WebGL.Wrappers.WebGLVAOWrapper;
+        if(renderer.glVAOWrappers.includes(vao)){Phaser.Utils.Array.Remove(renderer.glVAOWrappers,vao);vao.destroy();}
+      }
+      const vertex=this.quad.vertexBufferLayout.buffer;
+      if(renderer.glBufferWrappers.includes(vertex))renderer.deleteBuffer(vertex);
+      this.quad=undefined;
+    }
+    this.ground.destroy();this.ink.destroy();this.warning.destroy();this.trail.destroy();this.emit.destroy();this.beam?.destroy();
+  }
+}

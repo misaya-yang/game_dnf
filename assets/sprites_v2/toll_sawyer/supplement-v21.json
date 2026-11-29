@@ -1,0 +1,587 @@
+{
+  "version": "2.1",
+  "id": "toll_sawyer",
+  "frameWidth": 512,
+  "frameHeight": 512,
+  "pivot": [
+    256,
+    448
+  ],
+  "sourceFacing": 1,
+  "bodyHeight": 324,
+  "actions": {
+    "idle": {
+      "file": "assets/sprites_v2/toll_sawyer/processed/idle.png",
+      "frameCount": 3,
+      "fps": 7,
+      "loop": true,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            157.55,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            101,
+            123,
+            422,
+            449
+          ],
+          "hand": [
+            285.67,
+            281.24
+          ],
+          "tip": [
+            419.22,
+            336.49
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            172.76,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            102,
+            115,
+            416,
+            449
+          ],
+          "hand": [
+            283.01,
+            283.39
+          ],
+          "tip": [
+            414.87,
+            342.39
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            170.97,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            102,
+            124,
+            420,
+            449
+          ],
+          "hand": [
+            285.1,
+            281.7
+          ],
+          "tip": [
+            419.34,
+            337.02
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "fbc0aa44b88a3a16623e5f11b6267d834f4219eb83f8eb5347573af66db9b11c",
+      "minimumTransparentMarginPx": 63,
+      "sources": [
+        {
+          "original": "toll_sawyer/raw/cycle_v21_original.png",
+          "sha256": "5c7952abd79f9025d3cddad31f16c6867735f167e7aeba0c154f34059678ee67"
+        }
+      ]
+    },
+    "walk": {
+      "file": "assets/sprites_v2/toll_sawyer/processed/walk.png",
+      "frameCount": 3,
+      "fps": 12,
+      "loop": true,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            258.24,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            115,
+            135,
+            413,
+            448
+          ],
+          "hand": [
+            286.0,
+            287.25
+          ],
+          "tip": [
+            411.29,
+            345.07
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            255.1,
+            447.1
+          ],
+          "bakedElevationPx": 0.9,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            125,
+            123,
+            420,
+            448
+          ],
+          "hand": [
+            291.0,
+            268.0
+          ],
+          "tip": [
+            416.66,
+            307.48
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            258.24,
+            445.31
+          ],
+          "bakedElevationPx": 2.69,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            102,
+            137,
+            439,
+            447
+          ],
+          "hand": [
+            320.8,
+            288.5
+          ],
+          "tip": [
+            431.41,
+            319.1
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "55cd3292c0e55be6e54718fd28b1bf5f2e12caf73a95aea86d58b6334b960fb3",
+      "minimumTransparentMarginPx": 64,
+      "sources": [
+        {
+          "original": "toll_sawyer/raw/cycle_v21_original.png",
+          "sha256": "5c7952abd79f9025d3cddad31f16c6867735f167e7aeba0c154f34059678ee67"
+        }
+      ]
+    },
+    "attack": {
+      "file": "assets/sprites_v2/toll_sawyer/processed/attack.png",
+      "frameCount": 3,
+      "fps": 13,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            166.5,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            104,
+            172,
+            410,
+            449
+          ],
+          "hand": [
+            223.95,
+            267.69
+          ],
+          "tip": [
+            111.45,
+            362.08
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            153.52,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            117,
+            175,
+            476,
+            448
+          ],
+          "hand": [
+            363.85,
+            266.69
+          ],
+          "tip": [
+            470.36,
+            260.94
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            162.92,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            125,
+            171,
+            429,
+            449
+          ],
+          "hand": [
+            231.79,
+            291.33
+          ],
+          "tip": [
+            356.53,
+            361.55
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "7104b205dbc6ca2a11330d46874986eab11d110daff10a6f27da07bd14e00584",
+      "minimumTransparentMarginPx": 36,
+      "contacts": [
+        1
+      ],
+      "sources": [
+        {
+          "original": "toll_sawyer/raw/cycle_v21_original.png",
+          "sha256": "5c7952abd79f9025d3cddad31f16c6867735f167e7aeba0c154f34059678ee67"
+        }
+      ]
+    },
+    "hurt": {
+      "file": "assets/sprites_v2/toll_sawyer/processed/hurt.png",
+      "frameCount": 3,
+      "fps": 13,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            168.29,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            116,
+            130,
+            415,
+            448
+          ],
+          "hand": [
+            283.04,
+            275.2
+          ],
+          "tip": [
+            413.08,
+            338.81
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            163.36,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            87,
+            146,
+            424,
+            448
+          ],
+          "hand": [
+            289.97,
+            291.46
+          ],
+          "tip": [
+            416.66,
+            269.89
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            197.38,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            131,
+            174,
+            430,
+            448
+          ],
+          "hand": [
+            290.8,
+            323.82
+          ],
+          "tip": [
+            424.71,
+            324.49
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "683cf22a60a725724a41b52cd6b119939387dcde4e707e3cfba9aa926385d795",
+      "minimumTransparentMarginPx": 64,
+      "sources": [
+        {
+          "original": "toll_sawyer/raw/reaction_v21_original.png",
+          "sha256": "3ac1a6e7f73b3b6fbc3a8d3e8520ba0051de541dce11b5087476a9d311d32ec4"
+        }
+      ]
+    },
+    "down": {
+      "file": "assets/sprites_v2/toll_sawyer/processed/down.png",
+      "frameCount": 3,
+      "fps": 13,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            166.05,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            125,
+            178,
+            444,
+            449
+          ],
+          "hand": [
+            303.88,
+            320.01
+          ],
+          "tip": [
+            437.24,
+            336.12
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            122.19,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            114,
+            243,
+            439,
+            448
+          ],
+          "hand": [
+            295.05,
+            374.14
+          ],
+          "tip": [
+            435.34,
+            405.53
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            259.58,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            88,
+            311,
+            445,
+            449
+          ],
+          "hand": [
+            292.09,
+            418.49
+          ],
+          "tip": [
+            438.14,
+            406.83
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "d705ba37225ce097bf02d2f8a4fe1cff3dd6ec054adf26ba95ff2cd185ee1ede",
+      "minimumTransparentMarginPx": 63,
+      "sources": [
+        {
+          "original": "toll_sawyer/raw/reaction_v21_original.png",
+          "sha256": "3ac1a6e7f73b3b6fbc3a8d3e8520ba0051de541dce11b5087476a9d311d32ec4"
+        }
+      ]
+    },
+    "cast": {
+      "file": "assets/sprites_v2/toll_sawyer/processed/cast.png",
+      "frameCount": 3,
+      "fps": 13,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            170.52,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            101,
+            85,
+            387,
+            449
+          ],
+          "hand": [
+            234.35,
+            130.03
+          ],
+          "tip": [
+            378.17,
+            91.78
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            192.45,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            128,
+            235,
+            466,
+            449
+          ],
+          "hand": [
+            329.76,
+            393.51
+          ],
+          "tip": [
+            462.05,
+            435.53
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            187.53,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            124,
+            177,
+            456,
+            449
+          ],
+          "hand": [
+            319.1,
+            317.33
+          ],
+          "tip": [
+            447.98,
+            278.84
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "7ac7eea4828150825c88a51fa9881a6c55d5b861bbba9db0f279915fbd3834ff",
+      "minimumTransparentMarginPx": 46,
+      "sources": [
+        {
+          "original": "toll_sawyer/raw/reaction_v21_original.png",
+          "sha256": "3ac1a6e7f73b3b6fbc3a8d3e8520ba0051de541dce11b5087476a9d311d32ec4"
+        }
+      ]
+    }
+  }
+}

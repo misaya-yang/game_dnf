@@ -1,0 +1,587 @@
+{
+  "version": "2.1",
+  "id": "melee",
+  "frameWidth": 512,
+  "frameHeight": 512,
+  "pivot": [
+    256,
+    448
+  ],
+  "sourceFacing": 1,
+  "bodyHeight": 324,
+  "actions": {
+    "idle": {
+      "file": "assets/sprites_v2/melee/processed/idle.png",
+      "frameCount": 3,
+      "fps": 7,
+      "loop": true,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            264.45,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            147,
+            124,
+            501,
+            449
+          ],
+          "hand": [
+            346.63,
+            266.0
+          ],
+          "tip": [
+            494.97,
+            256.0
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            262.46,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            145,
+            109,
+            489,
+            449
+          ],
+          "hand": [
+            335.46,
+            257.74
+          ],
+          "tip": [
+            486.08,
+            253.2
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            263.45,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            145,
+            128,
+            498,
+            449
+          ],
+          "hand": [
+            346.08,
+            267.55
+          ],
+          "tip": [
+            494.03,
+            260.16
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "fed7e6daa9be62377d5ebfe64af7b55bf3024082ab12911dd4da31160aea91c5",
+      "minimumTransparentMarginPx": 11,
+      "sources": [
+        {
+          "original": "melee/raw/cycle_v21_original.png",
+          "sha256": "a558e3167383d10eed87943ddf76c9c0394b04f4b7fe214055cec1c4f9a8e173"
+        }
+      ]
+    },
+    "walk": {
+      "file": "assets/sprites_v2/melee/processed/walk.png",
+      "frameCount": 3,
+      "fps": 12,
+      "loop": true,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            255.01,
+            444.02
+          ],
+          "bakedElevationPx": 3.98,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            146,
+            108,
+            484,
+            445
+          ],
+          "hand": [
+            330.94,
+            253.9
+          ],
+          "tip": [
+            481.12,
+            238.14
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            277.87,
+            447.01
+          ],
+          "bakedElevationPx": 0.99,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            155,
+            110,
+            477,
+            448
+          ],
+          "hand": [
+            328.97,
+            254.34
+          ],
+          "tip": [
+            475.15,
+            237.3
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            259.98,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            136,
+            108,
+            465,
+            449
+          ],
+          "hand": [
+            305.2,
+            253.2
+          ],
+          "tip": [
+            463.22,
+            239.29
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "2892c9a078f12d42a4749ea50ed77c40a229868db29d1a3a8020dc21dbd8a724",
+      "minimumTransparentMarginPx": 28,
+      "sources": [
+        {
+          "original": "melee/raw/cycle_v21_original.png",
+          "sha256": "a558e3167383d10eed87943ddf76c9c0394b04f4b7fe214055cec1c4f9a8e173"
+        }
+      ]
+    },
+    "attack": {
+      "file": "assets/sprites_v2/melee/processed/attack.png",
+      "frameCount": 3,
+      "fps": 13,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            251.03,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            136,
+            90,
+            413,
+            449
+          ],
+          "hand": [
+            193.77,
+            178.33
+          ],
+          "tip": [
+            308.94,
+            92.31
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            210.32,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            -57.61,
+            0
+          ],
+          "inkBounds": [
+            49,
+            148,
+            504,
+            449
+          ],
+          "hand": [
+            333.68,
+            273.05
+          ],
+          "tip": [
+            496.26,
+            298.92
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            293.27,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            153,
+            151,
+            499,
+            449
+          ],
+          "hand": [
+            351.61,
+            294.03
+          ],
+          "tip": [
+            495.07,
+            337.18
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "667b91ce94913d13d7c419a58666384e4eb8cf296d630611b4068b8618f7d132",
+      "minimumTransparentMarginPx": 8,
+      "contacts": [
+        1
+      ],
+      "sources": [
+        {
+          "original": "melee/raw/cycle_v21_original.png",
+          "sha256": "a558e3167383d10eed87943ddf76c9c0394b04f4b7fe214055cec1c4f9a8e173"
+        }
+      ]
+    },
+    "hurt": {
+      "file": "assets/sprites_v2/melee/processed/hurt.png",
+      "frameCount": 3,
+      "fps": 13,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            253.52,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            129,
+            86,
+            492,
+            449
+          ],
+          "hand": [
+            332.82,
+            247.57
+          ],
+          "tip": [
+            488.94,
+            243.35
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            151.15,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            107,
+            103,
+            467,
+            449
+          ],
+          "hand": [
+            324.29,
+            257.31
+          ],
+          "tip": [
+            460.12,
+            289.76
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            181.46,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            138,
+            125,
+            502,
+            449
+          ],
+          "hand": [
+            345.76,
+            267.51
+          ],
+          "tip": [
+            497.87,
+            265.46
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "0302bb26ae46a2b2550c6390028522877ef112f8fa7872446f0a23e5f41a3312",
+      "minimumTransparentMarginPx": 10,
+      "sources": [
+        {
+          "original": "melee/raw/reaction_v21_original.png",
+          "sha256": "bb247ff878c12fb1862269a483b8b717ec8e7907153cc03ed12a93e92e4a753d"
+        }
+      ]
+    },
+    "down": {
+      "file": "assets/sprites_v2/melee/processed/down.png",
+      "frameCount": 3,
+      "fps": 13,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            154.13,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            132,
+            150,
+            504,
+            448
+          ],
+          "hand": [
+            363.22,
+            311.01
+          ],
+          "tip": [
+            501.87,
+            277.29
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            126.3,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            107,
+            219,
+            502,
+            448
+          ],
+          "hand": [
+            354.02,
+            354.28
+          ],
+          "tip": [
+            495.26,
+            365.44
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            315.13,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            54,
+            308,
+            476,
+            448
+          ],
+          "hand": [
+            338.67,
+            409.62
+          ],
+          "tip": [
+            470.36,
+            402.42
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "f769d8b064fd4be88291d16423523baa2dde17185f0503fb7121e0b9e30c3a60",
+      "minimumTransparentMarginPx": 8,
+      "sources": [
+        {
+          "original": "melee/raw/reaction_v21_original.png",
+          "sha256": "bb247ff878c12fb1862269a483b8b717ec8e7907153cc03ed12a93e92e4a753d"
+        }
+      ]
+    },
+    "cast": {
+      "file": "assets/sprites_v2/melee/processed/cast.png",
+      "frameCount": 3,
+      "fps": 13,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            121.33,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            62,
+            115,
+            388,
+            449
+          ],
+          "hand": [
+            201.27,
+            210.46
+          ],
+          "tip": [
+            64.65,
+            296.13
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            73.16,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            -41.71,
+            0
+          ],
+          "inkBounds": [
+            45,
+            131,
+            504,
+            449
+          ],
+          "hand": [
+            350.08,
+            219.31
+          ],
+          "tip": [
+            498.78,
+            216.71
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            126.33,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            -14.88,
+            0
+          ],
+          "inkBounds": [
+            96,
+            132,
+            504,
+            448
+          ],
+          "hand": [
+            361.15,
+            261.14
+          ],
+          "tip": [
+            499.39,
+            256.53
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "48a6c5062e169d1c7a9bda51ecf16134f18b41f6fc8189a1476b3dbd6327b2ca",
+      "minimumTransparentMarginPx": 8,
+      "sources": [
+        {
+          "original": "melee/raw/reaction_v21_original.png",
+          "sha256": "bb247ff878c12fb1862269a483b8b717ec8e7907153cc03ed12a93e92e4a753d"
+        }
+      ]
+    }
+  }
+}

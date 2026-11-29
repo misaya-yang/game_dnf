@@ -1,0 +1,372 @@
+import {committedReap,isReapingDouble,reapBeat,REAP_SWEEP} from '../ai/reapingBeat';
+import type {ActorViewState,CombatConfig,Direction,EnemyAttackSpec,EnemyDefinition,EnemySpawn,Vec3} from '../../shared/types';
+import {content,type BossDefinition} from '../../data/content';
+import {EnemyDirector} from '../ai/EnemyDirector';
+import {capsLegacyFirstChapterCharge,clampLegacyWarningToRoomWall,insideMarkedGroundLane,isLaneRush,laneRushContact,planLaneRush,type LaneRush} from '../ai/charges';
+import {aftershockTimeline,ritualTimeline} from '../ai/rituals';
+import {Effects,shotVelocity,type ShotOptions} from './Effects';
+import {foeReleaseSocket} from '../animation/foeRig';
+import {body,laneDistance,shotGroundExtents} from './collision';
+import {ENEMY_NOVA_HALF_BAND,slamWarningAxes} from './groundGeometry';
+import {actorBase,direction,foot,pose,type Arena,type Hit} from './model';
+import {clamp} from './motions';
+
+interface Attack {spec:EnemyAttackSpec; age:number; start:Vec3; target:Vec3; dir:Direction; fired:boolean; contacts:Set<number>; active:boolean; landed:boolean; opening:boolean;rush?:LaneRush;laneEnd?:Pick<Vec3,'x'|'y'>;bolts?:ShotOptions[]}
+const DEFAULT_SLAM_RADIUS=95;
+export class Foes {
+  readonly defs=new Map<string,BossDefinition>();private attacks=new Map<string,Attack>();
+  private director:EnemyDirector;private serial=0;private nextFootstep=0;
+  private footsteps:Array<{x:number;y:number}>=[];
+  constructor(private arena:Arena,private fx:Effects,private config:CombatConfig){
+    this.director=new EnemyDirector(config.seed??1);
+    for(const spawn of config.enemies)this.spawn(spawn);
+  }
+  private spawn(s:EnemySpawn,temp=false){
+    const a=actorBase(s.id,s.x,s.y),d=s.definition;
+    Object.assign(a,{name:d.name,definitionId:d.id,visualId:d.visualId,hp:d.hp,maxHp:d.hp,poise:d.poise,maxPoise:d.poise,
+      boss:!!d.boss,elite:!!d.elite||!!s.chief,color:d.color,scale:d.scale||1,dir:-1,z:d.altitude||0});
+    a.previous=foot(a);a.statuses.pack=s.pack;if(temp)a.statuses.temporary=1;
+    this.defs.set(a.uid,d);this.arena.enemies.push(a);return a;
+  }
+  interrupt(a:ActorViewState,completed=false){
+    const attack=this.attacks.get(a.uid);
+    if(attack){attack.active=false;this.attacks.delete(a.uid);if(!completed)this.director.interrupt(a.uid);}
+    a.statuses.rootBound=0;a.action=null;
+  }
+  forget(uid:string){this.defs.delete(uid);this.attacks.delete(uid);this.director.forget(uid);}
+  reset(){for(const a of this.attacks.values())a.active=false;this.attacks.clear();this.director.reset();this.footsteps=[];this.nextFootstep=0;}
+  update(dt:number,time:number){
+    if(time>=this.nextFootstep){
+      const player=this.arena.player;this.footsteps.push({x:player.x,y:player.y});
+      if(this.footsteps.length>7)this.footsteps.shift();
+      this.nextFootstep=time+.33;
+    }
+    const threats=this.fx.zones;
+    for(const a of this.arena.enemies.slice()){
+      if(a.dead||a.statuses.anchor)continue;
+      const def=this.defs.get(a.uid);if(!def)continue;
+      const observation={time,dt,self:a,player:this.arena.player,allies:this.arena.enemies,width:this.arena.width,
+        difficulty:this.config.difficulty,threats};
+      this.director.observe(observation);
+      if(def.boss&&a.phase===1&&a.hp/a.maxHp<(def.phaseAt??.5)){
+        const keepRhythm=def.id==='rootwarden'||def.id==='bellsaint';
+        // The early chapters' visible transformation is a pause in boss attacks,
+        // not a hidden immunity gate. Preserve any already earned break or opening.
+        a.phase=2;this.interrupt(a);a.stagger=keepRhythm?Math.max(a.stagger,a.statuses.opening||0,.68):.68;
+        a.invulnerable=keepRhythm?0:.44;a.poise=a.maxPoise;
+        pose(a,'ritual');this.arena.emit('phase',{...foot(a),actorId:a.uid,phase:'2',text:def.phaseName??'誓相更迭'});continue;
+      }
+      if(a.stagger>0||a.statuses.down>0){this.interrupt(a);pose(a,a.statuses.down>0?'knockdown':'hurt');continue;}
+      if(a.statuses.stand>0){pose(a,'rise');continue;}
+      const m=this.attacks.get(a.uid);
+      if(m){this.actionStep(a,m,dt);continue;}
+      const choice=this.director.decide(observation,def);
+      a.aiState=choice.state;if(choice.face)a.dir=choice.face;
+      if(choice.attack){
+        const target=choice.target??this.arena.player,spec=committedReap(choice.attack);
+        const aim={x:clamp(target.x,30,this.arena.width-30),y:clamp(target.y,332,566),z:0};
+        a.dir=direction(aim.x-a.x,a.dir);
+        const rush=spec.kind==='charge'&&isLaneRush(spec.id)?planLaneRush(a,aim,this.arena.width,a.dir,spec):undefined;
+        if(rush){
+          aim.x=rush.to.x;aim.y=rush.to.y;
+        }else if(spec.kind==='charge'){
+          const dx=aim.x-a.x,dy=aim.y-a.y,d=Math.hypot(dx,dy*1.6)||1;
+          const travel=(spec.speed??520)*spec.active;
+          aim.x=clamp(a.x+(dx||(!dy?a.dir:0))/d*travel,40,this.arena.width-40);
+          aim.y=clamp(a.y+dy/d*travel,332,566);
+        }
+        a.target={x:aim.x,y:aim.y};
+        const start=foot(a),laneEnd=spec.kind==='charge'&&capsLegacyFirstChapterCharge(spec.id)?
+          clampLegacyWarningToRoomWall(start,aim,this.arena.width):undefined;
+        const m:Attack={spec:rush?{...spec,active:rush.duration}:spec,age:0,start,target:aim,dir:a.dir,
+          fired:false,contacts:new Set(),active:true,landed:false,opening:false,rush,laneEnd};
+        this.attacks.set(a.uid,m);a.vx=0;a.vy=0;a.statuses.armorShown=0;a.statuses.opening=0;a.cooldowns[spec.id]=spec.cooldown;
+        this.mark(a,m,dt);this.actionStep(a,m,0);continue;
+      }
+      const speed=def.speed*(a.statuses.slow>0?1-(a.statuses.slowPower||.28):1);
+      a.x=clamp(a.x+choice.x*speed*dt,38,this.arena.width-38);a.y=clamp(a.y+choice.y*speed*.73*dt,332,566);
+      if(def.altitude&&a.vz<=0){
+        const hover=def.altitude+Math.sin(time*2.7+a.x*.013)*4;
+        // Allow a moth to visibly lift off again instead of popping back to its hover height.
+        if(def.id==='moth'&&a.z<=def.altitude+4){a.z=Math.min(hover,a.z+dt*240);a.vz=0;}
+        else if(a.z<=def.altitude){a.z=hover;a.vz=0;}
+      }
+      pose(a,Math.abs(choice.x)+Math.abs(choice.y)>.1?'run':'idle');
+    }
+    this.separateCrowd(dt);
+  }
+  private separateCrowd(dt:number){
+    const live=this.arena.enemies.filter(e=>!e.dead&&!e.statuses.anchor);
+    for(let i=0;i<live.length;i++)for(let j=i+1;j<live.length;j++){
+      const a=live[i],b=live[j];if(Math.abs(a.z-b.z)>72)continue;
+      const dx=b.x-a.x,dy=(b.y-a.y)*1.6,distance=Math.hypot(dx,dy);
+      const radius=a.boss||b.boss?82:54;if(distance>=radius)continue;
+      const moveA=!a.boss&&!a.action,moveB=!b.boss&&!b.action;if(!moveA&&!moveB)continue;
+      const push=Math.min((radius-distance)/(moveA&&moveB?2:1),dt*108);
+      const ux=distance>0?dx/distance:0,uy=distance>0?dy/distance:(a.uid<b.uid?1:-1);
+      if(moveA){a.x=clamp(a.x-ux*push,38,this.arena.width-38);a.y=clamp(a.y-uy*push/1.6,332,566);}
+      if(moveB){b.x=clamp(b.x+ux*push,38,this.arena.width-38);b.y=clamp(b.y+uy*push/1.6,332,566);}
+    }
+    // Preserve the player's chosen foot point. The free enemy makes room, while a
+    // committed attacker, flying target, or stationary practice fixture holds its mark.
+    const p=this.arena.player;
+    for(const e of live){
+      if(e.action||e.stagger||e.statuses.down||e.boss||!this.defs.get(e.uid)?.speed||Math.abs(e.z-p.z)>48)continue;
+      const dx=e.x-p.x,dy=(e.y-p.y)*1.6,dist=Math.hypot(dx,dy),space=e.elite?43:35;
+      if(dist>=space)continue;
+      const push=Math.min(space-dist,dt*112);
+      e.x=clamp(e.x+(dist?dx/dist:-e.dir)*push,38,this.arena.width-38);
+      e.y=clamp(e.y+(dist?dy/dist:0)*push/1.6,332,566);
+    }
+  }
+  private markReap(a:ActorViewState,m:Attack,untilStrike:number,tick:number){
+    const s=m.spec,delay=Math.max(0,untilStrike)+tick;
+    this.fx.zone({kind:'tell-combo',owner:a,x:m.start.x,y:m.start.y,radius:Math.min(s.range,150),
+      width:s.range,depth:s.depth,dir:m.dir,element:'physical',move:s.id,delay,duration:delay+REAP_SWEEP,
+      endX:m.target.x,endY:m.target.y,color:s.color||'#df8258',cancel:()=>a.dead||!m.active});
+  }
+  private mark(a:ActorViewState,m:Attack,tick:number){
+    const s=m.spec;
+    this.arena.emit('action',{...foot(a),actorId:a.uid,moveId:s.id,kind:s.kind,phase:'windup',text:s.name,
+      duration:s.windup,targetX:m.target.x,targetY:m.target.y,dir:m.dir,element:'physical',color:s.color||a.color});
+    if(s.id==='rootwarden-3')this.arena.emit('message',{...foot(a),actorId:a.uid,moveId:s.id,text:'棘环将至 · 向内闪过可反击'});
+    if(s.kind==='ritual'){this.ritual(a,m);return;}
+    if(isReapingDouble(s.id)){this.markReap(a,m,s.windup,tick);return;}
+    const markedEnd=m.laneEnd??m.target;
+    // The graphics clock consumes this birth step; the attached attack is
+    // still at zero age. Don't erase the final live melee contact one step
+    // early, nor paint the active warning before the attack is active.
+    const bailiffBeam=s.id==='mute_bailiff-1';
+    const birthBeat=m.rush||m.laneEnd||s.kind==='melee'||s.kind==='combo'||bailiffBeam?tick:0;
+    const aimed=s.kind==='slam',rad=s.radius??(aimed?DEFAULT_SLAM_RADIUS:s.kind==='ring'?s.range:Math.min(s.range,150));
+    if(s.kind==='bolt'){
+      const socket=foeReleaseSocket(a,s.id,s.kind),origin={x:a.x+m.dir*socket.x,y:a.y,z:a.z+socket.z};
+      const aim={...m.target,z:58},speed=s.speed??410,count=s.projectiles??1,range=s.range+180;
+      m.bolts=Array.from({length:count},(_,i)=>({
+        kind:'enemy-bolt',origin,aim,face:m.dir,speed,range,radius:12,
+        spread:(i-(count-1)/2)*(s.spread??.15)*speed,color:a.color,hit:this.enemyHit(a,m)
+      }));
+      const harpoon=s.id==='harpooner-0',boltBirth=harpoon?tick:0;
+      for(const shot of m.bolts){
+        const endX=clamp(origin.x+m.dir*range,18,this.arena.width-18),velocity=shotVelocity(shot);
+        const flight=Math.abs(endX-origin.x)/speed;
+        this.fx.zone({kind:'tell-bolt',owner:a,x:origin.x,y:origin.y,originZ:origin.z,radius:12,width:range,depth:12,
+          endX,endY:origin.y+velocity.y*flight,dir:m.dir,element:'physical',move:s.id,
+          // A field advances on its birth tick; the harpoon animation doesn't.
+          // Paint the whole threatened foot slab and brighten on actual release.
+          delay:s.windup+boltBirth,duration:s.windup+s.active+boltBirth,
+          ...(harpoon||s.id==='cinderbow-0'||s.id==='bellsaint-1'?{boltFootprint:shotGroundExtents(this.arena.player,shot.radius)}:{}),
+          color:s.color||a.color,cancel:()=>a.dead||!m.active});
+      }
+    }else this.fx.zone({kind:'tell-'+s.kind,owner:a,x:aimed?m.target.x:a.x,y:aimed?m.target.y:a.y,radius:rad,
+      width:m.rush?.span??s.range,depth:m.rush?.halfWidth??(aimed||s.kind==='ring'?rad/1.65:s.kind==='charge'?s.depth*1.45:s.depth),
+      dir:m.dir,element:'physical',move:s.id,
+      // The beam may catch a grounded body just behind its source.
+      ...(bailiffBeam?{beamRear:body(this.arena.player).x}:{}),
+      // Effects advances on the spawn tick while the attack remains at age zero.
+      // Charge warning and strike must gain and lose danger on the same ticks.
+      delay:s.windup+birthBeat,duration:s.windup+s.active+birthBeat,
+      endX:markedEnd.x,endY:markedEnd.y,color:s.color||'#df8258',cancel:()=>a.dead||!m.active});
+    if(s.id==='rootwarden-thorn'){
+      // The distant thorn stays at the observed foot point. The raised roots
+      // pulse twice; walking a lane during the long tell avoids all three hits.
+      const first=s.windup+.68,hit=this.enemyHit(a,m),radius=76;
+      const pulse=this.fx.zone({owner:a,kind:'ritual-circle',move:s.id,dir:m.dir,element:'physical',color:s.color,x:m.target.x,y:m.target.y,
+        radius,depth:46,delay:first,duration:first+.79,count:2,interval:.72,cancel:()=>a.dead||!m.active&&!m.fired,
+        pulse:()=>this.fx.radial(m.target.x,m.target.y,radius,61,{...hit,amount:hit.amount*.53,heavy:false,knock:12,parryable:false})});
+      // Like the opening slam, these two radial pulses hit padded ground,
+      // unlike a scripted ritual ellipse. Leave the original pulse clock alone.
+      pulse.groundContactAxes=slamWarningAxes(radius);
+    }
+    if(aimed)for(const beat of aftershockTimeline(s.id,m.target,this.arena.width)){
+      const delay=s.windup+beat.at,hit=this.enemyHit(a,m);
+      this.fx.zone({owner:a,kind:'ritual-circle',move:s.id,dir:m.dir,element:'physical',color:s.color||a.color,x:beat.x,y:beat.y,
+        radius:beat.radius,depth:beat.depth,delay,duration:delay+beat.duration,cancel:()=>a.dead||!m.active&&!m.fired,
+        pulse:()=>this.fx.radial(beat.x,beat.y,beat.radius,96,{...hit,amount:hit.amount*beat.damageScale,parryable:false})});
+    }
+  }
+  private enemyHit(a:ActorViewState,m:Attack):Hit{
+    const s=m.spec;return {attacker:a,move:s.id,dir:m.dir,element:'physical',amount:s.damage,
+      poise:15,knock:s.kind==='charge'?205:90,heavy:a.boss||s.kind==='slam',parryable:['melee','charge','combo','bolt'].includes(s.kind)};
+  }
+  private actionStep(a:ActorViewState,m:Attack,dt:number){
+    const s=m.spec,before=m.age;m.age+=dt;
+    const phase=m.age<s.windup?'startup':m.age<s.windup+s.active?'active':'recovery';
+    const recovery=s.recovery+(phase==='recovery'&&!m.landed&&s.id==='rootwarden-2'?.24:0);
+    const total=s.windup+s.active+recovery;
+    const dive=s.id==='moth-0';
+    if(s.kind==='charge'&&m.age>=s.windup){
+      const u=clamp((m.age-s.windup)/s.active,0,1);
+      a.x=m.start.x+(m.target.x-m.start.x)*u;a.y=m.start.y+(m.target.y-m.start.y)*u;
+      if(dive){a.z=m.start.z*(1-u);a.vz=0;}
+    }else if(dive){
+      // Only this committed animation overrides gravity. A real interrupt still drops the moth.
+      a.z=m.start.z;a.vz=0;
+    }
+    if(dive&&phase==='recovery'&&before<s.windup+s.active&&m.start.z>8)
+      this.arena.emit('land',{...foot(a),actorId:a.uid,moveId:s.id});
+    a.action={id:s.id,name:s.name,kind:s.kind,phase,elapsed:m.age,duration:total,startup:s.windup,active:s.active,
+      recovery,dir:m.dir,hit:m.contacts.size>0,progress:clamp(m.age/total,0,1)};
+    a.aiState=phase==='startup'?'windup':phase==='active'?'attack':'recover';pose(a,phase==='startup'?'windup':phase==='recovery'?'recover':s.kind==='ritual'?'ritual':'attack');
+    if(m.age>=s.windup&&!m.fired){m.fired=true;this.release(a,m);}
+    const reap=isReapingDouble(s.id),interval=s.interval??.29;
+    if(reap&&before<s.windup+REAP_SWEEP&&m.age>=s.windup+REAP_SWEEP)
+      this.markReap(a,m,s.windup+interval-m.age,dt);
+    if(reap&&before<s.windup+interval&&m.age>=s.windup+interval)
+      this.arena.emit('action',{...foot(a),actorId:a.uid,moveId:s.id,kind:s.kind,phase:'strike',
+        targetX:m.target.x,targetY:m.target.y,dir:m.dir,data:{beat:2}});
+    if(phase==='active'&&(!reap||reapBeat(m.age-s.windup,interval)!==0)){
+      const hit=this.enemyHit(a,m),p=this.arena.player;
+      if(['melee','combo','charge'].includes(s.kind)){
+        const beat=s.kind==='combo'?Math.min(s.hits??2,Math.floor((m.age-s.windup)/(s.interval??.23))+1):1;
+        const dx=(p.x-a.x)*m.dir,reach=s.kind==='charge'?61:s.range;
+        const contact=m.rush?laneRushContact(m.rush,p,before-s.windup,m.age-s.windup):
+          dx>=-28&&dx<=reach+17&&Math.abs(p.y-a.y)<=s.depth;
+        // Keep the legacy travelling body, but don't hit beyond the announced cap.
+        const cap=m.laneEnd??(s.id==='bellpilgrim-1'?m.target:undefined);
+        const visible=!cap||insideMarkedGroundLane(m.start,cap,p,s.depth);
+        // The low pounce stays grounded. Reuse the dog's actual vertical
+        // collision slab, not the taller legacy contact height of humanoids.
+        const top=s.id==='thornhound-0'?a.z+body(a).height:115;
+        if(!m.contacts.has(beat)&&contact&&visible&&p.z<top){
+          m.contacts.add(beat);m.landed=this.arena.hit(p,hit)||m.landed;
+        }
+      }
+    }
+    if(!m.active)return;
+    if(phase==='recovery'&&!m.opening){
+      m.opening=true;
+      if(!m.landed&&(s.kind==='charge'||s.kind==='melee'||s.kind==='combo')){
+        a.statuses.opening=recovery;
+        this.arena.emit('action',{...foot(a),actorId:a.uid,moveId:s.id,phase:'opening',kind:s.kind,dir:a.dir,duration:recovery});
+        if(s.id==='rootwarden-2')this.arena.emit('message',{...foot(a),actorId:a.uid,moveId:s.id,text:'赫尔冲锋落空 · 追击破绽'});
+      }
+    }
+    if(m.age>=total){this.interrupt(a,true);a.aiState='observe';pose(a,'idle');}
+  }
+  private release(a:ActorViewState,m:Attack){
+    const s=m.spec,hit=this.enemyHit(a,m),p=this.arena.player;
+    this.arena.emit('action',{...foot(a),actorId:a.uid,moveId:s.id,kind:s.kind,phase:'strike',targetX:m.target.x,targetY:m.target.y,dir:m.dir});
+    if(s.kind==='bolt'){
+      for(const shot of m.bolts??[])this.fx.shoot(shot);
+    }else if(s.kind==='beam')this.fx.beam(m.start,m.dir,s.range,s.depth*.52,hit);
+    else if(s.kind==='slam'){
+      const radius=s.radius??DEFAULT_SLAM_RADIUS;
+      this.fx.radial(m.target.x,m.target.y,radius,88,hit);
+      if(s.id==='censer-0'){
+        // The same pulse can shake a confession board but never takes an
+        // enemy's health or steals the player's kill. Test the painted ellipse.
+        const duration=.86*content.difficulties[this.config.difficulty].recovery;
+        for(const guard of this.arena.enemies){
+          if(guard.definitionId!=='bellpilgrim'||guard.dead||guard.z>88||guard.stagger>0||
+             guard.statuses.down>0||guard.statuses.stand>0||laneDistance(guard,m.target)>radius)continue;
+          this.interrupt(guard);guard.stagger=duration;guard.statuses.opening=Math.max(guard.statuses.opening||0,duration);
+          pose(guard,'hurt');
+          this.arena.emit('action',{...foot(guard),actorId:a.uid,targetId:guard.uid,moveId:s.id,phase:'shield-open',kind:'slam',duration});
+          this.arena.emit('message',{...foot(guard),actorId:guard.uid,moveId:s.id,text:'香炉震开告解板 · 趁隙追斩'});
+        }
+      }
+    }
+    else if(s.kind==='ring'){
+      let touched=false,crossed=false,won=false,previousFront=0;const radius=s.radius??s.range;
+      // The tell, the expanding ring and its damage share the committed origin.
+      // A Winter Well can pull the caster between those beats without moving the strike.
+      this.fx.zone({owner:a,kind:'ring',move:s.id,x:m.start.x,y:m.start.y,radius,depth:radius*.61,dir:m.dir,element:'physical',color:a.color,
+        delay:0,duration:.55,every:(_dt,t)=>{
+          const footDistance=laneDistance(p,m.start),front=t*radius,edge=footDistance-front;
+          if(!touched&&p.z<43&&Math.abs(edge)<ENEMY_NOVA_HALF_BAND)touched=this.arena.hit(p,hit);
+          if(s.id==='rootwarden-3'&&m.active&&!a.dead&&!p.dead&&!touched&&!won){
+            const priorDistance=laneDistance(p.previous,m.start),evading=p.invulnerable>0&&
+              (p.action?.id==='dodge'||p.action?.id==='mage_blink');
+            // Advance through the live front, not just wait for it to travel through
+            // your feet. A blink may cross between frame endpoints, just like a roll.
+            if(edge>0)crossed=false;
+            else if(priorDistance-previousFront>0&&priorDistance-footDistance>1&&(evading||p.z>=43))crossed=true;
+            if(crossed&&edge<=-ENEMY_NOVA_HALF_BAND&&a.action?.phase==='recovery'){
+              const opening=Math.min(.70,s.windup+s.active+s.recovery-m.age);
+              if(opening>.16){
+                won=true;a.statuses.opening=Math.max(a.statuses.opening||0,opening);
+                this.arena.emit('action',{...foot(a),actorId:a.uid,moveId:s.id,phase:'opening',kind:s.kind,dir:a.dir,duration:opening});
+                this.arena.emit('message',{...foot(a),actorId:a.uid,moveId:s.id,text:'迎棘入圈 · 王冠露出破绽'});
+              }
+            }
+          }
+          previousFront=front;
+        }});
+    }else if(s.kind==='summon'){
+      const type=s.summon?content.enemies[s.summon]:undefined;if(!type)return;
+      const living=this.arena.enemies.filter(v=>v.statuses.temporary&&!v.dead&&!v.statuses.anchor).length;
+      for(let i=0;i<Math.max(0,Math.min(s.count??1,2-living));i++)this.spawn({id:a.uid+'-shade-'+(++this.serial),
+        definition:type,pack:0,x:clamp(a.x+(i?1:-1)*125,45,this.arena.width-45),y:clamp(a.y+(i?39:-39),335,560)},true);
+    }
+  }
+  private ritual(a:ActorViewState,m:Attack){
+    const s=m.spec,p=this.arena.player,pattern=ritualTimeline(s.mechanic??'root',m.start,m.target,this.arena.width,m.dir,this.footsteps,a.phase);
+    let anchor:ActorViewState|undefined,echoHits=0;
+    const bellCore=s.mechanic==='bells'?pattern.find(v=>v.kind==='circle'):undefined;
+    let readBell=!!bellCore;
+    // A paid transfer consumes the knot. Only a player break before that
+    // pulse (including a hit resolved earlier on the same tick) earns the opening.
+    const expireKnot=(knot:ActorViewState)=>{if(!knot.dead){knot.statuses.expired=1;knot.dead=true;knot.hp=0;pose(knot,'dead');}};
+    const innerScale=.82;
+    const bellRead=bellCore?{x:bellCore.x,y:bellCore.y,radius:innerScale*bellCore.radius,depth:innerScale*bellCore.depth,eligible:true}:undefined;
+    const hit=this.enemyHit(a,m);
+    for(const beat of pattern){
+      const at=s.windup+beat.at;
+      if(beat.kind==='anchor'){
+        const id=a.uid+'-anchor-'+(++this.serial);
+        const def:EnemyDefinition={...this.defs.get(a.uid)!,id:'ritual_anchor',visualId:'caster',kind:'caster',name:beat.text||'誓结',
+          hp:Math.max(30,this.config.player.stats.attack*2.5),boss:false,elite:false,poise:999,xp:0,reward:0,scale:.69,moves:[]};
+        anchor=this.spawn({id,definition:def,pack:0,x:beat.x,y:beat.y},true);anchor.statuses.anchor=1;a.statuses.rootBound=1;
+      }
+      const danger=beat.kind!=='safe'&&beat.kind!=='anchor';
+      const canceled=()=>{if(anchor?.dead&&!anchor.statuses.expired&&m.active&&!a.dead){this.interrupt(a);a.stagger=1.35;a.statuses.opening=1.35;this.arena.emit('message',{actorId:a.uid,text:'誓结破裂 · 反击'});}return !m.active||a.dead;};
+      const view=this.fx.zone({owner:a,kind:'ritual-'+beat.kind,move:s.id,dir:m.dir,element:'arcane',x:beat.x,y:beat.y,radius:beat.radius,
+        width:beat.radius*2,depth:beat.depth,safe:beat.kind==='safe',endX:beat.endX,endY:beat.endY,color:beat.kind==='safe'?'#6ed8b1':'#e68080',
+        delay:at,duration:at+Math.max(.14,beat.duration),cancel:canceled,pulse:()=>{
+          if(!danger||canceled())return;
+          if(beat.kind==='line'&&s.mechanic==='chain'&&beat.damageScale===0){
+            this.interrupt(a);a.stagger=1.4;this.arena.emit('message',{actorId:a.uid,text:'炉扣断裂 · 反击'});return;
+          }
+          if(beat.damageScale<=0)return;
+          if(s.mechanic==='root'&&anchor&&!anchor.dead){a.statuses.rootBound=0;expireKnot(anchor);const amount=Math.min(a.maxHp-a.hp,Math.round(a.maxHp*.055));a.hp+=amount;
+            if(amount>0)this.arena.emit('heal',{...foot(a),actorId:a.uid,moveId:s.id,amount,text:'根脉回涌'});}
+          const safe=pattern.some(v=>v.kind==='safe'&&Math.abs(v.at-beat.at)<=v.duration+.08&&
+            (s.mechanic==='ranks'?(Math.abs(p.x-v.x)<=v.radius&&Math.abs(p.y-v.y)<=v.depth):Math.hypot((p.x-v.x)/v.radius,(p.y-v.y)/v.depth)<=1));
+          const dx=p.x-beat.x,dy=p.y-beat.y;
+          const ellipse=Math.hypot(dx/Math.max(1,beat.radius),dy/Math.max(1,beat.depth));
+          let inside=ellipse<1;
+          if(s.mechanic==='echoes'&&beat.kind==='circle'&&Math.hypot((a.x-beat.x)/beat.radius,(a.y-beat.y)/beat.depth)<1){
+            echoHits++;
+            if(echoHits>=2){this.interrupt(a);a.stagger=1.7;this.arena.emit('message',{actorId:a.uid,text:'倒影反噬 · 反击'});}
+          }
+          if(beat.kind==='ring')inside=Math.abs(ellipse-1)<=.12;
+          if(beat.kind==='line'){
+            const ex=(beat.endX??(beat.x+m.dir*beat.radius))-beat.x,ey=(beat.endY??beat.y)-beat.y;
+            const u=clamp((dx*ex+dy*ey)/(ex*ex+ey*ey||1),0,1);inside=Math.hypot(dx-ex*u,(dy-ey*u)*1.45)<=beat.depth;
+          }
+          if(bellCore){
+            // Outer notes ask the player to stand near the bell; the inner note
+            // asks them to leave. Standing safely between concentric marks still
+            // avoids damage but cannot claim a two-direction counter window.
+            const fromCore=Math.hypot((p.x-bellCore.x)/bellCore.radius,(p.y-bellCore.y)/bellCore.depth);
+            readBell=readBell&&(beat.kind==='ring'?ellipse<.88&&fromCore<=innerScale:fromCore>1);
+            if(bellRead)bellRead.eligible=readBell;
+            if(beat===pattern.at(-1)&&readBell&&!p.dead){
+              const duration=1.5*content.difficulties[this.config.difficulty].recovery;
+              a.statuses.opening=Math.max(a.statuses.opening||0,duration);
+              this.arena.emit('action',{...foot(a),actorId:a.uid,moveId:s.id,phase:'opening',kind:'ritual',dir:a.dir,duration});
+              this.arena.emit('message',{...foot(a),actorId:a.uid,moveId:s.id,text:'错拍已过 · 追击钟圣'});
+            }
+          }
+          if(inside&&!safe&&p.z<(beat.kind==='ring'?53:180))this.arena.hit(p,{...hit,amount:hit.amount*beat.damageScale,parryable:false});
+        }});
+      if(s.mechanic==='tide')view.tideCue=beat.kind==='safe'?'eye':beat===pattern[0]?'lead':'surge';
+      if(bellRead&&danger)view.bellRead=bellRead;
+    }
+    if(anchor){const knot=anchor;this.fx.zone({owner:a,kind:'anchor-life',move:s.id,dir:m.dir,element:'arcane',x:knot.x,y:knot.y,radius:0,depth:0,
+      delay:s.windup+s.active-.005,duration:s.windup+s.active+.04,
+      pulse:()=>expireKnot(knot),
+      cancel:()=>{if(!m.active||a.dead){expireKnot(knot);return true;}return false;}});}
+  }
+}

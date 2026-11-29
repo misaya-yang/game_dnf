@@ -1,0 +1,2785 @@
+{
+  "version": "2.1",
+  "id": "hero_sword",
+  "frameWidth": 512,
+  "frameHeight": 512,
+  "pivot": [
+    256,
+    448
+  ],
+  "sourceFacing": 1,
+  "bodyHeight": 324,
+  "actions": {
+    "attack_06": {
+      "file": "assets/sprites_v2/hero_sword/processed/attack_06.png",
+      "frameCount": 4,
+      "fps": 13,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            242.75,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            123,
+            222,
+            444,
+            448
+          ],
+          "hand": [
+            343.46,
+            358.77
+          ],
+          "tip": [
+            439.96,
+            445.59
+          ]
+        },
+        {
+          "phase": "startup",
+          "foot": [
+            254.49,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            133,
+            122,
+            347,
+            448
+          ],
+          "hand": [
+            226.98,
+            185.1
+          ],
+          "tip": [
+            135.37,
+            122.24
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            256.3,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            123,
+            194,
+            447,
+            449
+          ],
+          "hand": [
+            348.34,
+            293.21
+          ],
+          "tip": [
+            441.69,
+            390.1
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            247.57,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            128,
+            208,
+            424,
+            450
+          ],
+          "hand": [
+            328.32,
+            358.22
+          ],
+          "tip": [
+            419.77,
+            448.14
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "1c71b27ffc8778ef87a4a6360d72361e7d68949fd08fc9550f16e67e2115ba41",
+      "minimumTransparentMarginPx": 62,
+      "contacts": [
+        2
+      ],
+      "sources": [
+        {
+          "original": "hero_sword/raw/attack_06_slam_v21_original.png",
+          "sha256": "34ed3fd930010c2c7966765a5ffa205438f8b3c7357b978a5d88a20f6f13a36e"
+        }
+      ]
+    },
+    "heavy": {
+      "file": "assets/sprites_v2/hero_sword/processed/heavy.png",
+      "frameCount": 4,
+      "fps": 13,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            253.96,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            123,
+            118,
+            359,
+            448
+          ],
+          "hand": [
+            218.74,
+            172.38
+          ],
+          "tip": [
+            124.63,
+            118.42
+          ]
+        },
+        {
+          "phase": "startup",
+          "foot": [
+            242.88,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            128,
+            120,
+            343,
+            449
+          ],
+          "hand": [
+            249.29,
+            160.43
+          ],
+          "tip": [
+            130.29,
+            121.33
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            242.88,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            132,
+            195,
+            439,
+            449
+          ],
+          "hand": [
+            344.51,
+            309.54
+          ],
+          "tip": [
+            436.55,
+            405.13
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            234.42,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            127,
+            221,
+            421,
+            449
+          ],
+          "hand": [
+            338.68,
+            359.8
+          ],
+          "tip": [
+            416.88,
+            444.67
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "4498bd04b3ebe103c523500b40e26406aca60f75a352fced2f3e92efc5118330",
+      "minimumTransparentMarginPx": 63,
+      "contacts": [
+        2
+      ],
+      "sources": [
+        {
+          "original": "hero_sword/raw/heavy_v21_original.png",
+          "sha256": "0705e549c3a41bc931d77c64495e209120efcbf67e0db49979ab9350a60dd583"
+        }
+      ]
+    },
+    "draw": {
+      "file": "assets/sprites_v2/hero_sword/processed/draw.png",
+      "frameCount": 4,
+      "fps": 13,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            200.0,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            163,
+            197,
+            334,
+            449
+          ],
+          "hand": [
+            261.71,
+            302.94
+          ],
+          "tip": [
+            295.48,
+            295.61
+          ]
+        },
+        {
+          "phase": "startup",
+          "foot": [
+            253.98,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            157,
+            194,
+            358,
+            449
+          ],
+          "hand": [
+            253.74,
+            301.85
+          ],
+          "tip": [
+            352.7,
+            364.87
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            256.58,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            153,
+            190,
+            474,
+            449
+          ],
+          "hand": [
+            344.1,
+            255.94
+          ],
+          "tip": [
+            467.9,
+            254.12
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            184.41,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            158,
+            172,
+            403,
+            449
+          ],
+          "hand": [
+            298.85,
+            254.52
+          ],
+          "tip": [
+            401.77,
+            172.04
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "e55c211e649ed01be77589e2b2500fca223d98fe14dbe847152aadc134a334cb",
+      "minimumTransparentMarginPx": 38,
+      "contacts": [
+        2
+      ],
+      "sources": [
+        {
+          "original": "hero_sword/raw/draw_v21_original.png",
+          "sha256": "e3f52130db5e9b66305daaf566b34638cca38ad7658ec1b22b3f74e0b630fef8"
+        }
+      ]
+    },
+    "charge": {
+      "file": "assets/sprites_v2/hero_sword/processed/charge.png",
+      "frameCount": 4,
+      "fps": 13,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            257.32,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            150,
+            150,
+            361,
+            448
+          ],
+          "hand": [
+            223.06,
+            296.41
+          ],
+          "tip": [
+            358.75,
+            398.87
+          ]
+        },
+        {
+          "phase": "startup",
+          "foot": [
+            261.81,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            162,
+            133,
+            346,
+            450
+          ],
+          "hand": [
+            266.79,
+            231.09
+          ],
+          "tip": [
+            178.08,
+            133.66
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            254.42,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            139,
+            137,
+            348,
+            448
+          ],
+          "hand": [
+            244.49,
+            220.92
+          ],
+          "tip": [
+            138.98,
+            137.36
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            256.26,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            114,
+            195,
+            350,
+            449
+          ],
+          "hand": [
+            251.97,
+            229.51
+          ],
+          "tip": [
+            116.26,
+            226.64
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "4c03a1515bf70da07e8863ced84e58767864fc7997429c5facb584c3fb2b2725",
+      "minimumTransparentMarginPx": 62,
+      "sources": [
+        {
+          "original": "hero_sword/raw/charge_v21_original.png",
+          "sha256": "b357e4a0561ee7e00998baaacf2356998f63d2dbb698b02f477c3baa50fb1c34"
+        }
+      ]
+    },
+    "air_01": {
+      "file": "assets/sprites_v2/hero_sword/processed/air_01.png",
+      "frameCount": 4,
+      "fps": 13,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            232.58,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            163,
+            170,
+            377,
+            449
+          ],
+          "hand": [
+            223.34,
+            285.74
+          ],
+          "tip": [
+            374.72,
+            331.32
+          ]
+        },
+        {
+          "phase": "startup",
+          "foot": [
+            224.77,
+            442.62
+          ],
+          "bakedElevationPx": 5.38,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            167,
+            121,
+            374,
+            444
+          ],
+          "hand": [
+            308.03,
+            226.6
+          ],
+          "tip": [
+            371.78,
+            121.15
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            214.81,
+            404.38
+          ],
+          "bakedElevationPx": 43.62,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            157,
+            165,
+            463,
+            405
+          ],
+          "hand": [
+            357.06,
+            198.22
+          ],
+          "tip": [
+            459.04,
+            167.04
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            236.88,
+            394.15
+          ],
+          "bakedElevationPx": 53.85,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            179,
+            125,
+            344,
+            395
+          ],
+          "hand": [
+            326.24,
+            193.16
+          ],
+          "tip": [
+            228.95,
+            125.46
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "ddde292004f79f4a111e33e6b0e7481b3921b6fcd4b7c6ceba5d9a35a6fe4a13",
+      "minimumTransparentMarginPx": 49,
+      "contacts": [
+        2
+      ],
+      "sources": [
+        {
+          "original": "hero_sword/raw/air_01_v21_original.png",
+          "sha256": "b0dfd06c81fd5bd638881b8c292d3d755af0e27f9efa0f6a14fcf70b970ed468"
+        }
+      ]
+    },
+    "air_02": {
+      "file": "assets/sprites_v2/hero_sword/processed/air_02.png",
+      "frameCount": 4,
+      "fps": 13,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            261.92,
+            439.38
+          ],
+          "bakedElevationPx": 8.62,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            170,
+            180,
+            406,
+            440
+          ],
+          "hand": [
+            326.15,
+            251.33
+          ],
+          "tip": [
+            404.35,
+            179.85
+          ]
+        },
+        {
+          "phase": "startup",
+          "foot": [
+            219.12,
+            422.69
+          ],
+          "bakedElevationPx": 25.31,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            143,
+            187,
+            326,
+            425
+          ],
+          "hand": [
+            252.66,
+            202.52
+          ],
+          "tip": [
+            157.52,
+            205.27
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            139.42,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            134,
+            203,
+            474,
+            449
+          ],
+          "hand": [
+            363.4,
+            315.43
+          ],
+          "tip": [
+            470.04,
+            401.15
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            250.62,
+            421.08
+          ],
+          "bakedElevationPx": 26.92,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            140,
+            180,
+            325,
+            422
+          ],
+          "hand": [
+            260.15,
+            248.1
+          ],
+          "tip": [
+            141.04,
+            228.31
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "b0eedc42fa6f4ee892895889ca68f2b152689ad6c3e3797574917d51cb6f1c2e",
+      "minimumTransparentMarginPx": 38,
+      "contacts": [
+        2
+      ],
+      "sources": [
+        {
+          "original": "hero_sword/raw/air_02_v21_original.png",
+          "sha256": "f4326e27fec0e60f1e00ab7394bc8aa5f74b471a4f96d9722775ac9fe8554b50"
+        }
+      ]
+    },
+    "plunge": {
+      "file": "assets/sprites_v2/hero_sword/processed/plunge.png",
+      "frameCount": 4,
+      "fps": 13,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            232.48,
+            358.4
+          ],
+          "bakedElevationPx": 89.6,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            134,
+            120,
+            313,
+            359
+          ],
+          "hand": [
+            240.1,
+            158.07
+          ],
+          "tip": [
+            138.38,
+            121.8
+          ]
+        },
+        {
+          "phase": "startup",
+          "foot": [
+            360.16,
+            400.96
+          ],
+          "bakedElevationPx": 47.04,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            168,
+            138,
+            364,
+            404
+          ],
+          "hand": [
+            341.82,
+            282.99
+          ],
+          "tip": [
+            360.56,
+            402.76
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            255.44,
+            441.84
+          ],
+          "bakedElevationPx": 6.16,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            134,
+            197,
+            436,
+            442
+          ],
+          "hand": [
+            357.3,
+            334.03
+          ],
+          "tip": [
+            433.24,
+            428.96
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            264.4,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            142,
+            269,
+            445,
+            449
+          ],
+          "hand": [
+            353.38,
+            389.98
+          ],
+          "tip": [
+            441.08,
+            448.0
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "dcf6ca5152ff5e2c7e0c6c5569f0c1f85f5534edb5e8e36252bde53ce628f8e7",
+      "minimumTransparentMarginPx": 63,
+      "contacts": [
+        2
+      ],
+      "sources": [
+        {
+          "original": "hero_sword/raw/plunge_v21_original.png",
+          "sha256": "97659804f554cdfa2615f9b7aa3d8904ba9ee6380a7b4181de00e5f2cde08eb5"
+        }
+      ]
+    },
+    "down": {
+      "file": "assets/sprites_v2/hero_sword/processed/down.png",
+      "frameCount": 4,
+      "fps": 13,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            262.39,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            125,
+            219,
+            395,
+            449
+          ],
+          "hand": [
+            274.97,
+            336.93
+          ],
+          "tip": [
+            391.41,
+            376.71
+          ]
+        },
+        {
+          "phase": "startup",
+          "foot": [
+            326.91,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            112,
+            270,
+            418,
+            450
+          ],
+          "hand": [
+            303.25,
+            341.25
+          ],
+          "tip": [
+            412.41,
+            375.88
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            289.17,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            109,
+            308,
+            417,
+            449
+          ],
+          "hand": [
+            271.43,
+            430.51
+          ],
+          "tip": [
+            411.15,
+            437.51
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            343.35,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            117,
+            328,
+            458,
+            448
+          ],
+          "hand": [
+            323.78,
+            432.61
+          ],
+          "tip": [
+            451.37,
+            434.53
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "546f19c888f672ba1258b12a6d9ba09ec2e526de131a8e8a52f8b89ecc77eed6",
+      "minimumTransparentMarginPx": 54,
+      "sources": [
+        {
+          "original": "hero_sword/raw/down_v21_original.png",
+          "sha256": "48fde9a804a6b8df0804b73a3b842ed64d0cf83768c1bc0abb1a89be3b583a5a"
+        }
+      ]
+    },
+    "getup": {
+      "file": "assets/sprites_v2/hero_sword/processed/getup.png",
+      "frameCount": 4,
+      "fps": 13,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            317.86,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            118,
+            315,
+            423,
+            449
+          ],
+          "hand": [
+            300.22,
+            432.9
+          ],
+          "tip": [
+            419.33,
+            436.37
+          ]
+        },
+        {
+          "phase": "startup",
+          "foot": [
+            258.35,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            162,
+            249,
+            394,
+            449
+          ],
+          "hand": [
+            242.97,
+            383.98
+          ],
+          "tip": [
+            391.46,
+            437.56
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            257.04,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            167,
+            193,
+            394,
+            448
+          ],
+          "hand": [
+            253.2,
+            328.08
+          ],
+          "tip": [
+            390.59,
+            403.58
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            256.26,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            146,
+            123,
+            354,
+            448
+          ],
+          "hand": [
+            222.36,
+            279.01
+          ],
+          "tip": [
+            352.31,
+            390.06
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "757791eb1af9c6326d0c3f95d3d6c45edb16850e47ca8d2fc3d4a6e1df85b7d0",
+      "minimumTransparentMarginPx": 63,
+      "sources": [
+        {
+          "original": "hero_sword/raw/getup_tall_v21_original.png",
+          "sha256": "3e1ec5dcf911fe1eeeaf406c3e88969a2e2888b7339751348a2f482ec9d313e6"
+        }
+      ]
+    },
+    "skill_wave": {
+      "file": "assets/sprites_v2/hero_sword/processed/skill_wave.png",
+      "frameCount": 4,
+      "fps": 13,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            264.7,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            167,
+            162,
+            414,
+            448
+          ],
+          "hand": [
+            288.59,
+            274.4
+          ],
+          "tip": [
+            411.73,
+            276.07
+          ]
+        },
+        {
+          "phase": "startup",
+          "foot": [
+            245.94,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            120,
+            186,
+            336,
+            449
+          ],
+          "hand": [
+            204.54,
+            290.7
+          ],
+          "tip": [
+            120.35,
+            363.73
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            254.64,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            131,
+            193,
+            462,
+            448
+          ],
+          "hand": [
+            352.49,
+            258.63
+          ],
+          "tip": [
+            460.7,
+            231.61
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            260.35,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            148,
+            145,
+            409,
+            449
+          ],
+          "hand": [
+            307.73,
+            189.98
+          ],
+          "tip": [
+            405.24,
+            145.71
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "65df90acc11e83885b6be468971d5b5bf39acbd8e70da166f0af8813cd40e93c",
+      "minimumTransparentMarginPx": 50,
+      "contacts": [
+        2
+      ],
+      "sources": [
+        {
+          "original": "hero_sword/raw/skill_wave_v21_original.png",
+          "sha256": "a6b3b4985e46072033917b59dc02851317f8c97e58d9f810fc588f9db950bed7"
+        }
+      ]
+    },
+    "skill_blades": {
+      "file": "assets/sprites_v2/hero_sword/processed/skill_blades.png",
+      "frameCount": 4,
+      "fps": 13,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            258.8,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            164,
+            117,
+            327,
+            450
+          ],
+          "hand": [
+            231.99,
+            239.0
+          ],
+          "tip": [
+            243.02,
+            117.6
+          ],
+          "emit": [
+            290.17,
+            246.75
+          ]
+        },
+        {
+          "phase": "startup",
+          "foot": [
+            265.16,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            165,
+            151,
+            358,
+            450
+          ],
+          "hand": [
+            281.59,
+            255.67
+          ],
+          "tip": [
+            326.78,
+            151.71
+          ],
+          "emit": [
+            292.02,
+            267.8
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            255.75,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            146,
+            130,
+            386,
+            449
+          ],
+          "hand": [
+            190.81,
+            206.11
+          ],
+          "tip": [
+            297.49,
+            129.82
+          ],
+          "emit": [
+            380.0,
+            230.3
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            256.76,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            158,
+            133,
+            348,
+            449
+          ],
+          "hand": [
+            200.4,
+            207.37
+          ],
+          "tip": [
+            301.56,
+            134.4
+          ],
+          "emit": [
+            290.74,
+            256.96
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "73e4d9f43596128896a0154aaecedaf6c33c26cd388bebaa093d57c4d6328d0c",
+      "minimumTransparentMarginPx": 62,
+      "contacts": [
+        2
+      ],
+      "sources": [
+        {
+          "original": "hero_sword/raw/skill_blades_v21_original.png",
+          "sha256": "2f5a0a9d3093c38f571e8ddaa8b6d852dddbe4d5773559a0f6ad468ca8e9cd04"
+        }
+      ]
+    },
+    "skill_awaken": {
+      "file": "assets/sprites_v2/hero_sword/processed/skill_awaken.png",
+      "frameCount": 4,
+      "fps": 13,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            262.1,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            135,
+            126,
+            353,
+            449
+          ],
+          "hand": [
+            215.66,
+            289.19
+          ],
+          "tip": [
+            351.85,
+            409.23
+          ],
+          "emit": [
+            286.93,
+            274.18
+          ]
+        },
+        {
+          "phase": "startup",
+          "foot": [
+            264.97,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            140,
+            21,
+            340,
+            449
+          ],
+          "hand": [
+            277.76,
+            170.71
+          ],
+          "tip": [
+            279.33,
+            20.82
+          ],
+          "emit": [
+            302.8,
+            185.7
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            261.03,
+            486.59
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            38.59
+          ],
+          "inkBounds": [
+            121,
+            7,
+            367,
+            487
+          ],
+          "hand": [
+            277.64,
+            147.23
+          ],
+          "tip": [
+            274.85,
+            7.0
+          ],
+          "emit": [
+            355.76,
+            220.15
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            256.36,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            115,
+            157,
+            504,
+            449
+          ],
+          "hand": [
+            348.85,
+            260.76
+          ],
+          "tip": [
+            498.92,
+            318.03
+          ],
+          "emit": [
+            384.15,
+            197.44
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "d38a4095c64209945c3f6ccb23e267b729226a1834205376db93c694e4014941",
+      "minimumTransparentMarginPx": 7,
+      "contacts": [
+        2
+      ],
+      "sources": [
+        {
+          "original": "hero_sword/raw/skill_awaken_v21_original.png",
+          "sha256": "bd0bc376f9f275fcc6ff75500b7f6aedb1a568d08e1ca50ac5b6da524d3011e8"
+        }
+      ]
+    },
+    "turn": {
+      "file": "assets/sprites_v2/hero_sword/processed/turn.png",
+      "frameCount": 4,
+      "fps": 13,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            252.66,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            156,
+            191,
+            364,
+            448
+          ],
+          "hand": [
+            233.91,
+            317.31
+          ],
+          "tip": [
+            359.01,
+            404.84
+          ]
+        },
+        {
+          "phase": "startup",
+          "foot": [
+            258.83,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            171,
+            190,
+            372,
+            449
+          ],
+          "hand": [
+            251.13,
+            308.25
+          ],
+          "tip": [
+            368.33,
+            370.09
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            256.26,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            133,
+            199,
+            392,
+            449
+          ],
+          "hand": [
+            316.86,
+            322.2
+          ],
+          "tip": [
+            388.95,
+            392.7
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            250.35,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            141,
+            203,
+            406,
+            448
+          ],
+          "hand": [
+            320.24,
+            332.72
+          ],
+          "tip": [
+            402.76,
+            415.06
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "c998d6386569ac381958caf1215d566afebc9ba46b88336a1a28e0daa09ca1dc",
+      "minimumTransparentMarginPx": 63,
+      "sources": [
+        {
+          "original": "hero_sword/raw/turn_v21_original.png",
+          "sha256": "4adda843828403faa91857e49bf483c25293e74563181e4b43bc6ff054232532"
+        }
+      ]
+    },
+    "drink": {
+      "file": "assets/sprites_v2/hero_sword/processed/drink.png",
+      "frameCount": 4,
+      "fps": 13,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            259.5,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            162,
+            144,
+            357,
+            450
+          ],
+          "hand": [
+            222.52,
+            295.11
+          ],
+          "tip": [
+            355.48,
+            389.33
+          ]
+        },
+        {
+          "phase": "startup",
+          "foot": [
+            259.75,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            162,
+            144,
+            358,
+            449
+          ],
+          "hand": [
+            223.02,
+            295.11
+          ],
+          "tip": [
+            355.98,
+            389.33
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            262.75,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            165,
+            143,
+            357,
+            449
+          ],
+          "hand": [
+            221.99,
+            294.86
+          ],
+          "tip": [
+            353.2,
+            389.24
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            259.5,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            162,
+            144,
+            358,
+            449
+          ],
+          "hand": [
+            225.2,
+            295.11
+          ],
+          "tip": [
+            356.75,
+            389.5
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "802da218b8abdfef12ead4e28594638f2a912cfc258e89e4c9af546c82f5d0b2",
+      "minimumTransparentMarginPx": 62,
+      "sources": [
+        {
+          "original": "hero_sword/raw/drink_v21_original.png",
+          "sha256": "66353d6e33fa5fc40731782b7abbcb098e3d0b711b882f3dd3dbc36e9dc2eea5"
+        }
+      ]
+    },
+    "skill_return": {
+      "file": "assets/sprites_v2/hero_sword/processed/skill_return.png",
+      "frameCount": 4,
+      "fps": 13,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            256.51,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            162,
+            208,
+            412,
+            449
+          ],
+          "hand": [
+            311.1,
+            332.78
+          ],
+          "tip": [
+            407.3,
+            417.69
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            170.97,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            143,
+            209,
+            469,
+            448
+          ],
+          "hand": [
+            351.07,
+            289.96
+          ],
+          "tip": [
+            461.76,
+            300.55
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            256.26,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            143,
+            201,
+            370,
+            449
+          ],
+          "hand": [
+            293.35,
+            247.64
+          ],
+          "tip": [
+            169.29,
+            295.33
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            256.26,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            163,
+            161,
+            365,
+            448
+          ],
+          "hand": [
+            247.78,
+            200.32
+          ],
+          "tip": [
+            362.99,
+            161.83
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "b1008a1955b62a02a623b6b7f4bff9146e89e675296f457a75db18494d6886a2",
+      "minimumTransparentMarginPx": 43,
+      "contacts": [
+        1,
+        2
+      ],
+      "sources": [
+        {
+          "original": "hero_sword/raw/skill_return_v21_original.png",
+          "sha256": "beaf260b715dcbf3c4ff060cb8638eadaeb49fd257758a2f9893052cbfdc1d32"
+        }
+      ]
+    },
+    "skill_rush": {
+      "file": "assets/sprites_v2/hero_sword/processed/skill_rush.png",
+      "frameCount": 6,
+      "fps": 16,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            219.34,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            106,
+            289,
+            357,
+            449
+          ],
+          "hand": [
+            231.46,
+            342.26
+          ],
+          "tip": [
+            107.34,
+            370.64
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            342.02,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            155,
+            277,
+            466,
+            477
+          ],
+          "hand": [
+            350.78,
+            321.73
+          ],
+          "tip": [
+            459.99,
+            319.97
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            263.79,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            150,
+            254,
+            439,
+            449
+          ],
+          "hand": [
+            350.16,
+            358.16
+          ],
+          "tip": [
+            435.44,
+            414.06
+          ]
+        },
+        {
+          "phase": "startup",
+          "foot": [
+            269.86,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            132,
+            228,
+            328,
+            449
+          ],
+          "hand": [
+            254.22,
+            270.6
+          ],
+          "tip": [
+            154.71,
+            229.33
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            338.31,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            -1.69,
+            0
+          ],
+          "inkBounds": [
+            109,
+            232,
+            504,
+            451
+          ],
+          "hand": [
+            369.58,
+            276.32
+          ],
+          "tip": [
+            499.38,
+            273.65
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            264.95,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            160,
+            187,
+            354,
+            449
+          ],
+          "hand": [
+            229.93,
+            320.1
+          ],
+          "tip": [
+            351.55,
+            403.55
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "26498a1c743782f5d882173e6b450ad3c2a243c7fb6380f592b52ed893a4d0fd",
+      "minimumTransparentMarginPx": 8,
+      "contacts": [
+        1,
+        2,
+        4
+      ],
+      "sources": [
+        {
+          "original": "hero_sword/raw/skill_rush_v21_original.png",
+          "sha256": "e9dc38f70a26d6da07cb2e8097358b2ad81770279ff9b63493b6a59169a3d173"
+        },
+        {
+          "original": "hero_sword/raw/skill_rush_follow_v21_original.png",
+          "sha256": "364f09df4ad393ebe8dca5826f7f24797672d0e2044dc0cc1caa459cec43cf60"
+        }
+      ]
+    },
+    "skill_field": {
+      "file": "assets/sprites_v2/hero_sword/processed/skill_field.png",
+      "frameCount": 4,
+      "fps": 13,
+      "loop": false,
+      "frames": [
+        {
+          "phase": "startup",
+          "foot": [
+            255.76,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            167,
+            129,
+            306,
+            450
+          ],
+          "hand": [
+            283.5,
+            257.95
+          ],
+          "tip": [
+            281.83,
+            129.38
+          ],
+          "emit": [
+            274.14,
+            248.63
+          ]
+        },
+        {
+          "phase": "startup",
+          "foot": [
+            266.62,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            167,
+            185,
+            344,
+            449
+          ],
+          "hand": [
+            307.33,
+            272.92
+          ],
+          "tip": [
+            307.33,
+            417.28
+          ],
+          "emit": [
+            307.33,
+            417.28
+          ]
+        },
+        {
+          "phase": "active",
+          "foot": [
+            263.24,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            163,
+            230,
+            377,
+            450
+          ],
+          "hand": [
+            303.95,
+            301.58
+          ],
+          "tip": [
+            303.95,
+            445.45
+          ],
+          "emit": [
+            368.82,
+            348.69
+          ]
+        },
+        {
+          "phase": "recovery",
+          "foot": [
+            256.0,
+            448.0
+          ],
+          "bakedElevationPx": 0.0,
+          "motionOffset": [
+            0,
+            0
+          ],
+          "inkBounds": [
+            166,
+            188,
+            377,
+            449
+          ],
+          "hand": [
+            300.84,
+            296.11
+          ],
+          "tip": [
+            302.37,
+            444.96
+          ],
+          "emit": [
+            367.8,
+            241.44
+          ]
+        }
+      ],
+      "sourceFacing": 1,
+      "sha256": "7c98b46aeabad31ed492762d6a5140e3dd7af0de75558c84021125ff6172bd89",
+      "minimumTransparentMarginPx": 62,
+      "contacts": [
+        2
+      ],
+      "sources": [
+        {
+          "original": "hero_sword/raw/skill_field_v21_original.png",
+          "sha256": "c91af43aa5715d28cd4a7296bf31ecc6ccb221eb695867edf4d134d8155b2b8e"
+        }
+      ]
+    },
+    "heel_kick_v22": {
+      "frameCount": 4,
+      "fps": 12,
+      "loop": false,
+      "keyFrames": [
+        1
+      ],
+      "frames": [
+        {
+          "hip": [
+            270,
+            245
+          ],
+          "knee": [
+            341,
+            242
+          ],
+          "bootTip": [
+            311,
+            357
+          ],
+          "heelContact": [
+            297,
+            335
+          ],
+          "foot": [
+            254,
+            446
+          ],
+          "hand": [
+            194,
+            288
+          ],
+          "tip": [
+            106,
+            397
+          ],
+          "emit": [
+            106,
+            397
+          ],
+          "phase": "startup",
+          "motionOffset": [
+            0,
+            0
+          ],
+          "bakedElevationPx": 0,
+          "contactStart": [
+            341,
+            242
+          ],
+          "contactEnd": [
+            297,
+            335
+          ]
+        },
+        {
+          "hip": [
+            283,
+            255
+          ],
+          "knee": [
+            375,
+            242
+          ],
+          "bootTip": [
+            466,
+            220
+          ],
+          "heelContact": [
+            462,
+            243
+          ],
+          "foot": [
+            254,
+            445
+          ],
+          "hand": [
+            170,
+            291
+          ],
+          "tip": [
+            94,
+            397
+          ],
+          "emit": [
+            94,
+            397
+          ],
+          "phase": "active",
+          "motionOffset": [
+            0,
+            0
+          ],
+          "bakedElevationPx": 0,
+          "contactStart": [
+            375,
+            242
+          ],
+          "contactEnd": [
+            462,
+            243
+          ]
+        },
+        {
+          "hip": [
+            281,
+            250
+          ],
+          "knee": [
+            362,
+            269
+          ],
+          "bootTip": [
+            318,
+            368
+          ],
+          "heelContact": [
+            309,
+            348
+          ],
+          "foot": [
+            253,
+            446
+          ],
+          "hand": [
+            195,
+            287
+          ],
+          "tip": [
+            110,
+            399
+          ],
+          "emit": [
+            110,
+            399
+          ],
+          "phase": "recovery",
+          "motionOffset": [
+            0,
+            0
+          ],
+          "bakedElevationPx": 0,
+          "contactStart": [
+            362,
+            269
+          ],
+          "contactEnd": [
+            309,
+            348
+          ]
+        },
+        {
+          "hip": [
+            273,
+            260
+          ],
+          "knee": [
+            334,
+            326
+          ],
+          "bootTip": [
+            382,
+            440
+          ],
+          "heelContact": [
+            347,
+            445
+          ],
+          "foot": [
+            183,
+            446
+          ],
+          "hand": [
+            349,
+            280
+          ],
+          "tip": [
+            466,
+            362
+          ],
+          "emit": [
+            466,
+            362
+          ],
+          "phase": "recovery",
+          "motionOffset": [
+            0,
+            0
+          ],
+          "bakedElevationPx": 0,
+          "contactStart": [
+            334,
+            326
+          ],
+          "contactEnd": [
+            347,
+            445
+          ]
+        }
+      ],
+      "file": "assets/sprites_v2/hero_sword/processed/heel_kick_v22.png"
+    },
+    "step_thrust_03_v22": {
+      "file": "assets/sprites_v2/hero_sword/processed/step_thrust_03_v22.png",
+      "frameCount": 4,
+      "fps": 13,
+      "loop": false,
+      "keyFrames": [
+        2
+      ],
+      "frames": [
+        {
+          "hip": [
+            295,
+            325
+          ],
+          "head": [
+            318,
+            247
+          ],
+          "shoulder": [
+            293,
+            272
+          ],
+          "tip": [
+            361,
+            411
+          ],
+          "rearToe": [
+            249,
+            445
+          ],
+          "leadHeel": [
+            333,
+            433
+          ],
+          "leadToe": [
+            361,
+            442
+          ],
+          "hand": [
+            262,
+            347
+          ],
+          "offHand": [
+            352,
+            311
+          ],
+          "emit": [
+            361,
+            411
+          ],
+          "foot": [
+            249,
+            445
+          ],
+          "phase": "startup",
+          "motionOffset": [
+            0,
+            0
+          ],
+          "bakedElevationPx": 0
+        },
+        {
+          "hip": [
+            299,
+            328
+          ],
+          "head": [
+            324,
+            246
+          ],
+          "shoulder": [
+            274,
+            273
+          ],
+          "tip": [
+            412,
+            315
+          ],
+          "rearToe": [
+            230,
+            444
+          ],
+          "leadHeel": [
+            343,
+            444
+          ],
+          "leadToe": [
+            382,
+            444
+          ],
+          "hand": [
+            292,
+            315
+          ],
+          "offHand": [
+            354,
+            296
+          ],
+          "emit": [
+            412,
+            315
+          ],
+          "foot": [
+            230,
+            444
+          ],
+          "phase": "startup",
+          "motionOffset": [
+            0,
+            0
+          ],
+          "bakedElevationPx": 0
+        },
+        {
+          "hip": [
+            285,
+            334
+          ],
+          "head": [
+            326,
+            255
+          ],
+          "shoulder": [
+            309,
+            285
+          ],
+          "tip": [
+            476,
+            295
+          ],
+          "rearToe": [
+            165,
+            445
+          ],
+          "leadHeel": [
+            330,
+            445
+          ],
+          "leadToe": [
+            371,
+            445
+          ],
+          "hand": [
+            381,
+            297
+          ],
+          "offHand": [
+            214,
+            308
+          ],
+          "emit": [
+            476,
+            295
+          ],
+          "foot": [
+            330,
+            445
+          ],
+          "phase": "active",
+          "motionOffset": [
+            0,
+            0
+          ],
+          "bakedElevationPx": 0
+        },
+        {
+          "hip": [
+            300,
+            312
+          ],
+          "head": [
+            302,
+            228
+          ],
+          "shoulder": [
+            279,
+            254
+          ],
+          "tip": [
+            388,
+            405
+          ],
+          "rearToe": [
+            276,
+            444
+          ],
+          "leadHeel": [
+            320,
+            444
+          ],
+          "leadToe": [
+            357,
+            443
+          ],
+          "hand": [
+            279,
+            332
+          ],
+          "offHand": [
+            344,
+            309
+          ],
+          "emit": [
+            388,
+            405
+          ],
+          "foot": [
+            320,
+            444
+          ],
+          "phase": "recovery",
+          "motionOffset": [
+            0,
+            0
+          ],
+          "bakedElevationPx": 0
+        }
+      ]
+    },
+    "stance_draw_pre_v22": {
+      "file": "assets/sprites_v2/hero_sword/processed/stance_draw_pre_v22.png",
+      "frameCount": 2,
+      "fps": 24,
+      "loop": false,
+      "frames": [
+        {
+          "hip": [
+            276,
+            314
+          ],
+          "head": [
+            293,
+            217
+          ],
+          "hand": [
+            274,
+            263
+          ],
+          "tip": [
+            187,
+            140
+          ],
+          "offHand": [
+            293,
+            275
+          ],
+          "foot": [
+            225,
+            445
+          ],
+          "lead": [
+            327,
+            442
+          ],
+          "phase": "startup",
+          "motionOffset": [
+            0,
+            0
+          ],
+          "bakedElevationPx": 0,
+          "emit": [
+            187,
+            140
+          ]
+        },
+        {
+          "hip": [
+            293,
+            312
+          ],
+          "head": [
+            317,
+            217
+          ],
+          "hand": [
+            267,
+            273
+          ],
+          "tip": [
+            107,
+            272
+          ],
+          "offHand": [
+            333,
+            287
+          ],
+          "foot": [
+            216,
+            444
+          ],
+          "lead": [
+            338,
+            441
+          ],
+          "phase": "startup",
+          "motionOffset": [
+            0,
+            0
+          ],
+          "bakedElevationPx": 0,
+          "emit": [
+            107,
+            272
+          ]
+        }
+      ]
+    },
+    "sky_break_coil_v22": {
+      "file": "assets/sprites_v2/hero_sword/processed/sky_break_coil_v22.png",
+      "frameCount": 1,
+      "fps": 60,
+      "loop": false,
+      "frames": [
+        {
+          "hip": [
+            256,
+            356
+          ],
+          "head": [
+            309,
+            281
+          ],
+          "shoulder": [
+            265,
+            318
+          ],
+          "hand": [
+            180,
+            389
+          ],
+          "tip": [
+            39,
+            413
+          ],
+          "foot": [
+            316,
+            444
+          ],
+          "frontToe": [
+            357,
+            444
+          ],
+          "rearFoot": [
+            200,
+            445
+          ],
+          "frontKnee": [
+            330,
+            353
+          ],
+          "offHand": [
+            366,
+            338
+          ],
+          "phase": "startup",
+          "motionOffset": [
+            0,
+            0
+          ],
+          "bakedElevationPx": 0,
+          "emit": [
+            39,
+            413
+          ]
+        }
+      ],
+      "poseOnly": true
+    }
+  }
+}
