@@ -15,7 +15,7 @@ const fullCut=[{start:0,end:1}];
 const dashCuts=[{start:.005/.245-.00001,end:.24},{start:.095/.245-.00001,end:.65},{start:.20/.245-.00001,end:1}];
 interface FrostState {layers:Map<number,number>;skillMark:number}
 interface Command {kind:Intent;x:number;y:number;slot:number|null;left:number;padEpoch?:number;released?:boolean;pressed?:boolean;freeDropRead?:boolean;beforeStanceRelease?:Action;afterMirrorCatch?:Action;thrustStep?:boolean}
-const temporaryTimers=['opening','cleanStep','burn','down','stand','guard','guardCatch','riposte','dodgeDraw','launchGuard','wardTime','staminaDelay','manaDelay','chase','turn','land','armor','breakGuard','guardRecoil','heavyRecoil','parryImprint','frontalBreak'];
+const temporaryTimers=['opening','cleanStep','burn','down','stand','guard','guardCatch','riposte','dodgeDraw','launchGuard','wardTime','staminaDelay','manaDelay','chase','turn','land','armor','breakGuard','guardRecoil','heavyRecoil','parryImprint','frontalBreak','skyLift'];
 function makeArt(id:string,name:string,effect:string,element:string,details:Partial<SkillDefinition>):SkillDefinition{
   return {id,name,effect,element,classId:'mage',kind:'active',description:'',branch:'基础',level:1,cost:0,maxRank:1,...details};
 }
@@ -690,6 +690,7 @@ export class CombatSystem implements CombatPort,Arena {
               p.statuses.chase=.47;
               if(a.spell?.effect==='launch'&&p.z<1){
                 p.z=1;p.vz=448;this.aerial=0;
+                if(m.id==='sky_break')p.statuses.skyLift=.45;
                 this.emit('action',{...foot(p),actorId:p.uid,targetId:e.uid,moveId:m.id,phase:'chase',dir:a.direction});
               }
             }

@@ -17,11 +17,14 @@ const tideEye=(e:CombatEvent)=>e.type==='zone'&&e.kind==='ritual-safe'&&tidalRit
 const tideBeat=(e:CombatEvent)=>e.time+':'+e.actorId;
 const committedSwallow=(e:CombatEvent)=>e.type==='projectile'&&e.actorId==='player'
   &&e.moveId==='swallow_blades'&&e.kind==='blades'&&e.data?.committedReturn===true;
+const skyTakeoff=(e:CombatEvent)=>e.type==='action'&&e.actorId==='player'&&e.moveId==='sky_break'
+  &&e.phase==='chase'&&!!e.targetId&&(e.z??0)>0;
 export class Soundscape{
   private ctx:AudioContext|undefined;private bus:GainNode|undefined;private noise:AudioBuffer|undefined;
   private region='sanctuary';private boss=false;private step=0;private remaining=.2;private muted=false;private paused=false;
   private last=new Map<string,number>();
   private voices=new Set<AudioScheduledSourceNode>();
+  private skyAirborne=false;
   constructor(private readonly scene:Phaser.Scene){}
   setRegion(id:string,boss=false):void{if(this.region!==id){this.region=id;this.step=0;this.remaining=.15;}this.boss=boss;}
   private ready():boolean{
@@ -55,11 +58,12 @@ export class Soundscape{
   configure(settings:VisualSettings):void{
     if(this.muted===settings.muted)return;
     this.muted=settings.muted;
+    if(this.muted)this.skyAirborne=false;
     this.fade();
   }
   private fade():void{if(this.ctx&&this.bus)this.bus.gain.setTargetAtTime(this.muted||this.paused?0:.34,this.ctx.currentTime,.025);}
   consume(events:readonly CombatEvent[],settings:VisualSettings):void{
-    this.configure(settings);if(this.muted||!this.ready())return;
+    this.configure(settings);if(this.muted||!this.ready()){this.skyAirborne=false;return;}
     // One mixed-contact sound per player/element is intentional, but the
     // order of enemy simulation must not hide a genuine guard break.
     const sameHit=(e:CombatEvent)=>e.time+':'+(e.phase||'')+':'+(e.element||'');
@@ -116,7 +120,10 @@ export class Soundscape{
         // two-note L confirmation (which promises a separate riposte).
         this.rustle(1650,550,.086,.15);this.note(510,295,.102,.068,'triangle');
       }
-      else if(e.type==='kill'||e.type==='player-death'){this.note(e.type==='kill'?130:212,31,e.type==='kill'?.20:.7,.08);}
+      else if(e.type==='kill'||e.type==='player-death'){
+        if(e.type==='player-death')this.skyAirborne=false;
+        this.note(e.type==='kill'?130:212,31,e.type==='kill'?.20:.7,.08);
+      }
       else if(e.type==='action'&&e.phase==='intercept'&&e.kind==='bolt-cover'){
         // The arrow has actually hit a cleaver: short wooden snap followed by steel.
         this.rustle(2870,1160,.078,.125);this.note(752,502,.10,.062,'triangle');
@@ -127,6 +134,20 @@ export class Soundscape{
       else if(e.type==='action'&&e.phase==='intercept'&&e.kind==='bow-cut'){
         // An interrupted bow makes a dry, local string crack, not another thunder burst.
         this.rustle(3150,850,.066,.105);this.note(530,158,.08,.046,'triangle');
+      }
+      else if(skyTakeoff(e)){
+        // This is the player's boot driving off the floor and a longer lift
+        // through air, not an extra hit. The enemy's contact is mixed above.
+        this.skyAirborne=true;
+        this.rustle(565,140,.064,.17);this.rustle(1320,4550,.17,.124,1.25);
+      }
+      else if(e.type==='action'&&e.actorId==='player'&&e.moveId==='sky_break'&&e.kind==='launch'&&e.phase==='strike'){
+        // When lift and swing share a step, that larger gesture already
+        // contains the air. A swing without player lift is only a dry cut.
+        if(!events.some(v=>v.time===e.time&&skyTakeoff(v)))this.rustle(2060,4410,.080,.102,1.25);
+      }
+      else if(e.type==='action'&&e.actorId==='player'&&e.moveId==='jump'&&(e.phase==='start'||e.phase==='chase')){
+        this.skyAirborne=false;
       }
       else if(e.type==='action'&&e.actorId==='player'&&e.phase==='evade'&&(e.moveId==='dodge'||e.moveId==='mage_blink')){
         this.rustle(1270,2460,.073,.068);
@@ -245,7 +266,11 @@ export class Soundscape{
         // Short cloth/metal preparation is distinct from the actual contact.
         this.rustle(650,900,.08,.045);
       }else if(e.type==='action'&&e.phase==='formation'){[147,220,330].forEach((f,i)=>this.note(f,f*1.48,.36,.055,'sine',i*.04));}
-      else if(e.type==='land')this.rustle(670,170,.10,.12);
+      else if(e.type==='land'){
+        if(e.actorId==='player'&&this.skyAirborne){
+          this.skyAirborne=false;this.rustle(825,215,.093,.118);
+        }else this.rustle(670,170,.10,.12);
+      }
     }
   }
   update(dt:number,paused=false):void{
@@ -261,6 +286,6 @@ export class Soundscape{
   get activeVoices():number{return this.voices.size;}
   destroy():void{
     for(const voice of this.voices){try{voice.stop();}catch{/* It may have ended in the same audio quantum. */}voice.disconnect();}
-    this.voices.clear();this.bus?.disconnect();this.bus=undefined;this.noise=undefined;this.ctx=undefined;this.last.clear();
+    this.voices.clear();this.bus?.disconnect();this.bus=undefined;this.noise=undefined;this.ctx=undefined;this.last.clear();this.skyAirborne=false;
   }
 }

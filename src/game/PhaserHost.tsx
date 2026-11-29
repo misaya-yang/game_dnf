@@ -25,6 +25,12 @@ export function PhaserHost(){const host=useRef<HTMLDivElement>(null);useEffect((
         sprite:sprite?{texture:sprite.texture.key,frame:sprite.frame.name,x:sprite.x,y:sprite.y,originX:sprite.originX,originY:sprite.originY,scaleX:sprite.scaleX,scaleY:sprite.scaleY,flipX:sprite.flipX,visible:sprite.visible}:null}];
     });
   }),
+  nameplates:()=>game.scene.getScenes(true).flatMap(scene=>scene.children.list.flatMap(node=>{
+    const label=node as Phaser.GameObjects.Text;
+    if(!label.name?.startsWith('npc-label:'))return [];
+    return [{id:label.name.slice(10),text:label.text,x:label.x,y:label.y,width:label.width,height:label.height,
+      originY:label.originY,alpha:label.alpha}];
+  })),
   textures:()=>{
     const renderer=game.renderer as Phaser.Renderer.WebGL.WebGLRenderer;
     const resident=renderer.glTextureWrappers.filter(t=>!!t.webGLTexture);

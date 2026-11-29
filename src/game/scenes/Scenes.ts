@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import {townNameplate} from './townLabels';
 import {runtime,type Interaction} from '../Runtime';
 import {CombatSystem} from '../combat';
 import {ActorView,Backdrop,preloadVisuals,preloadCombatActors,releaseActorTextures,releaseRoomPaintings,registerClips} from '../animation';
@@ -96,7 +97,7 @@ abstract class ExpeditionScene extends Phaser.Scene{
   const bodies:Record<string,string>={scribe:'keeper',pilot:'wanderer',standard:'knight'};
   for(const id of town.people){const pos=town.peoplePositions[id],npc=content.npcs[id],body=bodies[id]||id;
    const image=this.add.image(pos.x,pos.y,'npc:'+body).setOrigin(.5,1);image.setScale(126/image.height).setDepth(1000+pos.y);
-   const label=this.add.text(pos.x,pos.y+16,npc.name,{...textStyle,fontSize:'14px'}).setOrigin(.5).setDepth(2000);
+   const label=this.add.text(pos.x,pos.y-134,npc.name,{...textStyle,fontSize:'14px'}).setName('npc-label:'+id).setOrigin(.5,0).setDepth(2000);
    const ring=this.add.ellipse(pos.x,pos.y+2,46,11,0xd3bd81,.12).setDepth(900+pos.y);
    this.marks.push({interaction:{kind:'npc',id,name:npc.name,...pos},image,label,ring});
   }
@@ -194,7 +195,13 @@ abstract class ExpeditionScene extends Phaser.Scene{
     g.lineStyle(3,0xf0e1a6,.8);g.beginPath();g.moveTo(i.x-10*direction,i.y-6);g.lineTo(i.x+4*direction,i.y);g.lineTo(i.x-10*direction,i.y+6);g.strokePath();
    }}
    if(mark.ring)mark.ring.setAlpha(dist<110?.8:.2);
-   if(i.kind==='npc'){const q=Object.values(content.quests).find(q=>q.host===i.id&&q.town===this.townId&&['available','ready'].includes(this.campaign.missionStatus(q.id)));mark.label.setText((q?(this.campaign.missionStatus(q.id)==='ready'?'✓ ':'! '):'')+i.name);}
+   if(i.kind==='npc'){
+    const q=Object.values(content.quests).find(q=>q.host===i.id&&q.town===this.townId&&['available','ready'].includes(this.campaign.missionStatus(q.id)));
+    const title=(q?(this.campaign.missionStatus(q.id)==='ready'?'✓ ':'! '):'')+i.name;
+    if(mark.label.text!==title)mark.label.setText(title);
+    const place=townNameplate(i,mark.image?.displayHeight||126,mark.label.width,mark.label.height,p);
+    mark.label.setPosition(place.x,place.y);
+   }
    if(i.kind==='door'&&i.open&&this.age>.6&&dist<43&&p.z<7&&!p.dead){this.enterDoor(i);return;}
   }
   runtime.interaction(nearest);

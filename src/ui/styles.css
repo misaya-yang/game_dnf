@@ -188,3 +188,12 @@
 
 .location-hud [data-first-light='chase']{color:#ccf3e5}
 .touch-actions .touch-chase-ready{color:#cef3e7;border-color:#8dcdbc}
+
+
+.location-hud .opening-read{display:grid;justify-items:end;row-gap:3px;padding-right:9px;border-right:2px solid #80b8b0;
+ font-size:clamp(15px,calc(11px / max(var(--stage-scale,1),.35)),31px);line-height:1.22;color:#edf1dd}
+.opening-read>strong{color:#f3d6a0;font-weight:600}
+.opening-read>strong[data-opening-pounce]{color:#ffcc93;text-decoration:underline;text-underline-offset:.18em}
+.opening-read>span{white-space:nowrap}
+.opening-read small{font-size:.88em;color:#b8d8d0;margin-left:.16em}
+.location-hud .opening-read kbd{font-size:.78em;width:auto;min-width:1.32em;height:1.24em;margin:0 .38em 0 0;color:#fff1b7}

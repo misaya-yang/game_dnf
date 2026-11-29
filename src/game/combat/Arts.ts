@@ -123,6 +123,32 @@ export function releaseArt(arena:Arena,fx:Effects,a:Action,book:PlayerLoadout):v
       }});
     return;
   }
+  // An already active mirror keeps its needle line, including its existing
+  // protected diagonal read and timed straight follow-through.
+  if(s.id==='rime_bolt'&&a.chargeY&&!a.chargeX&&a.start.z===0&&pos.z===0&&!a.variant&&!(p.statuses.wardTime>0)){
+    // Put the ice into the ground, not a second projectile. The barricade
+    // breaks on the first real low foot crossing after it has formed.
+    const center={x:clamp(pos.x+dir*86,42,arena.width-42),y:clamp(pos.y+Math.sign(a.chargeY)*42,332,566)};
+    const depth=55,delay=.10,life=1.18;
+    let spent=false;
+    const wall=fx.zone({...stamp,...center,kind:'ice-fence',radius:9,width:18,depth,delay,duration:life,count:0,
+      cancel:()=>spent||p.dead,every:()=>{
+        if(spent||wall.life<=0)return;
+        const cuts=arena.enemies.filter(e=>!e.dead&&e.z<=34&&e.previous.x!==e.x)
+          .map(e=>({e,f:(wall.x-e.previous.x)/(e.x-e.previous.x)}))
+          .filter(({f})=>f>0&&f<=1).sort((a,b)=>a.f-b.f);
+        for(const {e,f} of cuts){
+          const y=e.previous.y+(e.y-e.previous.y)*f;
+          if(Math.abs(y-wall.y)>wall.depth)continue;
+          const point={x:wall.x,y,z:e.z+27};
+          if(!arena.hit(e,{...hit,point,dir:direction(e.previous.x-center.x,dir)}))continue;
+          spent=true;wall.life=0;
+          arena.emit('zone',{...center,...point,actorId:p.uid,targetId:e.uid,moveId:s.id,kind:'ice-fence',phase:'shatter',dir,element});
+          return;
+        }
+      }});
+    return;
+  }
   if(s.id==='cinder_bolt'&&a.chargeY&&!a.chargeX){
     // Explicit depth is a committed line, not a stronger soft-lock. Use
     // the same bolt and staff socket, with no target to steer the shot.

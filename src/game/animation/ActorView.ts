@@ -8,6 +8,7 @@ import {bindSwordTrimRaster} from './swordTrimRaster';
 import { foeClip, foePresentationModel, monsterId, nativeFoe } from './foeRig';
 import { sampleSword, swordClip, SWORD_HEIGHT } from './weaponGeometry';
 import { mageClip, MAGE_HEIGHT, samplePaintedMage } from './mageRig';
+import { sampleTownSword } from './townSword';
 
 const clamp = (v:number, min=0, max=1) => Math.max(min,Math.min(max,v));
 export function heroClip(a: ActorViewState): string {return a.classId === 'mage' ? mageClip(a) : swordClip(a);}
@@ -81,8 +82,12 @@ export class ActorView{
     this.previousX=x;this.previousY=a.y;
     let m:FrameModel;
     if(a.team==='player'){
-      this.clip=heroClip(a);
-      m=a.classId==='mage'?painted(samplePaintedMage(a,this.clip,this.stride),MAGE_HEIGHT):painted(sampleSword(a,this.stride,hookProgress),SWORD_HEIGHT);
+      // This is the actual live town scene, never the battle, practice or
+      // preview. No body shift is inferred from pressing into a room edge.
+      const town=this.scene.sys?.settings?.key==='Town'?sampleTownSword(a,this.stride,step>.10&&step<=180):undefined;
+      this.clip=town?.clip??heroClip(a);
+      m=a.classId==='mage'?painted(samplePaintedMage(a,this.clip,this.stride),MAGE_HEIGHT):
+        painted(town?.pose??sampleSword(a,this.stride,hookProgress),SWORD_HEIGHT);
     }else{
       this.clip=foeClip(a,nativeFoe(a)??monsterId(a));
       m=foePresentationModel(a,this.clip,this.stride);

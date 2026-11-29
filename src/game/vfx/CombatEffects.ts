@@ -76,6 +76,7 @@ export class CombatEffects{
   private bladeHistory:{move:string;elapsed:number;points:Array<Pt&{hx:number;hy:number}>}|undefined;
   private fields=new Map<number,Phaser.GameObjects.Image[]>();
   private trapBursts:TrapBurst[]=[];
+  private iceBreaks?:Array<Pt&{time:number}>;
   private cleanEvade:{x:number;y:number;age:number;dir:number}|undefined;
   private bladeRead:BladeRead|undefined;
   private arrowClash:{x:number;y:number;age:number;dir:number}|undefined;
@@ -140,6 +141,11 @@ export class CombatEffects{
         this.cleanEvade={x,y,age:0,dir};
       if(e.type==='action'&&e.phase==='intercept'&&(e.kind==='bolt-cover'||e.kind==='lance-clash'))
         this.arrowClash={x,y:py,age:0,dir};
+      if(e.type==='zone'&&e.phase==='shatter'&&e.kind==='ice-fence'&&e.moveId==='rime_bolt'){
+        const ice=this.iceBreaks??=[];
+        if(ice.length>=4)ice.shift();
+        ice.push({x,y,time:e.time});
+      }
       if(!this.settings.effects){
         // Two different light branches share the same drawn blade frames.
         // Mark the actual steel contact, not the active phase or a blocked tap.
@@ -444,6 +450,24 @@ export class CombatEffects{
   private drawField(z:ZoneViewState,frame:CombatSnapshot,live:Set<number>):void{
     live.add(z.id);if(z.team==='enemy'){this.warningZone(z);return;}
     const g=this.ground,x=z.x,y=z.y,r=Math.max(9,z.radius),t=frame.time,c=colorOf(z.color,z.element),kind=z.kind;
+    if(kind==='ice-fence'){
+      // The pale line is the actual fixed crossing wall, even on low
+      // effects. The facets grow upwards from it, never across its ends.
+      const top=y-z.depth,bottom=y+z.depth,flash=this.settings.reducedFlash?.79:1;
+      const alpha=(z.active?.84:.54)*flash;
+      g.lineStyle(3.3,0x183c4c,alpha).lineBetween(x,top,x,bottom);
+      g.lineStyle(z.active?1.7:1.2,0xc5f1fa,alpha).lineBetween(x,top,x,bottom)
+        .lineBetween(x-4,top,x+4,top).lineBetween(x-4,bottom,x+4,bottom);
+      const h=z.active?cap((z.duration-z.life)/.20,.4,1):.18;
+      for(let n=0;n<5;n++){
+        const foot=top+(bottom-top)*(n+.5)/5,side=n%2===0?-1:1,tip=x+side*(6+n%3);
+        const base=z.width*.43,height=h*(27+7*(n%3));
+        g.fillStyle(0x87cce2,alpha*.52).lineStyle(1.35,0xd6f6fd,alpha*.93);
+        polygon(g,[{x:x-base,y:foot},{x:tip,y:foot-height},{x:x+base,y:foot-7*h},{x,y:foot+2}],true);
+        if(z.active)light(g,[{x:tip,y:foot-height},{x,y:foot+1}],1,0xe5faff,alpha*.55);
+      }
+      return;
+    }
     // A committed ground trap is tactical information, not optional particles.
     if(kind==='ember-trap'){
       const armed=z.active,oc=this.settings.reducedFlash?.38:.65;
@@ -573,6 +597,16 @@ export class CombatEffects{
     if(frame.terminalEnemyRings)for(const z of frame.terminalEnemyRings)this.warningZone(z);
     for(const z of frame.zones)if(z.safe)this.drawField(z,frame,fieldIds);
     this.drawTrapBursts(dt);
+    const ice=this.iceBreaks;
+    if(ice)for(let i=ice.length-1;i>=0;i--){
+      const f=ice[i],u=cap((frame.time-f.time)/.16);
+      if(u>=1){ice.splice(i,1);continue;}
+      const alpha=(1-u)*(this.settings.reducedFlash?.60:.90);
+      for(let j=0;j<6;j++){
+        const a=(j+.25)*tau/6,x=f.x+Math.cos(a)*(5+31*u),y=f.y-12-10*Math.sin(u*Math.PI)+Math.sin(a)*(4+21*u);
+        light(this.ink,[{x,y},{x:x+Math.cos(a)*6,y:y+Math.sin(a)*6}],1.55,0xcdedf6,alpha);
+      }
+    }
     const read=this.bladeRead;
     if(read){
       const age=frame.time-read.time;
@@ -684,7 +718,7 @@ export class CombatEffects{
   destroy():void{
     for(const item of this.shots.values())item.im.destroy();for(const items of this.fields.values())for(const im of items)im.destroy();
     for(const s of this.stamps)s.image.destroy();for(const im of this.free)im.destroy();
-    this.shots.clear();this.fields.clear();this.trapBursts.length=0;this.cleanEvade=undefined;this.arrowClash=undefined;this.bladeHistory=undefined;this.free=[];this.stamps=[];this.arcs=[];this.latest=undefined;
+    this.shots.clear();this.fields.clear();this.trapBursts.length=0;this.iceBreaks=undefined;this.cleanEvade=undefined;this.arrowClash=undefined;this.bladeHistory=undefined;this.free=[];this.stamps=[];this.arcs=[];this.latest=undefined;
     if(this.quad){
       // Phaser 4.2 releases the Shader object and keeps this per-quad vertex
       // buffer and VAOs in renderer registries. The compiled program is shared.

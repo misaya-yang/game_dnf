@@ -172,7 +172,10 @@ export function sampleSword(a:ActorViewState,stride:number,hookProgress?:number)
     const t=phase==='startup'?act.elapsed/Math.max(.001,act.startup):phase==='active'?(act.elapsed-act.startup)/Math.max(.001,act.active):
       (act.elapsed-act.startup-act.active)/Math.max(.001,act.recovery);
     if(act.id==='sky_break'&&phase==='recovery'&&a.z>8&&act.hit){
-      // The confirmed launcher carries the character into an actual airborne pose.
+      // Preserve the full sampled blade until its actual sweep ends.
+      // From a real self-launch, keep the last upswing high on tucked
+      // knees, then relax into the aerial body as the upward drive subsides.
+      if(a.statuses.skyLift>0)return a.vz>240?pose('air_01',1,true):pose('jump',2,true);
       return pose('air_01',t<.65?0:1,true);
     }
     if(act.id==='ember_hook'&&hookProgress!==undefined&&
