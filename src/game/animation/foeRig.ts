@@ -1,3 +1,4 @@
+import {BELL_SCYTHE_ID,bellScytheFrame} from '../ai/bellChain';
 import {isReapingDouble,REAP_SWEEP} from '../ai/reapingBeat';
 import {guardReaction} from './guardReaction';
 import type {ActorViewState} from '../../shared/types';
@@ -91,6 +92,8 @@ function motionFrame(id:string,frame:number,height:number):FrameModel {
 // back to high guard across the final .375s. No cover/depth/footstep moves.
 const yieldedTide=[40,44,45,46,47,48] as const;
 export function foePresentationModel(a:ActorViewState,clip:string,stride:number):FrameModel {
+  if(!a.dead&&clip==='attack'&&a.definitionId==='bellsaint'&&a.action?.id===BELL_SCYTHE_ID&&a.action.phase==='active')
+    return motionFrame('bellsaint',bellScytheFrame(a.action.elapsed-a.action.startup),foeHeight(a,'bellsaint'));
   const role=a.definitionId==='ashbone'?'melee':a.definitionId==='thornhound'?'charger':null;
   if(role&&!a.dead&&a.pose==='hurt'&&!a.action&&a.z<1&&a.stagger>0&&!a.statuses.guardRecoil){
     const recoil=a.statuses.heavyRecoil||0,body=rigSheets[role];

@@ -1,3 +1,4 @@
+import {BELL_SCYTHE_ID,bellScytheBeat} from '../ai/bellChain';
 import {committedReap,isReapingDouble,reapBeat,REAP_SWEEP} from '../ai/reapingBeat';
 import type {ActorPose,ActorViewState,CombatConfig,Direction,EnemyAttackSpec,EnemyDefinition,EnemySpawn,Vec3,ZoneViewState} from '../../shared/types';
 import {content,type BossDefinition} from '../../data/content';
@@ -317,10 +318,11 @@ export class Foes {
     if(reap&&before<s.windup+interval&&m.age>=s.windup+interval)
       this.arena.emit('action',{...foot(a),actorId:a.uid,moveId:s.id,kind:s.kind,phase:'strike',
         targetX:m.target.x,targetY:m.target.y,dir:m.dir,data:{beat:2}});
-    if(phase==='active'&&(!reap||reapBeat(m.age-s.windup,interval)!==0)){
+    const scythe=s.id===BELL_SCYTHE_ID?bellScytheBeat(m.age-s.windup,interval,s.hits??3):undefined;
+    if(phase==='active'&&(!reap||reapBeat(m.age-s.windup,interval)!==0)&&(!scythe||scythe.live)){
       const hit=this.enemyHit(a,m),p=this.arena.player;
       if(['melee','combo','charge'].includes(s.kind)){
-        const beat=s.kind==='combo'?Math.min(s.hits??2,Math.floor((m.age-s.windup)/(s.interval??.23))+1):1;
+        const beat=scythe?.beat??(s.kind==='combo'?Math.min(s.hits??2,Math.floor((m.age-s.windup)/(s.interval??.23))+1):1);
         const dx=(p.x-a.x)*m.dir,reach=s.kind==='charge'?61:s.range;
         const bowFront=this.kilnBowFront(a,s);
         let frontOverlap=true;
@@ -342,13 +344,17 @@ export class Foes {
           a.uid==='path/mob1'||a.statuses.temporary&&a.uid.startsWith('chief/chief-shade-')&&
           this.defs.get('chief/chief')?.id==='rootwarden');
         const top=lowHound?a.z+body(a).height:115;
+        // A descending moth doesn't leave an invisible upper hitbox behind.
+        // Require full separation throughout the step; a crossing can hit.
+        const overScriptDive=dive&&a.uid==='script/mob2'&&!this.config.training&&
+          Math.min(p.previous.z,p.z)>Math.max(a.previous.z,a.z)+body(a).height;
         // The path's planted chop and these dragged cuts only swing forward.
         // Keep shoulder overlap and crossings, not the wholly trailing box.
         const forwardCleaver=a.uid==='path/mob0'&&(s.id==='ashbone-0'||s.id==='ashbone-1')||
           a.uid==='kiln/mob0'&&s.id==='ashbone-1';
         const behindCleaver=forwardCleaver&&!this.config.training&&
           Math.max(dx,(p.previous.x-a.previous.x)*m.dir)<-body(p).x;
-        if(!m.contacts.has(beat)&&contact&&visible&&!behindCleaver&&p.z<top){
+        if(!m.contacts.has(beat)&&contact&&visible&&!behindCleaver&&!overScriptDive&&p.z<top){
           m.contacts.add(beat);m.landed=this.arena.hit(p,hit)||m.landed;
         }
       }

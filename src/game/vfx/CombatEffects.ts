@@ -1,9 +1,11 @@
+import {BELL_SCYTHE_ID,bellScytheBeat} from '../ai/bellChain';
 import Phaser from 'phaser';
 import type { ActorViewState, BladeContactSweep, CombatEvent, CombatSnapshot, ProjectileViewState, VisualSettings, ZoneViewState } from '../../shared/types';
 import {herlKnot} from './herlKnot';
 import {herlPulseReceipt,herlRupturedRoots,isHerlKnotMark,isHerlRitualGround,type HerlPulse} from './herlRitualGround';
 import {drawIceMirrorShell,iceMirrorAbsorbTime,isIceMirrorShell} from './iceMirrorShell';
 import {drawSwordWardGlints} from './swordWardGlints';
+import {drawReturningWaveInk,isLiveReturningWave} from './returningWaveInk';
 import {firstGuardCatchEdge,firstGuardReceipt,type FirstGuardReceipt} from './firstGuardCatch';
 import {drawLiveStarterWave} from './starterSwordSignatures';
 import {StarterSwordPass} from './starterSwordPass';
@@ -105,6 +107,7 @@ export class CombatEffects{
   private quad:Phaser.Renderer.WebGL.RenderNodes.ShaderQuad|undefined;
   private sampleTime:number|undefined;
   private shots=new Map<number,{im:Phaser.GameObjects.Image;history:Pt[]}>();
+  private returnBodies=new Map<number,{edge:Phaser.GameObjects.Graphics;grain:Phaser.GameObjects.Image}>();
   private bladeHistory:{move:string;elapsed:number;points:Array<Pt&{hx:number;hy:number}>}|undefined;
   private fields=new Map<number,Phaser.GameObjects.Image[]>();
   private trapBursts:TrapBurst[]=[];
@@ -141,6 +144,7 @@ export class CombatEffects{
     if(!settings.effects){
       // Turning off friendly effects must also remove effects that already exist.
       // Enemy attack tells retain their own drawing pass.
+      for(const {edge,grain} of this.returnBodies?.values()??[]){edge.destroy();this.release(grain);}this.returnBodies?.clear();
       for(const s of this.stamps)this.release(s.image);
       for(const images of this.fields.values())for(const im of images)this.release(im);
       this.stamps=[];this.fields.clear();this.arcs=[];this.dashContacts=[];this.bladeHistory=undefined;
@@ -262,6 +266,7 @@ export class CombatEffects{
           this.stamp(f,x,py,29,23,.105,1720,{angle:dir===1?0:Math.PI,alpha:.70,growth:-.23});
         }
       }else if(e.type==='projectile'&&e.phase==='return'){
+        if(e.actorId==='player'&&e.moveId==='returning_wave'&&e.kind==='wave')continue;
         this.stamp(3,x,py,39,36,.20,1801,{angle:-.32,turn:.28,alpha:.62});
       }else if(e.type==='zone'&&e.phase==='burst'){
         this.stamp(tag==='ice'||tag==='frost'?5:tag==='fire'?8:10,x,py-8,72,68,.27,1700,{growth:.62,dy:-9});
@@ -385,6 +390,20 @@ export class CombatEffects{
       light(g,[pt(-6,0),pt(6,0)],1.05,0xfff0c1,shell);
       return;
     }
+    if(this.settings.effects&&isLiveReturningWave(b)){
+      live.add(b.id);
+      const bodies=this.returnBodies??=new Map();
+      let body=bodies.get(b.id);
+      if(!body){body={edge:this.scene.add.graphics(),grain:this.image(0)};bodies.set(b.id,body);}
+      const d=1000+b.y+.3,r=cap(b.radius,12,18),a=b.rotation??Math.atan2(b.vy,b.vx);
+      body.edge.clear().setDepth(d);
+      drawReturningWaveInk(body.edge,b,this.settings.reducedFlash);
+      // Preserve a little of the existing hand-painted steel grain, but only
+      // on the body of this shot, not the old broad rim or any forecast path.
+      body.grain.setPosition(b.x,b.y-b.z).setDisplaySize(r*2.12,r*2.78).setRotation(a-.10)
+        .setDepth(d+.01).setTint(b.returning?0xc5b8eb:0xd1e8d2).setAlpha(this.settings.reducedFlash?.29:.38);
+      return;
+    }
     // The returning sword is still steerable with decorative effects off.
     // Mark only the live projectile: no predicted path, tail, or extra flash.
     if(!this.settings.effects&&b.team==='player'&&b.steerableReturn){
@@ -473,6 +492,8 @@ export class CombatEffects{
     const frame=this.latest,view=this.scene?.cameras?.main?.worldView;
     if(isRinglessEcho(z,owner))return;
     if(isHerlKnotMark(z,owner))return;
+    if(kind==='tell-combo'&&owner?.action?.id===BELL_SCYTHE_ID&&owner.action.phase==='active'&&
+       !bellScytheBeat(owner.action.elapsed-owner.action.startup).live)return;
     if(isHerlRitualGround(z,owner)){
       if(z.life<=0||z.delay>1.65)return;
       const g=this.warning,due=cap(1-z.delay/1.65),soil=frame&&herlRupturedRoots(z,this.herlPulse,frame.time);
@@ -744,6 +765,7 @@ export class CombatEffects{
       if(b.starterReedWave&&b.life>0)drawLiveStarterWave(this.ink,b,this.settings.reducedFlash||!this.settings.effects);
     }
     for(const [id,item] of this.shots)if(!shotIds.has(id)){this.release(item.im);this.shots.delete(id);}
+    if(this.returnBodies)for(const [id,{edge,grain}] of this.returnBodies)if(!shotIds.has(id)){edge.destroy();this.release(grain);this.returnBodies.delete(id);}
     const bell=frame.enemies.find(v=>v.definitionId==='bellsaint'&&!v.dead),note=bell&&currentBellDanger(frame.zones,bell.uid);
     for(const z of frame.zones){
       if(z.safe||bell&&isBellDanger(z,bell.uid)&&z.id!==note)continue;
@@ -993,6 +1015,7 @@ export class CombatEffects{
     if(dt>0)this.emit.preUpdate(frame.time*1000,dt*1000);
   }
   destroy():void{
+    for(const {edge,grain} of this.returnBodies?.values()??[]){edge.destroy();grain.destroy();}this.returnBodies?.clear();
     this.starterSword?.clear();this.starterMage?.clear();this.depthDash?.clear();this.swordBrake?.clear();this.swordSole=undefined;this.frostSole=undefined;this.steelContacts=undefined;this.starterContacts=undefined;this.mirrorCaughtAt=undefined;this.firstGuard=undefined;this.herlPulse=undefined;this.quietStep=undefined;this.crossInk=undefined;
     for(const item of this.shots.values())item.im.destroy();for(const items of this.fields.values())for(const im of items)im.destroy();
     for(const s of this.stamps)s.image.destroy();for(const im of this.free)im.destroy();

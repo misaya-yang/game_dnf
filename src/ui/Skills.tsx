@@ -103,6 +103,6 @@ export function Skills({retryPrep=false}:{retryPrep?:boolean}={}){
      :intendedKey?<p className="muted" role="status">{intendedKey} 槽待装：{targetTaken?'槽位已被占用，请重新选择。':learnSlot!==null&&canConfirm?'可直接领悟并装入。':'先选一招已学或可领悟的主动招式。'}</p>:null}
    </aside>
   </div>
-  <BookResetFooter campaign={c} training={runtime.training}/>
+  <BookResetFooter campaign={c} training={runtime.training} retryRunId={retryPrep?s.result?.runId:undefined}/>
  </div>;
 }

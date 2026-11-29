@@ -11,7 +11,7 @@ export type ImprintCue={id:'pursuit'|'counter';until:number};
 export interface UiState {
  revision:number;screen:'loading'|'title'|'play'|'map'|'results';campaign:CampaignState|null;mapFocus?:string;
  combat:CombatSnapshot|null;panels:Panel[];interaction:Interaction|null;training:boolean;
- imprintCue:ImprintCue|null;wardAbsorbUntil:number;mirrorSpentUntil?:number;groundLesson?:CombatSnapshot['groundLesson'];loading:number;focused:boolean;message:string|null;toast:string|null;scene:string;hasSave:boolean;
+ imprintCue:ImprintCue|null;wardAbsorbUntil:number;mirrorSpentUntil?:number;mirrorSpentBranch?:'needle'|'fence';groundLesson?:CombatSnapshot['groundLesson'];loading:number;focused:boolean;message:string|null;toast:string|null;scene:string;hasSave:boolean;
 }
 export interface SceneBridge {interact():void;checkpoint():void;reset?():void;refresh?():void}
 export class PauseReasons {
@@ -57,7 +57,7 @@ class Runtime {
  }
  bindCombat(combat:CombatPort|null){this.combat=combat;this.view.imprintCue=null;this.clearWardCues();this.publish();}
  setScreen(screen:UiState['screen']){this.view.screen=screen;if(screen!=='play')this.clearWardCues();this.publish();}
- private clearWardCues(){this.view.wardAbsorbUntil=0;this.view.mirrorSpentUntil=0;}
+ private clearWardCues(){this.view.wardAbsorbUntil=0;this.view.mirrorSpentUntil=0;this.view.mirrorSpentBranch=undefined;}
  setLoading(value:number){this.view.loading=value;this.publish();}
  fail(message:string){this.view.message=message;this.publish();}
  private firstGroundLesson(){
@@ -200,7 +200,8 @@ class Runtime {
   this.combatLog.push(...events.map(e=>({...e})));if(this.combatLog.length>512)this.combatLog.splice(0,this.combatLog.length-512);
   const c=this.campaign,sim=this.combat;if(!c||!sim)return;
   const battle=frame??sim.snapshot,{player,enemies,combo}=battle;
-  let mirrorChanged=this.view.combat?.mirrorCounter!==battle.mirrorCounter;
+  let mirrorChanged=this.view.combat?.mirrorCounter!==battle.mirrorCounter||
+   this.view.combat?.mirrorFenceChoice!==battle.mirrorFenceChoice;
   const groundLesson=this.firstGroundLesson()?battle.groundLesson:undefined;
   if(c.state.classId==='mage'&&!player.dead){
    const absorb=events.find(e=>e.actorId===player.uid&&e.type==='action'&&e.phase==='ward-absorb'&&e.kind==='ward'&&e.moveId==='ward'&&(e.amount??0)>0);
@@ -209,7 +210,8 @@ class Runtime {
    if(absorb&&this.view.wardAbsorbUntil<=absorb.time)this.view.wardAbsorbUntil=absorb.time+.95;
    const spent=events.find(e=>e.actorId===player.uid&&e.type==='action'&&e.moveId==='rime_bolt'&&e.phase==='mirror-counter'&&e.kind==='ward-spent'&&(e.amount??0)>0);
    if(spent){
-    this.view.wardAbsorbUntil=0;this.view.mirrorSpentUntil=spent.time+.95;mirrorChanged=true;
+    this.view.wardAbsorbUntil=0;this.view.mirrorSpentUntil=spent.time+.95;
+    this.view.mirrorSpentBranch=spent.data?.mirrorBranch==='fence'?'fence':'needle';mirrorChanged=true;
    }
   }
   if(this.training){if(mirrorChanged)this.publish();return;}

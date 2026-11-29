@@ -387,8 +387,17 @@ export class Campaign {
     const b=this.currentBook(),fresh=initialBook(this.state.classId);
     return Object.entries(b.skills).reduce((n,[id,rank])=>n+Math.max(0,rank-(fresh.skills[id]||0))*(content.skills[id]?.cost||1),0);
   }
-  resetBook():boolean{
-    if(this.state.route!=='town')return false;
+  canResetBook(retryRunId?:string):boolean{
+    const {route,run,result,clears}=this.state;
+    if(retryRunId===undefined)return route==='town';
+    // This is the unresolved first Q2, with a real retryable loss receipt.
+    // Opening a normal skill book, a later replay, or a live room never qualifies.
+    return route==='results'&&run?.id===retryRunId&&result?.runId===retryRunId&&
+      run.dungeon===bellDungeon&&result.dungeon===bellDungeon&&result.reason!=='victory'&&
+      !clears[bellDungeon]&&this.missionStatus(bellQuest)==='active'&&this.canEnter(bellDungeon);
+  }
+  resetBook(retryRunId?:string):boolean{
+    if(!this.canResetBook(retryRunId))return false;
     const b=this.currentBook(),fresh=initialBook(this.state.classId),points=b.points+this.bookResetRefund();
     Object.assign(b,{skills:fresh.skills,equipped:fresh.equipped,points,builds:[null,null,null]});this.commit();return true;
   }

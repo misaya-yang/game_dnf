@@ -17,7 +17,7 @@ function render(shot:ProjectileViewState,effects:boolean,player:{x:number;y:numb
   if(key==='moveTo'||key==='lineTo')return (x:number,y:number)=>{lines.push([color,x,y]);return rec;};
   return ()=>rec;
  }});
- const f=Object.assign(Object.create(CombatEffects.prototype),{ink:rec,trail:rec,latest:{player},settings:{effects,reducedFlash:true},shots:new Map(),image:()=>im});
+ const f=Object.assign(Object.create(CombatEffects.prototype),{ink:rec,trail:rec,latest:{player},settings:{effects,reducedFlash:true},shots:new Map(),returnBodies:new Map(),scene:{add:{graphics:()=>rec}},image:()=>im});
  const ids=new Set<number>();f.drawShot(shot,ids,0);return {ids,lines,sprite,styles};
 }
 const pts=(lines:number[][],c:number)=>lines.filter(p=>p[0]===c).map(p=>p.slice(1));
@@ -32,7 +32,11 @@ describe('雁回川的活剑气能提醒去程、折返与换纵深',()=>{
    expect(on).toHaveLength(6);expect(off).toHaveLength(6);
    expect(on[4][0]).toBeLessThan(490);
    expect(on[4][1]).toBeLessThan(off[4][1]);
-   expect(render(wave,true,up).ids.has(1)).toBe(true);
+   const full=render(wave,true,up);expect(full.ids.has(1)).toBe(true);
+   expect(full.sprite).toContainEqual(['setPosition',[490,460]]);
+   const size=full.sprite.find(q=>q[0]==='setDisplaySize')![1] as number[];
+   expect(size[0]).toBeCloseTo(27.56,10);expect(size[1]).toBeCloseTo(36.14,10);
+   expect(pts(full.lines,0xdaeee2)).toHaveLength(7);
    const straight=render({...wave,steerableReturn:undefined},false,up);
    expect(pts(straight.lines,0x8bc8c2)).toEqual([]);
    expect(pts(straight.lines,0xcebcf3)).toEqual([]);

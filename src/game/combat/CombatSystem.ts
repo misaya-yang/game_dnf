@@ -57,7 +57,8 @@ export class CombatSystem implements CombatPort,Arena {
     const terminalEnemyRings=this.player.dead||this.complete?undefined:this.fx.terminalEnemyRings;
     const mirrorCounter=this.presentMirrorCounter(),groundLesson=this.presentGroundLesson();
     return {time:this.time,width:this.width,player:this.player,enemies:this.enemies,projectiles,zones,combo:this.combo,comboDamage:this.comboDamage,
-      ...(terminalEnemyRings?{terminalEnemyRings}:{}),...(mirrorCounter?{mirrorCounter}:{}),...(groundLesson?{groundLesson}:{}),
+      ...(terminalEnemyRings?{terminalEnemyRings}:{}),...(mirrorCounter?{mirrorCounter}:{}),
+      ...(mirrorCounter&&this.mirrorCanPlant()?{mirrorFenceChoice:true}:{}),...(groundLesson?{groundLesson}:{}),
       hitstop:this.freeze,complete:this.complete,training:!!this.config.training,objects:1+this.enemies.filter(e=>!e.dead).length+projectiles.length+zones.length};
   }
   emit(type:CombatEvent['type'],data:Omit<CombatEvent,'type'|'id'|'time'>){this.events.push({...data,type,id:++this.serial,time:this.time});}
@@ -337,8 +338,9 @@ export class CombatSystem implements CombatPort,Arena {
     // An earlier buffered action still owns the next decision; don't offer a paid branch it would block.
     return this.caughtMirrorCasts.has(a)?this.pending.length?undefined:'ready':'prepare';
   }
+  private mirrorCanPlant(){return this.player.z===0&&this.current?.start.z===0;}
   private mirrorDirection(x:number,y:number):boolean{
-    return !!(x&&!y||y&&!x&&this.player.z===0&&this.current?.start.z===0);
+    return !!(x&&!y||y&&!x&&this.mirrorCanPlant());
   }
   private mirrorColdBranch(c:Command):boolean{
     const a=this.current,p=this.player;
@@ -538,7 +540,8 @@ export class CombatSystem implements CombatPort,Arena {
       if(this.mirrorColdBranch(c)){
         // Only spend the remainder once the normal Needle cost was paid.
         const remainder=p.statuses.ward;p.statuses.ward=0;p.statuses.wardTime=0;
-        this.emit('action',{...foot(p),actorId:p.uid,moveId:s.id,phase:'mirror-counter',kind:'ward-spent',amount:remainder,dir:face});
+        this.emit('action',{...foot(p),actorId:p.uid,moveId:s.id,phase:'mirror-counter',kind:'ward-spent',amount:remainder,dir:face,
+          data:{mirrorBranch:c.y?'fence':'needle'}});
       }
       const cutLane=ashStepLane(s.id,p.z,c.x,c.y),m=skillMotion(s,this.book,p.z>1,cutLane);
       if(s.id==='moon_thrust'&&p.z<=1&&c.y>0&&!c.x){

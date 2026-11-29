@@ -114,6 +114,8 @@ export interface CombatSnapshot {
  projectiles: ProjectileViewState[]; zones: ZoneViewState[]; combo: number; comboDamage: number;
  /** Read-only offer from the live, paid Frost Mirror cast, not a second action. */
  mirrorCounter?: 'prepare'|'ready';
+ /** This actual Mirror started and remains on ground: a depth-only Needle may plant a fence. */
+ mirrorFenceChoice?: true;
  /** Actual grounded attack outcome/available follow-up, never a combat rule. */
  groundLesson?: 'link'|'miss'|'chase';
  /** Exact last samples of ordinary hostile waves on this simulation tick. Read by the warning renderer only, never included in live zones. */

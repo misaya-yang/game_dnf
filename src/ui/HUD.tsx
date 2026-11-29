@@ -46,8 +46,10 @@ export function HUD({view,nativeCombat=false}:{view:UiState;nativeCombat?:boolea
  const wardAbsorbed=wardHud&&!mirrorSpent&&view.wardAbsorbUntil>(view.combat?.time??0);
  const needle=wardHud&&boundSkillKey(book,'rime_bolt'),phase=needle?view.combat?.mirrorCounter:undefined;
  const mirror=mirrorSpent?'spent':phase;
- const aim='←/→＋'+(nativeCombat?'凝霜针':needle);
- const mirrorTip=mirror==='spent'?'已舍霜壳 · 凝霜针抢先':mirror==='ready'?aim+' 抢先，松方向保盾':mirror==='prepare'?'满挡后 '+aim+' 可换先手':null;
+ const needleKey=nativeCombat?'凝霜针':needle,aim='←/→＋'+needleKey;
+ const fence=phase&&view.combat?.mirrorFenceChoice?'／↑/↓＋'+needleKey+' 布栏':'';
+ const mirrorTip=mirror==='spent'?(view.mirrorSpentBranch==='fence'?'已舍霜壳 · 选择布栏':'已舍霜壳 · 凝霜针抢先'):
+   mirror==='ready'?aim+' 抢先'+(fence?'出针'+fence:'')+'，松方向保盾':mirror==='prepare'?'满挡后 '+aim+(fence?' 出针'+fence:' 可换先手'):null;
  const rootTrial=!view.panels.length&&runtime.canFinishRootImprintTrial();
  const trialChoice=remaining>0&&view.scene==='Dungeon'&&!view.training&&view.focused&&!view.panels.length&&!p.dead&&
    runtime.campaign&&!runtime.campaign.rootImprintTrialUsed()?runtime.campaign.rootImprintTrialChoice():null;

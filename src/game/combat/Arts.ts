@@ -306,7 +306,11 @@ export function releaseArt(arena:Arena,fx:Effects,a:Action,book:PlayerLoadout):v
         arena.emit('action',{...point,actorId:p.uid,targetId:e.uid,moveId:s.id,phase:'wing-catch',kind:'ice-wing',element,dir});
       };
       if(s.style==='hook')shotHit.onHit=(e,point)=>{
-        a.hit=true;if(e.boss||e.dead)return;
+        // Steel still hits if its owner was interrupted during flight, but
+        // only a standing owner can hold a loaded Ember Hook. A successful
+        // guard/evade or an ordinary follow-up is not forced loss of footing.
+        const lostAnchor=()=>s.id==='ember_hook'&&(p.dead||p.stagger>0||p.statuses.down>0||p.statuses.stand>0);
+        a.hit=true;if(e.boss||e.dead||lostAnchor())return;
         const old=foot(e),anchorY=p.y;
         const lean=Math.sign(a.chargeY),ledge=lean>0?566-p.y:p.y-332;
         const canPlant=!p.dead&&(!p.action||p.action.id===s.id)&&p.stagger<=0&&p.z===0;
@@ -334,7 +338,7 @@ export function releaseArt(arena:Arena,fx:Effects,a:Action,book:PlayerLoadout):v
             }
             e.x=old.x+(anchorX-old.x)*u;e.y=old.y+(anchorY+traveled-old.y)*u;
             end.x=point.x+(e.x-old.x);end.y=point.y+(e.y-old.y);end.z=point.z+(e.z-old.z);
-          },cancel:()=>e.dead});
+          },cancel:()=>e.dead||lostAnchor()});
         link.tetherEnd=end;
       };
       fx.shoot({kind:s.style==='hook'?'hook':s.id==='ember_lance'?'lance':effect,origin,face:dir,speed,range:projectileRange,

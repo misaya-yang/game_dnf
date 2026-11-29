@@ -50,6 +50,9 @@ const routineTell=(e:CombatEvent)=>!!e.actorId&&e.actorId!=='player'&&
   ((e.moveId==='ashbone-0'||(e.actorId==='kiln/mob1'&&e.moveId==='cinderbow-1'))&&(e.kind==='melee'||e.kind==='tell-melee')
    ||(e.moveId==='thornhound-0'||e.moveId==='ashbone-1')&&(e.kind==='charge'||e.kind==='tell-charge'));
 const routineBeat=(e:CombatEvent)=>e.type==='action'&&routineTell(e)&&(e.phase==='windup'||e.phase==='strike');
+const censerPrayer=(e:CombatEvent)=>e.moveId==='censer-0'&&!!e.actorId&&e.actorId!=='player';
+const censerPrayerBeat=(e:CombatEvent)=>censerPrayer(e)&&e.type==='action'&&e.kind==='slam'
+  &&(e.phase==='windup'||e.phase==='strike');
 const frozenStar=(e:CombatEvent)=>e.moveId==='frostseer-0'&&!!e.actorId&&e.actorId!=='player';
 const frozenStarBeat=(e:CombatEvent)=>frozenStar(e)&&e.type==='action'&&e.kind==='slam'
   &&(e.phase==='windup'||e.phase==='strike');
@@ -148,7 +151,7 @@ export class Soundscape{
     let playerBreaks:Map<string,CombatEvent>|undefined,tideFinals:Set<string>|undefined,swallowOutbound:Set<number>|undefined;
     let routineOwners:Map<number,Set<string>>|undefined,playerContact:Set<number>|undefined;
     for(const e of events){
-      if(routineBeat(e)||kilnArrow(e)||frozenStarBeat(e)||echoDescent(e)||herlKnotBirth(e)||herlGroundSurge(e)){
+      if(routineBeat(e)||kilnArrow(e)||frozenStarBeat(e)||censerPrayerBeat(e)||echoDescent(e)||herlKnotBirth(e)||herlGroundSurge(e)){
         routineOwners??=new Map();let owners=routineOwners.get(e.time);
         if(!owners){owners=new Set();routineOwners.set(e.time,owners);}
         owners.add(e.actorId!);
@@ -183,6 +186,8 @@ export class Soundscape{
       // empty cast or after the last jump was spent. Only an actual arc speaks.
       if(playerSparkChain(event)&&event.kind==='chain'&&(event.type==='zone'&&event.phase==='pulse'
         ||event.type==='projectile'&&!realSparkArc(event)))continue;
+      // A prayer's warning may light a step before the coal actually falls.
+      if(event.type==='zone'&&event.kind==='tell-slam'&&censerPrayer(event))continue;
       // A painted star may pulse one tick before the real frozen floor. The
       // caster's committed strike, not the warning zone, owns the crack.
       if(event.type==='zone'&&event.kind==='tell-slam'&&frozenStar(event))continue;
@@ -374,6 +379,19 @@ export class Soundscape{
         // A second, lower catch cue only follows a real pull.
         this.rustle(2170,930,.070,.085);
         this.note(550,280,.077,.046,'triangle');
+      }
+      else if(censerPrayerBeat(e)){
+        if(e.phase==='windup'&&Number.isFinite(e.x)&&Number.isFinite(e.y)){
+          const [pan,level]=fromListener(e,listener);
+          // Iron drawn through a hand, at the priest, before any ground impact.
+          this.rustle(1065,685,.123,.116*level*threatGain(e.time),1.54,pan);
+        }else if(e.phase==='strike'&&Number.isFinite(e.targetX)&&Number.isFinite(e.targetY)){
+          // The committed coal falls at the locked foot point, even on a miss.
+          // A short clay edge and dry coal tail leave the actual wound distinct.
+          const [pan,level]=fromListener({x:e.targetX,y:e.targetY},listener),gain=level*threatGain(e.time);
+          this.rustle(2375,423,.074,.157*gain,.94,pan);
+          this.rustle(285,92,.155,.097*gain,.80,pan*.72);
+        }
       }
       else if(e.moveId==='bellpilgrim-1'&&e.actorId&&e.actorId!=='player'&&(
         (e.type==='action'&&e.kind==='charge')||(e.type==='zone'&&e.kind==='tell-charge'))){
