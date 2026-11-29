@@ -406,7 +406,12 @@ export function releaseArt(arena:Arena,fx:Effects,a:Action,book:PlayerLoadout):v
         .sort((a,b)=>Number(visited.has(a.e.uid))-Number(visited.has(b.e.uid))
           ||Number(bowFirst&&b.reacting&&!b.primed)-Number(bowFirst&&a.reacting&&!a.primed)
           ||Number(b.primed)-Number(a.primed)||Number(b.reacting)-Number(a.reacting)||a.dist-b.dist);
-      const node=nodes[0];if(!node){finished=isSpark;return;}
+      // A pure depth chord asks for the opening arc in that lane, not
+      // a different spell range. Lock the reference to the paid step so
+      // walking during windup cannot turn a chosen side into the other one.
+      const depth=beat===1&&groundWire&&!a.chargeX?Math.sign(a.chargeY):0;
+      const side=depth?nodes.find(n=>n.e.invulnerable<=0&&(n.e.y-a.start.y)*depth>body(p).y+8):undefined;
+      const node=side??nodes[0];if(!node){finished=isSpark;return;}
       const {e,primed,reacting}=node,intercept=!primed&&reacting?e.action?.id:undefined;
       const point={x:e.x,y:e.y,z:e.z+54};
       arena.emit('projectile',{...origin,targetX:point.x,targetY:point.y,actorId:p.uid,targetId:e.uid,moveId:s.id,phase:'arc',kind:'chain',element,color,

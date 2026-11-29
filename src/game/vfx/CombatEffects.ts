@@ -3,6 +3,7 @@ import type { ActorViewState, BladeContactSweep, CombatEvent, CombatSnapshot, Pr
 import {herlKnot} from './herlKnot';
 import {herlPulseReceipt,herlRupturedRoots,isHerlKnotMark,isHerlRitualGround,type HerlPulse} from './herlRitualGround';
 import {drawIceMirrorShell,iceMirrorAbsorbTime,isIceMirrorShell} from './iceMirrorShell';
+import {drawSwordWardGlints} from './swordWardGlints';
 import {firstGuardCatchEdge,firstGuardReceipt,type FirstGuardReceipt} from './firstGuardCatch';
 import {drawLiveStarterWave} from './starterSwordSignatures';
 import {StarterSwordPass} from './starterSwordPass';
@@ -625,7 +626,10 @@ export class CombatEffects{
       if(end)this.drawHook(z.owner,{x:end.x,y:end.y-end.z},undefined,.62+.35*cap(z.life/.10));
       return;
     }
-    if(!this.settings.effects)return;
+    if(!this.settings.effects){
+      if(kind==='ward')drawSwordWardGlints(g,z,frame.player,this.settings.reducedFlash);
+      return;
+    }
     const grown=cap((z.duration-z.life)/.16,.10,1),fade=cap(z.life/.20,.18,1),alpha=grown*fade;
     if(kind==='beam'){
       // The combat event freezes the actual release socket. The beam is not

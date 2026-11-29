@@ -205,7 +205,10 @@ export class Foes {
     const marketBoard=s.id==='bellpilgrim-1'&&a.uid==='market/mob0'&&!this.config.training;
     // A still-interruptible Starseer must not flash or sound its locked impact.
     const gateStarfall=s.id==='starseer-0'&&a.uid==='namegate/mob1'&&!this.config.training;
-    const birthBeat=m.rush||m.laneEnd||s.kind==='melee'||s.kind==='combo'||bailiffBeam||marketBoard||gateStarfall?tick:0;
+    // Herl's normal ground thrust follows the impact frame, not the
+    // earlier mark clock. His distant thorn and separate rite keep theirs.
+    const herlSlam=s.id==='rootwarden-1'&&a.uid==='chief/chief'&&!this.config.training;
+    const birthBeat=m.rush||m.laneEnd||s.kind==='melee'||s.kind==='combo'||bailiffBeam||marketBoard||gateStarfall||herlSlam?tick:0;
     const aimed=s.kind==='slam',rad=s.radius??(aimed?DEFAULT_SLAM_RADIUS:s.kind==='ring'?s.range:Math.min(s.range,150));
     if(s.kind==='bolt'){
       const socket=foeReleaseSocket(a,s.id,s.kind),origin={x:a.x+m.dir*socket.x,y:a.y,z:a.z+socket.z};

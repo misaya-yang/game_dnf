@@ -247,7 +247,12 @@ export class Campaign {
     if(prior)run.roomEnemies[run.room]=structuredClone(prior.enemies);
     run.room=key;
     const width=d.rooms.find(r=>r.key===key)?.width||1280;
-    run.checkpoint=prior?{time:0,player:{...prior.player,x:back?width-245:176,y:445,cooldowns:{...prior.player.cooldowns}},enemies:structuredClone(run.roomEnemies[key]||[])}:null;
+    const shell=prior?.ward;
+    const ward=prior&&shell&&prior.player.hp>0&&Number.isFinite(shell.amount)&&Number.isFinite(shell.remaining)&&
+      shell.amount>0&&shell.remaining>0?{ward:{amount:shell.amount,remaining:shell.remaining}}:{};
+    // Doors change the encounter, not a paid personal shell. Only the exact
+    // unspent pool and duration cross; no action, guard timing or room zones.
+    run.checkpoint=prior?{...ward,time:0,player:{...prior.player,x:back?width-245:176,y:445,cooldowns:{...prior.player.cooldowns}},enemies:structuredClone(run.roomEnemies[key]||[])}:null;
     this.commit();return true;
   }
   inspectObject(id:string,position?:{x:number;y:number}):boolean{

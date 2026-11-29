@@ -137,7 +137,7 @@ export interface CombatConfig {
 }
 export interface CombatCheckpoint {
  time: number; player: {x: number; y: number; hp: number; stamina: number; mana: number; flasks: number; cooldowns: Record<string, number>};
- /** Already released personal shell, resumed only in its original room. */
+ /** Already released personal shell; only its remaining pool/time follow this expedition. */
  ward?: {amount: number; remaining: number};
  enemies: Array<{uid: string; hp: number; x: number; y: number; phase: number; dead: boolean}>;
 }
