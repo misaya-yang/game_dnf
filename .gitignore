@@ -16,8 +16,8 @@ __pycache__/
 *.pem
 *.key
 *.p12
-save/
-saves/
+/save/
+/saves/
 evidence/
 frozen/
 work/
