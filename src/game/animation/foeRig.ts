@@ -78,10 +78,25 @@ export function foeModel(a:ActorViewState,clip:string,stride:number):FrameModel 
     const n=sheet.frames.length,i=clamp(loop?Math.floor(n*t):Math.round((n-1)*t),0,n-1);
     return painted({sheet,index:i,physicalZ:false},height);
   }
-  const source=motions[id],[start,n]=foeFrames[clip],frame=start+clamp(loop?Math.floor(n*t):Math.round((n-1)*t),0,n-1);
-  const l=source.layout,g=source.grips[frame],tip=source.tips[frame];
+  const [start,n]=foeFrames[clip],frame=start+clamp(loop?Math.floor(n*t):Math.round((n-1)*t),0,n-1);
+  return motionFrame(id,frame,height);
+}
+function motionFrame(id:string,frame:number,height:number):FrameModel {
+  const source=motions[id],l=source.layout,g=source.grips[frame],tip=source.tips[frame];
   const hand:Point=[l[2]+g[0],l[3]+g[1]],end:Point=[l[2]+tip[0],l[3]+tip[1]];
   return {key:'motion:'+id,frame,layout:l,origin:[l[2],l[3]],scale:height/l[4],facing:1,hand,tip:end,emit:end};
+}
+
+// The Widow's own bowed frames, held after the actual read, then easing
+// back to high guard across the final .375s. No cover/depth/footstep moves.
+const yieldedTide=[40,44,45,46,47,48] as const;
+export function foePresentationModel(a:ActorViewState,clip:string,stride:number):FrameModel {
+  if(!a.dead&&a.stagger<=0&&a.definitionId==='tidalwidow'&&a.pose==='ritual'&&clip==='cast'&&
+    a.action?.id==='tidalwidow-rite'&&a.action.phase==='active'&&a.statuses.opening>0){
+    const i=Math.min(yieldedTide.length-1,Math.floor(a.statuses.opening/.075));
+    return motionFrame('tidalwidow',yieldedTide[i],foeHeight(a,'tidalwidow'));
+  }
+  return foeModel(a,clip,stride);
 }
 
 /** Predicted/fired arrows sample the same release pose as the sprite. The caller mirrors its physical direction once. */

@@ -5,7 +5,7 @@ import { rigSheets, type Point } from './rigSheets';
 import { painted, type FrameModel } from './frameModel';
 import {isSwordTrimPage,resolveDisplayFrame} from './swordTrim';
 import {bindSwordTrimRaster} from './swordTrimRaster';
-import { foeClip, foeModel, monsterId, nativeFoe } from './foeRig';
+import { foeClip, foePresentationModel, monsterId, nativeFoe } from './foeRig';
 import { sampleSword, swordClip, SWORD_HEIGHT } from './weaponGeometry';
 import { mageClip, MAGE_HEIGHT, samplePaintedMage } from './mageRig';
 
@@ -85,7 +85,7 @@ export class ActorView{
       m=a.classId==='mage'?painted(samplePaintedMage(a,this.clip,this.stride),MAGE_HEIGHT):painted(sampleSword(a,this.stride,hookProgress),SWORD_HEIGHT);
     }else{
       this.clip=foeClip(a,nativeFoe(a)??monsterId(a));
-      m=foeModel(a,this.clip,this.stride);
+      m=foePresentationModel(a,this.clip,this.stride);
     }
     const dir=a.action?.dir??a.dir,mirror=dir*m.facing<0,sign=mirror?-1:1;
     const [w,h]=m.layout,[ax,ay]=m.origin,k=m.scale;

@@ -1,11 +1,34 @@
-import {expect,it} from 'vitest';
+import {expect,it,vi} from 'vitest';
+import type Phaser from 'phaser';
 import {Campaign} from '../../src/domain/Campaign';
 import {CombatSystem} from '../../src/game/combat/CombatSystem';
 import {InputController} from '../../src/game/combat/bindings';
 import {tideDirectionReadout} from '../../src/ui/bossReadout';
-import type {ActorViewState,CombatEvent,ZoneViewState} from '../../src/shared/types';
+import {ActorView,actorGeometry} from '../../src/game/animation/ActorView';
+import {foeClip,foeModel,monsterId} from '../../src/game/animation/foeRig';
+import type {ActorViewState,CombatEvent,VisualSettings,ZoneViewState} from '../../src/shared/types';
 import earned from './fixtures/earned-mage-tidalwell-chief.raw.json';
 
+vi.mock('phaser',()=>({default:{TintModes:{MULTIPLY:0,FILL:1}}}));
+vi.mock('../../src/game/animation/swordTrimRaster',()=>({bindSwordTrimRaster(){},swordTrimRasterStatus:()=>null}));
+function paintWidow(a:ActorViewState,settings:VisualSettings){
+ const part=(key='',frame:string|number=0)=>{
+  const o={texture:{key},frame:{name:frame,sourceIndex:0},setTexture(key:string,name:string|number){this.texture.key=key;this.frame.name=name;return g;},
+  setFrame(name:string|number){this.frame.name=name;return g;}};
+  const g=new Proxy(o,{get(target,key,receiver){return Reflect.has(target,key)?Reflect.get(target,key,receiver):()=>g;}});
+  return g;
+ };
+ const scene={add:{sprite:(_x:number,_y:number,k:string,f:string|number)=>part(k,f),ellipse:()=>part()},
+  registry:{get:(key:string)=>key==='ash:reducedFlash'&&settings.reducedFlash}} as unknown as Phaser.Scene;
+ const sprite=new ActorView(scene,a);
+ return (a:ActorViewState,time:number)=>{
+  sprite.sync(a,1/60);const g=actorGeometry(scene,a.uid)!;
+  const m=foeModel(a,foeClip(a,monsterId(a)),0);
+  return {time,phase:a.action?.phase,cast:a.action?.id,dead:a.dead,pose:a.pose,opening:a.statuses.opening??0,stagger:a.stagger,
+   drawn:g.frame,submitted:Number(sprite.sprite.frame.name),model:m.frame,p: [a.x,a.y-a.z],foot:[g.footX,g.footY],
+   tipBelowOriginal:g.tip.y-(g.footY+(m.tip[1]-m.origin[1])*m.scale),texture:g.gpuTexture};
+ };
+}
 const rite='tidalwidow-rite';
 type Edge=readonly [number,string,boolean];
 const tap=(t:number,k:string):Edge[]=>[[t,k,true],[t,k,false]];
@@ -13,11 +36,14 @@ const tap=(t:number,k:string):Edge[]=>[[t,k,true],[t,k,false]];
 const interrupt:Edge[]=[[0,'KeyD',true],[90,'KeyJ',true],[169,'KeyD',false],...tap(170,'KeyV'),[199,'KeyD',true],[200,'KeyD',false],
  ...tap(255,'KeyR'),[304,'KeyA',true],[322,'KeyA',false],...tap(340,'KeyQ'),...tap(425,'KeyE'),[472,'KeyD',true],
  [495,'KeyD',false],...tap(510,'KeyV'),[511,'KeyD',true],[512,'KeyD',false]];
-function live(mode:'read'|'rim'|'stay'|'miss'|'cancel'){
+function live(mode:'read'|'rim'|'stay'|'miss'|'cancel',inspect=false){
  const c=new Campaign(structuredClone(earned) as unknown as ConstructorParameters<typeof Campaign>[0],null);
  const sim=new CombatSystem({player:c.getLoadout(),enemies:c.spawns(),width:c.currentRoom()!.width!,difficulty:c.state.difficulty,seed:c.state.runCounter+17});
  sim.restore(c.checkpoint()!);
  const controls=new InputController(new EventTarget() as Window);
+ const frames:Array<ReturnType<ReturnType<typeof paintWidow>>>=[];
+ if(inspect)c.setSettings({effects:false,reducedFlash:true});
+ const sample=inspect?paintWidow(sim.enemies[0],c.state.settings):undefined;
  const events:CombatEvent[]=[],feet:Array<[number,number,number]>=[];let eye:ZoneViewState|undefined,lead=0,surge=0,held=new Set<string>();
  try {
   for(let i=0;i<720;i++){
@@ -41,6 +67,7 @@ function live(mode:'read'|'rim'|'stay'|'miss'|'cancel'){
    held=keys;sim.update(1/60,controls.sample());const s=sim.snapshot;
    eye??=s.zones.find(z=>z.tideCue==='eye');
    const current=sim.drainEvents();events.push(...current);
+   if(sample)frames.push(sample(sim.enemies[0],s.time));
    for(const e of current){
     if(e.moveId===rite&&e.type==='zone'&&e.kind==='ritual-circle'&&e.phase==='pulse'){
      if(!lead)lead=e.time;else surge=e.time;
@@ -49,7 +76,7 @@ function live(mode:'read'|'rim'|'stay'|'miss'|'cancel'){
    }
    if(surge&&s.time-surge>1.65)break;
   }
-  return {lead,surge,feet,changedPhase:events.some(e=>e.type==='phase'&&e.phase==='2'),opens:events.filter(e=>e.moveId===rite&&e.phase==='opening'),hits:events.filter(e=>e.moveId===rite&&e.type==='hit'&&e.targetId==='player').map(e=>e.amount),follow:events.filter(e=>e.time>surge&&e.type==='hit'&&e.actorId==='player'&&e.targetId==='chief/chief').map(e=>[e.time,e.amount,e.data?.opening===true])};
+  return {lead,surge,feet,frames,changedPhase:events.some(e=>e.type==='phase'&&e.phase==='2'),opens:events.filter(e=>e.moveId===rite&&e.phase==='opening'),hits:events.filter(e=>e.moveId===rite&&e.type==='hit'&&e.targetId==='player').map(e=>e.amount),follow:events.filter(e=>e.time>surge&&e.type==='hit'&&e.actorId==='player'&&e.targetId==='chief/chief').map(e=>[e.time,e.amount,e.data?.opening===true])};
  }finally{controls.dispose();sim.dispose();}
 }
 
@@ -84,4 +111,25 @@ it('reads only its own visible pending phases and never claims an opening early'
  expect(tideDirectionReadout(boss,[{...eye,owner:'summon'}])).toBeNull();
  expect(tideDirectionReadout(boss,[make('eye',0)])).toBeNull();
  expect(tideDirectionReadout({...boss,statuses:{...boss.statuses,opening:1}},[eye])).toBeNull();
+});
+
+
+it('低特效真反击：末浪同拍孀后收镰俯冠，外沿无伤但不借反击姿势，绘制连贯回高位',()=>{
+ const r=live('read',true),rim=live('rim',true),cancel=live('cancel',true);
+ expect(r.surge).toBeCloseTo(rim.surge,9);
+ const first=r.frames.find(v=>v.time===r.surge)!,old=rim.frames.find(v=>v.time===rim.surge)!;
+ expect(first).toMatchObject({drawn:48,submitted:48,texture:'motion:tidalwidow',cast:rite,phase:'active',pose:'ritual',opening:1.5,stagger:0,dead:false});
+ expect(first.model).toBe(old.model);expect(old.drawn).toBe(old.model);
+ expect(first.tipBelowOriginal).toBeGreaterThan(75);expect(first.foot).toEqual(first.p);
+ expect(r.frames.filter(v=>v.time<r.surge&&v.cast===rite).every(v=>v.drawn===v.model)).toBe(true);
+ // The actual ActorView submits every return pose but not beyond the
+ // existing opening clock. Foot anchors never dip, slide, or gain Z.
+ const opened=r.frames.filter(v=>v.opening>0&&v.cast===rite&&v.stagger<=0);
+ expect([...new Set(opened.map(v=>v.drawn))]).toEqual([48,47,46,45,44,40]);
+ expect(opened.every(v=>v.submitted===v.drawn&&v.p.every((n,i)=>n===v.foot[i]))).toBe(true);
+ expect(r.frames.filter(v=>v.time>r.surge&&v.opening===0&&v.cast===rite).length).toBeGreaterThan(0);
+ expect(r.frames.filter(v=>v.time>r.surge&&v.opening===0&&v.cast===rite).every(v=>v.drawn===v.model)).toBe(true);
+ expect(rim.frames.filter(v=>v.cast===rite).every(v=>v.drawn===v.model)).toBe(true);
+ expect(cancel.changedPhase).toBe(true);expect(cancel.frames.filter(v=>v.cast===rite).every(v=>v.drawn===v.model)).toBe(true);
+ expect(r.follow.filter(v=>v[2]).length).toBeGreaterThan(0);
 });

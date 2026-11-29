@@ -482,7 +482,13 @@ export class CombatSystem implements CombatPort,Arena {
         const remainder=p.statuses.ward;p.statuses.ward=0;p.statuses.wardTime=0;
         this.emit('action',{...foot(p),actorId:p.uid,moveId:s.id,phase:'mirror-counter',kind:'ward-spent',amount:remainder,dir:face});
       }
-      const m=skillMotion(s,this.book,p.z>1),a=this.begin(m,face,s,!!c.x),rank=this.book.skills[s.id];
+      const m=skillMotion(s,this.book,p.z>1);
+      if(s.id==='moon_thrust'&&p.z<=1&&c.y>0&&!c.x){
+        // A lowered heel keeps this paid thrust on the near side. It spends
+        // the same stroke, but gives up the old cross-through distance.
+        m.travel=106;m.name='驻月刺';
+      }
+      const a=this.begin(m,face,s,!!c.x),rank=this.book.skills[s.id];
       a.chargeX=c.x;a.chargeY=c.y;
       if(confirm){
         a.motion={...m,heavyContact:true,travel:m.travel+12,knock:146};
@@ -592,7 +598,8 @@ export class CombatSystem implements CombatPort,Arena {
       // Neutral third light step should not pass a solid target's center.
       // Real horizontal input still commits to a drive-through, as do all other thrusts.
       const checkedStep=m.id==='ground_3'&&(!mx||a.chargeY!==0);
-      if(advance>0&&p.z<1&&m.blade&&(m.blade!=='thrust'||checkedStep)&&m.id!=='sword_draw'){
+      const plantedMoon=m.id==='moon_thrust'&&a.start.z<=1&&a.chargeY>0&&!a.chargeX;
+      if(advance>0&&p.z<1&&m.blade&&(m.blade!=='thrust'||checkedStep||plantedMoon)&&m.id!=='sword_draw'){
         // A planted cut finishes at the near side of a solid body. A lunge,
         // dodge, deliberate walk or lane change can still cross through it.
         for(const e of this.enemies){

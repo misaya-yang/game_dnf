@@ -7,7 +7,7 @@ type Point={x:number;y:number};
 interface Tactics {
   seed:number; watched:Point; posture:'free'|'casting'|'guarding'|'air'; lookedAt:number; nextLook:number; stillTime:number; decideAt:number;
   ready:Record<string,number>; recent:string[]; side:Direction; lane:Direction; flank:boolean;
-  phase:number; rushShownThisPhase:boolean; nextRite:number; attacks:number; retreatUntil:number; direction:Direction; turnAt:number; turning?:Direction; vestryDiveShown?:true;
+  phase:number; rushShownThisPhase:boolean; nextRite:number; attacks:number; retreatUntil:number; direction:Direction; turnAt:number; turning?:Direction; vestryDiveShown?:true; saltScreen?:number;
 }
 interface Commitment {impact:number;until:number;tail?:number}
 const bound=(v:number,a:number,b:number)=>Math.max(a,Math.min(b,v));
@@ -74,6 +74,22 @@ export class EnemyDirector {
     if(self.dead||player.dead||self.stagger>0){this.committed.delete(self.uid);return stop(self.dead?'倒下':'受击');}
     if(!livePose.has(self.pose)||self.action)return stop('收势');
     for(const [uid,c] of this.committed)if(c.until<=time||!allies.some(a=>a.uid===uid&&!a.dead))this.committed.delete(uid);
+    // The Steps salt guard covers a nearby rear thrower when one
+    // actually commits to the same front. It plants the *present* shield side
+    // through that toss; it never interrupts an attack now in flight.
+    if(d.id==='brineknight'&&self.uid.startsWith('steps/')){
+      const spear=o.threats.find(z=>z.kind==='tell-bolt'&&z.delay>0&&!z.active&&allies.some(a=>
+        a.uid===z.owner&&!a.dead&&a.definitionId==='harpooner'&&a.action?.id==='harpooner-0'&&a.action.phase==='startup'));
+      if(spear){
+        const advance=(self.x-spear.x)*spear.dir;
+        const onFront=t.direction===spear.dir&&self.dir===spear.dir&&advance>=44&&advance<=172&&Math.abs(self.y-spear.y)<=91;
+        if(t.saltScreen===spear.id||(spear.delay>=.36&&onFront)){
+          t.saltScreen=spear.id;t.turning=undefined;
+          return {x:0,y:0,face:spear.dir,state:'挡在叉手前'};
+        }
+      }
+      t.saltScreen=undefined;
+    }
     const dx=t.watched.x-self.x,dy=t.watched.y-self.y,ax=Math.abs(dx),ay=Math.abs(dy),dist=distance(self,t.watched),face=sign(dx);
     if(ax>15&&face!==t.direction){
       if(t.turning!==face){

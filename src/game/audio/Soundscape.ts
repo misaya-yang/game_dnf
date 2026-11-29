@@ -15,6 +15,8 @@ const groundCuts:Record<string,readonly [number,number,number,number,number?]>={
 const tidalRite=(e:CombatEvent)=>e.moveId==='tidalwidow-rite'&&!!e.actorId&&e.actorId!=='player';
 const tideEye=(e:CombatEvent)=>e.type==='zone'&&e.kind==='ritual-safe'&&tidalRite(e);
 const tideBeat=(e:CombatEvent)=>e.time+':'+e.actorId;
+const committedSwallow=(e:CombatEvent)=>e.type==='projectile'&&e.actorId==='player'
+  &&e.moveId==='swallow_blades'&&e.kind==='blades'&&e.data?.committedReturn===true;
 export class Soundscape{
   private ctx:AudioContext|undefined;private bus:GainNode|undefined;private noise:AudioBuffer|undefined;
   private region='sanctuary';private boss=false;private step=0;private remaining=.2;private muted=false;private paused=false;
@@ -61,12 +63,14 @@ export class Soundscape{
     // One mixed-contact sound per player/element is intentional, but the
     // order of enemy simulation must not hide a genuine guard break.
     const sameHit=(e:CombatEvent)=>e.time+':'+(e.phase||'')+':'+(e.element||'');
-    let playerBreaks:Map<string,CombatEvent>|undefined,tideFinals:Set<string>|undefined;
+    let playerBreaks:Map<string,CombatEvent>|undefined,tideFinals:Set<string>|undefined,swallowOutbound:Set<number>|undefined;
     for(const e of events){
       // The eye and room-wide wave pulse in the same simulation batch.
       // Pair by owner and step, not array order, radius or a precomputed delay.
       if(tideEye(e)&&e.phase==='pulse'){
         tideFinals??=new Set();tideFinals.add(tideBeat(e));
+      }else if(committedSwallow(e)&&e.phase==='release'){
+        swallowOutbound??=new Set();swallowOutbound.add(e.time);
       }else if(e.type==='hit'&&e.actorId==='player'&&(e.data?.impact==='break'||e.data?.earnedBreak===true)){
         const key=sameHit(e);playerBreaks??=new Map();if(!playerBreaks.has(key))playerBreaks.set(key,e);
       }
@@ -74,6 +78,10 @@ export class Soundscape{
     for(const event of events){
       // The harmless eye must not consume the owner's same-tick pulse slot.
       if(tideEye(event))continue;
+      // The emitter's pulse is not a second cut. Preserve the ordinary hunt,
+      // but let the committed blade flight alone describe its harmless exit.
+      if(swallowOutbound?.has(event.time)&&event.type==='zone'&&event.phase==='pulse'
+        &&event.actorId==='player'&&event.moveId==='swallow_blades'&&event.kind==='blades')continue;
       const e=event.type==='hit'&&event.actorId==='player'?(playerBreaks?.get(sameHit(event))??event):event;
       const key=e.type+':'+(e.phase||'')+':'+(e.element||'')+':'+(e.actorId||'');if(e.time-(this.last.get(key)??-9)<.033)continue;
       this.last.set(key,e.time);
@@ -200,6 +208,12 @@ export class Soundscape{
       }
       else if(e.type==='heal'){[392,494,588].forEach((f,i)=>this.note(f,f*1.01,.23,.044,'sine',i*.063));}
       else if(e.phase==='finisher'||e.type==='phase'){this.note(96,28,.38,.20,'sine');this.rustle(2600,260,.28,.28);}
+      else if(committedSwallow(e)&&(e.phase==='release'||e.phase==='return')){
+        if(e.phase==='release')this.rustle(1850,3180,.057,.052,1.25);
+        // The returning steel is now armed, not confirmed to hit. An empty
+        // return still swishes; contact itself retains its original sound.
+        else this.rustle(2620,930,.098,.145,1.1);
+      }
       else if(e.type==='projectile'&&e.phase==='release'&&e.actorId==='player'&&e.data?.manualLane===true&&e.moveId==='reed_wave'){
         // A brief dry cut, not the longer breath used by the through-line wave.
         this.rustle(2450,1320,.10,.13);this.note(973,552,.10,.052,'triangle');

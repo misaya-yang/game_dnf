@@ -66,8 +66,10 @@ export class Effects {
       ...(s.returnOnly?{committedReturn:true}:{}),
       ...(s.hit.move==='returning_wave'&&s.returning&&s.kind==='wave'?{steerableReturn:true}:{}),};
     this.shots.push({view,spec:s,vz:v.z,seen:new Set(s.alreadyHit===undefined?undefined:[s.alreadyHit]),left:s.pierce??1,back:false});
+    const data=s.manualLane||s.returnOnly
+      ?{...(s.manualLane?{manualLane:true}:{}),...(s.returnOnly?{committedReturn:true}:{})}:undefined;
     this.arena.emit('projectile',{...point,kind:s.kind,moveId:s.hit.move,actorId:view.owner,dir:s.face,element:s.hit.element,phase:'release',
-      targetX:s.aim?.x??target?.x??point.x+s.face*s.range,targetY:s.aim?.y??target?.y??point.y,color:view.color,...(s.manualLane?{data:{manualLane:true}}:{})});
+      targetX:s.aim?.x??target?.x??point.x+s.face*s.range,targetY:s.aim?.y??target?.y??point.y,color:view.color,...(data?{data}:{})});
   }
   zone(s:FieldOptions){
     const view:ZoneViewState={id:++this.serial,owner:s.owner.uid,team:s.owner.team,kind:s.kind,element:s.element,x:s.x,y:s.y,
@@ -149,7 +151,8 @@ export class Effects {
       if(b.x<18||b.x>this.arena.width-18)b.life=0;
       if(b.life<=0&&s.returning&&!shot.back&&!s.hit.attacker.dead){
         shot.back=true;shot.seen.clear();shot.left=s.pierce??1;b.returning=true;b.life=b.duration=Math.max(.42,Math.hypot(s.hit.attacker.x-b.x,s.hit.attacker.y-b.y)/s.speed+.48);
-        this.arena.emit('projectile',{...foot(b),moveId:s.hit.move,actorId:b.owner,phase:'return',kind:b.kind,element:b.element});
+        this.arena.emit('projectile',{...foot(b),moveId:s.hit.move,actorId:b.owner,phase:'return',kind:b.kind,element:b.element,
+          ...(s.returnOnly?{data:{committedReturn:true}}:{})});
       }
     }
     this.shots=this.shots.filter(s=>s.view.life>0);

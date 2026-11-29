@@ -10,6 +10,8 @@ const rootTrialRoom='path',rootTrialMark='root_imprint_trial_closed',rootTrialUs
 const lampObject='seventh_lamp_rescue',lampHomeFlag='seventhLampHome';
 const bellQuest='q2',bellDungeon='belltower',bellRoom='vestry';
 const bellObject='bell_roll_note',bellProof='bell_roll_original',bellClaim='proof:belltower:original';
+const tideQuest='q3',tideDungeon='tidalwell',tideRoom='jetty';
+const tideLamp='tide_ferry_lamp',tideFerryHome='tideFerryHome';
 export interface ExpeditionBrief { readonly title:string; readonly detail:string }
 
 export class Campaign {
@@ -45,8 +47,10 @@ export class Campaign {
     if(town.id==='greyharbor'&&this.missionStatus(bellQuest)==='ready')after.push(this.questText(bellQuest));
     else if(town.id==='greyharbor'&&this.bellRollRecovered()&&!paid.some(q=>q.id===bellQuest))
       after.push('第十三响的原页在你的行囊里。拿到声誓印，弦生就能把封港的事逐一说清。');
-    const localChapter=town.id==='sanctuary'?lampDungeon:town.id==='greyharbor'?bellDungeon:null;
-    if(localChapter&&(this.state.clears[localChapter]||(localChapter===lampDungeon?this.seventhLampHome():this.bellRollRecovered()))){
+    if(town.id==='moonquay'&&this.state.flags[tideFerryHome]===true&&this.missionStatus(tideQuest)==='ready')after.push(this.questText(tideQuest));
+    const localChapter=town.id==='sanctuary'?lampDungeon:town.id==='greyharbor'?bellDungeon:town.id==='moonquay'?tideDungeon:null;
+    const localChange=localChapter===lampDungeon?this.seventhLampHome():localChapter===bellDungeon?this.bellRollRecovered():false;
+    if(localChapter&&(this.state.clears[localChapter]||localChange)){
       const brief=this.expeditionBrief(localChapter);if(brief)after.push(brief.detail);
     }
     for(const chapter of content.chronicles){
@@ -104,6 +108,10 @@ export class Campaign {
       }
       if(status==='active'&&recovered)return '第十三响的原页已经找回。穿过无字唱席，把声誓印从伊瑟尔手中取回。';
     }
+    if(id===tideQuest&&this.state.flags[tideFerryHome]===true){
+      if(status==='ready')return '无名小码头的灯已经亮起，灯舟直通退潮庭。带着忆誓印回灯船市集，向织沫报告。';
+      if(status==='complete')return q.report+' 无名小码头的灯还亮着。织沫从此多留一只空灯舟，等还记得回岸路的人。';
+    }
     if(status!=='ready'&&status!=='complete')return q.brief;
     if(id!==lampQuest)return q.report;
     if(this.seventhLampHome())return status==='ready'
@@ -114,7 +122,11 @@ export class Campaign {
       :'灰港的船已经通行。第七扇窗还黑着，无碍你的行程，但藏灯树洞仍可回访。';
   }
   expeditionBrief(id:string):ExpeditionBrief|null{
-    if((id!==lampDungeon&&id!==bellDungeon)||!this.canEnter(id))return null;
+    if((id!==lampDungeon&&id!==bellDungeon&&id!==tideDungeon)||!this.canEnter(id))return null;
+    if(id===tideDungeon)return {
+      title:this.state.flags[tideFerryHome]===true?'无名小码头 · 灯舟已归':'盐闸下门 · 可搭灯舟',
+      detail:'上门走碎月水镜，迎两只溺灵和一名飞叉手。下门只有深潮咏者；击败它后近灯按 G，再走码头下门即可直渡退潮庭。每趟远征都要重新点灯。'
+    };
     if(id===lampDungeon){
       if(this.seventhLampHome())return {title:'第七盏灯已点亮',detail:'小禾已回家，不再护送。炭窑上门直达赫尔；下门多打一房，藏灯树洞清场得 2 枚余烬铜扣。'};
       return this.state.clears[id]
@@ -215,11 +227,13 @@ export class Campaign {
     this.commit();return true;
   }
   roomClear():boolean{
-    const run=this.state.run,r=this.currentRoom();return !!(run&&r&&!this.spawns().length&&!(r.objects||[]).some(o=>!run.events[o.id])&&(!r.escort||run.events.escorted));
+    const run=this.state.run,r=this.currentRoom();return !!(run&&r&&!this.spawns().length&&!(r.objects||[]).some(o=>!o.optional&&!run.events[o.id])&&(!r.escort||run.events.escorted));
   }
   doorOpen(key:string):boolean{
     const d=this.currentDungeon(),r=this.currentRoom(),run=this.state.run;
-    return !!(d&&r&&run&&this.state.route==='dungeon'&&r.exits.includes(key)&&this.roomClear()&&(key!=='chief'||(d.requirements||[]).every(k=>run.events[k])));
+    return !!(d&&r&&run&&this.state.route==='dungeon'&&r.exits.includes(key)&&this.roomClear()&&
+      (key!=='chief'||((d.requirements||[]).every(k=>run.events[k])&&
+        (d.id!==tideDungeon||r.key!==tideRoom||run.events[tideLamp]===true))));
   }
   enterRoom(key:string,checkpoint?:CombatCheckpoint,back=false):boolean{
     const run=this.state.run,d=this.currentDungeon(),st=this.state;if(!run||!d||st.route!=='dungeon')return false;
@@ -236,6 +250,8 @@ export class Campaign {
   inspectObject(id:string,position?:{x:number;y:number}):boolean{
     const run=this.state.run,o=this.currentRoom()?.objects?.find(v=>v.id===id);
     if(!run||this.state.route!=='dungeon'||!o||run.events[id]||this.spawns().length||position&&Math.hypot(o.x-position.x,(o.y-position.y)*1.5)>115)return false;
+    // The ferry requires the actual on-site interaction after clearing the priest.
+    if(id===tideLamp&&(!position||!Number.isFinite(position.x)||!Number.isFinite(position.y)))return false;
     if(id===bellObject&&run.dungeon===bellDungeon&&run.room===bellRoom){
       if(this.bellRollRecovered())return false;
       this.state.claims[bellClaim]=true;
@@ -301,6 +317,9 @@ export class Campaign {
       creditXP(st,bonusXP,r.earned);creditRunes(st,bonusRunes,r.earned);
       if(first){st.claims['first:'+d.id]=true;creditItem(st,d.firstItem,1,r.earned);}
       if(this.seventhLampRescuedInRun())st.flags[lampHomeFlag]=true;
+      // A lit lamp followed by walking back through the mirror isn't a
+      // ferry victory. Match the actual last door, not visits or loot.
+      if(d.id===tideDungeon&&r.events[tideLamp]===true&&r.path.at(-2)===tideRoom)st.flags[tideFerryHome]=true;
       if(d.boss&&!st.defeated.includes(d.boss)){st.defeated.push(d.boss);creditSP(st,2,r.earned);const relic=content.bosses[d.boss].relic;if(relic)creditItem(st,relic,1,r.earned);}
       // A newly earned turn-in can guide the player; a replay must not replace their tracked expedition.
       if(this.missionStatus(d.mission)==='active'){

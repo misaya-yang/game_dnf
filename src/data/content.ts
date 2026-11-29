@@ -9,7 +9,7 @@ export interface TownDefinition {
   rumor:string; inn:string; gate:string; guild:string; people:string[]; peoplePositions:Record<string,Spot>;
   width:number; board:Spot; innSpot:Spot; gateSpot:Spot; spawn:Spot; grace:Spot & {name:string}; background:string;
 }
-export interface RoomObject extends Spot {id:string; name:string; prop:string; message:string}
+export interface RoomObject extends Spot {id:string; name:string; prop:string; message:string; optional?:true}
 export interface RoomDefinition {
   key:string; sceneId:string; name:string; exits:string[]; foes:Array<Spot & {type:string;pack:number}>;
   feature?:string; optional?:boolean; chief?:boolean; width?:number; objects?:RoomObject[];

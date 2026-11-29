@@ -1,10 +1,12 @@
-import type {ActorViewState,PlayerLoadout,SkillDefinition} from '../../shared/types';
+import type {ActorViewState,PlayerLoadout,SkillDefinition,ZoneViewState} from '../../shared/types';
 import {shotVelocity,type Effects} from './Effects';
 import {mageReleaseSocket} from '../animation/mageRig';
 import {bladeSample,releaseSocket} from '../animation/weaponGeometry';
 import {between,body,laneDistance,shotEntry,shotGroundExtents} from './collision';
 import {activeEnd,castMotion,clamp,forms,type Motion} from './motions';
 import {direction,foot,palettes,type Action,type Arena,type Hit} from './model';
+
+const ashFuel=new WeakMap<ZoneViewState,{left:number;spent:boolean}>();
 
 export function passive(book:PlayerLoadout,effect:string):number{
   if(book.passives[effect]!=null)return book.passives[effect];
@@ -399,16 +401,35 @@ export function releaseArt(arena:Arena,fx:Effects,a:Action,book:PlayerLoadout):v
     }
     leaveWell=empty&&clear&&close>=2&&close===local;
   }
-  const center=self?pos:leaveWell?a.start:{x,y,z:0},delay=s.delay??(meteor?.55:effect==='pillar'?.20:.018);
+  const center=self?pos:leaveWell?a.start:{x,y,z:0};
+  let delay=s.delay??(meteor?.55:effect==='pillar'?.20:.018);
+  if(s.id==='hearth_pillar'&&a.start.z===0&&pos.z===0){
+    // Pressing into the living fire can trade its remaining area control for
+    // the same column arriving sooner. No fuel from expired or remote fire.
+    for(const field of fx.zones){
+      const fuel=ashFuel.get(field);
+      if(!fuel||fuel.spent||fuel.left<2||field.owner!==p.uid||!field.active||field.life<=0||
+        [a.start,pos,center].some(q=>laneDistance(q,field)>field.radius)||
+        laneDistance(a.start,field)-laneDistance(pos,field)<9)continue;
+      fuel.spent=true;field.life=0;delay=Math.min(delay,.08);
+      arena.emit('message',{...center,actorId:p.uid,moveId:s.id,phase:'burn-transfer',text:'借燎原火 · 火柱提前'});
+      break;
+    }
+  }
+  const fuel=s.id==='ash_carpet'?{left:n,spent:false}:undefined;
   const duration=Math.max(delay+.14,s.duration??delay+.20),interval=s.interval??(n>1?(duration-delay-.075)/(n-1):duration);
   const areaKind=s.style==='dive'?'plunge':s.style==='rupture'?'rupture':meteor?'meteor':effect;
   const zone=fx.zone({...stamp,kind:areaKind,x:center.x,y:center.y,radius:r,depth:r*.60,delay,duration,count:n,interval,
-    cancel:spin?()=>p.action?.id!==s.id:undefined,
+    cancel:spin?()=>p.action?.id!==s.id:fuel?()=>fuel.spent:undefined,
     every:dt=>{
       if(spin){zone.x=p.x;zone.y=p.y;}
       if(vortex){const pull=(s.pull??92)*dt;for(const e of arena.enemies){if(e.dead||e.boss||laneDistance(e,zone)>r+12)continue;
         e.x+=clamp(zone.x-e.x,-pull,pull);e.y+=clamp(zone.y-e.y,-pull*.70,pull*.70);}}
     },
-    pulse:beat=>fx.radial(zone.x,zone.y,r,meteor||effect==='pillar'?285:155,{...hit,amount:hit.amount/n,
-      poise:hit.poise/n,launch:s.launch||(s.style==='rupture'?115:0),slam:a.motion.landing,knock:vortex?0:spin&&beat<n?8:spin?175:95})});
+    pulse:beat=>{
+      if(fuel)fuel.left=n-beat;
+      fx.radial(zone.x,zone.y,r,meteor||effect==='pillar'?285:155,{...hit,amount:hit.amount/n,
+        poise:hit.poise/n,launch:s.launch||(s.style==='rupture'?115:0),slam:a.motion.landing,knock:vortex?0:spin&&beat<n?8:spin?175:95});
+    }});
+  if(fuel)ashFuel.set(zone,fuel);
 }

@@ -973,7 +973,8 @@
           "key": "jetty",
           "name": "无名小码头",
           "exits": [
-            "mirror"
+            "mirror",
+            "chief"
           ],
           "foes": [
             {
@@ -985,6 +986,17 @@
           ],
           "feature": "归岸的灯舟",
           "optional": true,
+          "objects": [
+            {
+              "id": "tide_ferry_lamp",
+              "name": "点亮引渡灯",
+              "prop": "grace",
+              "x": 938,
+              "y": 501,
+              "message": "引渡灯已亮：下门直渡退潮庭，上门仍可去碎月水镜。",
+              "optional": true
+            }
+          ],
           "sceneId": "d_tidalwell_jetty"
         },
         {
@@ -1909,7 +1921,7 @@
       "dungeon": "tidalwell",
       "side": false,
       "requires": "q2",
-      "brief": "潮井把每个名字收了两遍。循退水的井阶，找出替所有亡者守灯的人。",
+      "brief": "找出替亡者守灯的人。盐闸上门走碎月水镜；下门可在无名小码头点灯，搭船绕过水镜。",
       "report": "织沫把自己的路引剪成七份，分给那些名字还在潮水里的人。北坡运粮船随之解缆。",
       "reward": {
         "runes": 600,
