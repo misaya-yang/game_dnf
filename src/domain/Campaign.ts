@@ -1,5 +1,5 @@
 import {acceptsSkill,migrateSkillSlots} from './skillSlots';
-import {content,type DungeonDefinition,type QuestDefinition} from '../data/content';
+import {content,type ChapterLine,type DungeonDefinition,type QuestDefinition} from '../data/content';
 import type {ClassId,Difficulty,CombatCheckpoint,EnemySpawn,VisualSettings} from '../shared/types';
 import type {CampaignState,Expedition,ForgeKind,MissionStatus,ResultReason,RootImprintId,RootImprintOption,RunResult} from './types';
 import {classIds,creditItem,creditRunes,creditSP,creditXP,currentLoadout,earnedRootImprint,freshState,initialBook,ROOT_IMPRINTS,selectedRootImprint,xpNeeded} from './progression';
@@ -128,6 +128,7 @@ export class Campaign {
       if(status==='complete')return q.report+' 无名小码头的灯还亮着。织沫从此多留一只空灯舟，等还记得回岸路的人。';
     }
     if(status!=='ready'&&status!=='complete')return q.brief;
+    if(status==='ready'&&q.returnObjective)return q.returnObjective;
     if(id!==lampQuest)return q.report;
     if(this.seventhLampHome())return status==='ready'
       ?'小禾沿着白布回到守火庭，第七盏窗灯又亮了。把根誓印带给璃灯。'
@@ -140,23 +141,43 @@ export class Campaign {
     if((id!==lampDungeon&&id!==bellDungeon&&id!==tideDungeon)||!this.canEnter(id))return null;
     if(id===tideDungeon)return {
       title:this.state.flags[tideFerryHome]===true?'无名小码头 · 灯舟已归':'盐闸下门 · 可搭灯舟',
-      detail:'上门走碎月水镜，迎两只溺灵和一名飞叉手。下门只有深潮咏者；击败它后近灯按 G，再走码头下门即可直渡退潮庭。每趟远征都要重新点灯。'
+      detail:'上门走碎月水镜，迎两只溺灵和一名飞叉手。下门只有深潮咏者；击败它后走近点亮引渡灯，再走码头下门即可直渡退潮庭。每趟远征都要重新点灯。'
     };
     if(id===lampDungeon){
       if(this.seventhLampHome())return {title:'第七盏灯已点亮',detail:'小禾已回家，不再护送。炭窑上门直达赫尔；下门多打一房，藏灯树洞清场得 2 枚余烬铜扣。'};
       return this.state.clears[id]
         ?{title:'还可找回小禾',detail:'再到废弃炭窑时选下门。清场后打开囚笼、护送小禾，并击败赫尔，她才能回家。'}
-        :{title:'炭窑下门 · 可选救援',detail:'上门直达赫尔。下门进藏灯树洞，清场后按 G 开笼，护送小禾一程。'};
+        :{title:'炭窑下门 · 可选救援',detail:'上门直达赫尔。下门进藏灯树洞，清场后打开囚笼，护送小禾一程。'};
     }
     if(this.bellRollRecovered())return {
       title:this.state.flags.bellRollFiled===true?'证词已由弦生抄录':'第十三响原页已找回',
       detail:'匣子已经开启。墓市上门回廊清场得 1 枚碎钟片；下门铅封衣室有精英，清场得 2 枚。两路都通无字唱席。'
     };
     return this.state.clears[id]
-      ?{title:'还可找回原页',detail:'回到封蜡墓市时选下门。铅封衣室清场后，靠近案台按 G 取回原页。'}
-      :{title:'墓市下门 · 可取证词',detail:'上门经抄钟回廊。下门进铅封衣室，清场后靠近案台按 G 取回原页。'};
+      ?{title:'还可找回原页',detail:'回到封蜡墓市时选下门。铅封衣室清场后，靠近案台取回原页。'}
+      :{title:'墓市下门 · 可取证词',detail:'上门经抄钟回廊。下门进铅封衣室，清场后靠近案台取回原页。'};
   }
   nextMainQuest(){return Object.values(content.quests).find(q=>!q.side&&this.missionStatus(q.id)!=='complete')||null;}
+  chapterDialogue(host:string){
+    const current=this.nextMainQuest();
+    const local=(q:QuestDefinition)=>q.host===host&&q.town===this.state.town;
+    const previous=current?.requires?content.quests[current.requires]:undefined;
+    const status=current&&this.missionStatus(current.id);
+    let line:ChapterLine|undefined;
+    let destination:QuestDefinition|undefined;
+    if(current&&local(current)&&current.conversation){
+      if(status==='available')line=current.conversation.arrive;
+      else if(status==='active'||status==='ready')line=current.conversation[status];
+    }else if(current&&status==='available'&&previous&&local(previous)&&previous.conversation?.depart){
+      line=previous.conversation.depart;
+      if(this.atQuestDesk(previous,true,host)&&this.townUnlocked(current.town))destination=current;
+    }else{
+      const last=Object.values(content.quests).filter(q=>!q.side&&local(q)&&this.missionStatus(q.id)==='complete').at(-1);
+      line=last?.id==='q6'&&this.state.ending?content.endings[this.state.ending]?.keeper:last?.conversation?.settled;
+    }
+    const greeting=typeof line==='string'?line:line&&(this.state.flags[line.flag]===true?line.whenTrue:line.text);
+    return {greeting,destination};
+  }
   trackedMission(){const q=content.quests[this.state.trackedQuest||''];return q&&!['locked','complete'].includes(this.missionStatus(q.id))?q:this.nextMainQuest();}
   setTownPosition(x:number,y:number,persist=false):void{
     if(this.state.route!=='town'||!Number.isFinite(x+y))return;

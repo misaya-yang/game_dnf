@@ -20,15 +20,16 @@ export function HUD({view,nativeCombat=false}:{view:UiState;nativeCombat?:boolea
  const firstTown=!view.training&&view.scene==='Town'&&s.town==='sanctuary'&&q?.id==='q1'&&mission==='available';
  const inTownTask=firstTown?(nativeCombat?'走到璃灯身边，点「交互」接委托':'走到璃灯身边，按 '+label('interact','KeyE')+' 接委托'):!q?'向璃灯决定最后的誓言':mission==='active'?'按 Tab 选择 '+content.dungeons[q.dungeon].name
   :q.town!==s.town?'舆图 → '+content.towns[q.town].name+' · 找'+contact+missionAction:'向 '+contact+' '+missionAction;
- const task=view.training?'点按轻击 · 按住蓄力 · N 更换技能':r?remaining?'余敌 '+remaining+' · 读懂预兆，逐个击破':firstClothLead?'去废弃炭窑找小禾的白布 · 走右侧光门':r.objects?.some(o=>!s.run?.events[o.id])?'检查房内标记的物件 · 靠近按 '+label('interact','KeyE'):r.escort&&!s.run?.events.escorted?'跟在'+r.escort.name+'身边，护送到安全处':'门已开放 · 走入光门前进':inTownTask;
+ const forkHint=r?.forkHint&&d&&s.quests[d.mission]==='active'&&!remaining&&runtime.campaign?.roomClear()?r.forkHint:null;
+ const task=view.training?'点按轻击 · 按住蓄力 · N 更换技能':r?remaining?'余敌 '+remaining+' · 读懂预兆，逐个击破':firstClothLead?'去废弃炭窑找小禾的白布 · 走右侧光门':r.objects?.some(o=>!s.run?.events[o.id])?'检查房内标记的物件 · 靠近按 '+label('interact','KeyE'):r.escort&&!s.run?.events.escorted?'跟在'+r.escort.name+'身边，护送到安全处':forkHint||'门已开放 · 走入光门前进':inTownTask;
  const charge=view.panels.length?null:chargeReadout(p);
  // Give the first normal sword fight one readable choice, even if the
  // player already tried J. The live charge readout takes over during hold.
  const firstStance=s.classId==='swordsman'&&firstClothLead&&remaining>0&&view.scene==='Dungeon'&&
    !view.training&&view.focused&&!view.panels.length&&!p.dead&&!charge&&!view.combat?.hitstop&&
    (view.combat?.time??99)<12;
- const learnedJ=view.groundLesson==='chase'?(nativeCombat?'第四刀挑空 · 跳追后接轻击':'第四刀挑空 · 松方向按空格追，再接 J')
-  :view.groundLesson==='link'?(nativeCombat?'命中 · 可按住轻击连打':'命中 · 可按住 J 连打')
+ const learnedJ=view.groundLesson==='chase'?(nativeCombat?'第四刀挑空 · 跳追后接轻击':'第四刀挑空 · 松方向按 '+label('jump','KeyK')+' 追，再接 '+label('light','KeyJ'))
+  :view.groundLesson==='link'?(nativeCombat?'命中 · 再点轻击接下一刀':'命中 · 再按 '+label('light','KeyJ')+' 接下一刀')
   :view.groundLesson==='miss'?'空挥 · 先对齐再轻击':null;
  const firstRead=firstClothLead&&remaining>0&&view.scene==='Dungeon'&&!view.training&&view.focused&&
    !view.panels.length&&!p.dead&&!charge&&!learnedJ&&(view.combat?.time??99)<12;

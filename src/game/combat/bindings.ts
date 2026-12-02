@@ -268,7 +268,24 @@ export class InputController {
       y:axis(down,up,this.tapY),running:!!this.keyboardRun||this.padRunAt!==undefined&&this.now()-this.padRunAt>=300,light:this.active('light'),heavy:this.active('heavy')};
     this.edges={...EMPTY_INPUT};this.events=[];this.padLost=[];this.tapX=this.tapY=this.nonPadTapX=this.nonPadTapY=0;return frame;
   }
-  clear=()=>{this.held.clear();this.horizontal=undefined;this.keyboardRun=undefined;this.padRunAt=undefined;this.edges={...EMPTY_INPUT};this.events=[];this.padLost=[];this.tapX=this.tapY=this.nonPadTapX=this.nonPadTapY=0;this.padButtons.clear();this.waitPadRelease=true;this.onClear?.();};
+  private resetInput(throughDoor:boolean){
+    if(throughDoor){
+      for(const code of this.held){
+        const control=this.reverse.get(code);
+        if(control!=='up'&&control!=='down'&&control!=='left'&&control!=='right')this.held.delete(code);
+      }
+      // Keep the pad button latches so a button held across the door cannot fire again.
+    }else{
+      this.held.clear();this.keyboardRun=undefined;this.padRunAt=undefined;
+      this.padButtons.clear();this.waitPadRelease=true;
+    }
+    this.horizontal=undefined;
+    this.edges={...EMPTY_INPUT};this.events=[];this.padLost=[];
+    this.tapX=this.tapY=this.nonPadTapX=this.nonPadTapY=0;
+    this.onClear?.();
+  }
+  clearRoomActions(){this.resetInput(true);}
+  clear=()=>{this.resetInput(false);};
   dispose(){this.clear();this.target.removeEventListener('keydown',this.down);this.target.removeEventListener('keyup',this.up);this.target.removeEventListener('blur',this.clear);this.target.removeEventListener('gamepaddisconnected',this.disconnected);
     this.target.removeEventListener('pointerdown',this.pointerDown);this.target.removeEventListener('pointerup',this.pointerUp);
     this.target.removeEventListener('pointermove',this.pointerMove);this.target.removeEventListener('pointercancel',this.pointerUp);this.target.removeEventListener('contextmenu',this.contextMenu);}

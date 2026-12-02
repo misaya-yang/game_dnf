@@ -17,7 +17,7 @@ export function WorldMap({view}:{view:UiState}){
   :stage==='ready'?'可以直接找'+host+'交付，不必再远征一次。'
   :allowed?'通关后回到'+host+'身边领取报酬。'
   :q.requires&&c.missionStatus(q.requires)!=='complete'?'先完成并交付「'+content.quests[q.requires].title+'」。'
-  :'前往'+content.towns[q.town].name+'，靠近'+host+'按 E 接取。';
+  :'前往'+content.towns[q.town].name+'，靠近'+host+'交谈接取。';
  return <section className="world-screen full-panel" aria-label="世界地图">
   <header className="page-header"><div><span className="eyebrow">六枚破碎旧誓</span><h1>无王之境</h1><p>选择一条值得带回消息的路。Tab 浏览，Esc 返回。</p></div><button ref={closeButton} type="button" id="closeWorldMap" onClick={()=>runtime.closeMap()}>返回城镇 <kbd>Esc</kbd></button></header>
   <div className="world-layout">

@@ -16,7 +16,7 @@ type FoePlacement=Spot & {type:string;pack:number};
 export interface RoomDefinition {
   key:string; sceneId:string; name:string; exits:string[]; foes:FoePlacement[];
   waves?:boolean; legacyFoes?:FoePlacement[]; rewardScale?:{xp:number;runes:number};
-  feature?:string; optional?:boolean; chief?:boolean; width?:number; objects?:RoomObject[];
+  feature?:string; forkHint?:string; optional?:boolean; chief?:boolean; width?:number; objects?:RoomObject[];
   escort?:{name:string;body:string;start:number;end:number;y:number};
 }
 export interface DungeonDefinition {
@@ -24,8 +24,11 @@ export interface DungeonDefinition {
   boss?:string; elite?:string; hook:string; rooms:RoomDefinition[]; firstXP:number; bossXP:number;
   firstItem:string; salvage:string; requirements?:string[];
 }
+export type ChapterLine=string|{text:string;flag:string;whenTrue:string};
 export interface QuestDefinition {
   id:string; title:string; host:string; town:string; dungeon:string; side:boolean; requires:string|null;
+  conversation?:{arrive?:ChapterLine;active:ChapterLine;ready:ChapterLine;depart?:ChapterLine;settled:ChapterLine};
+  returnObjective?:string;
   brief:string; report:string; reward:{xp:number;runes:number;skillPoints:number;item?:string;shards?:number};
 }
 export interface ItemDefinition {

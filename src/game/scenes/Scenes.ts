@@ -229,7 +229,7 @@ abstract class ExpeditionScene extends Phaser.Scene{
   }
   runtime.interaction(nearest);
  }
- protected enterDoor(i:Interaction){if(this.changed||runtime.transitioning)return;const cp=this.sim.checkpoint();if(this.campaign.enterRoom(i.id,cp,i.kind==='back')){this.changed=true;runtime.navigate('Dungeon');}}
+ protected enterDoor(i:Interaction){if(this.changed||runtime.transitioning)return;const cp=this.sim.checkpoint();if(this.campaign.enterRoom(i.id,cp,i.kind==='back')){this.changed=true;runtime.navigate('Dungeon',true);}}
  interact(){
   if(runtime.paused)return;const i=runtime.getSnapshot().interaction;if(!i)return;
   if(i.kind==='npc'||i.kind==='board'||i.kind==='inn')runtime.openPanel('dialogue',i.id);

@@ -69,7 +69,7 @@ describe('前两章出发简报与快速重试',()=>{
   expect(c.expeditionBrief('belltower')?.title).toContain('可取证词');
   expect(c.enterDungeon('belltower')).toBe(true);march(c,'script','choir','chief');
   expect(c.returnTown()).toBe(true);expect(c.expeditionBrief('belltower')?.title).toBe('还可找回原页');
-  expect(c.townNews()).toContain('清场后，靠近案台按 G 取回原页');
+  expect(c.townNews()).toContain('清场后，靠近案台取回原页');
   expect(c.enterDungeon('belltower')).toBe(true);
   march(c,'vestry');
   const o=c.currentRoom()!.objects![0];
@@ -80,7 +80,7 @@ describe('前两章出发简报与快速重试',()=>{
   expect(c.reportQuest('q2','scribe')).toBe(true);
   const resumed=Campaign.load(storage)!;
   expect(resumed.expeditionBrief('belltower')?.title).toBe('证词已由弦生抄录');
-  expect(resumed.townNews()).toContain('匣子已经开启');expect(resumed.townNews()).not.toContain('按 G 取回原页');
+  expect(resumed.townNews()).toContain('匣子已经开启');expect(resumed.townNews()).not.toContain('靠近案台取回原页');
   expect(resumed.enterDungeon('belltower')).toBe(true);
   march(resumed,'vestry');
   expect(resumed.inspectObject(o.id,o)).toBe(false);expect(resumed.doorOpen('choir')).toBe(true);

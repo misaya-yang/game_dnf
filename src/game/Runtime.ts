@@ -33,6 +33,7 @@ class Runtime {
  private returnCampaign:Campaign|null=null;
  private practiceReturnPanel:{campaign:Campaign;skillId:string}|null=null;
  private unsubscribeCampaign:(()=>void)|null=null;
+ private crossingRoom=false;
  private navigation:((key:string)=>void)|null=null;
  private listeners=new Set<()=>void>();
  private serial=0;private panelSerial=0;private publishTime=0;private toastTimer:ReturnType<typeof setTimeout>|null=null;
@@ -48,7 +49,9 @@ class Runtime {
  private onFocus=()=>{if(this.view.focused)return;this.view.focused=true;this.pause.remove('focus');this.input?.clear();this.publish();};
  private onVisibility=()=>{if(document.hidden)this.onBlur();else this.onFocus();};
  attachScene(name:string,navigation:(key:string)=>void,bridge:SceneBridge|null=null){
-  this.sceneName=name;this.navigation=navigation;this.sceneBridge=bridge;this.transitioning=false;this.pause.remove('transition');this.input?.clear();
+  this.sceneName=name;this.navigation=navigation;this.sceneBridge=bridge;this.transitioning=false;this.pause.remove('transition');
+  if(this.crossingRoom&&name==='Dungeon')this.input?.clearRoomActions();else this.input?.clear();
+  this.crossingRoom=false;
   const request=this.practiceReturnPanel;this.practiceReturnPanel=null;
   if(name==='Town'&&!this.training&&this.view.screen==='play'&&request&&request.campaign===this.campaign&&
    content.skills[request.skillId]?.classId===this.campaign.state.classId&&!this.view.panels.length){
@@ -85,7 +88,14 @@ class Runtime {
  start(classId:ClassId,difficulty:Difficulty){this.training=false;this.returnCampaign=null;this.useCampaign(Campaign.newGame(classId,difficulty));this.clearPanels();this.view.screen='play';this.navigate('Town');}
  continue(){const saved=Campaign.load();if(!saved){this.toast('没有可继续的旅程。');return;}this.training=false;this.useCampaign(saved);this.clearPanels();this.route();}
  route(){if(!this.campaign)return;const route=this.campaign.state.route;this.view.screen=route==='results'?'results':'play';this.navigate(route==='town'?'Town':route==='results'?'Results':'Dungeon');}
- navigate(key:string){if(this.transitioning)return;this.sceneBridge?.checkpoint();if(key!=='WorldMap')this.view.mapFocus=undefined;this.transitioning=true;this.pause.add('transition');this.input?.clear();this.view.interaction=null;this.clearPanels();this.timings.transitions++;this.navigation?.(key);this.publish();}
+ navigate(key:string,throughDoor=false){
+  if(this.transitioning)return;
+  this.crossingRoom=throughDoor;
+  this.sceneBridge?.checkpoint();
+  if(key!=='WorldMap')this.view.mapFocus=undefined;
+  this.transitioning=true;this.pause.add('transition');this.view.interaction=null;
+  this.clearPanels(throughDoor);this.timings.transitions++;this.navigation?.(key);this.publish();
+ }
  quit(){this.sceneBridge?.checkpoint();if(this.training){if(this.returnCampaign)this.useCampaign(this.returnCampaign);else{this.unsubscribeCampaign?.();this.unsubscribeCampaign=null;this.campaign=null;}this.returnCampaign=null;this.training=false;this.practiceLightChain=false;}this.campaign?.save();this.clearPanels();this.view.hasSave=Campaign.hasSave();this.view.screen='title';this.navigate('Title');}
  openMap(dungeon?:string){
   if(this.transitioning)return;
@@ -102,6 +112,12 @@ class Runtime {
  closeMap(){if(!this.canLeaveWorldMap())return;this.view.screen='play';this.navigate('Town');}
  enterDungeon(id:string,difficulty:Difficulty){if(!this.canLeaveWorldMap())return;if(this.campaign?.enterDungeon(id,difficulty)){this.view.screen='play';this.navigate('Dungeon');}else this.toast('请先向委托人接取这项任务。');}
  travel(id:string){if(this.canLeaveWorldMap()&&this.campaign?.travelTown(id)){this.view.screen='play';this.navigate('Town');}}
+ followChapter(questId:string){
+  const c=this.campaign,panel=this.view.panels.at(-1);
+  if(!c||this.training||this.transitioning||this.sceneName!=='Town'||this.view.screen!=='play'||panel?.kind!=='dialogue'||!panel.subject)return;
+  const next=c.chapterDialogue(panel.subject).destination;
+  if(next?.id===questId&&c.travelTown(next.town))this.navigate('Town');
+ }
  // The results overlay can render while Phaser still has its scene start queued. Do
  // not consume a real receipt until we can also queue its destination.
  private canLeaveResults(){return !this.transitioning&&this.sceneName==='Results'&&this.view.screen==='results';}
@@ -127,7 +143,11 @@ class Runtime {
  openPanel(kind:PanelKind,subject?:string){this.sceneBridge?.checkpoint();this.presentPanel(kind,subject);}
  private presentPanel(kind:PanelKind,subject?:string){this.clearWardCues();const panel={id:++this.panelSerial,kind,subject};this.view.panels.push(panel);this.pause.add('panel:'+panel.id);this.input?.clear();this.publish();}
  closePanel(){const old=this.view.panels.pop();if(old)this.pause.remove('panel:'+old.id);this.input?.clear();this.publish();}
- clearPanels(){for(const panel of this.view.panels)this.pause.remove('panel:'+panel.id);this.view.panels=[];this.input?.clear();}
+ clearPanels(throughDoor=false){
+  for(const panel of this.view.panels)this.pause.remove('panel:'+panel.id);
+  this.view.panels=[];
+  if(throughDoor)this.input?.clearRoomActions();else this.input?.clear();
+ }
  act(operation:()=>boolean|void,success?:string){const result=operation();if(result===false){this.toast('条件尚未满足，请查看所需等级、物品或任务。');return false;}this.combat?.applyLoadout(this.campaign!.getLoadout(this.training));this.sceneBridge?.refresh?.();if(success)this.toast(success);this.publish();return true;}
  cast(slot:number){if(slot>=0&&slot<5)this.input?.trigger(('slot'+slot) as 'slot0');}
  heal(){this.input?.trigger('heal');}
