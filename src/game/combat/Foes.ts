@@ -655,6 +655,7 @@ export class Foes {
         }});
       if(s.mechanic==='tide')view.tideCue=beat.kind==='safe'?'eye':beat===pattern[0]?'lead':'surge';
       if(bellRead&&danger)view.bellRead=bellRead;
+      if(beat.restBefore)view.bellRestBefore=beat.restBefore;
       if(rank===0||rank===1)view.ranksCue=rank;
       if(chainLatch&&beat.kind==='line')m.trackRitualAim=()=>{
         const {end,broken}=chainRitualRay(beat,p,chainLatch,this.arena.width,m.dir);

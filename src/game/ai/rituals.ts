@@ -1,7 +1,9 @@
+import {bellPeriod, bellScore} from '../../data/bellScore';
+
 /** Times are seconds after the committed cast; all positions are in the ground plane. */
 export interface RitualBeat {
   at:number;kind:'circle'|'ring'|'line'|'safe'|'anchor';x:number;y:number;radius:number;depth:number;
-  duration:number;damageScale:number;text?:string;endX?:number;endY?:number;
+  duration:number;damageScale:number;restBefore?:number;text?:string;endX?:number;endY?:number;
 }
 type Point={x:number;y:number};
 const clamp=(n:number,lo:number,hi:number)=>Math.min(hi,Math.max(lo,n));
@@ -30,10 +32,16 @@ export function ritualTimeline(mechanic:string,origin:Point,target:Point,width:n
     return [mark(0,'anchor',knot,49,39,3.25,0,'击碎寄命根结'),mark(3.3,'circle',origin,218,95,.18,.95,'根脉回涌')];
   }
   if(mechanic==='bells'){
-    const beats=[mark(.05,'ring',origin,305,89,.28,1,'外钟响，贴身避开钟环'),
-      mark(1.28,'circle',origin,149,78,.24,1.03,'内钟响，离开钟心')];
-    if(phase>=2)beats.push(mark(2.62,'ring',origin,275,82,.28,.9,'尾钟回响'));
-    return beats;
+    const phrase=phase>=2?bellScore:bellScore.slice(0,2);
+    return phrase.flatMap((beat,i)=>{
+      const at=.05+i*bellPeriod;
+      switch(beat){
+        case 'outer': return [mark(at,'ring',origin,305,89,.28,1,'外钟响，贴身避开钟环')];
+        case 'inner': return [mark(at,'circle',origin,149,78,.24,1.03,'内钟响，离开钟心')];
+        case 'rest': return [];
+        case 'tail': return [{...mark(at,'ring',origin,275,82,.28,.9,'尾钟回响'),restBefore:bellPeriod}];
+      }
+    });
   }
   if(mechanic==='tide')return [
     mark(.1,'circle',target,95,54,.22,.86,'先离开脚下的潮印'),

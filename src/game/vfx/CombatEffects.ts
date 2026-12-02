@@ -23,7 +23,7 @@ import {cinderSettleDust,footworkStrokes,frostSolePrint,SwordBrakePrint,type Gro
 import { actorGeometry,actorHand } from '../animation/ActorView';
 import {cinderArrowInView,cinderBowBash,cinderBowPrep,needsCinderBowBash,needsCinderBowPrep,occludedKilnArrow} from './cinderBowPrep';
 import { bladeForMove } from '../animation/blades';
-import {currentBellDanger,isBellDanger} from './bellWarning';
+import {awaitingBellTail,currentBellDanger,isBellDanger} from './bellWarning';
 import {expandingNovaWarningAxes,GROUND_DEPTH_SCALE,slamWarningAxes} from '../combat/groundGeometry';
 import {boltGroundClip,boltGroundPolygon,clipBoltCenter,clipBoltPolygon} from './boltWarning';
 import {trenchIceCharge} from './iceChargeWarning';
@@ -876,7 +876,7 @@ export class CombatEffects{
     if(this.returnBodies)for(const [id,{edge,grain}] of this.returnBodies)if(!shotIds.has(id)){edge.destroy();this.release(grain);this.returnBodies.delete(id);}
     const bell=frame.enemies.find(v=>v.definitionId==='bellsaint'&&!v.dead),note=bell&&currentBellDanger(frame.zones,bell.uid);
     for(const z of frame.zones){
-      if(z.safe||bell&&isBellDanger(z,bell.uid)&&z.id!==note)continue;
+      if(z.safe||awaitingBellTail(z)||bell&&isBellDanger(z,bell.uid)&&z.id!==note)continue;
       this.drawField(z,frame,fieldIds);
       if(note===z.id)this.drawBellRead(z);
     }

@@ -175,7 +175,11 @@ export class Campaign {
       const last=Object.values(content.quests).filter(q=>!q.side&&local(q)&&this.missionStatus(q.id)==='complete').at(-1);
       line=last?.id==='q6'&&this.state.ending?content.endings[this.state.ending]?.keeper:last?.conversation?.settled;
     }
-    const greeting=typeof line==='string'?line:line&&(this.state.flags[line.flag]===true?line.whenTrue:line.text);
+    let greeting=typeof line==='string'?line:line?.text;
+    if(line&&typeof line!=='string'){
+      const recorded='claim' in line?this.state.claims[line.claim]:this.state.flags[line.flag];
+      if(recorded===true)greeting=line.whenTrue;
+    }
     return {greeting,destination};
   }
   trackedMission(){const q=content.quests[this.state.trackedQuest||''];return q&&!['locked','complete'].includes(this.missionStatus(q.id))?q:this.nextMainQuest();}

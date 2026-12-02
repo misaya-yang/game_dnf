@@ -1,3 +1,4 @@
+import type {BellTone} from '../../data/bellScore';
 import {ImpactSamples} from './ImpactSamples';
 import Phaser from 'phaser';
 import type { ActorViewState, CombatEvent, Vec3, VisualSettings } from '../../shared/types';
@@ -108,6 +109,14 @@ export class Soundscape{
     amp.gain.setValueAtTime(.0001,at);amp.gain.exponentialRampToValueAtTime(gain,at+Math.min(.017,seconds*.12));
     amp.gain.exponentialRampToValueAtTime(.0001,at+seconds);osc.connect(amp);amp.connect(this.bus);
     this.voices.add(osc);osc.start(at);osc.stop(at+seconds+.012);osc.onended=()=>{this.voices.delete(osc);osc.disconnect();amp.disconnect();};
+  }
+  ringBell(tone:BellTone):void{
+    if(this.muted||!this.ready())return;
+    if(tone==='low'){
+      this.note(186,183,.39,.13,'sine');this.note(478,463,.23,.056,'sine');
+    }else{
+      this.note(421,413,.21,.11,'triangle');this.note(1136,1106,.115,.046,'sine');
+    }
   }
   private rustle(freq:number,to:number,length:number,volume:number,quality=.68,pan=0):void{
     const ctx=this.ctx;if(!ctx||!this.bus||!this.noise)return;
@@ -487,11 +496,7 @@ export class Soundscape{
         // bronze only when the damage field pulses. A cast strike or map mark is silent.
         if(e.type==='action'&&e.phase==='windup')this.rustle(710,1490,.15,.135);
         else if(e.type==='zone'&&e.phase==='pulse'){
-          if(e.kind==='ritual-ring'){
-            this.note(186,183,.39,.13,'sine');this.note(478,463,.23,.056,'sine');
-          }else{
-            this.note(421,413,.21,.11,'triangle');this.note(1136,1106,.115,.046,'sine');
-          }
+          this.ringBell(e.kind==='ritual-ring'?'low':'high');
         }else if(e.type==='action'&&e.phase==='opening'){
           // A short, dead clack after the last bell: the clapper has caught.
           // Simply surviving its pulse is not the counter window.

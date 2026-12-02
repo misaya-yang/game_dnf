@@ -1,5 +1,5 @@
 import type {ActorViewState,ZoneViewState} from '../shared/types';
-import {currentBellDanger} from '../game/vfx/bellWarning';
+import {awaitingBellTail,currentBellDanger} from '../game/vfx/bellWarning';
 
 export function bossReadout(boss:Pick<ActorViewState,'phase'|'stagger'|'statuses'>,phaseTwo?:string):string{
  if(boss.statuses.opening>0)return '露出破绽 · 现在反击';
@@ -16,7 +16,9 @@ export function bellDirectionReadout(boss:Pick<ActorViewState,'definitionId'|'ui
  const current=currentBellDanger(zones,boss.uid);
  if(current===undefined)return null;
  const z=zones.find(q=>q.id===current);
- if(!z?.bellRead||z.delay<=0||z.delay>1.25)return null;
+ if(!z?.bellRead||z.delay<=0)return null;
+ if(awaitingBellTail(z))return '空拍 · 她还扣着钟舌';
+ if(z.delay>1.25)return null;
  if(z.kind==='ritual-circle')return '内钟 · 离开钟心';
  if(z.kind!=='ritual-ring')return null;
  const name=z.radius===275?'尾钟':'外钟';

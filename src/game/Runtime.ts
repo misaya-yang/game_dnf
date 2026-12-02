@@ -1,3 +1,4 @@
+import type {BellTone} from '../data/bellScore';
 import {migrateSkillSlots} from '../domain/skillSlots';
 import { Campaign } from '../domain/Campaign';
 import { content } from '../data/content';
@@ -14,7 +15,9 @@ export interface UiState {
  combat:CombatSnapshot|null;panels:Panel[];interaction:Interaction|null;training:boolean;
  imprintCue:ImprintCue|null;wardAbsorbUntil:number;mirrorSpentUntil?:number;mirrorSpentBranch?:'needle'|'fence';groundLesson?:CombatSnapshot['groundLesson'];loading:number;focused:boolean;message:string|null;toast:string|null;scene:string;hasSave:boolean;
 }
-export interface SceneBridge {interact():void;checkpoint():void;reset?():void;refresh?():void}
+export interface SceneBridge {interact():void;checkpoint():void;reset?():void;refresh?():void;
+ bellLesson?():{ring(tone:BellTone):void;stop():void}
+}
 export class PauseReasons {
  private reasons=new Map<string,number>();
  add(reason:string){this.reasons.set(reason,(this.reasons.get(reason)||0)+1);}

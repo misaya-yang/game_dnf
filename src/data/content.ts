@@ -24,7 +24,7 @@ export interface DungeonDefinition {
   boss?:string; elite?:string; hook:string; rooms:RoomDefinition[]; firstXP:number; bossXP:number;
   firstItem:string; salvage:string; requirements?:string[];
 }
-export type ChapterLine=string|{text:string;flag:string;whenTrue:string};
+export type ChapterLine=string|({text:string;whenTrue:string}&({flag:string}|{claim:string}));
 export interface QuestDefinition {
   id:string; title:string; host:string; town:string; dungeon:string; side:boolean; requires:string|null;
   conversation?:{arrive?:ChapterLine;active:ChapterLine;ready:ChapterLine;depart?:ChapterLine;settled:ChapterLine};

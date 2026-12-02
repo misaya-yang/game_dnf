@@ -4,6 +4,10 @@ export function isBellDanger(z:ZoneViewState,owner:string):boolean{
  return z.owner===owner&&z.team==='enemy'&&!z.safe&&(z.kind==='ritual-ring'||z.kind==='ritual-circle');
 }
 
+export function awaitingBellTail(z:ZoneViewState):boolean{
+ return z.bellRestBefore!==undefined&&z.delay>z.bellRestBefore;
+}
+
 /** A later note must not paint over the current safe destination. */
 export function currentBellDanger(zones:readonly ZoneViewState[],owner:string):number|undefined{
  let first:ZoneViewState|undefined;

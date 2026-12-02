@@ -205,3 +205,8 @@
 .awakening-intro b{position:absolute;z-index:2;top:45%;left:40%;color:#ffe8bc;font-family:Ashen,serif;font-size:clamp(40px,8vw,102px);letter-spacing:.08em;text-shadow:0 5px 19px #130c08,0 0 22px #de8a42;animation:oath-slide .5s reverse both}
 @keyframes oath-slide{0%{opacity:0;transform:translateX(-90%)}24%,81%{opacity:1;transform:translateX(0)}100%{opacity:0;transform:translateX(16%)}}
 @media(prefers-reduced-motion:reduce){.awakening-intro img,.awakening-intro b{animation:none}}
+
+.bell-lesson{margin-top:12px}
+.bell-lesson button{font-size:13px}
+.bell-lesson p{margin:8px 0 0;color:#dfd2af;font-size:13px;line-height:1.6}
+.bell-lesson p:empty{display:none}

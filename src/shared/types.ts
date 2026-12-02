@@ -91,6 +91,8 @@ export interface ZoneViewState {
  bellRead?: {x:number;y:number;radius:number;depth:number;eligible:boolean};
  /** Set on the actual damage pulse, not when its visual tail expires. */
  bellSounded?: true;
+ /** Length of the silent beat before this note's final approach. */
+ bellRestBefore?: number;
  /** Exact ground axes when the hit uses a padded radial contact, not the authored circle. */
  groundContactAxes?: {x:number;y:number};
  /** Grounded receiver extents used by the actual swept projectile check. An
