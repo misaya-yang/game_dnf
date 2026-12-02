@@ -13,7 +13,7 @@ type Edge=readonly [tick:number,key:string,down:boolean];
 const hold=(key:string,from:number,until:number):Edge[]=>[[from,key,true],[until,key,false]];
 const stem=[...hold('KeyD',0,73)];
 const turn=(to:number):Edge[]=>[...stem,...hold('KeyA',74,to)];
-const chargeBack=[...turn(127),...hold('KeyD',154,164),...hold('KeyR',164,166)];
+const chargeBack=[...turn(127),...hold('KeyD',154,164),...hold('KeyO',164,166)];
 const rnd=(v:number)=>+v.toFixed(6);
 
 function play(tape:Edge[]){

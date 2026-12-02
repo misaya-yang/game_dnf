@@ -68,7 +68,7 @@ function route(arm:Arm,settings=low){
    if(t===130)input.setKey('KeyD',false);
    if(arm==='cross'&&t===136)input.setKey('KeyS',true);
    if(arm==='cross'&&t===171)input.setKey('KeyS',false);
-   if(arm==='cut'&&t===152)tap('KeyR');
+   if(arm==='cut'&&t===152)tap('KeyO');
    game.update(1/60,input.sample());
    const batch=game.drainEvents(),f=game.snapshot;
    journal.push(...batch.map(e=>({...e,t})));
@@ -115,7 +115,7 @@ it('走开仍真裂地，不冒充中招；还在原线吃33时，裂地让位�
  expect(b.at(193).map(v=>v.freq)).toEqual([splinter,slab]);
 });
 
-it('真 R 打断锁点只听见结冰；减闪切换不掉信号，静音不混入',()=>{
+it('真 O 打断锁点只听见结冰；减闪切换不掉信号，静音不混入',()=>{
  const a=route('stand'),cut=route('cut');
  expect(cut.wind).toEqual(a.wind);expect(cut.premature).toBeUndefined();expect(cut.strike).toBeUndefined();expect(cut.hit).toBeUndefined();
  expect(cut.journal.find(e=>e.type==='hit'&&e.targetId===owner)).toMatchObject({t:161,actorId:'player',moveId:'spark_chain',amount:61,data:{impact:'tap'}});

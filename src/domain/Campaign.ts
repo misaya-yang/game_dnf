@@ -257,7 +257,7 @@ export class Campaign {
   }
   private allSpawns():EnemySpawn[]{
     const d=this.currentDungeon(),r=this.currentRoom();if(!d||!r)return [];
-    const list:EnemySpawn[]=r.foes.map((foe,i)=>({id:r.key+'/mob'+i,definition:content.enemies[foe.type],x:foe.x,y:foe.y,pack:foe.pack,...(r.waves?{wave:true as const}:{})}));
+    const list:EnemySpawn[]=r.foes.map((foe,i)=>({id:r.key+'/mob'+i,definition:content.enemies[foe.type],x:foe.x,y:foe.y,pack:foe.pack,...(r.waves?{wave:true as const}:{}),...(r.reinforcements&&r.waves&&foe.pack===0?{authoredMoves:true as const}:{})}));
     if(r.chief){
       const source=content.enemies[d.boss||d.elite||''];
       // A saved expedition keeps its original encounter contract until the next departure.

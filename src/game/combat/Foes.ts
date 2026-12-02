@@ -62,9 +62,10 @@ export class Foes {
   get pendingWaves(){return this.waiting.length>0;}
   private spawn(s:EnemySpawn,temp=false){
     const a=actorBase(s.id,s.x,s.y),source=s.definition;
-    const d=this.config.waves&&source.tier==='grunt'?{...source,poise:Math.min(20,source.poise),
+    const adapt=this.config.waves&&!s.authoredMoves;
+    const d=adapt&&source.tier==='grunt'?{...source,poise:Math.min(20,source.poise),
       moves:source.moves.slice(0,1).map(m=>({...m,windupBounds:[.4,.6] as const}))}:
-      this.config.waves&&source.tier==='elite'?{...source,moves:source.moves.map((m,i)=>!i&&m.kind==='melee'?
+      adapt&&source.tier==='elite'?{...source,moves:source.moves.map((m,i)=>!i&&m.kind==='melee'?
         {...m,kind:'combo' as const,hits:2,interval:.39,active:.55,recovery:.79}:m)}:source;
     Object.assign(a,{name:d.name,definitionId:d.id,visualId:d.visualId,hp:d.hp,maxHp:d.hp,poise:d.poise,maxPoise:d.poise,
       boss:!!d.boss,elite:!!d.elite||!!s.chief,tier:d.tier,color:d.color,scale:d.scale||1,dir:-1,z:d.altitude||0});
