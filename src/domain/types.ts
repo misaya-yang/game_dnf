@@ -21,6 +21,7 @@ export interface SkillBook {
 export interface Earnings { xp: number; runes: number; sp: number; drops: Record<string, number> }
 export interface Expedition {
   chapterOneWaves?:true;
+  chapterWaves?:true;
   id: string;
   dungeon: string;
   room: string;

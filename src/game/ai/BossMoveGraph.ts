@@ -2,7 +2,7 @@ import type {EnemyAttackSpec} from '../../shared/types';
 
 export type MoveSignal='near'|'last-hit'|'dodged-twice'|'heal-near';
 export type BeatShape='sweep'|'return'|'lift'|'overhead'|'lunge'|'brace'|'root-cast'|'snare'|'crown';
-export interface GraphBeat {
+export interface GraphBeat extends Pick<EnemyAttackSpec,'speed'|'projectiles'|'spread'|'hits'|'interval'|'targeted'|'color'> {
   id:string;
   windup:number; active:number; recovery:number;
   attack:EnemyAttackSpec['kind']; pose:BeatShape;
@@ -16,7 +16,7 @@ export interface GraphBeat {
 export interface GraphMove {
   id:string; name:string; starts:string; phases:readonly (1|2)[];
   window:readonly [number,number]; cooldown:number;
-  weight:number; reacts?:'dodged-twice'|'heal-near';
+  weight:number; earliest?:number; reacts?:'dodged-twice'|'heal-near';
   beats:readonly GraphBeat[];
 }
 export interface BossGraph {
@@ -45,7 +45,7 @@ export class BossGraphBrain {
     return {distance,landed,dodged:this.dodges.filter(t=>time-t<=1.5).length>=2,healed:time-this.heal<=2};
   }
   choose(time:number,phase:number,distance:number):{move:GraphMove;beat:GraphBeat;read:BeatRead}|undefined {
-    const range=this.graph.moves.filter(m=>m.phases.some(p=>p===phase)&&distance>=m.window[0]&&distance<=m.window[1]);
+    const range=this.graph.moves.filter(m=>time>=(m.earliest??0)&&m.phases.some(p=>p===phase)&&distance>=m.window[0]&&distance<=m.window[1]);
     const read=this.read(time,distance);
     const ready=range.filter(m=>(this.cooling.get(m.id)??0)<=time);
     const heal=read.healed&&distance<=400?range.find(m=>m.reacts==='heal-near'):undefined,
@@ -66,7 +66,8 @@ export function attackForBeat(move:GraphMove,beat:GraphBeat):EnemyAttackSpec{
   return {
     id:beat.id===move.starts?move.id:move.id+':'+beat.id,name:move.name,kind:beat.attack,
     windup:beat.windup,active:beat.active,recovery:beat.recovery,cooldown:move.cooldown,
-    damage:beat.damage,range:beat.range,depth:beat.depth,radius:beat.radius,speed:beat.move?beat.move/Math.max(.01,beat.active):undefined,
-    summon:beat.summon,count:beat.count,mechanic:beat.mechanic,unparryable:beat.unparryable,targeted:beat.footprint==='tracking-cracks',
+    damage:beat.damage,range:beat.range,depth:beat.depth,radius:beat.radius,speed:beat.move?beat.move/Math.max(.01,beat.active):beat.speed,
+    projectiles:beat.projectiles,spread:beat.spread,hits:beat.hits,interval:beat.interval,color:beat.color,
+    summon:beat.summon,count:beat.count,mechanic:beat.mechanic,unparryable:beat.unparryable,targeted:beat.targeted||beat.footprint==='tracking-cracks',
   };
 }

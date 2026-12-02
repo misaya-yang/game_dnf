@@ -45,7 +45,7 @@ class Controller {
   constructor(private readonly seed:number,private readonly style:PlayStyle,private readonly priority:string[]){}
   input(s:CombatSnapshot,book:PlayerLoadout,summary:Summary):InputFrame{
     const frame=this.frame++;
-    if(frame<this.nextObservation)return {...EMPTY_INPUT,...this.aim};
+    if(frame<this.nextObservation)return {...EMPTY_INPUT,...this.aim,light:false};
     this.observation++;this.nextObservation=frame+12+(this.seed+this.observation)%4;
     const p=s.player,mage=book.classId==='mage';
     const distance=(e:ActorViewState)=>Math.hypot(e.x-p.x,(e.y-p.y)*1.45);
@@ -53,7 +53,7 @@ class Controller {
     if(!foe){this.aim={x:0,y:0,light:false};return {...EMPTY_INPUT};}
     const dx=foe.x-p.x,dy=foe.y-p.y,ax=Math.abs(dx),ay=Math.abs(dy),reach=mage?347:78;
     if(ax<=reach+15&&ay<=35)this.lockFeet=true;
-    if(this.style==='standing'&&this.lockFeet){this.aim={x:0,y:0,light:true};return {...EMPTY_INPUT,...this.aim,heal:p.hp<p.maxHp*.45&&p.flasks>0};}
+    if(this.style==='standing'&&this.lockFeet){this.aim={x:0,y:0,light:true};return {...EMPTY_INPUT,...this.aim,lightPressed:true,heal:p.hp<p.maxHp*.45&&p.flasks>0};}
 
     let x=ax>reach?sign(dx):0,y=nearestSign(dy,11);
     if(!x&&ax>9&&p.dir!==sign(dx))x=sign(dx);
@@ -72,7 +72,7 @@ class Controller {
     }
     if(p.action&&p.action.phase!=='recovery')return direct;
     const order=[...this.priority.filter(id=>!summary.hits.has(id)),
-      ...Array.from({length:6},(_,i)=>book.equipped[(i+this.skillCursor)%6])];
+      ...Array.from({length:book.equipped.length},(_,i)=>book.equipped[(i+this.skillCursor)%book.equipped.length])];
     for(const id of order){
       if(!id||p.cooldowns[id]>0)continue;
       const slot=book.equipped.indexOf(id),skill=content.skills[id];
@@ -82,7 +82,7 @@ class Controller {
       const range=(skill.range??150)*(['dash','slash','launch'].includes(skill.effect)?.80:.86);
       if((ax>range||ay>(skill.effect==='blades'?75:40)))continue;
       if(p.dir!==sign(dx))direct.x=sign(dx);
-      direct.skill=slot;this.skillCursor=(slot+1)%6;return direct;
+      direct.skill=slot;this.skillCursor=(slot+1)%book.equipped.length;return direct;
     }
     return direct;
   }
@@ -110,7 +110,7 @@ function advance(c:Campaign,sim:CombatSystem,keys:InputFrame,rec:Summary){
   }
   c.updateMetrics(dt,s.combo,damage);
   for(const ev of events){
-    if(ev.type==='kill'&&ev.targetId){
+    if(ev.type==='kill'&&ev.targetId&&!s.enemies.find(e=>e.uid===ev.targetId)?.statuses.temporary){
       if(!c.recordKill(ev.targetId,String(ev.data?.definitionId)))throw Error('Unrecognized combat kill '+ev.targetId);
       sim.applyLoadout(c.getLoadout());
     }
@@ -208,7 +208,7 @@ describe('标准新档的真实输入、结算与二次出征',()=>{
     const result=c.state.result!;expect(result.visited).toBe(4);expect(result.first).toBe(true);
     expect(c.returnTown()).toBe(true);expect(c.reportQuest('q1','keeper')).toBe(true);
     const level=c.state.level;expect(level).toBeGreaterThanOrEqual(3);expect(level).toBeLessThanOrEqual(5);
-    const arts=nextArts[id];for(const [i,s] of arts.entries()){expect(c.learn(s)).toBe(true);expect(c.equipSkill(s,4+i)).toBe(true);}
+    const arts=nextArts[id];for(const [i,s] of arts.entries()){expect(c.learn(s)).toBe(true);expect(c.equipSkill(s,2+i)).toBe(true);}
     expect(c.saveBuild(0)).toBe(true);approachQuest(c,'q2');expect(c.enterDungeon('belltower')).toBe(true);
     const resume=refreshDuringFight(c,start.storage,23,arts);c=resume.loaded;
     const next:Summary[]=[resume.rec];
@@ -225,7 +225,7 @@ describe('标准新档的真实输入、结算与二次出征',()=>{
       if(c.state.level>=4){
         for(const [i,skill] of nextArts.mage.entries()){
           if(!c.currentBook().skills[skill])expect(c.learn(skill)).toBe(true);
-          expect(c.equipSkill(skill,4+i)).toBe(true);
+          expect(c.equipSkill(skill,2+i)).toBe(true);
         }
         if(c.state.forge.weapon<3&&c.state.runes>=c.forgeCost('weapon')+160)expect(c.upgrade('weapon')).toBe(true);
         if(c.state.forge.armor<2&&c.state.runes>=c.forgeCost('armor')+160)expect(c.upgrade('armor')).toBe(true);
@@ -280,7 +280,7 @@ describe('标准新档的真实输入、结算与二次出征',()=>{
     const loaded=Campaign.load(storage)!;expect(loaded.state.runes).toBe(saved.money);expect(loaded.state.xp).toBe(saved.xp);
     expect(loaded.state.deaths).toBe(1);expect(loaded.returnTown()).toBe(true);
     expect(loaded.missionStatus('q1')).toBe('active');expect(loaded.enterDungeon('rootcourt')).toBe(true);
-    expect(loaded.spawns()).toHaveLength(2);expect(loaded.state.kills).toBe(saved.kills);
+    expect(loaded.spawns()).toHaveLength(6);expect(loaded.state.kills).toBe(saved.kills);
   });
   it.each(['swordsman','mage'] as ClassId[])('%s 三组同档同首领的有限反应和站桩对照',id=>{
     for(const seed of [11,23,37]){

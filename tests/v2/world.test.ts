@@ -44,16 +44,16 @@ describe('正式内容与领域事务',()=>{
     expect(Object.keys(content.regions)).toHaveLength(6);const ds=Object.values(content.dungeons);expect(ds).toHaveLength(12);expect(ds.flatMap(d=>d.rooms)).toHaveLength(48);
     for(const d of ds){expect(content.towns[d.town].people).toContain(content.quests[d.mission].host);for(const r of d.rooms)expect(r.foes.length||r.objects?.length||r.escort||r.chief).toBeTruthy();}
   });
-  it.each(['swordsman','mage'] as ClassId[])('首次通关 %s 获得其自身两项传承，可以替换六槽和存三套配装',id=>{
+  it.each(['swordsman','mage'] as ClassId[])('首次通关 %s 获得其自身两项传承，可以替换普通槽和存三套配装',id=>{
     const storage=memory(),c=Campaign.create(id,'standard',storage);
     expect(c.enterDungeon('rootcourt')).toBe(false);issue(c,'q1');
     const first=run(c,'rootcourt');expect(first.first).toBe(true);expect(first.xp).toBeGreaterThan(300);expect(c.missionStatus('q1')).toBe('ready');
     const prior=JSON.stringify(c.state);c.finishRun();expect(JSON.stringify(c.state)).toBe(prior);
     deliver(c,'q1');expect(c.state.level).toBeGreaterThanOrEqual(3);expect(c.state.level).toBeLessThanOrEqual(5);expect(c.townUnlocked('greyharbor')).toBe(true);
     const newSkills=Object.values(content.skills).filter(s=>s.classId===id&&s.kind==='active'&&!c.currentBook().skills[s.id]&&c.canLearn(s.id)).slice(0,2);
-    expect(newSkills.length).toBe(2);for(const [i,s] of newSkills.entries()){expect(c.learn(s.id)).toBe(true);expect(c.equipSkill(s.id,4+i)).toBe(true);}
+    expect(newSkills.length).toBe(2);for(const [i,s] of newSkills.entries()){expect(c.learn(s.id)).toBe(true);expect(c.equipSkill(s.id,2+i)).toBe(true);}
     for(let i=0;i<3;i++)expect(c.saveBuild(i)).toBe(true);
-    const loaded=Campaign.load(storage)!;expect(loaded.currentBook().equipped.slice(4)).toEqual(newSkills.map(s=>s.id));expect(loaded.loadBuild(2)).toBe(true);
+    const loaded=Campaign.load(storage)!;expect(loaded.currentBook().equipped.slice(2,4)).toEqual(newSkills.map(s=>s.id));expect(loaded.loadBuild(2)).toBe(true);
     const repeat=run(loaded,'rootcourt');expect(repeat.first).toBe(false);expect(repeat.bonusXP).toBeLessThan(first.bonusXP);expect(loaded.state.inventory.rootseal).toBe(1);
     expect(loaded.state.inventory.camp_clasp).toBe(1);loaded.returnTown();expect(loaded.reportQuest('q1')).toBe(false);
   });
@@ -80,7 +80,7 @@ describe('正式内容与领域事务',()=>{
     const result=c.finishRun('death')!;expect(result.reason).toBe('death');expect(result.bonusXP).toBe(0);expect(c.state.runes).toBe(runes);expect(c.state.xp).toBe(xp);
     c=Campaign.load(store)!;expect(c.state.route).toBe('results');expect(c.finishRun('death')).toEqual(result);expect(c.state.deaths).toBe(1);
     expect(c.returnTown()).toBe(true);expect(c.state.town).toBe('sanctuary');expect(c.missionStatus('q1')).toBe('active');
-    expect(c.enterDungeon('rootcourt')).toBe(true);expect(c.spawns()).toHaveLength(2);c.finishRun('retreat');expect(c.state.runes).toBe(runes);expect(c.retryRun()).toBe(true);
+    expect(c.enterDungeon('rootcourt')).toBe(true);expect(c.spawns()).toHaveLength(6);c.finishRun('retreat');expect(c.state.runes).toBe(runes);expect(c.retryRun()).toBe(true);
   });
   it('房间检查点保留受伤敌人、玩家药瓶和小数冷却；换房继承资源',()=>{
     const store=memory(),c=Campaign.create('mage','standard',store);issue(c,'q1');c.enterDungeon('rootcourt');

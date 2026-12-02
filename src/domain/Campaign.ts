@@ -17,6 +17,7 @@ export interface ExpeditionBrief { readonly title:string; readonly detail:string
 
 export class Campaign {
   private listeners=new Set<()=>void>();
+  private loadedRecord?:CampaignState;
   constructor(public state:CampaignState=freshState(),private storage:SaveStorage|null=browserStorage()){}
   static create(classId:ClassId='swordsman',difficulty:Difficulty='standard',storage:SaveStorage|null=browserStorage()){return Campaign.newGame(classId,difficulty,storage);}
   static newGame(classId:ClassId='swordsman',difficulty:Difficulty='standard',storage:SaveStorage|null=browserStorage()):Campaign{
@@ -32,13 +33,18 @@ export class Campaign {
     const g=new Campaign(state,storage);
     // Reading valid v2 data is not a save action. Migrate its view in memory;
     // only the next real checkpoint writes the new 4+1 layout.
-    if(!current)g.save();
+    if(current)g.loadedRecord=data as CampaignState;
+    else g.save();
     return g;
   }
   static hasSave(storage:SaveStorage|null=browserStorage()):boolean{return !!restoreCampaign(readRaw(storage,SAVE_KEY),readRaw(storage,LEGACY_KEY));}
   snapshot=():CampaignState=>this.state;
   subscribe=(listener:()=>void):(()=>void)=>{this.listeners.add(listener);return ()=>{this.listeners.delete(listener);};};
-  save():boolean{return writeSave(this.state,this.storage);}
+  save():boolean{
+    const saved=writeSave(this.state,this.storage);
+    if(saved)this.loadedRecord=undefined;
+    return saved;
+  }
   private commit(){this.state={...this.state,revision:this.state.revision+1};this.save();for(const fn of this.listeners)fn();}
   getLoadout(training=false){return currentLoadout(this.state,training);}
   nextLevelXP(){return xpNeeded(this.state.level);}
@@ -88,6 +94,14 @@ export class Campaign {
     if(d?.id===bellDungeon&&r.key===bellRoom&&this.bellRollRecovered()&&!this.state.run?.events[bellObject]){
       // Once retrieved, retain the same encounter and room ID without resetting the evidence.
       return {...r,objects:undefined,feature:'已经开启的铅匣'};
+    }
+    if(r.reinforcements&&this.state.run?.chapterWaves){
+      const foes=[...r.foes.map(foe=>({...foe,pack:0})),...r.reinforcements];
+      const scale=(stat:'xp'|'reward')=>{
+        const sum=(members:typeof foes)=>members.reduce((n,member)=>n+content.enemies[member.type][stat],0);
+        return sum(r.foes)/Math.max(1,sum(foes));
+      };
+      return {...r,foes,waves:true,rewardScale:{xp:scale('xp'),runes:scale('reward')}};
     }
     return r.legacyFoes&&!this.state.run?.chapterOneWaves?{...r,foes:r.legacyFoes,waves:false,rewardScale:undefined}:r;
   }
@@ -238,13 +252,18 @@ export class Campaign {
   private startExpedition(d:DungeonDefinition,difficulty:Difficulty):boolean{
     const st=this.state,room=d.rooms[0].key;
     st.difficulty=difficulty;st.runCounter++;st.result=null;st.route='dungeon';st.run={id:'run-'+st.runCounter,dungeon:d.id,room,origin:d.town,difficulty,
-      ...(['rootcourt','sevenbridge'].includes(d.id)?{chapterOneWaves:true as const}:{}),entryLevel:st.level,path:[room],visited:[room],slain:{},roomEnemies:{},events:{},escortX:null,checkpoint:null,earned:{xp:0,runes:0,sp:0,drops:{}},maxCombo:0,damageTaken:0,seconds:0};
+      ...(d.chapter===1?{chapterOneWaves:true as const}:{chapterWaves:true as const}),entryLevel:st.level,path:[room],visited:[room],slain:{},roomEnemies:{},events:{},escortX:null,checkpoint:null,earned:{xp:0,runes:0,sp:0,drops:{}},maxCombo:0,damageTaken:0,seconds:0};
     this.mark('map');this.commit();return true;
   }
   private allSpawns():EnemySpawn[]{
     const d=this.currentDungeon(),r=this.currentRoom();if(!d||!r)return [];
-    const list:EnemySpawn[]=r.foes.map((foe,i)=>({id:r.key+'/mob'+i,definition:content.enemies[foe.type],x:foe.x,y:foe.y,pack:foe.pack}));
-    if(r.chief)list.push({id:r.key+'/chief',definition:content.enemies[d.boss||d.elite||''],x:d.boss?925:792,y:448,pack:0,chief:true});
+    const list:EnemySpawn[]=r.foes.map((foe,i)=>({id:r.key+'/mob'+i,definition:content.enemies[foe.type],x:foe.x,y:foe.y,pack:foe.pack,...(r.waves?{wave:true as const}:{})}));
+    if(r.chief){
+      const source=content.enemies[d.boss||d.elite||''];
+      // A saved expedition keeps its original encounter contract until the next departure.
+      const definition=d.chapter>1&&d.boss&&!this.state.run?.chapterWaves?{...source,graph:undefined}:source;
+      list.push({id:r.key+'/chief',definition,x:d.boss?925:792,y:448,pack:0,chief:true});
+    }
     return list;
   }
   spawns():EnemySpawn[]{
@@ -268,11 +287,12 @@ export class Campaign {
     creditXP(st,r.rewardScale?cumulative('xp',r.rewardScale.xp*difficulty):Math.max(1,Math.floor(bounty*difficulty)),run.earned);
     creditRunes(st,r.rewardScale?cumulative('reward',r.rewardScale.runes):e.reward,run.earned);
     const eliteDrop=e.elite||spawn.chief,secondDrop=slain.length===2;
-    if(r.rewardScale){
+    if(r.rewardScale&&!r.reinforcements){
       if(slain.length===Math.min(2,spawns.length))creditItem(st,d.salvage,1,run.earned);
       this.commit();return true;
     }
-    if(eliteDrop||secondDrop){
+    const reinforcement=r.waves&&r.reinforcements&&spawn.pack>0;
+    if(!reinforcement&&(eliteDrop||secondDrop)){
       // The vestment room and rescued Echo have a distinct elite and room
       // drop. Keep both if that elite happens to be the second kill.
       const splitsLoot=(d.id===bellDungeon&&r.key===bellRoom)||(d.id===lampDungeon&&r.key===lampRoom&&this.seventhLampHome());
@@ -504,7 +524,18 @@ export class Campaign {
   }
   chooseEnding(id:string):boolean{
     if(this.state.ending||!content.endings[id]||this.missionStatus('q6')!=='complete'||this.state.town!=='sanctuary'||this.state.route!=='town')return false;
-    this.state.ending=id;this.commit();return true;
+    // An ending choice writes only the ending and revision on an untouched old save.
+    // Its hotbar is already migrated in memory and will persist at the next checkpoint.
+    const original=this.loadedRecord;
+    if(original&&original.revision===this.state.revision&&this.storage){
+      const latest=readRaw(this.storage,SAVE_KEY);
+      if(JSON.stringify(latest)!==JSON.stringify(original))return false;
+      const revision=this.state.revision+1;
+      if(!writeSave({...original,ending:id,revision},this.storage))return false;
+      this.state={...this.state,ending:id,revision};this.loadedRecord=undefined;
+      for(const fn of this.listeners)fn();
+    }else{this.state.ending=id;this.commit();}
+    return true;
   }
   setSettings(settings:Partial<VisualSettings>){this.state.settings={...this.state.settings,...settings};this.commit();}
   private mark(id:string){if(!this.state.tutorial.includes(id))this.state.tutorial.push(id);}

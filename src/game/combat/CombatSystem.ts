@@ -48,6 +48,7 @@ export class CombatSystem implements CombatPort,Arena {
   private frost=new WeakMap<ActorViewState,FrostState>();
   private burns=new Map<string,{hit:Hit;next:number}>();
   constructor(private config:CombatConfig){
+    if(config.waves===undefined&&config.enemies.some(member=>member.wave))this.config=config={...config,waves:true};
     this.width=Math.max(160,config.width);this.book=config.player;
     this.player=actorBase('player',config.spawn?.x??125,config.spawn?.y??453);
     Object.assign(this.player,{team:'player',classId:this.book.classId,name:this.book.classId==='mage'?'星契法师':'巡烬剑士',
@@ -1026,7 +1027,12 @@ export class CombatSystem implements CombatPort,Arena {
     }
     const swordBody=enemy&&h.attacker===p&&p.classId==='swordsman'&&!h.secondary;
     if(enemy&&h.attacker===p)target.statuses.foregroundRead=.40;
-    const actual=Math.min(target.hp,Math.max(1,Math.round(damage)));target.hp-=actual;
+    // Several impacts can resolve before the next AI tick. A graph boss must
+    // still perform its committed phase change if a burst would end phase one.
+    const floor=def?.graph&&target.phase===1?1:0;
+    const actual=Math.min(target.hp-floor,Math.max(1,Math.round(damage)));
+    if(actual<=0)return false;
+    target.hp-=actual;
     const physicalImpact=h.slam?'slam':h.launch&&enemy&&!target.boss&&!(target.statuses.launchGuard>0)?'launch':h.heavy?'heavy':'tap';
     const exhausted=enemy&&poiseDamage>0&&poiseDamage>=target.poise&&!target.statuses.breakGuard;
     const impact=blocked?'guard':exhausted?'break':physicalImpact;

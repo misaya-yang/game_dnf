@@ -137,7 +137,7 @@ export class Foes {
       const observation={time,dt,self:a,player:this.arena.player,allies:this.arena.enemies,width:this.arena.width,
         difficulty:this.config.difficulty,threats};
       this.director.observe(observation);
-      if(def.boss&&a.phase===1&&!(a.statuses.bossCollapse>0)&&a.hp/a.maxHp<(def.phaseAt??.5)){
+      if(def.boss&&a.phase===1&&(!(a.statuses.bossCollapse>0)||a.hp<=1)&&a.hp/a.maxHp<(def.phaseAt??.5)){
         if(graph&&def.graph){
           a.phase=2;this.interrupt(a);a.poise=a.maxPoise;
           graph.transitionUntil=time+def.graph.transition;graph.readyAt=graph.transitionUntil;

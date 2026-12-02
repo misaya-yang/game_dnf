@@ -139,8 +139,12 @@
       "sha256": "a3f75d3fac58bfbfb96b927135fe08f3b3970d5036a0152e7e02167a491740c6"
     },
     {
+      "path": "assets/sprites_v3/packed/rootwarden/phase_roar.json",
+      "sha256": "fcba79ca31564db3a399b8f76869c851fdf099a92dcd1f7658c8baeb7abd5027"
+    },
+    {
       "path": "assets/sprites_v3/packed/rootwarden/root_flail.json",
-      "sha256": "00d7a82dd239b8c2adff963a397e91c4a3f6f6545cf066dcd3ccfd9836702871"
+      "sha256": "4a79f0f4a416ead5f2593531eca16b92663afc4e72f2e5149b24d7b11d132bea"
     },
     {
       "path": "assets/sprites_v3/packed/rootwarden/root_lunge.json",
@@ -1997,17 +2001,32 @@
       "action": "hurt"
     },
     {
+      "key": "actor:v3_rootwarden:phase_roar",
+      "path": "assets/sprites_v3/packed/rootwarden/phase_roar.webp",
+      "consumer": "phaser",
+      "kind": "spritesheet",
+      "bytes": 521778,
+      "sha256": "67bbedd686771795b272107b2dedfc672eea4c954fe942466cb43fec1040385c",
+      "width": 1317,
+      "height": 411,
+      "frameWidth": 439,
+      "frameHeight": 411,
+      "frames": 3,
+      "character": "rootwarden",
+      "action": "phase_roar"
+    },
+    {
       "key": "actor:v3_rootwarden:root_flail",
       "path": "assets/sprites_v3/packed/rootwarden/root_flail.webp",
       "consumer": "phaser",
       "kind": "spritesheet",
-      "bytes": 805394,
-      "sha256": "cd1c8a9170d1f9fcf145286e7921be6dd602406eed8ae16773476f7048cba2a4",
+      "bytes": 1268914,
+      "sha256": "751d5d836aed2396c1f01de52aef2ef5ea606cbf85a00e21bcfa7401068b4a40",
       "width": 2604,
-      "height": 824,
+      "height": 1257,
       "frameWidth": 651,
-      "frameHeight": 412,
-      "frames": 6,
+      "frameHeight": 419,
+      "frames": 9,
       "character": "rootwarden",
       "action": "root_flail"
     },

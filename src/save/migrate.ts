@@ -55,7 +55,7 @@ function readRun(st:CampaignState,data:Fields,legacy:boolean):Expedition|null{
     if(d.rooms.some(r=>r.key===key))roomEnemies[key]=checkpointEnemies(values).filter(e=>e.uid.startsWith(key+'/'));
   }
   const oldEarnings=earned(data.earned);if(legacy)oldEarnings.drops=totals(data.drops);
-  return {...(data.chapterOneWaves===true?{chapterOneWaves:true as const}:{}),id:legacy?'legacy-'+integer(data.serial,1):str(data.id,'run-'+st.runCounter),dungeon:d.id,room:room.key,origin:d.town,difficulty:difficulty(data.difficulty),
+  return {...(data.chapterWaves===true?{chapterWaves:true as const}:{}),...(data.chapterOneWaves===true?{chapterOneWaves:true as const}:{}),id:legacy?'legacy-'+integer(data.serial,1):str(data.id,'run-'+st.runCounter),dungeon:d.id,room:room.key,origin:d.town,difficulty:difficulty(data.difficulty),
     entryLevel:integer(data.entryLevel??data.level,st.level),path,visited:[...new Set([...keep(data.visited),room.key])],slain:kills,roomEnemies,events:truths(data.events),
     escortX:typeof data.escortX==='number'?data.escortX:null,checkpoint:checkpoint(data.checkpoint,room.key,legacy),earned:oldEarnings,
     maxCombo:integer(data.maxCombo),damageTaken:num(data.damageTaken),seconds:num(data.seconds)};

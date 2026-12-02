@@ -3,7 +3,7 @@
   "role": "rootwarden",
   "action": "root_flail",
   "frameWidth": 651,
-  "frameHeight": 412,
+  "frameHeight": 419,
   "frames": [
     {
       "hand": [
@@ -124,11 +124,71 @@
         594,
         353
       ]
+    },
+    {
+      "hand": [
+        397,
+        161
+      ],
+      "tip": [
+        507,
+        55
+      ],
+      "foot": [
+        378,
+        407
+      ],
+      "phase": "startup",
+      "ms": 80,
+      "emit": [
+        507,
+        55
+      ]
+    },
+    {
+      "hand": [
+        476,
+        273
+      ],
+      "tip": [
+        633,
+        275
+      ],
+      "foot": [
+        378,
+        407
+      ],
+      "phase": "active",
+      "ms": 30,
+      "emit": [
+        633,
+        275
+      ]
+    },
+    {
+      "hand": [
+        356,
+        169
+      ],
+      "tip": [
+        197,
+        152
+      ],
+      "foot": [
+        378,
+        407
+      ],
+      "phase": "active",
+      "ms": 38,
+      "emit": [
+        197,
+        152
+      ]
     }
   ],
   "grid": [
     4,
-    2
+    3
   ],
   "pivot": [
     378,
@@ -189,6 +249,29 @@
       ],
       "active": [
         4
+      ],
+      "recovery": [
+        5
+      ]
+    },
+    "entry": {
+      "startup": [
+        0,
+        6
+      ],
+      "active": [
+        7
+      ],
+      "recovery": [
+        7
+      ]
+    },
+    "return": {
+      "startup": [
+        7
+      ],
+      "active": [
+        8
       ],
       "recovery": [
         5

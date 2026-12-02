@@ -45,7 +45,7 @@ export interface EnemyDefinition {
  phaseAt?: number; phaseName?: string; intro?: string; defeat?: string; lore?: string;
  moves: EnemyAttackSpec[]; signature?: string;
 }
-export interface EnemySpawn { id: string; definition: EnemyDefinition; x: number; y: number; pack: number; chief?: boolean }
+export interface EnemySpawn { id: string; definition: EnemyDefinition; x: number; y: number; pack: number; chief?: boolean; wave?: true }
 export interface ActionView {
  id: string; name: string; kind: string; phase: ActionPhase; landsFromAir?: true; unparryable?:true; variant?:'compact'|'ember-trap'|'cinder-confirm'|'cinder-side-settle'|'ash-step-depth'|'rime-fence'|'storm-lance-down'|'lamp-pursuit'|'lamp-pursuit-turn'; elapsed: number; duration: number;
  startup: number; active: number; recovery: number; dir: Direction; hit: boolean; progress: number; graphPose?:string; repeatInterval?:number;

@@ -945,7 +945,39 @@
           ],
           "feature": "封蜡账摊",
           "sceneId": "d_belltower_market",
-          "forkHint": "上门能听见回廊的钟声。下门是存放原页的铅封衣室。"
+          "forkHint": "上门能听见回廊的钟声。下门是存放原页的铅封衣室。",
+          "reinforcements": [
+            {
+              "type": "moth",
+              "x": 538,
+              "y": 489,
+              "pack": 1
+            },
+            {
+              "type": "moth",
+              "x": 757,
+              "y": 444,
+              "pack": 1
+            },
+            {
+              "type": "censer",
+              "x": 1015,
+              "y": 386,
+              "pack": 1
+            },
+            {
+              "type": "moth",
+              "x": 538,
+              "y": 444,
+              "pack": 2
+            },
+            {
+              "type": "bellpilgrim",
+              "x": 757,
+              "y": 386,
+              "pack": 2
+            }
+          ]
         },
         {
           "key": "script",
@@ -974,7 +1006,33 @@
             }
           ],
           "feature": "铜片上的口供",
-          "sceneId": "d_belltower_script"
+          "sceneId": "d_belltower_script",
+          "reinforcements": [
+            {
+              "type": "moth",
+              "x": 538,
+              "y": 444,
+              "pack": 1
+            },
+            {
+              "type": "censer",
+              "x": 1015,
+              "y": 386,
+              "pack": 1
+            },
+            {
+              "type": "moth",
+              "x": 538,
+              "y": 386,
+              "pack": 2
+            },
+            {
+              "type": "moth",
+              "x": 757,
+              "y": 489,
+              "pack": 2
+            }
+          ]
         },
         {
           "key": "vestry",
@@ -1037,7 +1095,33 @@
             }
           ],
           "feature": "空着的唱席",
-          "sceneId": "d_belltower_choir"
+          "sceneId": "d_belltower_choir",
+          "reinforcements": [
+            {
+              "type": "bellpilgrim",
+              "x": 538,
+              "y": 489,
+              "pack": 1
+            },
+            {
+              "type": "moth",
+              "x": 757,
+              "y": 444,
+              "pack": 1
+            },
+            {
+              "type": "moth",
+              "x": 538,
+              "y": 444,
+              "pack": 2
+            },
+            {
+              "type": "censer",
+              "x": 1015,
+              "y": 386,
+              "pack": 2
+            }
+          ]
         },
         {
           "key": "chief",
@@ -1090,7 +1174,21 @@
               "message": "轮廓不是王印。刀痕属于第十三任销声吏。"
             }
           ],
-          "sceneId": "d_waxarchive_press"
+          "sceneId": "d_waxarchive_press",
+          "reinforcements": [
+            {
+              "type": "moth",
+              "x": 538,
+              "y": 489,
+              "pack": 1
+            },
+            {
+              "type": "moth",
+              "x": 757,
+              "y": 444,
+              "pack": 1
+            }
+          ]
         },
         {
           "key": "stack",
@@ -1122,7 +1220,33 @@
               "message": "一页按着二十九个指印，最后那个留下了半截拇指纹。"
             }
           ],
-          "sceneId": "d_waxarchive_stack"
+          "sceneId": "d_waxarchive_stack",
+          "reinforcements": [
+            {
+              "type": "moth",
+              "x": 538,
+              "y": 444,
+              "pack": 1
+            },
+            {
+              "type": "censer",
+              "x": 1015,
+              "y": 386,
+              "pack": 1
+            },
+            {
+              "type": "moth",
+              "x": 538,
+              "y": 386,
+              "pack": 2
+            },
+            {
+              "type": "moth",
+              "x": 757,
+              "y": 489,
+              "pack": 2
+            }
+          ]
         },
         {
           "key": "chief",
@@ -1178,7 +1302,33 @@
             }
           ],
           "feature": "刻着水位的石阶",
-          "sceneId": "d_tidalwell_steps"
+          "sceneId": "d_tidalwell_steps",
+          "reinforcements": [
+            {
+              "type": "drownedglider",
+              "x": 538,
+              "y": 489,
+              "pack": 1
+            },
+            {
+              "type": "drownedglider",
+              "x": 757,
+              "y": 444,
+              "pack": 1
+            },
+            {
+              "type": "drownedglider",
+              "x": 538,
+              "y": 444,
+              "pack": 2
+            },
+            {
+              "type": "harpooner",
+              "x": 1015,
+              "y": 386,
+              "pack": 2
+            }
+          ]
         },
         {
           "key": "sluice",
@@ -1209,7 +1359,33 @@
           ],
           "feature": "盐契的闸轮",
           "sceneId": "d_tidalwell_sluice",
-          "forkHint": "上门通碎月水镜。下门有系船桩，顺着它去找引渡灯。"
+          "forkHint": "上门通碎月水镜。下门有系船桩，顺着它去找引渡灯。",
+          "reinforcements": [
+            {
+              "type": "harpooner",
+              "x": 1015,
+              "y": 444,
+              "pack": 1
+            },
+            {
+              "type": "drownedglider",
+              "x": 757,
+              "y": 386,
+              "pack": 1
+            },
+            {
+              "type": "drownedglider",
+              "x": 538,
+              "y": 386,
+              "pack": 2
+            },
+            {
+              "type": "brineknight",
+              "x": 757,
+              "y": 489,
+              "pack": 2
+            }
+          ]
         },
         {
           "key": "jetty",
@@ -1268,7 +1444,33 @@
             }
           ],
           "feature": "两汊潮水",
-          "sceneId": "d_tidalwell_mirror"
+          "sceneId": "d_tidalwell_mirror",
+          "reinforcements": [
+            {
+              "type": "drownedglider",
+              "x": 538,
+              "y": 489,
+              "pack": 1
+            },
+            {
+              "type": "harpooner",
+              "x": 1015,
+              "y": 444,
+              "pack": 1
+            },
+            {
+              "type": "drownedglider",
+              "x": 538,
+              "y": 444,
+              "pack": 2
+            },
+            {
+              "type": "drownedglider",
+              "x": 757,
+              "y": 386,
+              "pack": 2
+            }
+          ]
         },
         {
           "key": "chief",
@@ -1318,7 +1520,33 @@
             }
           ],
           "feature": "绞索船柱",
-          "sceneId": "d_lastferry_pier"
+          "sceneId": "d_lastferry_pier",
+          "reinforcements": [
+            {
+              "type": "drownedglider",
+              "x": 538,
+              "y": 489,
+              "pack": 1
+            },
+            {
+              "type": "harpooner",
+              "x": 1015,
+              "y": 444,
+              "pack": 1
+            },
+            {
+              "type": "drownedglider",
+              "x": 538,
+              "y": 444,
+              "pack": 2
+            },
+            {
+              "type": "drownedglider",
+              "x": 757,
+              "y": 386,
+              "pack": 2
+            }
+          ]
         },
         {
           "key": "tow",
@@ -1347,7 +1575,21 @@
             "end": 954,
             "y": 472
           },
-          "sceneId": "d_lastferry_tow"
+          "sceneId": "d_lastferry_tow",
+          "reinforcements": [
+            {
+              "type": "drownedglider",
+              "x": 538,
+              "y": 444,
+              "pack": 1
+            },
+            {
+              "type": "drownedglider",
+              "x": 757,
+              "y": 386,
+              "pack": 1
+            }
+          ]
         },
         {
           "key": "chief",
@@ -1412,7 +1654,39 @@
           ],
           "feature": "雪里的旗枪",
           "sceneId": "d_bonepass_trench",
-          "forkHint": "上门的担架印通向肋桥，下门绕过白翼断崖。两条路都能把归令送进行营。"
+          "forkHint": "上门的担架印通向肋桥，下门绕过白翼断崖。两条路都能把归令送进行营。",
+          "reinforcements": [
+            {
+              "type": "frostdead",
+              "x": 538,
+              "y": 489,
+              "pack": 1
+            },
+            {
+              "type": "frostdead",
+              "x": 757,
+              "y": 444,
+              "pack": 1
+            },
+            {
+              "type": "frostseer",
+              "x": 1015,
+              "y": 386,
+              "pack": 1
+            },
+            {
+              "type": "frostdead",
+              "x": 538,
+              "y": 444,
+              "pack": 2
+            },
+            {
+              "type": "icecharger",
+              "x": 757,
+              "y": 386,
+              "pack": 2
+            }
+          ]
         },
         {
           "key": "ribs",
@@ -1441,7 +1715,39 @@
             }
           ],
           "feature": "断开的巨人肋骨",
-          "sceneId": "d_bonepass_ribs"
+          "sceneId": "d_bonepass_ribs",
+          "reinforcements": [
+            {
+              "type": "frostdead",
+              "x": 538,
+              "y": 444,
+              "pack": 1
+            },
+            {
+              "type": "icecharger",
+              "x": 757,
+              "y": 386,
+              "pack": 1
+            },
+            {
+              "type": "frostseer",
+              "x": 1015,
+              "y": 386,
+              "pack": 2
+            },
+            {
+              "type": "frostdead",
+              "x": 757,
+              "y": 489,
+              "pack": 2
+            },
+            {
+              "type": "frostdead",
+              "x": 888,
+              "y": 444,
+              "pack": 2
+            }
+          ]
         },
         {
           "key": "spur",
@@ -1459,7 +1765,21 @@
           ],
           "feature": "白骨翼巢",
           "optional": true,
-          "sceneId": "d_bonepass_spur"
+          "sceneId": "d_bonepass_spur",
+          "reinforcements": [
+            {
+              "type": "frostdead",
+              "x": 538,
+              "y": 386,
+              "pack": 1
+            },
+            {
+              "type": "frostdead",
+              "x": 757,
+              "y": 489,
+              "pack": 1
+            }
+          ]
         },
         {
           "key": "camp",
@@ -1494,7 +1814,39 @@
             }
           ],
           "feature": "空着的兵粮锅",
-          "sceneId": "d_bonepass_camp"
+          "sceneId": "d_bonepass_camp",
+          "reinforcements": [
+            {
+              "type": "frostdead",
+              "x": 538,
+              "y": 489,
+              "pack": 1
+            },
+            {
+              "type": "frostseer",
+              "x": 1015,
+              "y": 444,
+              "pack": 1
+            },
+            {
+              "type": "frostdead",
+              "x": 538,
+              "y": 444,
+              "pack": 2
+            },
+            {
+              "type": "icecharger",
+              "x": 757,
+              "y": 386,
+              "pack": 2
+            },
+            {
+              "type": "frostdead",
+              "x": 888,
+              "y": 489,
+              "pack": 2
+            }
+          ]
         },
         {
           "key": "chief",
@@ -1539,7 +1891,21 @@
             }
           ],
           "feature": "冻住的指南针",
-          "sceneId": "d_bannertrail_fork"
+          "sceneId": "d_bannertrail_fork",
+          "reinforcements": [
+            {
+              "type": "frostdead",
+              "x": 538,
+              "y": 489,
+              "pack": 1
+            },
+            {
+              "type": "icecharger",
+              "x": 757,
+              "y": 444,
+              "pack": 1
+            }
+          ]
         },
         {
           "key": "north",
@@ -1566,7 +1932,21 @@
               "message": "旗背的第一句是“让无甲者先行”。"
             }
           ],
-          "sceneId": "d_bannertrail_north"
+          "sceneId": "d_bannertrail_north",
+          "reinforcements": [
+            {
+              "type": "frostdead",
+              "x": 538,
+              "y": 444,
+              "pack": 1
+            },
+            {
+              "type": "frostseer",
+              "x": 1015,
+              "y": 386,
+              "pack": 1
+            }
+          ]
         },
         {
           "key": "south",
@@ -1599,7 +1979,21 @@
               "message": "两段旗语合在一起，原令是“全军掩护百姓回营”。"
             }
           ],
-          "sceneId": "d_bannertrail_south"
+          "sceneId": "d_bannertrail_south",
+          "reinforcements": [
+            {
+              "type": "icecharger",
+              "x": 538,
+              "y": 386,
+              "pack": 1
+            },
+            {
+              "type": "frostdead",
+              "x": 757,
+              "y": 489,
+              "pack": 1
+            }
+          ]
         },
         {
           "key": "chief",
@@ -1659,7 +2053,39 @@
             }
           ],
           "feature": "破损的载炭台",
-          "sceneId": "d_sunworks_lift"
+          "sceneId": "d_sunworks_lift",
+          "reinforcements": [
+            {
+              "type": "furnaceimp",
+              "x": 538,
+              "y": 489,
+              "pack": 1
+            },
+            {
+              "type": "furnaceimp",
+              "x": 757,
+              "y": 444,
+              "pack": 1
+            },
+            {
+              "type": "moltenarcher",
+              "x": 1015,
+              "y": 386,
+              "pack": 1
+            },
+            {
+              "type": "furnaceimp",
+              "x": 538,
+              "y": 444,
+              "pack": 2
+            },
+            {
+              "type": "forgesmith",
+              "x": 757,
+              "y": 386,
+              "pack": 2
+            }
+          ]
         },
         {
           "key": "crucible",
@@ -1690,7 +2116,39 @@
           ],
           "feature": "冷却的流渣",
           "sceneId": "d_sunworks_crucible",
-          "forkHint": "上门直通锁日链廊。下门的铁料库里还堆着撑门铁。"
+          "forkHint": "上门直通锁日链廊。下门的铁料库里还堆着撑门铁。",
+          "reinforcements": [
+            {
+              "type": "moltenarcher",
+              "x": 1015,
+              "y": 444,
+              "pack": 1
+            },
+            {
+              "type": "furnaceimp",
+              "x": 757,
+              "y": 386,
+              "pack": 1
+            },
+            {
+              "type": "furnaceimp",
+              "x": 538,
+              "y": 386,
+              "pack": 2
+            },
+            {
+              "type": "furnaceimp",
+              "x": 757,
+              "y": 489,
+              "pack": 2
+            },
+            {
+              "type": "forgesmith",
+              "x": 888,
+              "y": 444,
+              "pack": 2
+            }
+          ]
         },
         {
           "key": "store",
@@ -1708,7 +2166,21 @@
           ],
           "feature": "备用撑门铁",
           "optional": true,
-          "sceneId": "d_sunworks_store"
+          "sceneId": "d_sunworks_store",
+          "reinforcements": [
+            {
+              "type": "furnaceimp",
+              "x": 538,
+              "y": 386,
+              "pack": 1
+            },
+            {
+              "type": "furnaceimp",
+              "x": 757,
+              "y": 489,
+              "pack": 1
+            }
+          ]
         },
         {
           "key": "chain",
@@ -1743,7 +2215,39 @@
             }
           ],
           "feature": "悬起的日链",
-          "sceneId": "d_sunworks_chain"
+          "sceneId": "d_sunworks_chain",
+          "reinforcements": [
+            {
+              "type": "furnaceimp",
+              "x": 538,
+              "y": 489,
+              "pack": 1
+            },
+            {
+              "type": "moltenarcher",
+              "x": 1015,
+              "y": 444,
+              "pack": 1
+            },
+            {
+              "type": "furnaceimp",
+              "x": 888,
+              "y": 386,
+              "pack": 1
+            },
+            {
+              "type": "forgesmith",
+              "x": 538,
+              "y": 444,
+              "pack": 2
+            },
+            {
+              "type": "furnaceimp",
+              "x": 757,
+              "y": 386,
+              "pack": 2
+            }
+          ]
         },
         {
           "key": "chief",
@@ -1802,7 +2306,21 @@
               "message": "白蒸汽转入地下涵道，淬火池的水位露了出来。"
             }
           ],
-          "sceneId": "d_axleworks_valve"
+          "sceneId": "d_axleworks_valve",
+          "reinforcements": [
+            {
+              "type": "furnaceimp",
+              "x": 538,
+              "y": 489,
+              "pack": 1
+            },
+            {
+              "type": "furnaceimp",
+              "x": 757,
+              "y": 444,
+              "pack": 1
+            }
+          ]
         },
         {
           "key": "quench",
@@ -1834,7 +2352,33 @@
               "message": "齿轮转了三十六响。最后一副门轴从模槽里滑了出来。"
             }
           ],
-          "sceneId": "d_axleworks_quench"
+          "sceneId": "d_axleworks_quench",
+          "reinforcements": [
+            {
+              "type": "furnaceimp",
+              "x": 538,
+              "y": 444,
+              "pack": 1
+            },
+            {
+              "type": "moltenarcher",
+              "x": 1015,
+              "y": 386,
+              "pack": 1
+            },
+            {
+              "type": "furnaceimp",
+              "x": 538,
+              "y": 386,
+              "pack": 2
+            },
+            {
+              "type": "furnaceimp",
+              "x": 757,
+              "y": 489,
+              "pack": 2
+            }
+          ]
         },
         {
           "key": "chief",
@@ -1892,7 +2436,39 @@
           ],
           "feature": "无名者的浮雕",
           "sceneId": "d_hollowthrone_namegate",
-          "forkHint": "上门的契书没落款，下门有人留下了和你一样的脚印。两条路都通向环轴。"
+          "forkHint": "上门的契书没落款，下门有人留下了和你一样的脚印。两条路都通向环轴。",
+          "reinforcements": [
+            {
+              "type": "ringshade",
+              "x": 538,
+              "y": 489,
+              "pack": 1
+            },
+            {
+              "type": "ringshade",
+              "x": 757,
+              "y": 444,
+              "pack": 1
+            },
+            {
+              "type": "starseer",
+              "x": 1015,
+              "y": 386,
+              "pack": 1
+            },
+            {
+              "type": "hollowblade",
+              "x": 538,
+              "y": 444,
+              "pack": 2
+            },
+            {
+              "type": "ringshade",
+              "x": 757,
+              "y": 386,
+              "pack": 2
+            }
+          ]
         },
         {
           "key": "gallery",
@@ -1916,7 +2492,21 @@
           ],
           "feature": "第二个你的脚印",
           "optional": true,
-          "sceneId": "d_hollowthrone_gallery"
+          "sceneId": "d_hollowthrone_gallery",
+          "reinforcements": [
+            {
+              "type": "ringshade",
+              "x": 538,
+              "y": 444,
+              "pack": 1
+            },
+            {
+              "type": "ringshade",
+              "x": 757,
+              "y": 386,
+              "pack": 1
+            }
+          ]
         },
         {
           "key": "court",
@@ -1945,7 +2535,39 @@
             }
           ],
           "feature": "无人落款的契书",
-          "sceneId": "d_hollowthrone_court"
+          "sceneId": "d_hollowthrone_court",
+          "reinforcements": [
+            {
+              "type": "starseer",
+              "x": 1015,
+              "y": 386,
+              "pack": 1
+            },
+            {
+              "type": "ringshade",
+              "x": 757,
+              "y": 489,
+              "pack": 1
+            },
+            {
+              "type": "ringshade",
+              "x": 538,
+              "y": 489,
+              "pack": 2
+            },
+            {
+              "type": "hollowblade",
+              "x": 757,
+              "y": 444,
+              "pack": 2
+            },
+            {
+              "type": "ringshade",
+              "x": 888,
+              "y": 386,
+              "pack": 2
+            }
+          ]
         },
         {
           "key": "axis",
@@ -1980,7 +2602,45 @@
             }
           ],
           "feature": "五枚沉默的冠钉",
-          "sceneId": "d_hollowthrone_axis"
+          "sceneId": "d_hollowthrone_axis",
+          "reinforcements": [
+            {
+              "type": "ringshade",
+              "x": 538,
+              "y": 489,
+              "pack": 1
+            },
+            {
+              "type": "starseer",
+              "x": 1015,
+              "y": 444,
+              "pack": 1
+            },
+            {
+              "type": "ringshade",
+              "x": 888,
+              "y": 386,
+              "pack": 1
+            },
+            {
+              "type": "hollowblade",
+              "x": 538,
+              "y": 444,
+              "pack": 2
+            },
+            {
+              "type": "ringshade",
+              "x": 757,
+              "y": 386,
+              "pack": 2
+            },
+            {
+              "type": "ringshade",
+              "x": 888,
+              "y": 489,
+              "pack": 2
+            }
+          ]
         },
         {
           "key": "chief",
@@ -2030,7 +2690,27 @@
             }
           ],
           "feature": "上一轮的倒影",
-          "sceneId": "d_unsigned_vestibule"
+          "sceneId": "d_unsigned_vestibule",
+          "reinforcements": [
+            {
+              "type": "ringshade",
+              "x": 538,
+              "y": 489,
+              "pack": 1
+            },
+            {
+              "type": "ringshade",
+              "x": 757,
+              "y": 444,
+              "pack": 1
+            },
+            {
+              "type": "starseer",
+              "x": 1015,
+              "y": 386,
+              "pack": 1
+            }
+          ]
         },
         {
           "key": "record",
@@ -2062,7 +2742,21 @@
               "message": "纸上没有墨迹，只有一个还没出生的孩子的手印。"
             }
           ],
-          "sceneId": "d_unsigned_record"
+          "sceneId": "d_unsigned_record",
+          "reinforcements": [
+            {
+              "type": "ringshade",
+              "x": 538,
+              "y": 444,
+              "pack": 1
+            },
+            {
+              "type": "starseer",
+              "x": 1015,
+              "y": 386,
+              "pack": 1
+            }
+          ]
         },
         {
           "key": "chief",

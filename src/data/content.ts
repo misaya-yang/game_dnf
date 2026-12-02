@@ -1,3 +1,4 @@
+import {chapterBossGraph} from './chapterBossMoves';
 import worldData from './world-content.json';
 import combatData from './combat-content.json';
 import storyData from './story-content.json';
@@ -15,7 +16,7 @@ export interface RoomObject extends Spot {id:string; name:string; prop:string; m
 type FoePlacement=Spot & {type:string;pack:number};
 export interface RoomDefinition {
   key:string; sceneId:string; name:string; exits:string[]; foes:FoePlacement[];
-  waves?:boolean; legacyFoes?:FoePlacement[]; rewardScale?:{xp:number;runes:number};
+  waves?:boolean; legacyFoes?:FoePlacement[]; reinforcements?:FoePlacement[]; rewardScale?:{xp:number;runes:number};
   feature?:string; forkHint?:string; optional?:boolean; chief?:boolean; width?:number; objects?:RoomObject[];
   escort?:{name:string;body:string;start:number;end:number;y:number};
 }
@@ -77,7 +78,7 @@ function asEnemy(e:OriginalEnemy):BossDefinition {
   const material:EnemyDefinition['material']=e.id==='rootwarden'||e.id==='rootguard'?'wood':
     e.id==='ashbone'||e.id==='frostdead'?'bone':role==='shield'?'metal':
     role==='flier'||role==='caster'?'spirit':'flesh';
-  return {id:e.id,name:e.name,graph:e.id==='rootwarden'?herlGraph:undefined,kind:role,material,visualId:e.boss?e.id:role,hp:e.hp,damage:e.damage,speed:e.speed,range:e.range??240,poise:e.poise,
+  return {id:e.id,name:e.name,graph:e.id==='rootwarden'?herlGraph:chapterBossGraph(e.id,moves),kind:role,material,visualId:e.boss?e.id:role,hp:e.hp,damage:e.damage,speed:e.speed,range:e.range??240,poise:e.poise,
     xp:e.xp,reward:e.reward,scale:e.scale,color:e.color,tier:e.tier as EnemyTier|undefined,elite:e.elite,boss:e.boss,block:e.block,altitude:e.altitude,description:e.description,
     phaseAt:e.phaseAt,phaseName:e.phaseName,phaseGuard:e.phaseGuard,intro:e.intro,defeat:e.defeat,lore:e.lore,moves,signature:e.signature?.id,relic:e.relic,
     tell:e.signature?.tell,counter:e.signature?.counter,signatureName:e.signature?.name};
@@ -128,7 +129,7 @@ export function validateContent(): string[]{
     const seen=new Set<string>(),pending=[d.rooms[0]?.key];
     while(pending.length){const k=pending.pop();if(!k||seen.has(k))continue;const r=d.rooms.find(v=>v.key===k);if(!r){errors.push('房门 '+d.id+'/'+k);continue;}seen.add(k);pending.push(...r.exits);}
     if(seen.size!==d.rooms.length)errors.push('孤立房间 '+d.id);
-    for(const r of d.rooms)for(const f of r.foes)if(!content.enemies[f.type])errors.push('敌人 '+f.type);
+    for(const r of d.rooms)for(const f of [...r.foes,...r.reinforcements??[]])if(!content.enemies[f.type])errors.push('敌人 '+f.type);
   }
   return errors;
 }

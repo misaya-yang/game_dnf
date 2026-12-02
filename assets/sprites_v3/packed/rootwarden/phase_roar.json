@@ -1,0 +1,78 @@
+{
+  "image": "phase_roar.webp",
+  "role": "rootwarden",
+  "action": "phase_roar",
+  "frameWidth": 439,
+  "frameHeight": 411,
+  "frames": [
+    {
+      "hand": [
+        262,
+        329
+      ],
+      "tip": [
+        429,
+        359
+      ],
+      "foot": [
+        206,
+        398
+      ],
+      "phase": "startup",
+      "ms": 390,
+      "emit": [
+        429,
+        359
+      ]
+    },
+    {
+      "hand": [
+        168,
+        241
+      ],
+      "tip": [
+        323,
+        373
+      ],
+      "foot": [
+        206,
+        398
+      ],
+      "phase": "active",
+      "ms": 590,
+      "emit": [
+        323,
+        373
+      ]
+    },
+    {
+      "hand": [
+        188,
+        264
+      ],
+      "tip": [
+        399,
+        348
+      ],
+      "foot": [
+        206,
+        398
+      ],
+      "phase": "recovery",
+      "ms": 520,
+      "emit": [
+        399,
+        348
+      ]
+    }
+  ],
+  "grid": [
+    3,
+    1
+  ],
+  "pivot": [
+    206,
+    398
+  ],
+  "bodyHeight": 399
+}

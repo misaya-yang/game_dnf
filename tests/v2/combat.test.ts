@@ -1,3 +1,4 @@
+import type {BossDefinition} from '../../src/data/content';
 import {describe,expect,it} from 'vitest';
 import {CombatSystem,InputController} from '../../src/game/combat';
 import {content} from '../../src/data/content';
@@ -267,7 +268,7 @@ describe('职业机制与六槽',()=>{
 /** Only the opening filler attack is a fixture. The tested ritual is selected by the real director and uses its catalog geometry. */
 function rite(id:string,playerX:number,playerY:number,bossX=650,bossY=445){
   const original=content.bosses[id],spell=original.moves.find(m=>m.kind==='ritual')!;
-  const def:EnemyDefinition={...original,speed:0,moves:[{id:'fixture-feint',kind:'beam',name:'试探',damage:1,windup:.2,
+  const def:BossDefinition={...original,graph:undefined,speed:0,moves:[{id:'fixture-feint',kind:'beam',name:'试探',damage:1,windup:.2,
     range:1900,depth:1,active:.1,recovery:.20,cooldown:.27},spell]};
   const sim=new CombatSystem({player:loadout('swordsman',['reed_wave']),width:1400,spawn:{x:playerX,y:playerY},difficulty:'standard',
     enemies:[{id:'chief',pack:0,definition:def,x:bossX,y:bossY}],seed:12});
