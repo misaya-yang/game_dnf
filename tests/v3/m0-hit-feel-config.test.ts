@@ -4,11 +4,12 @@ import {Campaign} from '../../src/domain/Campaign';
 import {content} from '../../src/data/content';
 import {InputController} from '../../src/game/combat/bindings';
 import {CombatSystem} from '../../src/game/combat/CombatSystem';
+import {restoreCampaign} from '../../src/save/migrate';
 import {hitFeel} from '../../src/game/feel/hitFeel';
 
-it('FR1.1 exposes all eleven levels and the complete schema',()=>{
+it('FR1.1 exposes the eleven base levels and the awakening finisher with the complete schema',()=>{
   expect(Object.keys(hitFeel).sort()).toEqual([
-    'light','light_mid','launch','finisher','heavy','slam','break','parry','room_clear','guard','player_hurt',
+    'light','light_mid','launch','finisher','heavy','slam','break','parry','room_clear','guard','player_hurt','ultimate',
   ].sort());
   const fields=['stopFrames','targetShakePx','knockbackPx','knockbackMode','cameraPx','cameraDirection',
     'cameraRecoveryMs','zoom','flashFrames','flashMode','flashOpacity','sparkPx','sparkStyle','timeScale','slowMs'].sort();
@@ -75,13 +76,12 @@ it('FR1.1 six fresh J inputs reach a true J6 hit that freezes nine frames',()=>{
   s.restore(c.checkpoint()!);
   const keys=new InputController(new EventTarget() as Window);
   const hits:string[]=[];
-  let next=161,pause=0;
+  // Approach on the centre line and attack after the reworked Herl opener.
+  let next=211,pause=0;
   try{
-    for(let tick=0;tick<300;tick++){
-      if(tick===0){keys.setKey('KeyD',true);keys.setKey('KeyW',true);}
-      if(tick===9||tick===16)keys.setKey('KeyW',false);
-      if(tick===15)keys.setKey('KeyW',true);
-      if(tick===161)keys.setKey('KeyD',false);
+    for(let tick=0;tick<340;tick++){
+      if(tick===0)keys.setKey('KeyD',true);
+      if(tick===151)keys.setKey('KeyD',false);
       if(tick===next)tap(keys);
       s.update(frame,keys.sample());
       for(const e of s.drainEvents())if(e.type==='hit'&&e.actorId==='player'&&e.targetId==='chief/chief'&&/^ground_/.test(e.moveId??'')){
@@ -98,15 +98,17 @@ it('FR1.1 six fresh J inputs reach a true J6 hit that freezes nine frames',()=>{
   }finally{keys.dispose();s.dispose();}
 });
 
-it('FR1.1 one V cast through two spaced enemies uses the first pause then a two-frame repeat',()=>{
-  const c=new Campaign(JSON.parse(readFileSync(new URL('../v2/fixtures/real-learned-kiln-replay.raw.json',import.meta.url),'utf8')),null);
+it('FR1.1 one equipped lance cast through two spaced enemies uses the first pause then a two-frame repeat',()=>{
+  const saved=JSON.parse(readFileSync(new URL('../v2/fixtures/real-learned-kiln-replay.raw.json',import.meta.url),'utf8'));
+  const c=new Campaign(restoreCampaign(saved,null)!,null);
+  expect(c.equipSkill('ember_lance',3)).toBe(true);
   const s=new CombatSystem({player:c.getLoadout(),width:1280,difficulty:'standard',spawn:{x:350,y:445},
     enemies:[515,645].map((x,i)=>({id:'bone'+i,x,y:445,pack:0,
       definition:{...content.enemies.ashbone,speed:0,moves:[],block:0,hp:950,poise:1000}}))});
   const keys=new InputController(new EventTarget() as Window);
   const hits:unknown[]=[];
   try{
-    keys.setKey('KeyV',true);keys.setKey('KeyV',false);
+    keys.setKey('KeyP',true);keys.setKey('KeyP',false);
     for(let tick=0;tick<120;tick++){
       s.update(frame,keys.sample());
       for(const e of s.drainEvents())if(e.type==='hit'&&e.moveId==='ember_lance'){
@@ -166,7 +168,7 @@ it('FR1.1 a real close rear parry pushes the attacker away and keeps brief neutr
     try{
       for(let t=0;t<190;t++){
         const strike=s.enemies[0].action;
-        if(!guarded&&strike?.phase==='startup'&&strike.startup-strike.elapsed<.10){tapKey('KeyL');guarded=true;}
+        if(!guarded&&strike?.phase==='startup'&&strike.startup-strike.elapsed<.10){tapKey('ShiftLeft');guarded=true;}
         if(reply&&!answered&&contact!==undefined&&s.snapshot.time-contact>.28){tapKey('KeyJ');answered=true;}
         s.update(frame,keys.sample());
         for(const e of s.drainEvents()){

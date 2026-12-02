@@ -111,7 +111,7 @@ it('FR1.1: actual J1 pauses four frames and recoils 14 px',()=>{
 it('FR1.1: J6 actually knocks the bone soldier down for 70 px, then slows only after the 9 paused frames',()=>{
   const d=drill();
   try{
-    d.input.setKey('KeyJ',true);
+    tap(d.input);
     const hits=[];let contact=-1,startX=0,lastStopped=-1;
     const ticks:number[]=[];
     for(let i=0;i<210;i++){
@@ -120,9 +120,8 @@ it('FR1.1: J6 actually knocks the bone soldier down for 70 px, then slows only a
         hits.push(e.moveId);
         if(e.moveId==='ground_6'){
           contact=i;startX=d.foe.x;
-          d.input.setKey('KeyJ',false);
           expect(d.foe.pose).toBe('knockdown');
-        }
+        }else tap(d.input);
       }
       if(contact>=0&&d.game.snapshot.hitstop>0)lastStopped=i;
       if(contact>=0)ticks.push(d.game.snapshot.time);
@@ -152,7 +151,7 @@ it('FR1.1: J during hitstop survives; one 200ms before real contact expires',()=
   }finally{positive.dispose();}
   const negative=drill(0,'ashbone',false,145);
   try{
-    tap(negative.input,'KeyI');
+    tap(negative.input,'MouseHeavy');
     const log:{n:number;e:CombatEvent}[]=[];
     for(let n=0;n<65;n++){
       if(n===2)tap(negative.input);
